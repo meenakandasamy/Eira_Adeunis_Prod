@@ -40,7 +40,7 @@ function LoginPage() {
                 id="email"
                 type="email"
                 placeholder="Enter your email"
-                className="mt-1"
+                className=" mt-1"
               />
             </div>
 
