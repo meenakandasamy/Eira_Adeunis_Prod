@@ -1,0 +1,17 @@
+{
+  "projectName": "adeunis_eira",
+  "mode": "file-router",
+  "typescript": true,
+  "tailwind": true,
+  "packageManager": "bun",
+  "git": true,
+  "version": 1,
+  "framework": "react-cra",
+  "chosenAddOns": [
+    "eslint",
+    "form",
+    "shadcn",
+    "tanstack-query",
+    "t3env"
+  ]
+}
