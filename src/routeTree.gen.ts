@@ -10,8 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as UserRouteRouteImport } from './routes/user/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as UserUserConfigRouteImport } from './routes/user/user-config'
+import { Route as UserNewUserRouteImport } from './routes/user/new-user'
+import { Route as UserHomeRouteImport } from './routes/user/home'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo.tanstack-query'
+import { Route as AdministrationCompanyConfigurationRouteImport } from './routes/administration/companyConfiguration'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo.form.address'
 
@@ -20,16 +25,42 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UserRouteRoute = UserRouteRouteImport.update({
+  id: '/user',
+  path: '/user',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const UserUserConfigRoute = UserUserConfigRouteImport.update({
+  id: '/user-config',
+  path: '/user-config',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserNewUserRoute = UserNewUserRouteImport.update({
+  id: '/new-user',
+  path: '/new-user',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserHomeRoute = UserHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => UserRouteRoute,
 } as any)
 const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
   id: '/demo/tanstack-query',
   path: '/demo/tanstack-query',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdministrationCompanyConfigurationRoute =
+  AdministrationCompanyConfigurationRouteImport.update({
+    id: '/administration/companyConfiguration',
+    path: '/administration/companyConfiguration',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DemoFormSimpleRoute = DemoFormSimpleRouteImport.update({
   id: '/demo/form/simple',
   path: '/demo/form/simple',
@@ -43,23 +74,38 @@ const DemoFormAddressRoute = DemoFormAddressRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/user': typeof UserRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/user/home': typeof UserHomeRoute
+  '/user/new-user': typeof UserNewUserRoute
+  '/user/user-config': typeof UserUserConfigRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/user': typeof UserRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/user/home': typeof UserHomeRoute
+  '/user/new-user': typeof UserNewUserRoute
+  '/user/user-config': typeof UserUserConfigRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/user': typeof UserRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/user/home': typeof UserHomeRoute
+  '/user/new-user': typeof UserNewUserRoute
+  '/user/user-config': typeof UserUserConfigRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -67,29 +113,46 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/user'
     | '/login'
+    | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
+    | '/user/home'
+    | '/user/new-user'
+    | '/user/user-config'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/user'
     | '/login'
+    | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
+    | '/user/home'
+    | '/user/new-user'
+    | '/user/user-config'
     | '/demo/form/address'
     | '/demo/form/simple'
   id:
     | '__root__'
     | '/'
+    | '/user'
     | '/login'
+    | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
+    | '/user/home'
+    | '/user/new-user'
+    | '/user/user-config'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  UserRouteRoute: typeof UserRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
+  AdministrationCompanyConfigurationRoute: typeof AdministrationCompanyConfigurationRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
   DemoFormAddressRoute: typeof DemoFormAddressRoute
   DemoFormSimpleRoute: typeof DemoFormSimpleRoute
@@ -104,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/user': {
+      id: '/user'
+      path: '/user'
+      fullPath: '/user'
+      preLoaderRoute: typeof UserRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -111,11 +181,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/user/user-config': {
+      id: '/user/user-config'
+      path: '/user-config'
+      fullPath: '/user/user-config'
+      preLoaderRoute: typeof UserUserConfigRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/new-user': {
+      id: '/user/new-user'
+      path: '/new-user'
+      fullPath: '/user/new-user'
+      preLoaderRoute: typeof UserNewUserRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/home': {
+      id: '/user/home'
+      path: '/home'
+      fullPath: '/user/home'
+      preLoaderRoute: typeof UserHomeRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/demo/tanstack-query': {
       id: '/demo/tanstack-query'
       path: '/demo/tanstack-query'
       fullPath: '/demo/tanstack-query'
       preLoaderRoute: typeof DemoTanstackQueryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/administration/companyConfiguration': {
+      id: '/administration/companyConfiguration'
+      path: '/administration/companyConfiguration'
+      fullPath: '/administration/companyConfiguration'
+      preLoaderRoute: typeof AdministrationCompanyConfigurationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/form/simple': {
@@ -135,9 +233,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface UserRouteRouteChildren {
+  UserHomeRoute: typeof UserHomeRoute
+  UserNewUserRoute: typeof UserNewUserRoute
+  UserUserConfigRoute: typeof UserUserConfigRoute
+}
+
+const UserRouteRouteChildren: UserRouteRouteChildren = {
+  UserHomeRoute: UserHomeRoute,
+  UserNewUserRoute: UserNewUserRoute,
+  UserUserConfigRoute: UserUserConfigRoute,
+}
+
+const UserRouteRouteWithChildren = UserRouteRoute._addFileChildren(
+  UserRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  UserRouteRoute: UserRouteRouteWithChildren,
   LoginRoute: LoginRoute,
+  AdministrationCompanyConfigurationRoute:
+    AdministrationCompanyConfigurationRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
   DemoFormAddressRoute: DemoFormAddressRoute,
   DemoFormSimpleRoute: DemoFormSimpleRoute,
