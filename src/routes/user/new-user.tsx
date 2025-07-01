@@ -1,7 +1,7 @@
 // src/routes/user/user-config/new.tsx
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import UserForm from '@/components/userForm'
+import UserForm from '@/components/UserForm'
 
 export const Route = createFileRoute('/user/new-user')({
   component: NewUserPage,

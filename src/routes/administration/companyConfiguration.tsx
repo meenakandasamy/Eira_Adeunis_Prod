@@ -1,8 +1,12 @@
+// src/routes/administration/companyConfiguration.tsx
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import UserTable from '@/components/UserTable'
 import type { Column } from '@/components/UserTable'
+import { useNavigate } from '@tanstack/react-router'
+import { Route as CompanyConfigRoute } from '@/routes/administration/companyConfiguration'
+
 
 type Company = {
   id: number
@@ -44,7 +48,6 @@ const dummyCompanies: Company[] = [
   },
 ]
 
-// 🔽 Add this route export at the bottom
 function CompanyConfiguration() {
   const [companies] = useState<Company[]>(dummyCompanies)
 
@@ -70,6 +73,7 @@ function CompanyConfiguration() {
       )
     )
   }
+const navigate = useNavigate()
 
   const toggleAll = () => {
     const anyHidden = columns.some((c) => !c.visible)
@@ -117,7 +121,6 @@ function CompanyConfiguration() {
   )
 }
 
-// ✅ Export the route so TanStack Router recognizes it
 export const Route = createFileRoute('/administration/companyConfiguration')({
   component: CompanyConfiguration,
 })

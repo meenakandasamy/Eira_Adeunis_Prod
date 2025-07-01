@@ -1,25 +1,44 @@
 // src/routes/login.tsx
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { useState } from 'react'
-
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { useState } from 'react';
+// import { toast } from 'react-toastify'; // For notifications (if you want to use toast notifications)
+import { loginUser } from '@/integrations/auth'; // Import the login function
 export const Route = createFileRoute('/login')({
   component: LoginPage,
-})
+});
 
 function LoginPage() {
-  const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false); // To handle loading state
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  console.log('Submit triggered ✅');
+  console.log({ email, password }); // log the actual values
 
-    // 🟢 Simulate successful login
-    navigate({ to: '/user/home' })
-  }
+
+    try {
+console.log('Calling loginUser...');
+const data = await loginUser(email, password); // <== if this crashes, logs after won't show
+console.log('Login success:', data);
+
+      if (data) {
+        // Simulate successful login, store data (token) if required
+        localStorage.setItem('userToken', data.token); // Store token or other data if needed
+        navigate({ to: '/user/home' }); // Navigate to home page after login
+      }
+    } catch (error: any) {
+      // toast.error(error.message); // Display error message
+    } finally {
+      setLoading(false);
+    }
+  };
+console.log('LoginPage rendered');
 
   return (
     <div className="flex min-h-screen">
@@ -65,12 +84,13 @@ function LoginPage() {
             <Button
               type="submit"
               className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white"
+              disabled={loading} // Disable button when loading
             >
-              LOGIN
+              {loading ? 'Logging in...' : 'LOGIN'}
             </Button>
           </form>
         </div>
       </div>
     </div>
-  )
+  );
 }

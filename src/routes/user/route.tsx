@@ -1,10 +1,12 @@
+// src/routes/user.tsx
 import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ChevronDown, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import Footer from '@/components/footer' // Make sure path is correct
+import Footer from '@/components/footer'
+import { Route as CompanyConfigRoute } from '@/routes/administration/companyConfiguration'
 
 export const Route = createFileRoute('/user')({
   component: RouteComponent,
@@ -14,12 +16,11 @@ function RouteComponent() {
   const navigate = useNavigate()
   const [configOpen, setConfigOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
-  
 
   return (
     <div className="flex min-h-screen">
       {/* Sidebar */}
-      <aside className="group w-16 hover:w-64 bg-gray-800 text-white p-4 space-y-4 transition-all duration-300 ease-in-out overflow-hidden">
+      <aside className="group w-15 hover:w-64 bg-gray-800 text-white p-4 space-y-4 transition-all duration-300 ease-in-out overflow-hidden">
         <h2 className="text-xl font-bold mb-4 whitespace-nowrap hidden group-hover:block">
           User Panel
         </h2>
@@ -30,69 +31,97 @@ function RouteComponent() {
           className="w-full justify-start bg-teal-600 text-white hover:bg-teal-700"
         >
           <Settings size={20} className="mr-2" />
-          <span className="hidden group-hover:inline">User Config</span>
+          <span >User Config</span>
         </Button>
-{/* Configuration Section */}
-<div>
-  <button
-    onClick={() => setConfigOpen(!configOpen)}
-    className="flex w-full justify-between items-center px-2 py-2 mt-4 bg-teal-600 rounded hover:bg-teal-700 transition"
-  >
-    <span className="hidden group-hover:inline">Configuration</span>
-    <ChevronDown
-      size={16}
-      className={`ml-auto transition-transform duration-200 ${configOpen ? 'rotate-180' : 'rotate-0'}`}
-    />
-  </button>
+            <Button
+          onClick={() => navigate({ to: '/user/userRole' })}
+          className="w-full justify-start bg-teal-600 text-white hover:bg-teal-700"
+        >
+          <Settings size={20} className="mr-2" />
+          <span >User Role</span>
+        </Button>
+        
 
-  {configOpen && (
-    <div className="ml-4 mt-2 space-y-2 text-sm hidden group-hover:block">
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Standard Parameter</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Block Map</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Error Configuration</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Expected Data</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Inverter Status</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Currency</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Status</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Equipment Category</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Formula</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Equipment Type Configuration</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Downtime</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Cumulative</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Manufacturer</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Daily Generation</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Subscription Master</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">FTP Configuration</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">DEF Configuration</button>
-    </div>
-  )}
-</div>
+        {/* Configuration Section */}
+        <div>
+          <button
+            onClick={() => setConfigOpen(!configOpen)}
+            className="flex w-full justify-between items-center px-2 py-2 mt-4 bg-teal-600 rounded hover:bg-teal-700 transition"
+          >
+            <span className="hidden group-hover:inline">Configuration</span>
+            <ChevronDown
+              size={16}
+              className={`ml-auto transition-transform duration-200 ${configOpen ? 'rotate-180' : 'rotate-0'}`}
+            />
+          </button>
 
-{/* Administration Section */}
-<div>
-  <button
-    onClick={() => setAdminOpen(!adminOpen)}
-    className="flex w-full justify-between items-center px-2 py-2 mt-4 bg-teal-600 rounded hover:bg-teal-700 transition"
-  >
-    <span className="hidden group-hover:inline">Administration</span>
-    <ChevronDown
-      size={16}
-      className={`ml-auto transition-transform duration-200 ${adminOpen ? 'rotate-180' : 'rotate-0'}`}
-    />
-  </button>
+          {configOpen && (
+            <div className="ml-4 mt-2 space-y-2 text-sm hidden group-hover:block">
+          
+<button
+  onClick={() => navigate({ to: '/user/errorCode' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+  Error Code
+</button>              
+<button
+  onClick={() => navigate({ to: '/user/statusConfiguration' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+ Status Configuration
+</button>              
+<button
+  onClick={() => navigate({ to: '/user/FTPConfiguration' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+  FTP Configuration
+</button>          
+   </div>
+          )}
+        </div>
 
-  {adminOpen && (
-    <div className="ml-4 mt-2 space-y-2 text-sm hidden group-hover:block">
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Company Configuration</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Customer Configuration</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Site Configuration</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Equipment Details</button>
-      <button className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition">Equipment Configuration</button>
-    </div>
-  )}
-</div>
+        {/* Administration Section */}
+        <div>
+          <button
+            onClick={() => setAdminOpen(!adminOpen)}
+            className="flex w-full justify-between items-center px-2 py-2 mt-4 bg-teal-600 rounded hover:bg-teal-700 transition"
+          >
+            <span className="hidden group-hover:inline">Administration</span>
+            <ChevronDown
+              size={16}
+              className={`ml-auto transition-transform duration-200 ${adminOpen ? 'rotate-180' : 'rotate-0'}`}
+            />
+          </button>
 
-
+          {adminOpen && (
+            <div className="ml-4 mt-2 space-y-2 text-sm hidden group-hover:block">
+            
+<button
+  onClick={() => navigate({ to: '/user/customerConfiguration' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+  Customer Configuration
+</button>
+<button
+  onClick={() => navigate({ to: '/user/siteConfiguration' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+  Site Configuration
+</button>          
+<button
+  onClick={() => navigate({ to: '/user/equipmentDetails' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+  equipment Details
+</button>            
+<button
+  onClick={() => navigate({ to: '/user/equipmentConfiguration' })}
+  className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
+>
+  equipment Configuration
+</button>            </div>
+          )}
+        </div>
       </aside>
 
       {/* Main Content */}

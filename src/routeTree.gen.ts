@@ -12,9 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as UserRouteRouteImport } from './routes/user/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as UserUserRoleRouteImport } from './routes/user/userRole'
 import { Route as UserUserConfigRouteImport } from './routes/user/user-config'
+import { Route as UserStatusConfigurationRouteImport } from './routes/user/statusConfiguration'
+import { Route as UserSiteConfigurationRouteImport } from './routes/user/siteConfiguration'
 import { Route as UserNewUserRouteImport } from './routes/user/new-user'
 import { Route as UserHomeRouteImport } from './routes/user/home'
+import { Route as UserErrorCodeRouteImport } from './routes/user/errorCode'
+import { Route as UserEquipmentDetailsRouteImport } from './routes/user/equipmentDetails'
+import { Route as UserEquipmentConfigurationRouteImport } from './routes/user/equipmentConfiguration'
+import { Route as UserCustomerConfigurationRouteImport } from './routes/user/customerConfiguration'
+import { Route as UserFTPConfigurationRouteImport } from './routes/user/FTPConfiguration'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo.tanstack-query'
 import { Route as AdministrationCompanyConfigurationRouteImport } from './routes/administration/companyConfiguration'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
@@ -35,9 +43,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UserUserRoleRoute = UserUserRoleRouteImport.update({
+  id: '/userRole',
+  path: '/userRole',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserUserConfigRoute = UserUserConfigRouteImport.update({
   id: '/user-config',
   path: '/user-config',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserStatusConfigurationRoute = UserStatusConfigurationRouteImport.update({
+  id: '/statusConfiguration',
+  path: '/statusConfiguration',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserSiteConfigurationRoute = UserSiteConfigurationRouteImport.update({
+  id: '/siteConfiguration',
+  path: '/siteConfiguration',
   getParentRoute: () => UserRouteRoute,
 } as any)
 const UserNewUserRoute = UserNewUserRouteImport.update({
@@ -48,6 +71,33 @@ const UserNewUserRoute = UserNewUserRouteImport.update({
 const UserHomeRoute = UserHomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserErrorCodeRoute = UserErrorCodeRouteImport.update({
+  id: '/errorCode',
+  path: '/errorCode',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserEquipmentDetailsRoute = UserEquipmentDetailsRouteImport.update({
+  id: '/equipmentDetails',
+  path: '/equipmentDetails',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserEquipmentConfigurationRoute =
+  UserEquipmentConfigurationRouteImport.update({
+    id: '/equipmentConfiguration',
+    path: '/equipmentConfiguration',
+    getParentRoute: () => UserRouteRoute,
+  } as any)
+const UserCustomerConfigurationRoute =
+  UserCustomerConfigurationRouteImport.update({
+    id: '/customerConfiguration',
+    path: '/customerConfiguration',
+    getParentRoute: () => UserRouteRoute,
+  } as any)
+const UserFTPConfigurationRoute = UserFTPConfigurationRouteImport.update({
+  id: '/FTPConfiguration',
+  path: '/FTPConfiguration',
   getParentRoute: () => UserRouteRoute,
 } as any)
 const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
@@ -78,9 +128,17 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
+  '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
+  '/user/equipmentConfiguration': typeof UserEquipmentConfigurationRoute
+  '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
+  '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
   '/user/new-user': typeof UserNewUserRoute
+  '/user/siteConfiguration': typeof UserSiteConfigurationRoute
+  '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
+  '/user/userRole': typeof UserUserRoleRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -90,9 +148,17 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
+  '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
+  '/user/equipmentConfiguration': typeof UserEquipmentConfigurationRoute
+  '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
+  '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
   '/user/new-user': typeof UserNewUserRoute
+  '/user/siteConfiguration': typeof UserSiteConfigurationRoute
+  '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
+  '/user/userRole': typeof UserUserRoleRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -103,9 +169,17 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
+  '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
+  '/user/equipmentConfiguration': typeof UserEquipmentConfigurationRoute
+  '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
+  '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
   '/user/new-user': typeof UserNewUserRoute
+  '/user/siteConfiguration': typeof UserSiteConfigurationRoute
+  '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
+  '/user/userRole': typeof UserUserRoleRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -117,9 +191,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
+    | '/user/FTPConfiguration'
+    | '/user/customerConfiguration'
+    | '/user/equipmentConfiguration'
+    | '/user/equipmentDetails'
+    | '/user/errorCode'
     | '/user/home'
     | '/user/new-user'
+    | '/user/siteConfiguration'
+    | '/user/statusConfiguration'
     | '/user/user-config'
+    | '/user/userRole'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesByTo: FileRoutesByTo
@@ -129,9 +211,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
+    | '/user/FTPConfiguration'
+    | '/user/customerConfiguration'
+    | '/user/equipmentConfiguration'
+    | '/user/equipmentDetails'
+    | '/user/errorCode'
     | '/user/home'
     | '/user/new-user'
+    | '/user/siteConfiguration'
+    | '/user/statusConfiguration'
     | '/user/user-config'
+    | '/user/userRole'
     | '/demo/form/address'
     | '/demo/form/simple'
   id:
@@ -141,9 +231,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
+    | '/user/FTPConfiguration'
+    | '/user/customerConfiguration'
+    | '/user/equipmentConfiguration'
+    | '/user/equipmentDetails'
+    | '/user/errorCode'
     | '/user/home'
     | '/user/new-user'
+    | '/user/siteConfiguration'
+    | '/user/statusConfiguration'
     | '/user/user-config'
+    | '/user/userRole'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesById: FileRoutesById
@@ -181,11 +279,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/user/userRole': {
+      id: '/user/userRole'
+      path: '/userRole'
+      fullPath: '/user/userRole'
+      preLoaderRoute: typeof UserUserRoleRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/user/user-config': {
       id: '/user/user-config'
       path: '/user-config'
       fullPath: '/user/user-config'
       preLoaderRoute: typeof UserUserConfigRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/statusConfiguration': {
+      id: '/user/statusConfiguration'
+      path: '/statusConfiguration'
+      fullPath: '/user/statusConfiguration'
+      preLoaderRoute: typeof UserStatusConfigurationRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/siteConfiguration': {
+      id: '/user/siteConfiguration'
+      path: '/siteConfiguration'
+      fullPath: '/user/siteConfiguration'
+      preLoaderRoute: typeof UserSiteConfigurationRouteImport
       parentRoute: typeof UserRouteRoute
     }
     '/user/new-user': {
@@ -200,6 +319,41 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/user/home'
       preLoaderRoute: typeof UserHomeRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/errorCode': {
+      id: '/user/errorCode'
+      path: '/errorCode'
+      fullPath: '/user/errorCode'
+      preLoaderRoute: typeof UserErrorCodeRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/equipmentDetails': {
+      id: '/user/equipmentDetails'
+      path: '/equipmentDetails'
+      fullPath: '/user/equipmentDetails'
+      preLoaderRoute: typeof UserEquipmentDetailsRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/equipmentConfiguration': {
+      id: '/user/equipmentConfiguration'
+      path: '/equipmentConfiguration'
+      fullPath: '/user/equipmentConfiguration'
+      preLoaderRoute: typeof UserEquipmentConfigurationRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/customerConfiguration': {
+      id: '/user/customerConfiguration'
+      path: '/customerConfiguration'
+      fullPath: '/user/customerConfiguration'
+      preLoaderRoute: typeof UserCustomerConfigurationRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/FTPConfiguration': {
+      id: '/user/FTPConfiguration'
+      path: '/FTPConfiguration'
+      fullPath: '/user/FTPConfiguration'
+      preLoaderRoute: typeof UserFTPConfigurationRouteImport
       parentRoute: typeof UserRouteRoute
     }
     '/demo/tanstack-query': {
@@ -234,15 +388,31 @@ declare module '@tanstack/react-router' {
 }
 
 interface UserRouteRouteChildren {
+  UserFTPConfigurationRoute: typeof UserFTPConfigurationRoute
+  UserCustomerConfigurationRoute: typeof UserCustomerConfigurationRoute
+  UserEquipmentConfigurationRoute: typeof UserEquipmentConfigurationRoute
+  UserEquipmentDetailsRoute: typeof UserEquipmentDetailsRoute
+  UserErrorCodeRoute: typeof UserErrorCodeRoute
   UserHomeRoute: typeof UserHomeRoute
   UserNewUserRoute: typeof UserNewUserRoute
+  UserSiteConfigurationRoute: typeof UserSiteConfigurationRoute
+  UserStatusConfigurationRoute: typeof UserStatusConfigurationRoute
   UserUserConfigRoute: typeof UserUserConfigRoute
+  UserUserRoleRoute: typeof UserUserRoleRoute
 }
 
 const UserRouteRouteChildren: UserRouteRouteChildren = {
+  UserFTPConfigurationRoute: UserFTPConfigurationRoute,
+  UserCustomerConfigurationRoute: UserCustomerConfigurationRoute,
+  UserEquipmentConfigurationRoute: UserEquipmentConfigurationRoute,
+  UserEquipmentDetailsRoute: UserEquipmentDetailsRoute,
+  UserErrorCodeRoute: UserErrorCodeRoute,
   UserHomeRoute: UserHomeRoute,
   UserNewUserRoute: UserNewUserRoute,
+  UserSiteConfigurationRoute: UserSiteConfigurationRoute,
+  UserStatusConfigurationRoute: UserStatusConfigurationRoute,
   UserUserConfigRoute: UserUserConfigRoute,
+  UserUserRoleRoute: UserUserRoleRoute,
 }
 
 const UserRouteRouteWithChildren = UserRouteRoute._addFileChildren(
