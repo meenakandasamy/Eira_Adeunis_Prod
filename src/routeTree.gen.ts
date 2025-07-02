@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ForgotPasswordRouteImport } from './routes/forgotPassword'
 import { Route as UserRouteRouteImport } from './routes/user/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserUserRoleRouteImport } from './routes/user/userRole'
@@ -28,9 +30,19 @@ import { Route as AdministrationCompanyConfigurationRouteImport } from './routes
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo.form.address'
 
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgotPassword',
+  path: '/forgotPassword',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserRouteRoute = UserRouteRouteImport.update({
@@ -125,7 +137,9 @@ const DemoFormAddressRoute = DemoFormAddressRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/user': typeof UserRouteRouteWithChildren
+  '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
@@ -145,7 +159,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/user': typeof UserRouteRouteWithChildren
+  '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
@@ -166,7 +182,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/user': typeof UserRouteRouteWithChildren
+  '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
@@ -188,7 +206,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/user'
+    | '/forgotPassword'
     | '/login'
+    | '/signup'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
@@ -208,7 +228,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/user'
+    | '/forgotPassword'
     | '/login'
+    | '/signup'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
@@ -228,7 +250,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/user'
+    | '/forgotPassword'
     | '/login'
+    | '/signup'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
@@ -249,7 +273,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UserRouteRoute: typeof UserRouteRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
   AdministrationCompanyConfigurationRoute: typeof AdministrationCompanyConfigurationRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
   DemoFormAddressRoute: typeof DemoFormAddressRoute
@@ -258,11 +284,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgotPassword': {
+      id: '/forgotPassword'
+      path: '/forgotPassword'
+      fullPath: '/forgotPassword'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user': {
@@ -422,7 +462,9 @@ const UserRouteRouteWithChildren = UserRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UserRouteRoute: UserRouteRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
   AdministrationCompanyConfigurationRoute:
     AdministrationCompanyConfigurationRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,

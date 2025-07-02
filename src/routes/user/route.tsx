@@ -16,7 +16,10 @@ function RouteComponent() {
   const navigate = useNavigate()
   const [configOpen, setConfigOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
-
+const handleLogout = () => {
+    localStorage.removeItem('userToken'); // ✅ Clear auth token
+    navigate({ to: '/login' });           // ✅ Redirect to login
+  };
   return (
     <div className="flex min-h-screen">
       {/* Sidebar */}
@@ -128,36 +131,35 @@ function RouteComponent() {
       <div className="flex flex-col flex-1 bg-gray-50 min-h-screen justify-between">
         {/* Top bar */}
         <div className="flex justify-end items-center p-2">
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <Avatar className="h-8 w-8 cursor-pointer">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-                <AvatarFallback>DK</AvatarFallback>
-              </Avatar>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content
-                sideOffset={8}
-                className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
-              >
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Admin
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Profile
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="h-px bg-gray-200 my-1" />
-                <DropdownMenu.Item
-                  className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
-                  onSelect={() => {
-                    console.log('Signing out...')
-                  }}
-                >
-                  Sign Out
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
+         <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <Avatar className="h-8 w-8 cursor-pointer">
+          <AvatarImage src="https://github.com/shadcn.png" alt="User" />
+          <AvatarFallback>DK</AvatarFallback>
+        </Avatar>
+      </DropdownMenu.Trigger>
+
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          sideOffset={8}
+          className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
+        >
+          <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
+            Admin
+          </DropdownMenu.Item>
+          <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
+            Profile
+          </DropdownMenu.Item>
+          <DropdownMenu.Separator className="h-px bg-gray-200 my-1" />
+          <DropdownMenu.Item
+            className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
+            onSelect={handleLogout}
+          >
+            Sign Out
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
         </div>
 
         {/* Main Routed Content */}
