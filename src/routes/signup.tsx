@@ -5,7 +5,7 @@ import {
   signupUser,
   fetchUserTypes,
   fetchSubscriptionList,
-} from '@/integrations/auth';
+} from '@/integrations/service/auth';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -112,37 +112,37 @@ function SignupPage() {
             onChange={(e) => handleChange('mobileNo', e.target.value)}
             required
           />
-<div className="w-full">
-  <Select
-    value={form.userTypeId}
-    onValueChange={(val) => handleChange('userTypeId', val)}
-  >
-    <SelectTrigger className="w-full">
-      <SelectValue placeholder="Select User Type" />
-    </SelectTrigger>
-    <SelectContent>
-      <SelectItem value="1">OEM</SelectItem>
-      <SelectItem value="2">End User</SelectItem>
-      <SelectItem value="3">IPP</SelectItem>
-    </SelectContent>
-  </Select>
-</div>
+          <div className="w-full">
+            <Select
+              value={form.userTypeId}
+              onValueChange={(val) => handleChange('userTypeId', val)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select User Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">OEM</SelectItem>
+                <SelectItem value="2">End User</SelectItem>
+                <SelectItem value="3">IPP</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-<div className="w-full">
-  <Select
-    value={form.subscriptionId}
-    onValueChange={(val) => handleChange('subscriptionId', val)}
-  >
-    <SelectTrigger className="w-full">
-      <SelectValue placeholder="Select Department" />
-    </SelectTrigger>
-    <SelectContent>
-      <SelectItem value="1">Ticketing</SelectItem>
-      <SelectItem value="2">Monitoring</SelectItem>
-      <SelectItem value="3">Ticketing and Monitoring</SelectItem>
-    </SelectContent>
-  </Select>
-</div>
+          <div className="w-full">
+            <Select
+              value={form.subscriptionId}
+              onValueChange={(val) => handleChange('subscriptionId', val)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select Department" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">Ticketing</SelectItem>
+                <SelectItem value="2">Monitoring</SelectItem>
+                <SelectItem value="3">Ticketing and Monitoring</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
           <Input
             placeholder="Customer Name"
