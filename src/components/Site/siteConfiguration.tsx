@@ -2,16 +2,19 @@ import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
-import type { ProductDTO, ProductUpdateDTO } from '@/models/productDTO';
+import type {   SiteUpdateDTO,
+  SiteDTO, } from '@/modal/siteDTO';
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
-// import { CustomForm } from '@/components/form/customForm';
+ import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import {
-FetchAllSites
+FetchAllSites,
+AddNewSite,
+UpdateSiteById
 } from '@/integrations/Services/siteService';
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
@@ -19,8 +22,8 @@ import {
   siteServices
 } from '@/integrations/Services/siteService';
 
-interface ProductProps extends BaseProps { }
-export default function SiteConfiguration(props: ProductProps): JSX.Element {
+interface userProps extends BaseProps { }
+export default function UserConfiguration(props: userProps): JSX.Element {
   interface Vendor {
     vendorId: number;
     vendorName: string;
@@ -53,7 +56,7 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
     vendorId: '',
   };
 
-//   const { hasCreateAccess, hasUpdateAccess, session } = props;
+   const { hasCreateAccess, hasUpdateAccess,  } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
@@ -77,98 +80,98 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
     // },
   ]);
 
-//   const putMutation = useMutationFn(
-//     UpdateProductById,
-//     ProductQuery.GET_ALL_PRODUCTS,
-//   );
-//   const postMutation = useMutationFn(
-//     AddNewProduct,
-//     ProductQuery.GET_ALL_PRODUCTS,
-//   );
+  const putMutation = useMutationFn(
+    UpdateSiteById,
+   SiteQuery.GET_ALL_SITE,
+  );
+  const postMutation = useMutationFn(
+    AddNewSite,
+  SiteQuery.GET_ALL_SITE,
+  );
 
-//   const deleteMutation = useMutationFn(
-//     DeleteproductById,
-//     ProductQuery.GET_ALL_PRODUCTS,
-//   );
+  // const deleteMutation = useMutationFn(
+  //   DeleteproductById,
+  //   SiteQuery.GET_ALL_SITE,
+  // );
 
-//   function onSubmit(data: ProductDTO): void {
-//     const selectedVendor = allVendor.find(
-//       (v) => v.vendorName === data.vendorName,
-//     );
+  function onSubmit(data: SiteDTO): void {
+    const selectedVendor = allVendor.find(
+      (v) => v.vendorName === data.vendorName,
+    );
 
-//     const {
-//       vendorName,
-//       productId, // remove
-//       ...restData // keep the rest
-//     } = data;
-//     const payload: ProductDTO = {
-//       ...restData,
-//       vendorId: selectedVendor?.vendorId || 0,
-//       unitPrice: Number(data.unitPrice),
-//       // Ensure numeric fields are numbers, even if CustomForm sends them as string
-//       createdBy: session.userId,
-//       lastUpdatedBy: session.userId,
-//       status: 1,
-//     };
-//     console.log('Data before validation:', payload);
+    const {
+      vendorName,
+      // productId, // remove
+      ...restData // keep the rest
+    } = data;
+    const payload: SiteDTO = {
+      ...restData,
+      vendorId: selectedVendor?.vendorId || 0,
+      unitPrice: Number(data.unitPrice),
+      // Ensure numeric fields are numbers, even if CustomForm sends them as string
+      createdBy: 2,
+      lastUpdatedBy: 2,
+      status: 1,
+    };
+    console.log('Data before validation:', payload);
 
-//     postMutation.mutate(
-//       { product: payload },
-//       {
-//         onSuccess: () => {
-//           toast.success('Product added successfully!');
-//           setIsOpen(false);
-//           setFormFields(defaultValues); // Reset form fields
-//         },
-//         onError: (error: any) => {
-//           toast.error(`Failed to add Product: ${error.message || error}`);
-//           setFormFields(defaultValues);
-//         },
-//       },
-//     );
-//   }
+    postMutation.mutate(
+      { product: payload },
+      {
+        onSuccess: () => {
+          toast.success('Product added successfully!');
+          setIsOpen(false);
+          setFormFields(defaultValues); // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to add Product: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      },
+    );
+  }
 
-//   function onUpdate(data: ProductUpdateDTO): void {
-//     const selectedVendor = allVendor.find(
-//       (v) => v.vendorName === data.vendorName,
-//     );
+  function onUpdate(data: SiteUpdateDTO): void {
+    const selectedVendor = allVendor.find(
+      (v) => v.vendorName === data.vendorName,
+    );
 
-//     const {
-//       vendorName,
-//       productId, // remove
-//       ...restData // keep the rest
-//     } = data;
-//     const payload: ProductUpdateDTO = {
-//       ...restData,
-//       vendorId: selectedVendor?.vendorId || 0,
-//       unitPrice: Number(data.unitPrice),
-//       createdBy: session.userId,
-//       lastUpdatedBy: session.userId,
-//       status: data.status,
-//     };
-//     console.log('Data before validation:', payload);
-//     console.log(data.productId);
-//     putMutation.mutate(
-//       { productId: data.productId?.toString() || '', product: payload },
-//       {
-//         onSuccess: () => {
-//           toast.success('Product updated successfully!');
-//           setIsOpen(false);
-//           setFormFields(defaultValues); // Reset form fields
-//         },
-//         onError: (error: any) => {
-//           toast.error(`Failed to update Product: ${error.message || error}`);
-//           setFormFields(defaultValues);
-//         },
-//       },
-//     );
-//   }
+    const {
+      vendorName,
+      // productId, // remove
+      ...restData 
+    } = data;
+    const payload: SiteUpdateDTO = {
+      ...restData,
+      vendorId: selectedVendor?.vendorId || 0,
+      unitPrice: Number(data.unitPrice),
+      createdBy: 2,
+      lastUpdatedBy: 2,
+      status: data.status,
+    };
+    console.log('Data before validation:', payload);
+    console.log(data.productId);
+    putMutation.mutate(
+      { productId: data.productId?.toString() || '', product: payload },
+      {
+        onSuccess: () => {
+          toast.success('Product updated successfully!');
+          setIsOpen(false);
+          setFormFields(defaultValues); // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Product: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      },
+    );
+  }
   const fields: Array<Field> = [
     {
-      name: 'hsnCode',
-      label: 'HSN Code',
+      name: 'siteName',
+      label: 'Site Name',
       type: 'text',
-      placeholder: 'HSN Code',
+      placeholder: 'Site Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -177,10 +180,10 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
       },
     },
     {
-      name: 'productName',
-      label: 'Product Name',
+      name: 'siteType',
+      label: 'Sector Type',
       type: 'text',
-      placeholder: 'Product Name',
+      placeholder: 'Sector Type',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -189,10 +192,10 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
       },
     },
     {
-      name: 'productCategory',
-      label: 'Product Category',
-      type: 'select',
-      placeholder: 'Product Category',
+      name: 'siteType',
+      label: 'Site Type',
+      type: 'text',
+      placeholder: 'site Type',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -201,9 +204,9 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
       },
     },
     {
-      name: 'vendorName',
-      label: 'Vendor Name',
-      type: 'select',
+      name: 'energyGenBasedOn',
+      label: 'Energy Gen Based',
+      type: 'text',
       placeholder: 'Vendor Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -213,8 +216,8 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
       },
     },
     {
-      name: 'description',
-      label: 'Description',
+      name: 'latitude',
+      label: 'Latitude',
       type: 'text',
       placeholder: 'Description',
       styles: {
@@ -225,8 +228,8 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
       },
     },
     {
-      name: 'unitPrice',
-      label: 'Unit Price',
+      name: 'longitude',
+      label: 'Longitude',
       type: 'number',
       placeholder: 'Unit Price',
       styles: {
@@ -236,27 +239,87 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+      {
+      name: 'timezoneName',
+      label: 'Time Zone',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'address',
+      label: 'Address',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+         {
+      name: 'postalCode',
+      label: 'Postal Code',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+       {
+      name: 'postalCode',
+      label: 'Postal Code',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+         {
+      name: 'country',
+      label: 'Country',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
   ];
-//   const options = {
-//     productCategory: [
-//       'Electronics',
-//       'Manufacturing Components',
-//       'Retail',
-//       'Facilities Management',
-//     ],
-//     vendorName: allVendor.map((vendor) => vendor.vendorName),
-//   };
+  const options = {
+    productCategory: [
+      'Electronics',
+      'Manufacturing Components',
+      'Retail',
+      'Facilities Management',
+    ],
+    vendorName: allVendor.map((vendor) => vendor.vendorName),
+  };
 
-//   const formStyles = {
-//     label: 'text-sm font-bold text-black mb-1',
-//     container:
-//       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-//     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-//     submitButton:
-//       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-//     cancelButton:
-//       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-//   };
+  const formStyles = {
+    label: 'text-sm font-bold text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  };
 
   const handleOpen = () => {
     setFormFields(defaultValues); // Reset form fields for new entry
@@ -318,10 +381,10 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
           rows={tableValue}
           pageName="Site Configuartion"
           functions={allFunctions}
-        //   access={{
-        //     hasCreateAccess: hasCreateAccess,
-        //     hasUpdateAccess: hasUpdateAccess,
-        //   }}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
           hide={{
            
             filter: false,
@@ -330,7 +393,7 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
           }}
         />
       )}
-      {/* {isOpen && (
+      {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal
             open={isOpen}
@@ -352,7 +415,7 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
             />
           </Modal>
         </div>
-      )} */}
+      )}
 
       {/* Delete Confirmation Modal */}
       {/* <ConfirmationModal

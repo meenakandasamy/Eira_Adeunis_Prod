@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import UserFormTanstack from '@/components/UserFormTanstack'
+import UserFormTanstack from '@/components/UserFormTans'
 
 export const Route = createFileRoute('/user/new-user')({
   component: NewUserPage,
