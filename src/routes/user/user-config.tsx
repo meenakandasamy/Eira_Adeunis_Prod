@@ -61,8 +61,8 @@ function UserConfigPage() {
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-bold">User Configuration</h1>
         <Button onClick={() => navigate({ to: '/user/new-user' })}>
-          Create User
-        </Button>
+      Create New User
+    </Button>
       </div>
 
       <UserTable data={users} columns={columns} onEdit={handleEdit} />

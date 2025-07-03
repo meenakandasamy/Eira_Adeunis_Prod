@@ -1,7 +1,5 @@
-// src/routes/user/user-config/new.tsx
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import UserForm from '@/components/UserForm'
+import UserFormTanstack from '@/components/UserFormTanstack'
 
 export const Route = createFileRoute('/user/new-user')({
   component: NewUserPage,
@@ -10,7 +8,7 @@ export const Route = createFileRoute('/user/new-user')({
 function NewUserPage() {
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({
+  const initialValues = {
     firstName: '',
     lastName: '',
     email: '',
@@ -30,34 +28,34 @@ function NewUserPage() {
     errorCode: '',
     customAlert: '',
     manufacturer: '',
-  })
+  }
 
   const fields = [
-    { name: 'firstName', label: 'First Name' },
-    { name: 'lastName', label: 'Last Name' },
+    { name: 'firstName', label: 'First Name', type: 'text' },
+    { name: 'lastName', label: 'Last Name', type: 'text' },
     { name: 'email', label: 'Email', type: 'email' },
     { name: 'mobile', label: 'Mobile', type: 'tel' },
-    { name: 'country', label: 'Country' },
-    { name: 'state', label: 'State' },
-    { name: 'city', label: 'City' },
-    { name: 'postalCode', label: 'Postal Code' },
-    { name: 'designation', label: 'Designation' },
-    { name: 'role', label: 'Role' },
-    { name: 'status', label: 'Status' },
-    { name: 'customer', label: 'Customer' },
-    { name: 'site', label: 'Site' },
-    { name: 'equipment', label: 'Equipment' },
-    { name: 'equipmentType', label: 'Equipment Type' },
-    { name: 'equipmentConfig', label: 'Equipment Config' },
-    { name: 'errorCode', label: 'Error Code' },
-    { name: 'customAlert', label: 'Custom Alert' },
-    { name: 'manufacturer', label: 'Manufacturer' },
+    { name: 'country', label: 'Country', type: 'text' },
+    { name: 'state', label: 'State', type: 'text' },
+    { name: 'city', label: 'City', type: 'text' },
+    { name: 'postalCode', label: 'Postal Code', type: 'text' },
+    { name: 'designation', label: 'Designation', type: 'text' },
+    { name: 'role', label: 'Role', type: 'text' },
+    { name: 'status', label: 'Status', type: 'text' },
+    { name: 'customer', label: 'Customer', type: 'text' },
+    { name: 'site', label: 'Site', type: 'text' },
+    { name: 'equipment', label: 'Equipment', type: 'text' },
+    { name: 'equipmentType', label: 'Equipment Type', type: 'text' },
+    { name: 'equipmentConfig', label: 'Equipment Config', type: 'text' },
+    { name: 'errorCode', label: 'Error Code', type: 'text' },
+    { name: 'customAlert', label: 'Custom Alert', type: 'text' },
+    { name: 'manufacturer', label: 'Manufacturer', type: 'text' },
   ]
 
-  const handleSubmit = () => {
+  const handleSubmit = (values: Record<string, any>) => {
     const newUser = {
       id: Date.now(),
-      ...form,
+      ...values,
     }
 
     const existing = JSON.parse(localStorage.getItem('users') || '[]')
@@ -67,11 +65,10 @@ function NewUserPage() {
   }
 
   return (
-    <div className=" max-w-4xl mx-auto">
-      <UserForm
+    <div className="max-w-6xl mx-auto p-4">
+      <UserFormTanstack
         title="Add New User"
-        form={form}
-        setForm={setForm}
+        initialValues={initialValues}
         fields={fields}
         onCancel={() => navigate({ to: '/user/user-config' })}
         onSubmit={handleSubmit}

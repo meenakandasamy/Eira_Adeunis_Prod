@@ -1,0 +1,33 @@
+export function validationSchema(field: {
+  label: string;
+  name: string;
+  disabled?: boolean;
+}) {
+  return {
+    onBlur: ({ value }: { value: string }) => {
+      if (field.disabled) return null; // ✅ Skip validation if field is disabled
+
+      const trimmedValue = typeof value !== 'string' ? value : value.trim();
+
+      if (!trimmedValue && typeof value === 'string') {
+        return `${field.label || field.name} is required`;
+      }
+
+      if (field.name === 'email') {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(trimmedValue)) {
+          return 'Please enter a valid email address';
+        }
+      }
+
+      if (field.name === 'mobileNumber') {
+        const mobileRegex = /^\d{10}$/;
+        if (!mobileRegex.test(trimmedValue)) {
+          return 'Mobile number must be exactly 10 digits';
+        }
+      }
+
+      return null;
+    },
+  };
+}

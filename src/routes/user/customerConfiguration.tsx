@@ -3,8 +3,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import UserForm from '@/components/UserForm'
 import UserTable, { type Column } from '@/components/UserTable'
+import UserFormTanstack from '@/components/UserFormTanstack'  
 type Customer = {
   id: number
   name: string
@@ -82,12 +82,13 @@ function CustomerConfiguration() {
       </div>
 
       {formVisible ? (
-        <UserForm
-          form={form}
-          setForm={setForm}
-          onCancel={handleCancel}
-          onSubmit={handleSubmit}
-        />
+         <UserFormTanstack
+      initialValues={form}
+      fields={fields}
+      title="Create New User"
+      onCancel={handleCancel}
+      onSubmit={handleSubmit}
+    />
       ) : (
         <UserTable
           data={customers}
