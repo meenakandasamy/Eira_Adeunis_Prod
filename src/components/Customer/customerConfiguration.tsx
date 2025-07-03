@@ -27,19 +27,18 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
     vendorCode?: string;
   }
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-    { id: 'siteType', label: 'Site Type', defaultView: true, view: true, filterable: true },
-    { id: 'sectorName', label: 'Sector Type', defaultView: true, view: true, filterable: true },
+    { id: 'companyName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+    { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
     {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
+      id: 'state',
+      label: 'State',
       defaultView: true,
       view: true, filterable: true
     },
-    { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
-    { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-      { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    { id: 'contactPerson', label: 'Contact Person', defaultView: true, view: true, filterable: true },
+    { id: 'mobileNumber', label: 'Phone Number', defaultView: true, view: true, filterable: true },
+    
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 
@@ -63,10 +62,11 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
     null,
   );
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+console.log(tableValue);
 
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: SiteQuery.GET_ALL_CUSTOMER,
+      queryKey: CustomerQuery.GET_ALL_CUSTOMER,
       api: FetchAllCustomers,
       setState: setTableValue,
     },
@@ -165,7 +165,7 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
 //   }
   const fields: Array<Field> = [
     {
-      name: 'hsnCode',
+      name: '',
       label: 'HSN Code',
       type: 'text',
       placeholder: 'HSN Code',

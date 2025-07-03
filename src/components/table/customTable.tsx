@@ -192,7 +192,7 @@ export const CustomTable = ({
       </div>
 
       {/* Main Table */}
-      <Card className="h-[80dvh]">
+      <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
           <div
             className={
