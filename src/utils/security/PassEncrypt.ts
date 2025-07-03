@@ -1,8 +1,12 @@
-// src/utils/security/PassEncrypt.ts
-import CryptoJS from 'crypto-js';
+import CryptoJS from 'crypto-js'
+import { env } from '@/env'
 
-const key = CryptoJS.enc.Utf8.parse(import.meta.env.VITE_ENCRYPT_KEY);
-const iv = CryptoJS.enc.Utf8.parse(import.meta.env.VITE_ENCRYPT_IV);
+const ENCRYPTION = {
+  key: CryptoJS.enc.Utf8.parse(env.VITE_ENCRYPT_KEY),
+  iv: CryptoJS.enc.Utf8.parse(env.VITE_ENCRYPT_IV),
+  mode: CryptoJS.mode.CFB,
+  padding: CryptoJS.pad.NoPadding,
+}
 
 /**
  * Encrypts a plaintext string using AES-256-CFB with NoPadding.
@@ -10,14 +14,14 @@ const iv = CryptoJS.enc.Utf8.parse(import.meta.env.VITE_ENCRYPT_IV);
  */
 export const PassEncrypt = (Password: string): string => {
   const encrypted = CryptoJS.AES.encrypt(
-    CryptoJS.enc.Utf8.parse(Password), // Don't pad manually
-    key,
+    CryptoJS.enc.Utf8.parse(Password),
+    ENCRYPTION.key,
     {
-      iv,
-      mode: CryptoJS.mode.CFB,
-      padding: CryptoJS.pad.NoPadding,
-    }
-  );
+      iv: ENCRYPTION.iv,
+      mode: ENCRYPTION.mode,
+      padding: ENCRYPTION.padding,
+    },
+  )
 
-  return encrypted.ciphertext.toString(CryptoJS.enc.Base64);
-};
+  return encrypted.ciphertext.toString(CryptoJS.enc.Base64)
+}

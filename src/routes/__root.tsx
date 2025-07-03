@@ -1,5 +1,6 @@
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import TanstackQueryLayout from '../integrations/tanstack-query/layout';
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -11,19 +12,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: () => (
     <>
       <Outlet />
-{/* <Footer
-  companyName="Adeunis"
-  version="1.0.0"
-  links={[
-    { label: 'Privacy', href: '/privacy' },
-    { label: 'Terms', href: '/terms' },
-  ]}
-/> */}
-
       {/* Development tools */}
       <TanStackRouterDevtools />
-
-      {/* <TanStackQueryLayout /> */}
+      <TanstackQueryLayout />
     </>
   ),
 })
