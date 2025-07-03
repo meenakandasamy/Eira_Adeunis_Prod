@@ -5,12 +5,16 @@ import UserTable, { type Column } from '@/components/UserTable'
 
 type User = {
   id: number
-  name: string
+  firstName: string
+  lastName: string
   email: string
-  city: string
   mobile: string
+  country: string
+  state: string
+  city: string
+  postalCode: string
   designation: string
-  userType: string
+  role: string
   status: string
 }
 
@@ -24,15 +28,20 @@ function UserConfigPage() {
   const [users, setUsers] = useState<User[]>([])
   const [editingId, setEditingId] = useState<number | null>(null)
 
-  const columns: Column<User>[] = [
-    { key: 'name', label: 'First Name', visible: true },
-    { key: 'email', label: 'Email ID', visible: true },
-    { key: 'city', label: 'City', visible: true },
-    { key: 'mobile', label: 'Mobile No', visible: true },
-    { key: 'designation', label: 'Designation', visible: true },
-    { key: 'userType', label: 'User Type', visible: true },
-    { key: 'status', label: 'Status', visible: true },
-  ]
+ const columns: Column<User>[] = [
+  { key: 'firstName', label: 'First Name', visible: true },
+  { key: 'lastName', label: 'Last Name', visible: true },
+  { key: 'email', label: 'Email ID', visible: true },
+  { key: 'mobile', label: 'Mobile No', visible: true },
+  { key: 'country', label: 'Country', visible: true },
+  { key: 'state', label: 'State', visible: true },
+  { key: 'city', label: 'City', visible: true },
+  { key: 'postalCode', label: 'Postal Code', visible: true },
+  { key: 'designation', label: 'Designation', visible: true },
+  { key: 'role', label: 'Role', visible: true },
+  { key: 'status', label: 'User Status', visible: true },
+]
+
 
   useEffect(() => {
     const saved = localStorage.getItem('users')
