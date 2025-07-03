@@ -27,9 +27,9 @@ import { Route as UserCustomerConfigurationRouteImport } from './routes/user/cus
 import { Route as UserFTPConfigurationRouteImport } from './routes/user/FTPConfiguration'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo.tanstack-query'
 import { Route as AdministrationCompanyConfigurationRouteImport } from './routes/administration/companyConfiguration'
+import { Route as AdeSiteConfigurationRouteImport } from './routes/ade.siteConfiguration'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo.form.address'
-import { Route as AdeunisAdeSiteConfigurationRouteImport } from './routes/adeunis/ade.siteConfiguration'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -124,6 +124,11 @@ const AdministrationCompanyConfigurationRoute =
     path: '/administration/companyConfiguration',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdeSiteConfigurationRoute = AdeSiteConfigurationRouteImport.update({
+  id: '/ade/siteConfiguration',
+  path: '/ade/siteConfiguration',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DemoFormSimpleRoute = DemoFormSimpleRouteImport.update({
   id: '/demo/form/simple',
   path: '/demo/form/simple',
@@ -134,12 +139,6 @@ const DemoFormAddressRoute = DemoFormAddressRouteImport.update({
   path: '/demo/form/address',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdeunisAdeSiteConfigurationRoute =
-  AdeunisAdeSiteConfigurationRouteImport.update({
-    id: '/adeunis/ade/siteConfiguration',
-    path: '/adeunis/ade/siteConfiguration',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -147,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
@@ -160,7 +160,6 @@ export interface FileRoutesByFullPath {
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
   '/user/userRole': typeof UserUserRoleRoute
-  '/adeunis/ade/siteConfiguration': typeof AdeunisAdeSiteConfigurationRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -170,6 +169,7 @@ export interface FileRoutesByTo {
   '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
@@ -183,7 +183,6 @@ export interface FileRoutesByTo {
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
   '/user/userRole': typeof UserUserRoleRoute
-  '/adeunis/ade/siteConfiguration': typeof AdeunisAdeSiteConfigurationRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -194,6 +193,7 @@ export interface FileRoutesById {
   '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
   '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
@@ -207,7 +207,6 @@ export interface FileRoutesById {
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
   '/user/userRole': typeof UserUserRoleRoute
-  '/adeunis/ade/siteConfiguration': typeof AdeunisAdeSiteConfigurationRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -219,6 +218,7 @@ export interface FileRouteTypes {
     | '/forgotPassword'
     | '/login'
     | '/signup'
+    | '/ade/siteConfiguration'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
@@ -232,7 +232,6 @@ export interface FileRouteTypes {
     | '/user/statusConfiguration'
     | '/user/user-config'
     | '/user/userRole'
-    | '/adeunis/ade/siteConfiguration'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesByTo: FileRoutesByTo
@@ -242,6 +241,7 @@ export interface FileRouteTypes {
     | '/forgotPassword'
     | '/login'
     | '/signup'
+    | '/ade/siteConfiguration'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
@@ -255,7 +255,6 @@ export interface FileRouteTypes {
     | '/user/statusConfiguration'
     | '/user/user-config'
     | '/user/userRole'
-    | '/adeunis/ade/siteConfiguration'
     | '/demo/form/address'
     | '/demo/form/simple'
   id:
@@ -265,6 +264,7 @@ export interface FileRouteTypes {
     | '/forgotPassword'
     | '/login'
     | '/signup'
+    | '/ade/siteConfiguration'
     | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
@@ -278,7 +278,6 @@ export interface FileRouteTypes {
     | '/user/statusConfiguration'
     | '/user/user-config'
     | '/user/userRole'
-    | '/adeunis/ade/siteConfiguration'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesById: FileRoutesById
@@ -289,9 +288,9 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  AdeSiteConfigurationRoute: typeof AdeSiteConfigurationRoute
   AdministrationCompanyConfigurationRoute: typeof AdministrationCompanyConfigurationRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
-  AdeunisAdeSiteConfigurationRoute: typeof AdeunisAdeSiteConfigurationRoute
   DemoFormAddressRoute: typeof DemoFormAddressRoute
   DemoFormSimpleRoute: typeof DemoFormSimpleRoute
 }
@@ -424,6 +423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdministrationCompanyConfigurationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ade/siteConfiguration': {
+      id: '/ade/siteConfiguration'
+      path: '/ade/siteConfiguration'
+      fullPath: '/ade/siteConfiguration'
+      preLoaderRoute: typeof AdeSiteConfigurationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demo/form/simple': {
       id: '/demo/form/simple'
       path: '/demo/form/simple'
@@ -436,13 +442,6 @@ declare module '@tanstack/react-router' {
       path: '/demo/form/address'
       fullPath: '/demo/form/address'
       preLoaderRoute: typeof DemoFormAddressRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/adeunis/ade/siteConfiguration': {
-      id: '/adeunis/ade/siteConfiguration'
-      path: '/adeunis/ade/siteConfiguration'
-      fullPath: '/adeunis/ade/siteConfiguration'
-      preLoaderRoute: typeof AdeunisAdeSiteConfigurationRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -486,10 +485,10 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  AdeSiteConfigurationRoute: AdeSiteConfigurationRoute,
   AdministrationCompanyConfigurationRoute:
     AdministrationCompanyConfigurationRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
-  AdeunisAdeSiteConfigurationRoute: AdeunisAdeSiteConfigurationRoute,
   DemoFormAddressRoute: DemoFormAddressRoute,
   DemoFormSimpleRoute: DemoFormSimpleRoute,
 }

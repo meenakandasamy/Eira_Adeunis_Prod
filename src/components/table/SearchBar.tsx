@@ -13,7 +13,7 @@ export const SearchBar = ({
     <Input
       type="text"
       placeholder="Search..."
-      className="pl-10 w-50 h-7 text-sm"
+      className="pl-5 w-50 h-8 text-sm"
       value={searchTerm}
       onChange={onChange}
     />

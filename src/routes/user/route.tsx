@@ -106,7 +106,7 @@ const handleLogout = () => {
   Customer Configuration
 </button>
 <button
-  onClick={() => navigate({ to: '/adeunis/ade/siteConfiguration' })}
+  onClick={() => navigate({ to: '/user/siteConfiguration' })}
   className="w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
 >
   Site Configuration
