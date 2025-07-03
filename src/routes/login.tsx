@@ -1,11 +1,12 @@
-// src/routes/login.tsx
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { useState } from 'react';
-import { loginUser } from '@/integrations/auth';
+import { loginUser } from '@/integrations/service/auth';
 import { PassEncrypt } from '@/utils/security/PassEncrypt';
+
 export const Route = createFileRoute('/login')({
   component: LoginPage,
 });
@@ -16,29 +17,35 @@ function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setLoading(true);
+  const LoginMutation = useMutation({
+    mutationFn: (data: any) => {
+      return loginUser(data.email, data.password);
+    },
+  })
 
-  try {
-    const encrypted = PassEncrypt(password); 
-    const data = await loginUser(email, encrypted);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
 
-    console.log('Full login response:', JSON.stringify(data, null, 2));
+    try {
+      const encrypted = PassEncrypt(password);
+      const data = await LoginMutation.mutateAsync({ email, password: encrypted });
 
-    if (data?.accesstoken) {
-      localStorage.setItem('userToken', data.accesstoken);
-      console.log('Navigation triggered');
-      navigate({ to: '/user/home' });
-    } else {
-      console.error('Invalid login response: no token found');
+      console.log('Full login response:', JSON.stringify(data, null, 2));
+
+      if (data?.accesstoken) {
+        localStorage.setItem('userToken', data.accesstoken);
+        console.log('Navigation triggered');
+        navigate({ to: '/user/home' });
+      } else {
+        console.error('Invalid login response: no token found');
+      }
+    } catch (error: any) {
+      console.error('Login error:', error.message || error);
+    } finally {
+      setLoading(false);
     }
-  } catch (error: any) {
-    console.error(error.message);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
 
   return (
@@ -46,10 +53,10 @@ const handleSubmit = async (e: React.FormEvent) => {
       {/* Left Image Section */}
       <div className="hidden md:block md:w-1/2">
         <img
-  src={`${import.meta.env.BASE_URL}adeunisBg.png`}
-  alt="Visual"
-  className="w-full h-full object-cover"
-/>
+          src={`${import.meta.env.BASE_URL}adeunisBg.png`}
+          alt="Visual"
+          className="w-full h-full object-cover"
+        />
 
       </div>
 
@@ -58,7 +65,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-6">
-<img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
+            <img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
           </div>
 
           {/* Title */}
@@ -96,7 +103,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <div className="flex justify-between text-sm mt-1">
               <button
                 type="button"
-              onClick={() => navigate({ to: '/signup' })}
+                onClick={() => navigate({ to: '/signup' })}
                 className="text-blue-600 hover:underline"
               >
                 Don’t have an account? Sign up

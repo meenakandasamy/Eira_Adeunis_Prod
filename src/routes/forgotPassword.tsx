@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { forgotPassword } from '@/integrations/auth'; // ✅ Import the function
+import { forgotPassword } from '@/integrations/service/auth'; // ✅ Import the function
 
 export const Route = createFileRoute('/forgotPassword')({
   component: ForgotPasswordPage,
@@ -36,7 +36,7 @@ function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded shadow max-w-md w-full">
         <div className="flex justify-center mb-6">
-<img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
+          <img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
         </div>
         <h2 className="text-2xl font-bold text-center mb-2">
           Forgot Password <span role="img" aria-label="lock">🔒</span>
