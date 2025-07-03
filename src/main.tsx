@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 
 // ✅ Correct local import
-import { Provider as TanStackQueryProvider, getContext } from './integrations/tanstackQuery/rootProvider'
+import { Provider as TanStackQueryProvider, getContext } from './integrations/tanstack-query/rootProvider'
 
 import { routeTree } from './routeTree.gen'
 import './styles.css'

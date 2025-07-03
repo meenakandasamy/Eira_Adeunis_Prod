@@ -29,6 +29,7 @@ import { Route as DemoTanstackQueryRouteImport } from './routes/demo.tanstack-qu
 import { Route as AdministrationCompanyConfigurationRouteImport } from './routes/administration/companyConfiguration'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo.form.address'
+import { Route as AdeunisAdeSiteConfigurationRouteImport } from './routes/adeunis/ade.siteConfiguration'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -133,6 +134,12 @@ const DemoFormAddressRoute = DemoFormAddressRouteImport.update({
   path: '/demo/form/address',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdeunisAdeSiteConfigurationRoute =
+  AdeunisAdeSiteConfigurationRouteImport.update({
+    id: '/adeunis/ade/siteConfiguration',
+    path: '/adeunis/ade/siteConfiguration',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
   '/user/userRole': typeof UserUserRoleRoute
+  '/adeunis/ade/siteConfiguration': typeof AdeunisAdeSiteConfigurationRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -175,6 +183,7 @@ export interface FileRoutesByTo {
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
   '/user/userRole': typeof UserUserRoleRoute
+  '/adeunis/ade/siteConfiguration': typeof AdeunisAdeSiteConfigurationRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -198,6 +207,7 @@ export interface FileRoutesById {
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
   '/user/user-config': typeof UserUserConfigRoute
   '/user/userRole': typeof UserUserRoleRoute
+  '/adeunis/ade/siteConfiguration': typeof AdeunisAdeSiteConfigurationRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
 }
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/user/statusConfiguration'
     | '/user/user-config'
     | '/user/userRole'
+    | '/adeunis/ade/siteConfiguration'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesByTo: FileRoutesByTo
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/user/statusConfiguration'
     | '/user/user-config'
     | '/user/userRole'
+    | '/adeunis/ade/siteConfiguration'
     | '/demo/form/address'
     | '/demo/form/simple'
   id:
@@ -266,6 +278,7 @@ export interface FileRouteTypes {
     | '/user/statusConfiguration'
     | '/user/user-config'
     | '/user/userRole'
+    | '/adeunis/ade/siteConfiguration'
     | '/demo/form/address'
     | '/demo/form/simple'
   fileRoutesById: FileRoutesById
@@ -278,6 +291,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   AdministrationCompanyConfigurationRoute: typeof AdministrationCompanyConfigurationRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
+  AdeunisAdeSiteConfigurationRoute: typeof AdeunisAdeSiteConfigurationRoute
   DemoFormAddressRoute: typeof DemoFormAddressRoute
   DemoFormSimpleRoute: typeof DemoFormSimpleRoute
 }
@@ -424,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoFormAddressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/adeunis/ade/siteConfiguration': {
+      id: '/adeunis/ade/siteConfiguration'
+      path: '/adeunis/ade/siteConfiguration'
+      fullPath: '/adeunis/ade/siteConfiguration'
+      preLoaderRoute: typeof AdeunisAdeSiteConfigurationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -468,6 +489,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdministrationCompanyConfigurationRoute:
     AdministrationCompanyConfigurationRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
+  AdeunisAdeSiteConfigurationRoute: AdeunisAdeSiteConfigurationRoute,
   DemoFormAddressRoute: DemoFormAddressRoute,
   DemoFormSimpleRoute: DemoFormSimpleRoute,
 }

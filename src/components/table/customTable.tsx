@@ -1,0 +1,239 @@
+import * as React from 'react';
+import { EllipsisVertical } from 'lucide-react';
+import { Table, TableBody, TableHeader } from '../ui/table';
+import { ToolbarActions } from './ActionToolBar';
+import { SearchBar } from './SearchBar';
+import { TableHeaderRow } from './TableHeader';
+import { TableRowComponent } from './TableRow';
+import { Pagination } from './Pagination';
+import type { HeadCell, Row, TableProps } from '@/types/table';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+export const CustomTable = ({
+  headcells,
+  rows,
+  pageName,
+  functions = {},
+  access = { hasCreateAccess: true, hasUpdateAccess: true },
+  hide,
+  editOptions = ['Edit'],
+  onClick,
+  clickableColumn,
+}: TableProps) => {
+  const {
+    addFn = () => {},
+    // filterFn = () => {},
+    // downloadFn = () => {},
+    optionHandler = () => {},
+  } = functions;
+
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
+  const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<
+    Array<Row>
+  >([]);
+  function handleHeadCellsFromTable(modifiedHeadcells: Array<HeadCell>) {
+    setHandledHeadCells(modifiedHeadcells);
+  }
+
+  const [sortConfig, setSortConfig] = React.useState<{
+    key: string;
+    direction: 'asc' | 'desc';
+  } | null>(null);
+
+  const sortedRows = React.useMemo(() => {
+    if (!sortConfig) return rows;
+
+    return [...rows].sort((a, b) => {
+      const aValue = a[sortConfig.key];
+      const bValue = b[sortConfig.key];
+
+      if (aValue === undefined || bValue === undefined) return 0;
+
+      const aStr = aValue.toString().toLowerCase();
+      const bStr = bValue.toString().toLowerCase();
+
+      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [rows, sortConfig]);
+
+  // Apply sorting before filtering
+  const filteredRows = Array.isArray(sortedRows)
+    ? sortedRows.filter((row) =>
+        headcells.some((headcell) => {
+          const cellValue = row[headcell.id]
+            ? row[headcell.id].toString().toLowerCase() || ''
+            : '';
+          return cellValue.includes(searchTerm.toLowerCase());
+        }),
+      )
+    : [];
+
+  const handleSort = (columnId: string) => {
+    setSortConfig((prev) => {
+      if (prev?.key === columnId) {
+        return {
+          key: columnId,
+          direction: prev.direction === 'asc' ? 'desc' : 'asc',
+        };
+      }
+      return { key: columnId, direction: 'asc' };
+    });
+  };
+
+  const excludedDownloadColumns = ['bankDetails', 'panDetails'];
+  const downloadableRows = filteredRows.filter(
+    (row) => !excludedDownloadColumns.some((column) => column in row),
+  );
+
+  const totalPages = Math.ceil(
+    filteredRowsByFilter.length > 0
+      ? filteredRowsByFilter.length / rowsPerPage
+      : filteredRows.length / rowsPerPage,
+  );
+
+  const paginatedRows =
+    filteredRowsByFilter.length > 0
+      ? filteredRowsByFilter
+      : filteredRows.slice(
+          (currentPage - 1) * rowsPerPage,
+          currentPage * rowsPerPage,
+        );
+  const handleFilterTable = (filteredRow: Array<Row>) => {
+    setFilteredRowsByFilter(filteredRow);
+  };
+
+  const goToPage = (page: number) => {
+    if (page >= 1 && page <= totalPages) setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (value: string | number) => {
+    setRowsPerPage(Number(value));
+    setCurrentPage(1);
+  };
+
+  function optionPopup(row: Row) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            disabled={!access.hasUpdateAccess}
+            size="icon"
+            className="cursor-pointer"
+          >
+            <EllipsisVertical />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-32 cursor-pointer">
+          {editOptions.map((option, index) => {
+            const isDelete = option === 'Delete';
+            return (
+              <React.Fragment key={index}>
+                {isDelete && <DropdownMenuSeparator />}
+                <DropdownMenuItem
+                  className={
+                    isDelete
+                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200'
+                      : 'cursor-pointer hover:bg-gray-50'
+                  }
+                  onClick={() => optionHandler(option, row)}
+                >
+                  {option}
+                </DropdownMenuItem>
+              </React.Fragment>
+            );
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+  };
+
+  return (
+    <div className="w-full">
+      {/* Search + Actions Toolbar */}
+      <div className="py-2">
+        <Card>
+          <CardContent className="flex justify-between">
+            <SearchBar
+              searchTerm={searchTerm}
+              onChange={handleSearch}
+              key={pageName + 'search'}
+            />
+            <ToolbarActions
+              access={access}
+              addFn={addFn}
+              hide={hide}
+              downloadableRows={downloadableRows}
+              pageName={pageName}
+              key={pageName + 'toolbar'}
+              headCells={headcells}
+              handleHeadCellsFromActions={handleHeadCellsFromTable}
+              handleFilter={handleFilterTable}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Main Table */}
+      <Card className="h-[80dvh]">
+        <CardContent className="flex flex-col justify-between py-2 w-full">
+          <div
+            className={
+              filteredRows.length > 10
+                ? 'max-h-[600px] w-full overflow-auto'
+                : 'overflow-visible'
+            }
+          >
+            <Table key={pageName}>
+              <TableHeader>
+                <TableHeaderRow
+                  headcells={handledHeadCells}
+                  sortConfig={sortConfig}
+                  onSort={handleSort}
+                />
+              </TableHeader>
+              <TableBody>
+                {paginatedRows.map((row, idx) => (
+                  <TableRowComponent
+                    key={idx}
+                    row={row}
+                    headcells={handledHeadCells}
+                    optionPopup={optionPopup}
+                    onClick={onClick}
+                    clickableColumn={clickableColumn}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+
+            {/* Pagination */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={goToPage}
+              rowsPerPage={rowsPerPage}
+              onRowsPerPageChange={handlePageSizeChange}
+            />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
