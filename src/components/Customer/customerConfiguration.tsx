@@ -64,18 +64,29 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 console.log(tableValue);
 
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-      api: FetchAllCustomers,
-      setState: setTableValue,
+ const { isLoading, isError } = useQueriesFn([
+  {
+    queryKey: CustomerQuery.GET_ALL_CUSTOMER,
+    api: FetchAllCustomers,
+    setState: (data: any[]) => {
+      if (Array.isArray(data)) {
+        const rows = data.map((item, index) => ({
+          id: index,
+          companyName: item.companyName || '',
+          emailId: item.emailId || '',
+          address: item.address || '',
+          state: item.state || '',
+          contactPerson: item.contactPerson || '',
+          mobileNumber: item.mobileNumber || '',
+        }));
+        setTableValue(rows);
+      } else {
+        toast.error("Unexpected response format");
+      }
     },
-    // {
-    //   queryKey: VendorQuery.GET_ALL_VENDOR_DROPDOWN,
-    //   api: VendorServices.FetchAllVendorsDropdown,
-    //   setState: setAllVendor,
-    // },
-  ]);
+  },
+]);
+
 
 //   const putMutation = useMutationFn(
 //     UpdateProductById,
@@ -330,29 +341,21 @@ console.log(tableValue);
           }}
         />
       )}
-      {/* {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Product Details' : 'Create New Product'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )} */}
+    {isOpen && (
+  <div className="fixed inset-0 flex items-center justify-center z-50">
+    <Modal open={isOpen} onClose={handleClose}>
+      <CustomForm
+        initialValues={formFields}
+        submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+        onClose={handleClose}
+        fields={fields}
+        styles={formStyles}
+        label={edit ? 'Update Customer Details' : 'Create New Customer'}
+        buttonLabel={edit ? 'Update' : 'Submit'}
+      />
+    </Modal>
+  </div>
+)}
 
       {/* Delete Confirmation Modal */}
       {/* <ConfirmationModal

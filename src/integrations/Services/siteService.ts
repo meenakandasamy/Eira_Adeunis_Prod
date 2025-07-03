@@ -1,16 +1,14 @@
 import { baseUrl } from './baseUrl';
-
+import type {
+  SiteUpdateDTO,
+  SiteDTO,
+} from '@/modal/siteDTO';
 import {
   SiteSaveSchema,
   SiteUpdateSchema,
-  
-
+ 
 } from '@/Validation/Schema/Siteschema';
-import type {
-  SiteDTOType,
-  SiteUpdateDTOType,
-} from '@/Validation/Schema/Siteschema';
-import { Validator } from '@/Validation/Schema/ValidatorData';
+// import { Validator } from '@/Validation/Schema';
 
 export enum SiteQuery {
   GET_ALL_SITE = 'getAllSite',
@@ -49,13 +47,13 @@ export const UpdateSiteById = async (data: {
   
   
   SiteId: string;
-  Site: SiteUpdateDTOType;
+  Site: wareUpdateDTOType;
 }) => {
  
   
   
   try {
-    const parsedData = Validator.parse(SiteUpdateSchema, data.Site);
+    const parsedData = (SiteUpdateSchema, data.Site);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
@@ -70,9 +68,9 @@ export const UpdateSiteById = async (data: {
   }
 };
 
-export const AddNewSite = async (data: { Site: SiteDTOType}) => {
+export const AddNewSite = async (data: { Site: SiteDTO }) => {
   try {
-    const parsedData = Validator.parse(SiteSaveSchema, data.Site);
+    const parsedData = (SiteSaveSchema, data.Site);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }

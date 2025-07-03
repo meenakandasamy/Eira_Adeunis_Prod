@@ -26,7 +26,6 @@ import { Route as UserEquipmentConfigurationRouteImport } from './routes/user/eq
 import { Route as UserCustomerConfigurationRouteImport } from './routes/user/customerConfiguration'
 import { Route as UserFTPConfigurationRouteImport } from './routes/user/FTPConfiguration'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo.tanstack-query'
-import { Route as AdministrationCompanyConfigurationRouteImport } from './routes/administration/companyConfiguration'
 import { Route as AdeSiteConfigurationRouteImport } from './routes/ade.siteConfiguration'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo.form.address'
@@ -118,12 +117,6 @@ const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
   path: '/demo/tanstack-query',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdministrationCompanyConfigurationRoute =
-  AdministrationCompanyConfigurationRouteImport.update({
-    id: '/administration/companyConfiguration',
-    path: '/administration/companyConfiguration',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AdeSiteConfigurationRoute = AdeSiteConfigurationRouteImport.update({
   id: '/ade/siteConfiguration',
   path: '/ade/siteConfiguration',
@@ -147,7 +140,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
-  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
   '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
@@ -170,7 +162,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
-  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
   '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
@@ -194,7 +185,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
-  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
   '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
@@ -219,7 +209,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/ade/siteConfiguration'
-    | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
     | '/user/customerConfiguration'
@@ -242,7 +231,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/ade/siteConfiguration'
-    | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
     | '/user/customerConfiguration'
@@ -265,7 +253,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/ade/siteConfiguration'
-    | '/administration/companyConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
     | '/user/customerConfiguration'
@@ -289,7 +276,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   AdeSiteConfigurationRoute: typeof AdeSiteConfigurationRoute
-  AdministrationCompanyConfigurationRoute: typeof AdministrationCompanyConfigurationRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
   DemoFormAddressRoute: typeof DemoFormAddressRoute
   DemoFormSimpleRoute: typeof DemoFormSimpleRoute
@@ -416,13 +402,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoTanstackQueryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/administration/companyConfiguration': {
-      id: '/administration/companyConfiguration'
-      path: '/administration/companyConfiguration'
-      fullPath: '/administration/companyConfiguration'
-      preLoaderRoute: typeof AdministrationCompanyConfigurationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/ade/siteConfiguration': {
       id: '/ade/siteConfiguration'
       path: '/ade/siteConfiguration'
@@ -486,8 +465,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   AdeSiteConfigurationRoute: AdeSiteConfigurationRoute,
-  AdministrationCompanyConfigurationRoute:
-    AdministrationCompanyConfigurationRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
   DemoFormAddressRoute: DemoFormAddressRoute,
   DemoFormSimpleRoute: DemoFormSimpleRoute,
