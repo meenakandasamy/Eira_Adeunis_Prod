@@ -12,7 +12,7 @@ export const RoleActivitySchema = z.object({
   createdDate: z.number(),
   lastUpdatedDate: z.number(),
 })
-
+2
 export const RoleSchema = z.object({
   roleId: z.number(),
   roleName: z.string().min(1),
