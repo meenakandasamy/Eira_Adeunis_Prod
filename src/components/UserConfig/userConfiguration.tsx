@@ -3,13 +3,14 @@ import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
 import type { BaseProps } from '@/types/common';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import { userServices, UserQuery } from '@/integrations/Services/userService';
 import { siteServices, SiteQuery } from '@/integrations/Services/siteService';
-import type { UserDTO, UserSaveDTO, UserUpdateDTO } from '@/modal/userDTO';
+import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import type { UserDTO, UserUpdateDTO } from '@/modal/userDTO';
 
 interface UserProps extends BaseProps {}
 
@@ -17,7 +18,15 @@ interface Country {
   countryId: number;
   countryName?: string;
 }
+interface Role {
+  roleName: number;
+  roleId?: string;
+}
 
+interface State {
+  stateId: number;
+  stateName?: string;
+}
 export default function UserConfiguration(props: UserProps) {
   const { hasCreateAccess, hasUpdateAccess } = props;
 
@@ -33,12 +42,12 @@ export default function UserConfiguration(props: UserProps) {
     { id: 'customerName', label: 'Customer', defaultView: true, view: true, filterable: true },
     { id: 'userTypeName', label: 'User Type', defaultView: true, view: true, filterable: true },
     { id: 'roleName', label: 'Role', defaultView: true, view: true, filterable: true },
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    //{ id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
 
   ];
 
-  const defaultValues: Partial<UserSaveDTO> = {
+  const defaultValues = {
     firstName: '',
     lastName: '',
     emailId: '',
@@ -53,57 +62,68 @@ export default function UserConfiguration(props: UserProps) {
     status: 'Active',
   };
 
-  const [formFields, setFormFields] = useState<Partial<UserSaveDTO>>(defaultValues);
+  const [formFields, setFormFields] = useState<any>(defaultValues);
+  const [stateDropdown,setStateDropdown]=useState<State[]>([]);
+  console.log(stateDropdown);
+  
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState(false);
   const [tableValue, setTableValue] = useState<Row[]>([]);
+  const [role, setRole] = useState<Role[]>([]);
   const [countrytype, setCountrytype] = useState<Country[]>([]);
-
+const [CountryId,setCountryId]=useState<number>(0);
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api: userServices.FetchAllUsers,
       setState: setTableValue,
     },
+     {
+      queryKey: UserQuery.GET_ALL_USER_ROLE ,
+      api: userServices.FetchAllRole,
+      setState: setRole,
+    },
+    
     {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
   ]);
+   const StateCallQuery = [
+    {
+      queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
+      api: dropdownServices.FetchAllState,
+      setState: setStateDropdown,
+      id: CountryId,
+    },
+  ];
+  useQueriesFnWithId(StateCallQuery);
+  console.log(CountryId);
+  
 
   const postMutation = useMutationFn(userServices.AddNewUser, UserQuery.GET_USERS_BY_CUSTOMER_ID);
   const putMutation = useMutationFn(userServices.UpdateUserById, UserQuery.GET_USERS_BY_CUSTOMER_ID);
 
-  const onSubmit = (data: UserSaveDTO) => {
-    const selectedCountry = countrytype.find((c) => c.countryName === data.country);
+  const onSubmit = (data: UserDTO) => {
+    const selectRolre = role.find((r) => r.roleName === data.roleName);
 
-    const payload: UserDTO = {
-      ...data,
-      createdDate: Date.now(),
-      lastUpdatedDate: Date.now(),
-      deviceId: '',
-      dashboardFlag: false,
-      accessType: 1,
-      ticketCount: false,
-      alertCount: false,
-      accesstoken: '',
-      useradditionalfield: [],
-      country: selectedCountry?.countryName?.toString() || '',
-      status: data.status === 'Active' ? 1 : 0,
-      isNewUser: true,
-      userTypeId: 1,
-      createdBy: 1,
-      userId: 0,
-      encryptedPassword: 'dummy-password',
-      lastUpdatedBy: 1,
-      login_Attempt: 0,
-      first_Login: true,
-      postalCode: 123456,
-      companyId: 1,
-      roleId: 1,
-      customerId: 2,
-    };
+const { customerName, userTypeName, roleName, ...filteredData } = data;
+
+const payload: UserDTO = {
+  ...filteredData,
+  userTypeId: 1,
+  createdBy: 5,
+  lastUpdatedBy: "5",
+  companyId: 1,
+  customerId: 2,
+  roleId: selectRolre?.roleId||0,
+  status: data.status === 'Active' ? 1 : 0,
+  useradditionalfield: []
+};
+  console.log(payload);
+  
+    
 
     postMutation.mutate(
       { user: payload },
@@ -118,18 +138,43 @@ export default function UserConfiguration(props: UserProps) {
     );
   };
 
- const onUpdate = (data: UserUpdateDTO) => {
-  const selectedCountry = countrytype.find((c) => c.countryName === data.country);
+const onUpdate = (data: UserUpdateDTO) => {
+  const selectedRole = role.find((r) => r.roleName === data.roleName);
+  if (!selectedRole) {
+    console.warn(`Role not found for roleName: ${data.roleName}`);
+  }
 
-  const payload: UserUpdateDTO = {
-    ...data,
-    lastUpdatedDate: Date.now(),
-    lastUpdatedBy: 1, // ✅ Add this explicitly
-    country: selectedCountry?.countryName?.toString() || '',
+  const {
+    customerName,
+    userTypeName,
+    roleName,
+    accessType,
+    alertCount,
+    accesstoken,
+    attempt_Timestamp,
+    createdDate,
+    dashboardFlag,
+    deviceId,
+    encryptedPassword,
+    first_Login,
+    isNewUser,
+    login_Attempt,
+    ...filteredData
+  } = data;
+
+  const payload: UserDTO = {
+    ...filteredData,
+    userTypeId: 1, // ideally use a constant
+    createdBy: 5,
+    lastUpdatedBy: 5,
+    companyId: 1,
+    customerId: 2,
+    roleId: selectedRole?.roleId || 0,
+    status: data.status === 'Active' ? 1 : 0,
+    useradditionalfield: [],
   };
 
-  // ✅ Check what you're sending to the API
-  console.log('🚀 Final payload for update API:', payload);
+  console.log(payload);
 
   putMutation.mutate(
     { userId: String(data.userId), user: payload },
@@ -148,24 +193,98 @@ export default function UserConfiguration(props: UserProps) {
 };
 
 
+
+
   const fields = [
-    { name: 'firstName', label: 'First Name', type: 'text', placeholder: 'First Name', styles: commonFieldStyle },
-    { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Last Name', styles: commonFieldStyle },
-    { name: 'emailId', label: 'Email ID', type: 'text', placeholder: 'Email', styles: commonFieldStyle },
-    { name: 'mobileNo', label: 'Mobile No', type: 'text', placeholder: 'Mobile Number', styles: commonFieldStyle },
-    { name: 'city', label: 'City', type: 'text', placeholder: 'City', styles: commonFieldStyle },
-    { name: 'state', label: 'State', type: 'text', placeholder: 'State', styles: commonFieldStyle },
-    { name: 'country', label: 'Country', type: 'select', placeholder: 'Select Country', styles: commonFieldStyle },
-    { name: 'designation', label: 'Designation', type: 'text', placeholder: 'Designation', styles: commonFieldStyle },
-    { name: 'customerName', label: 'Customer Name', type: 'text', placeholder: 'Customer Name', styles: commonFieldStyle },
-    { name: 'userTypeName', label: 'User Type', type: 'text', placeholder: 'User Type', styles: commonFieldStyle },
-    { name: 'roleName', label: 'Role Name', type: 'text', placeholder: 'Role Name', styles: commonFieldStyle },
-    { name: 'status', label: 'Status', type: 'select', placeholder: 'Status', styles: commonFieldStyle },
+    { name: 'firstName', label: 'First Name', type: 'text', placeholder: 'First Name',  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },},
+    { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Last Name',  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },},
+    { name: 'emailId', label: 'Email ID', type: 'text', placeholder: 'Email',  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      }, },
+    { name: 'mobileNo', label: 'Mobile No', type: 'text', placeholder: 'Mobile Number', styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      }, },
+       { name: 'country', label: 'Country', type: 'select', placeholder: 'Select Country', 
+       onChange: (name: string, value: any) => {
+        const countryId = countrytype.find(
+          (country) => country.countryName === value,
+        )?.countryId;
+        console.log(countryId);
+        
+        if (!countryId) return;
+        setCountryId(countryId);
+        setFormFields((prev) => ({ ...prev, [name]: value }));
+      },  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      }, },
+          { name: 'state', label: 'State', type: 'select', placeholder: 'State', styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },},
+   
+    { name: 'city', label: 'City', type: 'text', placeholder: 'City',  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      }, },
+
+      { name: 'postalCode', label: 'Postal Code', type: 'text', placeholder: 'postalcode',  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      }, },
+    { name: 'designation', label: 'Designation', type: 'text', placeholder: 'Designation',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },},
+  
+    { name: 'roleName', label: 'Role Name', type: 'select', placeholder: 'Role Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },},
+    { name: 'status', label: 'Status', type: 'select', placeholder: 'Status',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },},
   ];
 
   const options = {
     country: countrytype.map((country) => country.countryName || ''),
     status: ['Active', 'Inactive'],
+    state: stateDropdown.map((state) => state.stateName || ''),
+    roleName: role.map((role) => role.roleName || ''),
   };
 
   const formStyles = {
@@ -190,11 +309,13 @@ export default function UserConfiguration(props: UserProps) {
 
   const handleOptionClick = (option: string, row: any) => {
     if (option === 'Edit') {
-      const selectedCountry = countrytype.find((c) => c.countryId?.toString() === row.country);
-      setFormFields({ ...row, country: selectedCountry?.countryName || '' });
+      const countryId = countrytype.find(
+        (country) => country.countryName === row.country)?.countryId;
+   setCountryId(countryId || 0);
+      setFormFields(row);
       setEdit(true);
       setIsOpen(true);
-    }
+    }s
   };
 
   const allFunctions = {
@@ -242,8 +363,3 @@ export default function UserConfiguration(props: UserProps) {
   );
 }
 
-const commonFieldStyle = {
-  wrapper: 'flex flex-col gap-1',
-  label: 'text-sm font-medium text-gray-500',
-  input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-};

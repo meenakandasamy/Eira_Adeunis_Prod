@@ -69,7 +69,7 @@ countryName?: string;
 
   };
 
-//   const { hasCreateAccess, hasUpdateAccess, session } = props;
+  const { hasCreateAccess, hasUpdateAccess, } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
@@ -387,15 +387,16 @@ const { subscriptionName, ...restData } = data;
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
+        <> <h2 className="text-xl font-semibold text-gray-800 mb-4">Site Configuration</h2>
         <CustomTable
           headcells={headCells}
           rows={tableValue}
           pageName="Site Configuartion"
           functions={allFunctions}
-        //   access={{
-        //     hasCreateAccess: hasCreateAccess,
-        //     hasUpdateAccess: hasUpdateAccess,
-        //   }}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
           hide={{
            
             filter: false,
@@ -403,6 +404,7 @@ const { subscriptionName, ...restData } = data;
             download: false,
           }}
         />
+        </>
       )}
     {isOpen && (
   <div className="fixed inset-0 flex items-center justify-center z-50">

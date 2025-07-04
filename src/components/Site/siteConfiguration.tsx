@@ -54,7 +54,7 @@ countryName?: string;
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
      { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-      { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+      //{ id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 
@@ -560,6 +560,8 @@ function onSubmit(data: SiteDTO): void {
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
+<>
+         <h2 className="text-xl font-semibold text-gray-800 mb-4">Site Configuration</h2>
         <CustomTable
           headcells={headCells}
           rows={tableValue}
@@ -576,6 +578,7 @@ function onSubmit(data: SiteDTO): void {
             download: false,
           }}
         />
+        </>
       )}
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
