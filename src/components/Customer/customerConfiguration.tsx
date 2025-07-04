@@ -2,29 +2,42 @@ import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
-import type { ProductDTO, ProductUpdateDTO } from '@/models/productDTO';
+import type {   CustomerUpdateDTO,
+  CustomerDTO, } from '@/modal/customerDTO';
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
-// import { CustomForm } from '@/components/form/customForm';
+import { CustomTable } from '@/components/table/customTable'; import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import {
-FetchAllCustomers
+FetchAllCustomers,
+UpdateCustomerById,
+  AddNewCustomer,
+  FetchAllsSubscription,
 } from '@/integrations/Services/customerService';
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
  CustomerQuery,
-  customerServices
+
 } from '@/integrations/Services/customerService';
+import {
+ SiteQuery,
+ siteServices,
+
+} from '@/integrations/Services/siteService';
+
 
 interface customer extends BaseProps { }
 export default function CustomerConfiguration(props: customer): JSX.Element {
-  interface Vendor {
-    vendorId: number;
-    vendorName: string;
-    vendorCode?: string;
+  interface Subscription {
+    subscriptionId: number;
+    subscriptionName: string;
+    
+  }
+    interface country {
+    countryId: number;
+countryName?: string;
   }
   const headCells: Array<HeadCell> = [
     { id: 'companyName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
@@ -43,20 +56,25 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
   ];
 
   const defaultValues = {
-    hsnCode: '',
-    productName: '',
-    vendorName: '',
-    productCategory: '',
-    description: '',
-    unitPrice: '',
-    vendorId: '',
+    customerName: '',
+    subscriptionName: '',
+    emailId: '',
+    customerWebsite: '',
+    country: '',
+    state: '',
+  address: '',
+  contactPerson:"",
+  mobileNumber: '',
+  status:""
+
   };
 
 //   const { hasCreateAccess, hasUpdateAccess, session } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
-  const [allVendor, setAllVendor] = useState<Array<Vendor>>([]);
+   const [countrytype, setCountrytype] = useState<Array<country>>([]);
+const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
     null,
@@ -72,101 +90,111 @@ console.log(tableValue);
     api: FetchAllCustomers,
     setState: (res) => setTableValue(Array.isArray(res) ? res : [res]),
   },
+    {
+    queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION ,
+    api: FetchAllsSubscription,
+    setState: setAllSubscription,
+  },
+
+    {
+        queryKey: SiteQuery.GET_ALL_COUNTRY,
+        api: siteServices.FetchSiteContry,
+        setState: setCountrytype,
+      },
 ]);
 
 
-//   const putMutation = useMutationFn(
-//     UpdateProductById,
-//     ProductQuery.GET_ALL_PRODUCTS,
-//   );
-//   const postMutation = useMutationFn(
-//     AddNewProduct,
-//     ProductQuery.GET_ALL_PRODUCTS,
-//   );
+  const putMutation = useMutationFn(
+    UpdateCustomerById,
+    CustomerQuery.  GET_ALL_CUSTOMER,
+  );
+  const postMutation = useMutationFn(
+    AddNewCustomer,
+    CustomerQuery.  GET_ALL_CUSTOMER,
+  );
 
-//   const deleteMutation = useMutationFn(
-//     DeleteproductById,
-//     ProductQuery.GET_ALL_PRODUCTS,
-//   );
+ 
+function onSubmit(data: CustomerDTO): void {
+  console.log('Raw submitted data:', data);
 
-//   function onSubmit(data: ProductDTO): void {
-//     const selectedVendor = allVendor.find(
-//       (v) => v.vendorName === data.vendorName,
-//     );
+  const subscription = Subscription.find(
+    (v) => v.subscriptionName === data.subscriptionName
+  );
+  console.log(subscription);
+  
+const { subscriptionName, ...restData } = data;
+  const payload: CustomerDTO = {
+   ...data,
+    subscriptionId: subscription?.subscriptionId || 0,
+     createdBy:"5",
+    lastUpdatedBy: "5",
+    customerLogoPath: '',
+    customeradditionalfield: [],
+    companyId: "2",
+    status: data.status === 'Active' ? 1 : 0,
+    
+  };
 
-//     const {
-//       vendorName,
-//       productId, // remove
-//       ...restData // keep the rest
-//     } = data;
-//     const payload: ProductDTO = {
-//       ...restData,
-//       vendorId: selectedVendor?.vendorId || 0,
-//       unitPrice: Number(data.unitPrice),
-//       // Ensure numeric fields are numbers, even if CustomForm sends them as string
-//       createdBy: session.userId,
-//       lastUpdatedBy: session.userId,
-//       status: 1,
-//     };
-//     console.log('Data before validation:', payload);
+  console.log('Data before validation:', payload);
 
-//     postMutation.mutate(
-//       { product: payload },
-//       {
-//         onSuccess: () => {
-//           toast.success('Product added successfully!');
-//           setIsOpen(false);
-//           setFormFields(defaultValues); // Reset form fields
-//         },
-//         onError: (error: any) => {
-//           toast.error(`Failed to add Product: ${error.message || error}`);
-//           setFormFields(defaultValues);
-//         },
-//       },
-//     );
-//   }
+  postMutation.mutate(
+    { customer: payload },
+    {
+      onSuccess: () => {
+        toast.success('Product added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add Product: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
 
-//   function onUpdate(data: ProductUpdateDTO): void {
-//     const selectedVendor = allVendor.find(
-//       (v) => v.vendorName === data.vendorName,
-//     );
 
-//     const {
-//       vendorName,
-//       productId, // remove
-//       ...restData // keep the rest
-//     } = data;
-//     const payload: ProductUpdateDTO = {
-//       ...restData,
-//       vendorId: selectedVendor?.vendorId || 0,
-//       unitPrice: Number(data.unitPrice),
-//       createdBy: session.userId,
-//       lastUpdatedBy: session.userId,
-//       status: data.status,
-//     };
-//     console.log('Data before validation:', payload);
-//     console.log(data.productId);
-//     putMutation.mutate(
-//       { productId: data.productId?.toString() || '', product: payload },
-//       {
-//         onSuccess: () => {
-//           toast.success('Product updated successfully!');
-//           setIsOpen(false);
-//           setFormFields(defaultValues); // Reset form fields
-//         },
-//         onError: (error: any) => {
-//           toast.error(`Failed to update Product: ${error.message || error}`);
-//           setFormFields(defaultValues);
-//         },
-//       },
-//     );
-//   }
+ 
+  function onUpdate(data: CustomerUpdateDTO): void {
+  const subscription = Subscription.find(
+    (v) => v.subscriptionName === data.subscriptionName
+  );
+
+  
+    const payload: CustomerDTO = {
+   ...data,
+    subscriptionId: subscription?.subscriptionId || 0,
+     createdBy:"5",
+    lastUpdatedBy: "5",
+    customerLogoPath: '',
+    customeradditionalfield: [],
+    companyId: "2",
+    status: data.status === 'Active' ? 1 : 0,
+    
+  };
+    console.log('Data before validation:', payload);
+   
+    putMutation.mutate(
+      {  CustomerId: data.companyId?.toString() || '', Customer: payload },
+      {
+        onSuccess: () => {
+          toast.success('Product updated successfully!');
+          setIsOpen(false);
+          setFormFields(defaultValues); // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Product: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      },
+    );
+  }
   const fields: Array<Field> = [
     {
-      name: '',
-      label: 'HSN Code',
+      name: 'customerName',
+      label: 'Customer Name',
       type: 'text',
-      placeholder: 'HSN Code',
+      placeholder: 'customerName',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -174,23 +202,35 @@ console.log(tableValue);
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'productName',
-      label: 'Product Name',
-      type: 'text',
-      placeholder: 'Product Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'productCategory',
-      label: 'Product Category',
+     {
+      name: 'subscriptionName',
+      label: 'Subscription Name',
       type: 'select',
-      placeholder: 'Product Category',
+      placeholder: 'subscriptionName',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'emailId',
+      label: 'Email Id',
+      type: 'text',
+      placeholder: 'emailId',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'customerWebsite',
+      label: 'Customer Website',
+      type: 'text',
+      placeholder: 'customerWebsite',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -199,8 +239,8 @@ console.log(tableValue);
       },
     },
     {
-      name: 'vendorName',
-      label: 'Vendor Name',
+      name: 'country',
+      label: 'Country',
       type: 'select',
       placeholder: 'Vendor Name',
       styles: {
@@ -211,10 +251,10 @@ console.log(tableValue);
       },
     },
     {
-      name: 'description',
-      label: 'Description',
+      name: 'state',
+      label: 'State',
       type: 'text',
-      placeholder: 'Description',
+      placeholder: 'state',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -223,10 +263,46 @@ console.log(tableValue);
       },
     },
     {
-      name: 'unitPrice',
-      label: 'Unit Price',
-      type: 'number',
-      placeholder: 'Unit Price',
+      name: 'address',
+      label: 'Address',
+      type: 'text',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'contactPerson',
+      label: 'Contact Person',
+      type: 'text',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'text',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'address',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -235,26 +311,26 @@ console.log(tableValue);
       },
     },
   ];
-//   const options = {
-//     productCategory: [
-//       'Electronics',
-//       'Manufacturing Components',
-//       'Retail',
-//       'Facilities Management',
-//     ],
-//     vendorName: allVendor.map((vendor) => vendor.vendorName),
-//   };
+  const options = {
+    status: [
+      'Active',
+      'In Active',
+     
+    ],
+    subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
+     country: countrytype.map((country) => country.countryName),
+  };
 
-//   const formStyles = {
-//     label: 'text-sm font-bold text-black mb-1',
-//     container:
-//       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-//     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-//     submitButton:
-//       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-//     cancelButton:
-//       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-//   };
+  const formStyles = {
+    label: 'text-sm font-bold text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  };
 
   const handleOpen = () => {
     setFormFields(defaultValues); // Reset form fields for new entry
@@ -336,6 +412,7 @@ console.log(tableValue);
         submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
         onClose={handleClose}
         fields={fields}
+        options={options}
         styles={formStyles}
         label={edit ? 'Update Customer Details' : 'Create New Customer'}
         buttonLabel={edit ? 'Update' : 'Submit'}

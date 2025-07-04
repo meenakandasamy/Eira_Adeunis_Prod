@@ -7,19 +7,22 @@ import {
   CustomerSaveSchema,
   CustomerUpdateSchema,
  
+ 
 } from '@/Validation/Schema/Customerschema';
-// import { Validator } from '@/Validation/Schema';
+import { Validator } from '@/Validation/Schema/ValidatorData';
 
 export enum CustomerQuery {
   GET_ALL_CUSTOMER = 'getAllCustomer',
+  GET_ALL_SUBSCRIPTION = 'getAllSubscription',
   GET_Customer_BY_ID = 'getCustomerById',
 }
 enum CustomerEndpoints {
   getAllCustomer = import.meta.env.VITE_GETALL_CUSTOMER_CONFIGURATION,
   getCustomerId = import.meta.env.VITE_GET_Customer_BY_ID,
   deleteCustomer = import.meta.env.VITE_DELETE_Customer_BY_ID,
-  updateCustomer = import.meta.env.VITE_UPDATE_WAREHOUES_BY_ID,
-  addCustomer = import.meta.env.VITE_ADD_Customer,
+  updateCustomer = import.meta.env.VITE_CUSTOMER_UPDATE,
+  addCustomer = import.meta.env.VITE_CUSTOMER_SAVE,
+   getAllSubscription = import.meta.env.VITE_GETALL_SUBSCRIPTION,
 
 }
 const id =2
@@ -29,6 +32,15 @@ export const FetchAllCustomers = async () => {
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Customers:', error.message);
+    throw error;
+  }
+};
+export const FetchAllsSubscription = async () => {
+  try {
+    const response = await baseUrl.get(`${CustomerEndpoints.getAllSubscription}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Customers:', error.message)
     throw error;
   }
 };
@@ -53,7 +65,7 @@ export const UpdateCustomerById = async (data: {
   
   
   try {
-    const parsedData = (CustomerUpdateSchema, data.Customer);
+    const parsedData = Validator.parse(CustomerUpdateSchema, data.Customer);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
@@ -68,9 +80,14 @@ export const UpdateCustomerById = async (data: {
   }
 };
 
-export const AddNewCustomer = async (data: { Customer: CustomerDTO }) => {
+
+export const AddNewCustomer = async (data: { customer: CustomerDTO}) => {
+  console.log(data);
+  
   try {
-    const parsedData = (CustomerSaveSchema, data.Customer);
+
+
+    const parsedData = Validator.parse(CustomerSaveSchema, data.customer);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
@@ -80,7 +97,7 @@ export const AddNewCustomer = async (data: { Customer: CustomerDTO }) => {
     );
     return response.data;
   } catch (error: any) {
-    console.error('Error adding Customer:', error.message);
+    console.error('Error adding Site:', error.message);
     throw error;
   }
 };
