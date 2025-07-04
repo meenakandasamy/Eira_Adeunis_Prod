@@ -1,26 +1,34 @@
 import { z } from 'zod';
 
-// Base Site Schema (for reuse)
-const BaseSiteSchema = z.object({
-  createdDate: z.string().optional(),
-  lastUpdatedDate: z.string().optional(),
-  SiteId: z.number().optional(),
-  SiteName: z.string(),
-  SiteCategory: z.string(),
-  description: z.string(),
-  hsnCode: z.string(),
-  unitPrice: z.number(),
-  vendorId: z.number(),
-  vendorName: z.string().optional(),
-  createdBy: z.number(),
-  lastUpdatedBy: z.number(),
+const SitePayloadSchema = z.object({
+  address: z.string(),
+  city: z.string(),
+  country: z.string(),
+  installationCapacity: z.string(), // You can convert this to z.number().transform(String) if needed
+  units: z.string(),
+  latitude: z.string(),
+  longitude: z.string(),
+  postalCode: z.string(),
+  energyGenBasedOn: z.number(),
+  multipleController: z.boolean(),
+  siteLocationUrl: z.string().url(),
+  siteName: z.string(),
+  state: z.string(),
+  timezoneId: z.number(),
+  energyCounter: z.string(),
   status: z.number(),
+  customerId: z.number(),
+  createdBy: z.string().optional(),
+  lastUpdatedBy: z.string().optional(),
+  sectorTypeId: z.number(),
+  siteReference: z.string(),
+  combinedDataLogger: z.boolean(),
+  sitedetailadditionalfield: z.array(z.any()), 
+  siteTypeId: z.number(),
+   siteId: z.number().optional(),
 });
 
-// Exported schemas for creation and update
-export const SiteSaveSchema = BaseSiteSchema;
-export const SiteUpdateSchema = BaseSiteSchema.partial();
-
-// ✅ Types
+export const SiteSaveSchema = SitePayloadSchema;
+export const SiteUpdateSchema = SitePayloadSchema.partial();
 export type SiteDTOType = z.infer<typeof SiteSaveSchema>;
 export type SiteUpdateDTOType = z.infer<typeof SiteUpdateSchema>;

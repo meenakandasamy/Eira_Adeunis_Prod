@@ -19,7 +19,7 @@ export enum SiteQuery {
   GET_ALL_TIME_ZONE = 'getAllTimeZone',
   GET_ALL_COUNTRY = 'getAllCountry',
   GET_ALL_STATE = 'getAllState',
-  
+
   GET_Site_BY_ID = 'getSiteById',
 }
 enum SiteEndpoints {
@@ -28,11 +28,11 @@ enum SiteEndpoints {
     getAllSectorType = import.meta.env.VITE_GETALL_SITE_SECTOR_TYPE,
     getTimeZone=import.meta.env.VITE_GETALL_SITE_TIME_ZONE,
     getAllCountry=import.meta.env.VITE_GETALL_SITE_COUNTRY_LIST,
-     getAllState=import.meta.env.VITE_GETALL_SITE_STATE_LIST,
+     getAllState=import.meta.env.VITE_GETALL_SITE_STATE,
   getSiteId = import.meta.env.VITE_GET_Site_BY_ID,
   deleteSite = import.meta.env.VITE_DELETE_Site_BY_ID,
-  updateSite = import.meta.env.VITE_UPDATE_WAREHOUES_BY_ID,
-  addSite = import.meta.env.VITE_ADD_Site,
+  updateSite = import.meta.env.VITE_SITE_UPDATE,
+  addSite = import.meta.env.VITE_SITE_SAVE,
 
 }
 const id =2
@@ -85,7 +85,7 @@ export const FetchSiteContry = async () => {
 
 export const FetchAllState = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllCountry}`);
+    const response = await baseUrl.get(`${SiteEndpoints.getAllState}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Sites:', error.message);
@@ -94,21 +94,19 @@ export const FetchAllState = async () => {
 };
 
 export const UpdateSiteById = async (data: {
-  
-  
-  SiteId: string;
-  Site: SiteUpdateDTOType;
+  siteId: string;
+  site: SiteUpdateDTOType;
 }) => {
  
-  
-  
+console.log(data);
+
   try {
-    const parsedData = Validator.parse(SiteUpdateSchema, data.Site);
+    const parsedData = Validator.parse(SiteUpdateSchema, data.site);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
     const response = await baseUrl.put(
-      `${SiteEndpoints.updateSite}/${data.SiteId}`,
+      `${SiteEndpoints.updateSite}/${data.siteId}`,
       parsedData.data,
     );
     return response.data;
@@ -119,7 +117,11 @@ export const UpdateSiteById = async (data: {
 };
 
 export const AddNewSite = async (data: { Site: SiteDTOType}) => {
+  console.log(data);
+  
   try {
+
+
     const parsedData = Validator.parse(SiteSaveSchema, data.Site);
     if (!parsedData.success) {
       throw new Error(parsedData.error);

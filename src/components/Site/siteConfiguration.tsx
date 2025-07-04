@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
 import type {   SiteUpdateDTO,
   SiteDTO, } from '@/modal/siteDTO';
+
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
@@ -80,12 +81,12 @@ countryName?: string;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
-
   const [timezone, setTimezone] = useState<Array<Time>>([]);
   const [sectortype, setSectortype] = useState<Array<SectorType>>([]);
   const [countrytype, setCountrytype] = useState<Array<country>>([]);
   const [sitetype, setSitetype] = useState<Array<SiteType>>([]);
-  // const [stateType, setStateType] = useState<Array<string>>([]);
+  const [statedata, setStatedata] = useState<Array<any>>([]);
+  
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
     null,
@@ -118,6 +119,11 @@ countryName?: string;
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
+    //    {
+    //   queryKey: SiteQuery.GET_ALL_STATE,
+    //   api: siteServices.FetchAllState,
+    //   setState: setStatedata,
+    // },
   ]);
 
   const putMutation = useMutationFn(
@@ -131,68 +137,102 @@ countryName?: string;
 
  
 
-  function onSubmit(data: SiteDTO): void {
-  
-  const selectedSector = sectortype.find(
-      (v) => v.sectorName === data.sectorType,
-    );
+function onSubmit(data: SiteDTO): void {
+  console.log('Form Data:', data);
 
-    const {
-      vendorName,
-      // productId, // remove
-      ...restData // keep the rest
-    } = data;
-    const payload: SiteDTO = {
-      ...restData,
-      sectorTypeId: selectedSector?.sectorTypeId || 0,
-      unitPrice: Number(data.unitPrice),
-      // Ensure numeric fields are numbers, even if CustomForm sends them as string
-      createdBy: 2,
-      lastUpdatedBy: 2,
-      status: 1,
-    };
-    console.log('Data before validation:', payload);
+  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
+  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
+  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
 
-    postMutation.mutate(
-      { product: payload },
-      {
-        onSuccess: () => {
-          toast.success('Product added successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
+  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
+  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
+  const multipleControllerValue = data.multipleController === "yes";
+
+  const payload: SiteDTO = {
+    address: data.address,
+    city: data.city,
+    country: data.country,
+    installationCapacity: String(data.installationCapacity), // Ensure string
+    units: "Wp",
+    latitude: String(data.latitude),
+    longitude: String(data.longitude),
+    postalCode: String(data.postalCode),
+    energyGenBasedOn: energyGenBasedOnValue,
+    multipleController: multipleControllerValue,
+    siteLocationUrl: "https://www.google.com/maps",
+    siteName: data.siteName,
+    state: data.state,
+    timezoneId: selectedTimezone?.timezoneId || 0,
+    energyCounter: "0", // Schema expects string
+    status: data.status === "Active" ? 1 : 0,
+    customerId: 2,
+    createdBy: "5",
+    sectorTypeId: selectedSector?.sectorTypeId || 0,
+    siteReference: "IN-ANUT-45",
+    combinedDataLogger: combinedDataLoggerValue,
+    sitedetailadditionalfield: [],
+    siteTypeId: selectedSite?.siteTypeId || 0,
+  };
+
+  console.log('Payload for submission:', payload);
+
+  postMutation.mutate(
+    { Site: payload },
+    {
+      onSuccess: () => {
+        toast.success('Product added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues); // Reset form
       },
-    );
-  }
+      onError: (error: any) => {
+        toast.error(`Failed to add Product: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
+
 
   function onUpdate(data: SiteUpdateDTO): void {
-    const selectedVendor = allVendor.find(
-      (v) => v.vendorName === data.vendorName,
-    );
-
     console.log(data);
     
-    const {
-      vendorName,
-      // productId, // remove
-      ...restData 
-    } = data;
-    const payload: SiteUpdateDTO = {
-      ...restData,
-      vendorId: selectedVendor?.vendorId || 0,
-      unitPrice: Number(data.unitPrice),
-      createdBy: 2,
-      lastUpdatedBy: 2,
-      status: data.status,
-    };
+  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
+  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
+  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
+
+  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
+  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
+  const multipleControllerValue = data.multipleController === "yes";
+
+  const payload: SiteDTO = {
+    address: data.address,
+    city: data.city,
+    country: data.country,
+    installationCapacity: String(data.installationCapacity), // Ensure string
+    units: "Wp",
+    latitude: String(data.latitude),
+    longitude: String(data.longitude),
+    postalCode: String(data.postalCode),
+    energyGenBasedOn: energyGenBasedOnValue,
+    multipleController: multipleControllerValue,
+    siteLocationUrl: "https://www.google.com/maps",
+    siteName: data.siteName,
+    state: data.state,
+    timezoneId: selectedTimezone?.timezoneId || 0,
+    energyCounter: "0", // Schema expects string
+    status: data.status === "Active" ? 1 : 0,
+    customerId: 2,
+    lastUpdatedBy: "5",
+    sectorTypeId: selectedSector?.sectorTypeId || 0,
+    siteReference: "IN-ANUT-45",
+    combinedDataLogger: combinedDataLoggerValue,
+    sitedetailadditionalfield: [],
+    siteTypeId: selectedSite?.siteTypeId || 0,
+  };
     console.log('Data before validation:', payload);
-    console.log(data.productId);
+    console.log(data.siteId);
     putMutation.mutate(
-      { productId: data.productId?.toString() || '', product: payload },
+      { siteId: data.siteId?.toString() || '', site: payload },
       {
         onSuccess: () => {
           toast.success('Product updated successfully!');
@@ -241,6 +281,19 @@ countryName?: string;
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    
+       {
+      name: 'installationCapacity',
+      label: 'InstallationCapacity',
+      type: 'text',
+      placeholder: 'Description',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -473,7 +526,23 @@ countryName?: string;
       setFormFields(row);
       setShowDeleteConfirm(true);
     } else if (option === 'Edit') {
-      setFormFields(row);
+      const selectedSector = sectortype.find(v => v.sectorName === row?.sectorType);
+  const selectedTimezone = timezone.find(v => v.timezoneName === row?.timezoneName);
+  const selectedSite = sitetype.find(v => v.siteType === row?.siteType);
+
+  const energyGenBasedOnValue = row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter";
+  const combinedDataLoggerValue = row.combinedDataLogger === "";
+  const multipleControllerValue = row.multipleController === "yes";
+  const datas={
+    ...row,
+    sectorType: selectedSector?.sectorName || '',
+    timezoneName: selectedTimezone?.timezoneName || '',
+    siteType: selectedSite?.siteType || '',
+    energyGenBasedOn: energyGenBasedOnValue,
+    combinedDataLogger: combinedDataLoggerValue ? 'yes' : 'no',
+  }
+
+      setFormFields(datas);
       setIsOpen(true);
       setEdit(true);
     }
