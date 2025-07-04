@@ -24,10 +24,21 @@ import {
 
 interface userProps extends BaseProps { }
 export default function UserConfiguration(props: userProps): JSX.Element {
-  interface Vendor {
-    vendorId: number;
-    vendorName: string;
-    vendorCode?: string;
+  interface SiteType {
+    siteTypeId: number; 
+siteType?: string;
+  }
+    interface SectorType {
+    sectorTypeId: number;
+sectorName?: string;
+  }
+   interface Time {
+    timezoneId: number;
+timezoneName?: string;
+  }
+   interface country {
+    countryId: number;
+countryName?: string;
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
@@ -47,20 +58,34 @@ export default function UserConfiguration(props: userProps): JSX.Element {
   ];
 
   const defaultValues = {
-    hsnCode: '',
-    productName: '',
-    vendorName: '',
-    productCategory: '',
-    description: '',
-    unitPrice: '',
-    vendorId: '',
+    address: '',
+    city: '',
+    combinedDataLogger: '',
+    energyGenBasedOn: '',
+    latitude: '',
+    longitude: '',
+    multipleController: '',
+    sectorType:"",
+    state:"",
+    siteName: '',
+    siteType: '',
+    timezoneName: '',
+    country: '',
+    postalCode: '',
+    status: 'Active',
+    createdBy: 2,
   };
 
    const { hasCreateAccess, hasUpdateAccess,  } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
-  const [allVendor, setAllVendor] = useState<Array<Vendor>>([]);
+
+  const [timezone, setTimezone] = useState<Array<Time>>([]);
+  const [sectortype, setSectortype] = useState<Array<SectorType>>([]);
+  const [countrytype, setCountrytype] = useState<Array<country>>([]);
+  const [sitetype, setSitetype] = useState<Array<SiteType>>([]);
+  // const [stateType, setStateType] = useState<Array<string>>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
     null,
@@ -73,11 +98,26 @@ export default function UserConfiguration(props: userProps): JSX.Element {
       api: FetchAllSites,
       setState: setTableValue,
     },
-    // {
-    //   queryKey: VendorQuery.GET_ALL_VENDOR_DROPDOWN,
-    //   api: VendorServices.FetchAllVendorsDropdown,
-    //   setState: setAllVendor,
-    // },
+    {
+      queryKey: SiteQuery.GET_ALL_SITE_TYPE,
+      api: siteServices.FetchAllSiteType,
+      setState: setSitetype,
+    },
+    {
+      queryKey: SiteQuery.GET_ALL_TIME_ZONE,
+      api: siteServices.FetchAllTimeZone,
+      setState: setTimezone,
+    },
+      {
+      queryKey: SiteQuery.GET_ALL_SECTOR_TYPE,
+      api: siteServices.FetchAllSectorType,
+      setState: setSectortype,
+    },
+       {
+      queryKey: SiteQuery.GET_ALL_COUNTRY,
+      api: siteServices.FetchSiteContry,
+      setState: setCountrytype,
+    },
   ]);
 
   const putMutation = useMutationFn(
@@ -89,14 +129,12 @@ export default function UserConfiguration(props: userProps): JSX.Element {
   SiteQuery.GET_ALL_SITE,
   );
 
-  // const deleteMutation = useMutationFn(
-  //   DeleteproductById,
-  //   SiteQuery.GET_ALL_SITE,
-  // );
+ 
 
   function onSubmit(data: SiteDTO): void {
-    const selectedVendor = allVendor.find(
-      (v) => v.vendorName === data.vendorName,
+  
+  const selectedSector = sectortype.find(
+      (v) => v.sectorName === data.sectorType,
     );
 
     const {
@@ -106,7 +144,7 @@ export default function UserConfiguration(props: userProps): JSX.Element {
     } = data;
     const payload: SiteDTO = {
       ...restData,
-      vendorId: selectedVendor?.vendorId || 0,
+      sectorTypeId: selectedSector?.sectorTypeId || 0,
       unitPrice: Number(data.unitPrice),
       // Ensure numeric fields are numbers, even if CustomForm sends them as string
       createdBy: 2,
@@ -136,6 +174,8 @@ export default function UserConfiguration(props: userProps): JSX.Element {
       (v) => v.vendorName === data.vendorName,
     );
 
+    console.log(data);
+    
     const {
       vendorName,
       // productId, // remove
@@ -180,9 +220,9 @@ export default function UserConfiguration(props: userProps): JSX.Element {
       },
     },
     {
-      name: 'siteType',
-      label: 'Sector Type',
-      type: 'text',
+      name: 'sectorType',
+      label: 'Site Type',
+  type: 'select',
       placeholder: 'Sector Type',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -194,7 +234,7 @@ export default function UserConfiguration(props: userProps): JSX.Element {
     {
       name: 'siteType',
       label: 'Site Type',
-      type: 'text',
+      type: 'select',
       placeholder: 'site Type',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -206,7 +246,7 @@ export default function UserConfiguration(props: userProps): JSX.Element {
     {
       name: 'energyGenBasedOn',
       label: 'Energy Gen Based',
-      type: 'text',
+      type: 'select',
       placeholder: 'Vendor Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -242,7 +282,7 @@ export default function UserConfiguration(props: userProps): JSX.Element {
       {
       name: 'timezoneName',
       label: 'Time Zone',
-      type: 'text',
+      type: 'select',
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -275,9 +315,71 @@ export default function UserConfiguration(props: userProps): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-       {
-      name: 'postalCode',
-      label: 'Postal Code',
+    
+         {
+      name: 'country',
+      label: 'Country',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+          {
+      name: 'state',
+      label: 'State',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+             {
+      name: 'city',
+      label: 'City',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+              {
+      name: 'multipleController',
+      label: 'Multi Controller',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    
+          {
+      name: 'combinedDataLogger',
+      label: 'Combined DataLogger',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'combinedSites',
+      label: 'Combined Sensor',
       type: 'text',
       placeholder: 'Unit Price',
       styles: {
@@ -288,9 +390,9 @@ export default function UserConfiguration(props: userProps): JSX.Element {
       },
     },
          {
-      name: 'country',
-      label: 'Country',
-      type: 'text',
+      name: 'status',
+      label: 'Status',
+      type: 'select',
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -301,13 +403,26 @@ export default function UserConfiguration(props: userProps): JSX.Element {
     },
   ];
   const options = {
-    productCategory: [
-      'Electronics',
-      'Manufacturing Components',
-      'Retail',
-      'Facilities Management',
+    energyGenBasedOn: [
+      'Inverter',
+      'Energy Meter',
+
     ],
-    vendorName: allVendor.map((vendor) => vendor.vendorName),
+     status: [
+      'Active',
+      'InActive',
+
+    ],
+    combinedDataLogger:['yes','No'],
+
+       sectorType: sectortype.map((vendor) => vendor.sectorName),
+       siteType: sitetype.map((type) => type.siteType),
+       timezoneName: timezone.map((tz) => tz.timezoneName),
+       country: countrytype.map((country) => country.countryName),
+       
+// siteType:sitetype.map((type) => type.siteType),
+// timezoneName:
+
   };
 
   const formStyles = {
@@ -410,7 +525,7 @@ export default function UserConfiguration(props: userProps): JSX.Element {
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Product Details' : 'Create New Product'}
+              label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

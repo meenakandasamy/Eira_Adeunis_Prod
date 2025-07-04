@@ -14,10 +14,21 @@ import { Validator } from '@/Validation/Schema/ValidatorData';
 
 export enum SiteQuery {
   GET_ALL_SITE = 'getAllSite',
+  GET_ALL_SITE_TYPE = 'getAllSiteType',
+  GET_ALL_SECTOR_TYPE = 'getAllSectorType',
+  GET_ALL_TIME_ZONE = 'getAllTimeZone',
+  GET_ALL_COUNTRY = 'getAllCountry',
+  GET_ALL_STATE = 'getAllState',
+  
   GET_Site_BY_ID = 'getSiteById',
 }
 enum SiteEndpoints {
   getAllSite = import.meta.env.VITE_GETALL_SITE_CONFIGURATION,
+  getAllSiteType = import.meta.env.VITE_GETALL_SITE_TYPE,
+    getAllSectorType = import.meta.env.VITE_GETALL_SITE_SECTOR_TYPE,
+    getTimeZone=import.meta.env.VITE_GETALL_SITE_TIME_ZONE,
+    getAllCountry=import.meta.env.VITE_GETALL_SITE_COUNTRY_LIST,
+     getAllState=import.meta.env.VITE_GETALL_SITE_STATE_LIST,
   getSiteId = import.meta.env.VITE_GET_Site_BY_ID,
   deleteSite = import.meta.env.VITE_DELETE_Site_BY_ID,
   updateSite = import.meta.env.VITE_UPDATE_WAREHOUES_BY_ID,
@@ -34,17 +45,54 @@ export const FetchAllSites = async () => {
     throw error;
   }
 };
-export const FetchSiteOrderById = async (data: { SiteId: string }) => {
+export const FetchAllSectorType = async () => {
   try {
-    const response = await baseUrl.get(
-      `${SiteEndpoints.getSiteId}/${data.SiteId}`,
-    );
+    const response = await baseUrl.get(`${SiteEndpoints.getAllSectorType}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Site by id:', error.message);
+    console.error('Error fetching Sites:', error.message);
     throw error;
   }
 };
+export const FetchAllSiteType = async () => {
+  try {
+    const response = await baseUrl.get(`${SiteEndpoints.getAllSiteType}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message);
+    throw error;
+  }
+};
+export const FetchAllTimeZone = async () => {
+  try {
+    const response = await baseUrl.get(`${SiteEndpoints.getTimeZone}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message);
+    throw error;
+  }
+};
+
+export const FetchSiteContry = async () => {
+  try {
+    const response = await baseUrl.get(`${SiteEndpoints.getAllCountry}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message);
+    throw error;
+  }
+};
+
+export const FetchAllState = async () => {
+  try {
+    const response = await baseUrl.get(`${SiteEndpoints.getAllCountry}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message);
+    throw error;
+  }
+};
+
 export const UpdateSiteById = async (data: {
   
   
@@ -100,7 +148,12 @@ export const DeleteSiteById = async (data: { SiteId: string }) => {
 
 export const siteServices = {
   FetchAllSites,
-  FetchSiteOrderById,
+  // FetchSiteOrderById,
+  FetchAllSectorType,
+  FetchAllSiteType,
+  FetchAllTimeZone,
+  FetchSiteContry,
+FetchAllState,
   AddNewSite,
   UpdateSiteById,
   DeleteSiteById,
