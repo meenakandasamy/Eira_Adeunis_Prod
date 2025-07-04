@@ -34,6 +34,8 @@ export const CustomTable = ({
     // downloadFn = () => {},
     optionHandler = () => {},
   } = functions;
+  console.log(rows);
+  
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);

@@ -61,29 +61,16 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
   const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
     null,
   );
+  
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 console.log(tableValue);
 
  const { isLoading, isError } = useQueriesFn([
+ 
   {
     queryKey: CustomerQuery.GET_ALL_CUSTOMER,
     api: FetchAllCustomers,
-    setState: (data: any[]) => {
-      if (Array.isArray(data)) {
-        const rows = data.map((item, index) => ({
-          id: index,
-          companyName: item.companyName || '',
-          emailId: item.emailId || '',
-          address: item.address || '',
-          state: item.state || '',
-          contactPerson: item.contactPerson || '',
-          mobileNumber: item.mobileNumber || '',
-        }));
-        setTableValue(rows);
-      } else {
-        toast.error("Unexpected response format");
-      }
-    },
+    setState: (res) => setTableValue(Array.isArray(res) ? res : [res]),
   },
 ]);
 

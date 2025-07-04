@@ -66,6 +66,7 @@ export default function SiteConfiguration(props: ProductProps): JSX.Element {
     null,
   );
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+console.log(tableValue);
 
   const { isLoading, isError } = useQueriesFn([
     {
