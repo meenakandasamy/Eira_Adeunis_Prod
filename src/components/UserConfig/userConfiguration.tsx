@@ -1,433 +1,186 @@
-import { useState } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type {   SiteUpdateDTO,
-  SiteDTO, } from '@/modal/siteDTO';
-import type { BaseProps } from '@/types/common';
-// import type { Field } from '@/types/form';
-import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
- import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
-import {
-FetchAllSites,
-AddNewSite,
-UpdateSiteById
-} from '@/integrations/Services/siteService';
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import {
- SiteQuery,
-  siteServices
-} from '@/integrations/Services/siteService';
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row } from '@/types/table'
+import type { BaseProps } from '@/types/common'
+import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+import { userServices, UserQuery } from '@/integrations/Services/userService'
+import type { UserDTO, UserSaveDTO, UserUpdateDTO } from '@/modal/userDTO'
 
-interface userProps extends BaseProps { }
-export default function UserConfiguration(props: userProps): JSX.Element {
-  interface Vendor {
-    vendorId: number;
-    vendorName: string;
-    vendorCode?: string;
-  }
-  const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-    { id: 'siteType', label: 'Site Type', defaultView: true, view: true, filterable: true },
-    { id: 'sectorName', label: 'Sector Type', defaultView: true, view: true, filterable: true },
-    {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
-      defaultView: true,
-      view: true, filterable: true
-    },
-    { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
-    { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-      { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
+interface UserProps extends BaseProps {}
 
-  const defaultValues = {
-    hsnCode: '',
-    productName: '',
-    vendorName: '',
-    productCategory: '',
-    description: '',
-    unitPrice: '',
-    vendorId: '',
-  };
+export default function UserConfiguration(props: UserProps) {
+  const { hasCreateAccess, hasUpdateAccess } = props
 
-   const { hasCreateAccess, hasUpdateAccess,  } = props;
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  const [isOpen, setIsOpen] = useState(false);
-  const [edit, setEdit] = useState<boolean>(false);
-  const [allVendor, setAllVendor] = useState<Array<Vendor>>([]);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
-    null,
-  );
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
+  const headCells: HeadCell[] = [
+    { id: 'firstName', label: 'First Name', defaultView: true, view: true, filterable: true },
+    { id: 'lastName', label: 'Last Name', defaultView: true, view: true, filterable: true },
+    { id: 'emailId', label: 'Email ID', defaultView: true, view: true, filterable: true },
+    { id: 'mobileNo', label: 'Mobile No', defaultView: true, view: true, filterable: true },
+    { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    { id: 'designation', label: 'Designation', defaultView: true, view: true, filterable: true },
+    { id: 'customerName', label: 'Customer', defaultView: true, view: true, filterable: true },
+    { id: 'userTypeName', label: 'User Type', defaultView: true, view: true, filterable: true },
+    { id: 'roleName', label: 'Role', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+  ]
+
+ const defaultValues: Partial<UserSaveDTO> = {
+  firstName: '',
+  lastName: '',
+  emailId: '',
+  mobileNo: '',
+  city: '',
+  state: '',
+  country: '',
+  designation: '',
+  customerName: '',      // could be number if type enforces it
+  userTypeName: '',          // could be number if type enforces it
+  roleName: '',      // could be number if type enforces it
+  status: '',        // required based on payload
+}
+
+
+  const [formFields, setFormFields] = useState<Partial<UserSaveDTO>>(defaultValues)
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState(false)
+  const [tableValue, setTableValue] = useState<Row[]>([])
 
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: SiteQuery.GET_ALL_SITE,
-      api: FetchAllSites,
+      queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
+      api: userServices.FetchAllUsers,
       setState: setTableValue,
     },
-    // {
-    //   queryKey: VendorQuery.GET_ALL_VENDOR_DROPDOWN,
-    //   api: VendorServices.FetchAllVendorsDropdown,
-    //   setState: setAllVendor,
-    // },
-  ]);
+  ])
+
+  const postMutation = useMutationFn(
+    userServices.AddNewUser,
+    UserQuery.GET_USERS_BY_CUSTOMER_ID
+  )
 
   const putMutation = useMutationFn(
-    UpdateSiteById,
-   SiteQuery.GET_ALL_SITE,
-  );
-  const postMutation = useMutationFn(
-    AddNewSite,
-  SiteQuery.GET_ALL_SITE,
-  );
+    userServices.UpdateUserById,
+    UserQuery.GET_USERS_BY_CUSTOMER_ID
+  )
 
-  // const deleteMutation = useMutationFn(
-  //   DeleteproductById,
-  //   SiteQuery.GET_ALL_SITE,
-  // );
-
-  function onSubmit(data: SiteDTO): void {
-    const selectedVendor = allVendor.find(
-      (v) => v.vendorName === data.vendorName,
-    );
-
-    const {
-      vendorName,
-      // productId, // remove
-      ...restData // keep the rest
-    } = data;
-    const payload: SiteDTO = {
-      ...restData,
-      vendorId: selectedVendor?.vendorId || 0,
-      unitPrice: Number(data.unitPrice),
-      // Ensure numeric fields are numbers, even if CustomForm sends them as string
-      createdBy: 2,
-      lastUpdatedBy: 2,
-      status: 1,
-    };
-    console.log('Data before validation:', payload);
-
+  const onSubmit = (data: UserSaveDTO) => {
     postMutation.mutate(
-      { product: payload },
+      { user: data },
       {
         onSuccess: () => {
-          toast.success('Product added successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          toast.success('User added successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
         },
-        onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
-      },
-    );
+        onError: (err: any) => toast.error(`Failed to add user: ${err.message}`),
+      }
+    )
   }
 
-  function onUpdate(data: SiteUpdateDTO): void {
-    const selectedVendor = allVendor.find(
-      (v) => v.vendorName === data.vendorName,
-    );
-
-    const {
-      vendorName,
-      // productId, // remove
-      ...restData 
-    } = data;
-    const payload: SiteUpdateDTO = {
-      ...restData,
-      vendorId: selectedVendor?.vendorId || 0,
-      unitPrice: Number(data.unitPrice),
-      createdBy: 2,
-      lastUpdatedBy: 2,
-      status: data.status,
-    };
-    console.log('Data before validation:', payload);
-    console.log(data.productId);
+  const onUpdate = (data: UserUpdateDTO) => {
     putMutation.mutate(
-      { productId: data.productId?.toString() || '', product: payload },
+      { userId: data.userId?.toString() || '', user: data },
       {
         onSuccess: () => {
-          toast.success('Product updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          toast.success('User updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
         },
-        onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
-      },
-    );
+        onError: (err: any) => toast.error(`Failed to update user: ${err.message}`),
+      }
+    )
   }
-  const fields: Array<Field> = [
-    {
-      name: 'siteName',
-      label: 'Site Name',
-      type: 'text',
-      placeholder: 'Site Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'siteType',
-      label: 'Sector Type',
-      type: 'text',
-      placeholder: 'Sector Type',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'siteType',
-      label: 'Site Type',
-      type: 'text',
-      placeholder: 'site Type',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-    {
-      name: 'energyGenBasedOn',
-      label: 'Energy Gen Based',
-      type: 'text',
-      placeholder: 'Vendor Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'latitude',
-      label: 'Latitude',
-      type: 'text',
-      placeholder: 'Description',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'longitude',
-      label: 'Longitude',
-      type: 'number',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-      {
-      name: 'timezoneName',
-      label: 'Time Zone',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-        {
-      name: 'address',
-      label: 'Address',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-         {
-      name: 'postalCode',
-      label: 'Postal Code',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-       {
-      name: 'postalCode',
-      label: 'Postal Code',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-         {
-      name: 'country',
-      label: 'Country',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-  ];
-  const options = {
-    productCategory: [
-      'Electronics',
-      'Manufacturing Components',
-      'Retail',
-      'Facilities Management',
-    ],
-    vendorName: allVendor.map((vendor) => vendor.vendorName),
-  };
+
+ const fields = [
+  { name: 'firstName', label: 'First Name', type: 'text', placeholder: 'First Name' },
+  { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Last Name' },
+  { name: 'emailId', label: 'Email ID', type: 'text', placeholder: 'Email' },
+  { name: 'mobileNo', label: 'Mobile No', type: 'text', placeholder: 'Mobile Number' },
+  { name: 'city', label: 'City', type: 'text', placeholder: 'City' },
+  { name: 'state', label: 'State', type: 'text', placeholder: 'State' },
+  { name: 'country', label: 'Country', type: 'text', placeholder: 'Country' },
+  { name: 'designation', label: 'Designation', type: 'text', placeholder: 'Designation' },
+  { name: 'customerName', label: 'Customer Name', type: 'text', placeholder: 'Customer Name' },
+  { name: 'userTypeName', label: 'User Type', type: 'text', placeholder: 'User Type' },
+  { name: 'roleName', label: 'Role Name', type: 'text', placeholder: 'Role Name' },
+  { name: 'status', label: 'Status', type: 'text', placeholder: 'Active/Inactive' },
+]
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
-    container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    container: 'flex items-center justify-center min-h-screen p-4 overflow-auto',
     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-    submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-    cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
+    submitButton: 'border bg-blue-500 text-white py-1 px-2 rounded',
+    cancelButton: 'border bg-red-500 text-white py-1 px-2 rounded',
+  }
 
   const handleOpen = () => {
-    setFormFields(defaultValues); // Reset form fields for new entry
-    setEdit(false); // Ensure it's in add mode
-    setIsOpen(true);
-  };
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
+
   const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); // Ensure edit mode is off when closing
-    setFormFields(defaultValues); // Reset form fields to default
-    setProductToDeleteId(null); // Clear vendorToDeleteId
-    setShowDeleteConfirm(false); // Hide delete confirm modal
-  };
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
 
-  // Function to handle confirmation of delete
-//   const handleConfirmDelete = () => {
-//     if (productToDeleteId) {
-//       deleteMutation.mutate(
-//         { productId: productToDeleteId },
-//         {
-//           onSuccess: () => toast.success('Product deleted successfully!'),
-//           onError: (error: any) =>
-//             toast.error(`Failed to delete Product: ${error.message || error}`),
-//           onSettled: () => {
-//             setProductToDeleteId(null);
-//             setShowDeleteConfirm(false);
-//           },
-//         },
-//       );
-//     }
-//   };
-
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Delete') {
-      setProductToDeleteId(row.productId?.toString() || null);
-      setFormFields(row);
-      setShowDeleteConfirm(true);
-    } else if (option === 'Edit') {
-      setFormFields(row);
-      setIsOpen(true);
-      setEdit(true);
+  const handleOptionClick = (option: string, row: any) => {
+    if (option === 'Edit') {
+      setFormFields(row)
+      setEdit(true)
+      setIsOpen(true)
     }
   }
 
   const allFunctions = {
     addFn: handleOpen,
-    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
+    optionHandler: handleOptionClick,
+  }
 
   return (
     <div className="m-2.5">
       {isLoading ? (
         <Loader />
       ) : isError ? (
-        toast.error('Failed to load products!')
+        toast.error('Failed to load users!')
       ) : (
+        <>
+              <h2 className="text-xl font-semibold text-gray-800 mb-4">User Configuration</h2>
+
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Site Configuartion"
+          pageName="User Configuration"
           functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          hide={{
-           
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
+          access={{ hasCreateAccess, hasUpdateAccess }}
+          hide={{ filter: false, hidden: false, download: false }}
         />
+        </>
       )}
+
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
+          <Modal open={isOpen} onClose={handleClose}>
             <CustomForm
               initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
+              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
               onClose={handleClose}
               fields={fields}
-              options={options}
               styles={formStyles}
-              label={edit ? 'Update Product Details' : 'Create New Product'}
+              label={edit ? 'Update User' : 'Create New User'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>
         </div>
       )}
-
-      {/* Delete Confirmation Modal */}
-      {/* <ConfirmationModal
-        isOpen={showDeleteConfirm}
-        onClose={handleClose}
-        onConfirm={handleConfirmDelete}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete Product ${formFields.productName}?`}
-        confirmButtonText="Delete"
-        cancelButtonText="Cancel"
-        cancelButtonColor="gray"
-      /> */}
     </div>
-  );
+  )
 }

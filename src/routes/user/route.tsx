@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import Footer from '@/components/footer'
-import { Route as CompanyConfigRoute } from '@/routes/administration/companyConfiguration'
 
 export const Route = createFileRoute('/user')({
   component: RouteComponent,
