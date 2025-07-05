@@ -42,7 +42,7 @@ export default function UserConfiguration(props: UserProps) {
     { id: 'customerName', label: 'Customer', defaultView: true, view: true, filterable: true },
     { id: 'userTypeName', label: 'User Type', defaultView: true, view: true, filterable: true },
     { id: 'roleName', label: 'Role', defaultView: true, view: true, filterable: true },
-    //{ id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
 
   ];
@@ -188,7 +188,6 @@ const onUpdate = (data: UserUpdateDTO) => {
         setFormFields(defaultValues);
       },
       onError: (err: any) => {
-        console.error('❌ API error:', err);
         toast.error(`Failed to update user: ${err.message}`);
       },
     }
@@ -288,6 +287,7 @@ const onUpdate = (data: UserUpdateDTO) => {
     status: ['Active', 'Inactive'],
     state: stateDropdown.map((state) => state.stateName || ''),
     roleName: role.map((role) => role.roleName || ''),
+    
   };
 
   const formStyles = {

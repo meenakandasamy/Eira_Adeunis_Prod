@@ -1,16 +1,14 @@
-import { baseUrl } from './baseUrl';
+import { baseUrl } from './baseUrl'
 
 import {
   SiteSaveSchema,
   SiteUpdateSchema,
-  
-
-} from '@/Validation/Schema/Siteschema';
+} from '@/Validation/Schema/Siteschema'
 import type {
   SiteDTOType,
   SiteUpdateDTOType,
-} from '@/Validation/Schema/Siteschema';
-import { Validator } from '@/Validation/Schema/ValidatorData';
+} from '@/Validation/Schema/Siteschema'
+import { Validator } from '@/Validation/Schema/ValidatorData'
 
 export enum SiteQuery {
   GET_ALL_SITE = 'getAllSite',
@@ -21,143 +19,151 @@ export enum SiteQuery {
   GET_ALL_STATE = 'getAllState',
 
   GET_Site_BY_ID = 'getSiteById',
+  GET_ALL_CAPACITY_UNITS = 'getAllSiteCapacityUnits',
 }
 enum SiteEndpoints {
   getAllSite = import.meta.env.VITE_GETALL_SITE_CONFIGURATION,
   getAllSiteType = import.meta.env.VITE_GETALL_SITE_TYPE,
-    getAllSectorType = import.meta.env.VITE_GETALL_SITE_SECTOR_TYPE,
-    getTimeZone=import.meta.env.VITE_GETALL_SITE_TIME_ZONE,
-    getAllCountry=import.meta.env.VITE_GETALL_SITE_COUNTRY_LIST,
-     getAllState=import.meta.env.VITE_GETALL_SITE_STATE,
+  getAllSectorType = import.meta.env.VITE_GETALL_SITE_SECTOR_TYPE,
+  getTimeZone = import.meta.env.VITE_GETALL_SITE_TIME_ZONE,
+  getAllCountry = import.meta.env.VITE_GETALL_SITE_COUNTRY_LIST,
+  getAllState = import.meta.env.VITE_GETALL_SITE_STATE,
   getSiteId = import.meta.env.VITE_GET_Site_BY_ID,
   deleteSite = import.meta.env.VITE_DELETE_Site_BY_ID,
   updateSite = import.meta.env.VITE_SITE_UPDATE,
   addSite = import.meta.env.VITE_SITE_SAVE,
-
+  getAllSiteCapacityUnits = import.meta.env.VITE_SITE_CAPASITY_UNITS,
 }
-const id =2
+const id = 2
 export const FetchAllSites = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllSite}/${id}`);
-    return response.data;
+    const response = await baseUrl.get(`${SiteEndpoints.getAllSite}/${id}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Sites:', error.message);
-    throw error;
+    console.error('Error fetching Sites:', error.message)
+    throw error
   }
-};
+}
 export const FetchAllSectorType = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllSectorType}`);
-    return response.data;
+    const response = await baseUrl.get(`${SiteEndpoints.getAllSectorType}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Sites:', error.message);
-    throw error;
+    console.error('Error fetching Sites:', error.message)
+    throw error
   }
-};
+}
 export const FetchAllSiteType = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllSiteType}`);
-    return response.data;
+    const response = await baseUrl.get(`${SiteEndpoints.getAllSiteType}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Sites:', error.message);
-    throw error;
+    console.error('Error fetching Sites:', error.message)
+    throw error
   }
-};
+}
 export const FetchAllTimeZone = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getTimeZone}`);
-    return response.data;
+    const response = await baseUrl.get(`${SiteEndpoints.getTimeZone}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Sites:', error.message);
-    throw error;
+    console.error('Error fetching Sites:', error.message)
+    throw error
   }
-};
+}
+export const FetchAllUnits = async () => {
+  try {
+    const response = await baseUrl.get(
+      `${SiteEndpoints.getAllSiteCapacityUnits}`,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message)
+    throw error
+  }
+}
 
 export const FetchSiteContry = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllCountry}`);
-    return response.data;
+    const response = await baseUrl.get(`${SiteEndpoints.getAllCountry}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Sites:', error.message);
-    throw error;
+    console.error('Error fetching Sites:', error.message)
+    throw error
   }
-};
+}
 
 export const FetchAllState = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllState}`);
-    return response.data;
+    const response = await baseUrl.get(`${SiteEndpoints.getAllState}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Sites:', error.message);
-    throw error;
+    console.error('Error fetching Sites:', error.message)
+    throw error
   }
-};
+}
 
 export const UpdateSiteById = async (data: {
-  siteId: string;
-  site: SiteUpdateDTOType;
+  siteId: string
+  site: SiteUpdateDTOType
 }) => {
- 
-console.log(data);
+  console.log(data)
 
   try {
-    const parsedData = Validator.parse(SiteUpdateSchema, data.site);
+    const parsedData = Validator.parse(SiteUpdateSchema, data.site)
     if (!parsedData.success) {
-      throw new Error(parsedData.error);
+      throw new Error(parsedData.error)
     }
     const response = await baseUrl.put(
       `${SiteEndpoints.updateSite}/${data.siteId}`,
       parsedData.data,
-    );
-    return response.data;
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error updating Site:', error.message);
-    throw error;
+    console.error('Error updating Site:', error.message)
+    throw error
   }
-};
+}
 
-export const AddNewSite = async (data: { Site: SiteDTOType}) => {
-  console.log(data);
-  
+export const AddNewSite = async (data: { Site: SiteDTOType }) => {
+  console.log(data)
+
   try {
-
-
-    const parsedData = Validator.parse(SiteSaveSchema, data.Site);
+    const parsedData = Validator.parse(SiteSaveSchema, data.Site)
     if (!parsedData.success) {
-      throw new Error(parsedData.error);
+      throw new Error(parsedData.error)
     }
     const response = await baseUrl.post(
       `${SiteEndpoints.addSite}`,
       parsedData.data,
-    );
-    return response.data;
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error adding Site:', error.message);
-    throw error;
+    console.error('Error adding Site:', error.message)
+    throw error
   }
-};
+}
 export const DeleteSiteById = async (data: { SiteId: string }) => {
   try {
     const response = await baseUrl.delete(
       `${SiteEndpoints.deleteSite}/${data.SiteId}`,
-    );
-    return response.data;
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error deleting Site:', error.message);
-    throw error;
+    console.error('Error deleting Site:', error.message)
+    throw error
   }
-};
+}
 
 export const siteServices = {
   FetchAllSites,
-  // FetchSiteOrderById,
   FetchAllSectorType,
   FetchAllSiteType,
+  FetchAllUnits,
   FetchAllTimeZone,
   FetchSiteContry,
-FetchAllState,
+  FetchAllState,
   AddNewSite,
   UpdateSiteById,
   DeleteSiteById,
-
-};
+}

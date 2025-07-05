@@ -8,10 +8,11 @@ import type {   SiteUpdateDTO,
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
  import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
+import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
 import {
 FetchAllSites,
 AddNewSite,
@@ -37,9 +38,17 @@ sectorName?: string;
     timezoneId: number;
 timezoneName?: string;
   }
+  interface State {
+  stateId: number;
+  stateName?: string;
+}
    interface country {
     countryId: number;
 countryName?: string;
+  }
+   interface units {
+    unitsId: number;
+units?: string;
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
@@ -85,8 +94,9 @@ countryName?: string;
   const [sectortype, setSectortype] = useState<Array<SectorType>>([]);
   const [countrytype, setCountrytype] = useState<Array<country>>([]);
   const [sitetype, setSitetype] = useState<Array<SiteType>>([]);
-  const [statedata, setStatedata] = useState<Array<any>>([]);
-  
+    const [stateDropdown,setStateDropdown]=useState<State[]>([]);
+    const [CountryId,setCountryId]=useState<number>(0);
+    const [unitdata, setUnits] = useState<Array<units>>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
     null,
@@ -119,12 +129,22 @@ countryName?: string;
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
-    //    {
-    //   queryKey: SiteQuery.GET_ALL_STATE,
-    //   api: siteServices.FetchAllState,
-    //   setState: setStatedata,
-    // },
+       {
+      queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
+      api: siteServices.FetchAllUnits,
+      setState: setUnits,
+    },
+
   ]);
+    const StateCallQuery = [
+      {
+        queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
+        api: dropdownServices.FetchAllState,
+        setState: setStateDropdown,
+        id: CountryId,
+      },
+    ];
+    useQueriesFnWithId(StateCallQuery);
 
   const putMutation = useMutationFn(
     UpdateSiteById,
@@ -146,22 +166,27 @@ function onSubmit(data: SiteDTO): void {
   const combinedDataLoggerValue = data.combinedDataLogger === "yes";
   const multipleControllerValue = data.multipleController === "yes";
 
+  const {
+    siteType,
+    timezoneName,
+    sectorType,
+    energyGenBasedOn,
+    combinedDataLogger,
+    multipleController,
+    ...filteredData
+  } = data;
+
   const payload: SiteDTO = {
-    address: data.address,
-    city: data.city,
-    country: data.country,
-    installationCapacity: String(data.installationCapacity), // Ensure string
-    units: "Wp",
+    ...filteredData,
+    installationCapacity: String(data.installationCapacity),
     latitude: String(data.latitude),
     longitude: String(data.longitude),
     postalCode: String(data.postalCode),
     energyGenBasedOn: energyGenBasedOnValue,
     multipleController: multipleControllerValue,
     siteLocationUrl: "https://www.google.com/maps",
-    siteName: data.siteName,
-    state: data.state,
     timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0", // Schema expects string
+    energyCounter: "0",
     status: data.status === "Active" ? 1 : 0,
     customerId: 2,
     createdBy: "5",
@@ -180,7 +205,7 @@ function onSubmit(data: SiteDTO): void {
       onSuccess: () => {
         toast.success('Product added successfully!');
         setIsOpen(false);
-        setFormFields(defaultValues); // Reset form
+        setFormFields(defaultValues);
       },
       onError: (error: any) => {
         toast.error(`Failed to add Product: ${error.message || error}`);
@@ -294,6 +319,18 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+       {
+      name: 'units',
+      label: 'Units',
+      type: 'select',
+      placeholder: 'Description',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
     {
       name: 'energyGenBasedOn',
       label: 'Energy Gen Based',
@@ -372,6 +409,15 @@ function onSubmit(data: SiteDTO): void {
       label: 'Country',
       type: 'select',
       placeholder: 'Unit Price',
+         onChange: (name: string, value: any) => {
+        const countryId = countrytype.find(
+          (country) => country.countryName === value,
+        )?.countryId;
+        console.log(countryId);
+        
+        if (!countryId) return;
+        setCountryId(countryId);
+        setFormFields((prev) => ({ ...prev, [name]: value }));},
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -382,7 +428,7 @@ function onSubmit(data: SiteDTO): void {
           {
       name: 'state',
       label: 'State',
-      type: 'text',
+      type: 'select',
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -406,7 +452,7 @@ function onSubmit(data: SiteDTO): void {
               {
       name: 'multipleController',
       label: 'Multi Controller',
-      type: 'text',
+      type: 'select',
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -457,22 +503,20 @@ function onSubmit(data: SiteDTO): void {
     energyGenBasedOn: [
       'Inverter',
       'Energy Meter',
-
     ],
      status: [
       'Active',
       'InActive',
-
     ],
+    state: stateDropdown.map((state) => state.stateName || ''),
     combinedDataLogger:['yes','No'],
-
+     multipleController:['yes','No'],
+units: unitdata.map((unit) => unit.units || ''),
        sectorType: sectortype.map((vendor) => vendor.sectorName),
        siteType: sitetype.map((type) => type.siteType),
        timezoneName: timezone.map((tz) => tz.timezoneName),
        country: countrytype.map((country) => country.countryName),
        
-// siteType:sitetype.map((type) => type.siteType),
-// timezoneName:
 
   };
 
@@ -488,35 +532,18 @@ function onSubmit(data: SiteDTO): void {
   };
 
   const handleOpen = () => {
-    setFormFields(defaultValues); // Reset form fields for new entry
-    setEdit(false); // Ensure it's in add mode
+    setFormFields(defaultValues); 
+    setEdit(false); 
     setIsOpen(true);
   };
   const handleClose = () => {
     setIsOpen(false);
-    setEdit(false); // Ensure edit mode is off when closing
-    setFormFields(defaultValues); // Reset form fields to default
-    setProductToDeleteId(null); // Clear vendorToDeleteId
-    setShowDeleteConfirm(false); // Hide delete confirm modal
+    setEdit(false); 
+    setFormFields(defaultValues); 
+    setProductToDeleteId(null); 
+    setShowDeleteConfirm(false); 
   };
 
-  // Function to handle confirmation of delete
-//   const handleConfirmDelete = () => {
-//     if (productToDeleteId) {
-//       deleteMutation.mutate(
-//         { productId: productToDeleteId },
-//         {
-//           onSuccess: () => toast.success('Product deleted successfully!'),
-//           onError: (error: any) =>
-//             toast.error(`Failed to delete Product: ${error.message || error}`),
-//           onSettled: () => {
-//             setProductToDeleteId(null);
-//             setShowDeleteConfirm(false);
-//           },
-//         },
-//       );
-//     }
-//   };
 
   function handleOptionClick(option: string, row: any) {
     if (option === 'Delete') {
@@ -524,10 +551,11 @@ function onSubmit(data: SiteDTO): void {
       setFormFields(row);
       setShowDeleteConfirm(true);
     } else if (option === 'Edit') {
-      const selectedSector = sectortype.find(v => v.sectorName === row?.sectorType);
+      console.log(row);
+      
+      const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
   const selectedTimezone = timezone.find(v => v.timezoneName === row?.timezoneName);
   const selectedSite = sitetype.find(v => v.siteType === row?.siteType);
-
   const energyGenBasedOnValue = row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter";
   const combinedDataLoggerValue = row.combinedDataLogger === "";
   const multipleControllerValue = row.multipleController === "yes";
@@ -538,6 +566,7 @@ function onSubmit(data: SiteDTO): void {
     siteType: selectedSite?.siteType || '',
     energyGenBasedOn: energyGenBasedOnValue,
     combinedDataLogger: combinedDataLoggerValue ? 'yes' : 'no',
+    multipleControllerValue: multipleControllerValue ? 'yes' : 'no',
   }
 
       setFormFields(datas);
