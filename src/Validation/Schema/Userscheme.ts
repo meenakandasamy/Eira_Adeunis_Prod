@@ -19,7 +19,7 @@ const BaseUserSchema = z.object({
   customerId: z.number(),
   designation: z.string(),
   useradditionalfield: z.array(z.any()),
-  userId: z.string().optional(),
+  userId: z.number().optional(),
 })
 export const UserSaveSchema = BaseUserSchema;
 export const UserUpdateSchema = BaseUserSchema.partial();

@@ -114,7 +114,7 @@ const payload: UserDTO = {
   ...filteredData,
   userTypeId: 1,
   createdBy: 5,
-  lastUpdatedBy: "5",
+  lastUpdatedBy: 5,
   companyId: 1,
   customerId: 2,
   roleId: selectRolre?.roleId||0,
@@ -159,6 +159,8 @@ const onUpdate = (data: UserUpdateDTO) => {
     first_Login,
     isNewUser,
     login_Attempt,
+    ticketCount,
+    lastUpdatedDate,
     ...filteredData
   } = data;
 
@@ -167,6 +169,7 @@ const onUpdate = (data: UserUpdateDTO) => {
     userTypeId: 1, // ideally use a constant
     createdBy: 5,
     lastUpdatedBy: 5,
+ postalCode: data.postalCode?.toString() || '',
     companyId: 1,
     customerId: 2,
     roleId: selectedRole?.roleId || 0,
