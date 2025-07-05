@@ -135,8 +135,6 @@ countryName?: string;
   SiteQuery.GET_ALL_SITE,
   );
 
- 
-
 function onSubmit(data: SiteDTO): void {
   console.log('Form Data:', data);
 

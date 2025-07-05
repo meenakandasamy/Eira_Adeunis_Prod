@@ -7,9 +7,10 @@ import type {   CustomerUpdateDTO,
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable'; import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
+import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
 import {
 FetchAllCustomers,
 UpdateCustomerById,
@@ -39,6 +40,10 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
     countryId: number;
 countryName?: string;
   }
+  interface State {
+  stateId: number;
+  stateName?: string;
+}
   const headCells: Array<HeadCell> = [
     { id: 'companyName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
     { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
@@ -65,17 +70,19 @@ countryName?: string;
   address: '',
   contactPerson:"",
   mobileNumber: '',
-  status:""
+  status:"Active"
 
   };
 
   const { hasCreateAccess, hasUpdateAccess, } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
+    const [stateDropdown,setStateDropdown]=useState<State[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
    const [countrytype, setCountrytype] = useState<Array<country>>([]);
 const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [CountryId,setCountryId]=useState<number>(0);
   const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
     null,
   );
@@ -102,7 +109,15 @@ console.log(tableValue);
         setState: setCountrytype,
       },
 ]);
-
+ const StateCallQuery = [
+    {
+      queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
+      api: dropdownServices.FetchAllState,
+      setState: setStateDropdown,
+      id: CountryId,
+    },
+  ];
+    useQueriesFnWithId(StateCallQuery);
 
   const putMutation = useMutationFn(
     UpdateCustomerById,
@@ -243,6 +258,16 @@ const { subscriptionName, ...restData } = data;
       label: 'Country',
       type: 'select',
       placeholder: 'Vendor Name',
+        onChange: (name: string, value: any) => {
+        const countryId = countrytype.find(
+          (country) => country.countryName === value,
+        )?.countryId;
+        console.log(countryId);
+        
+        if (!countryId) return;
+        setCountryId(countryId);
+        setFormFields((prev) => ({ ...prev, [name]: value }));
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -253,7 +278,7 @@ const { subscriptionName, ...restData } = data;
     {
       name: 'state',
       label: 'State',
-      type: 'text',
+      type: 'select',
       placeholder: 'state',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -319,6 +344,7 @@ const { subscriptionName, ...restData } = data;
     ],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
      country: countrytype.map((country) => country.countryName),
+         state: stateDropdown.map((state) => state.stateName || ''),
   };
 
   const formStyles = {
@@ -333,43 +359,27 @@ const { subscriptionName, ...restData } = data;
   };
 
   const handleOpen = () => {
-    setFormFields(defaultValues); // Reset form fields for new entry
-    setEdit(false); // Ensure it's in add mode
+    setFormFields(defaultValues); 
+    setEdit(false); 
     setIsOpen(true);
   };
   const handleClose = () => {
     setIsOpen(false);
-    setEdit(false); // Ensure edit mode is off when closing
-    setFormFields(defaultValues); // Reset form fields to default
-    setProductToDeleteId(null); // Clear vendorToDeleteId
-    setShowDeleteConfirm(false); // Hide delete confirm modal
+    setEdit(false); 
+    setFormFields(defaultValues); 
+    setProductToDeleteId(null); 
+    setShowDeleteConfirm(false); 
   };
 
-  // Function to handle confirmation of delete
-//   const handleConfirmDelete = () => {
-//     if (productToDeleteId) {
-//       deleteMutation.mutate(
-//         { productId: productToDeleteId },
-//         {
-//           onSuccess: () => toast.success('Product deleted successfully!'),
-//           onError: (error: any) =>
-//             toast.error(`Failed to delete Product: ${error.message || error}`),
-//           onSettled: () => {
-//             setProductToDeleteId(null);
-//             setShowDeleteConfirm(false);
-//           },
-//         },
-//       );
-//     }
-//   };
+
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Delete') {
-      setProductToDeleteId(row.productId?.toString() || null);
-      setFormFields(row);
-      setShowDeleteConfirm(true);
-    } else if (option === 'Edit') {
-      setFormFields(row);
+   if (option === 'Edit') {
+    const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
+         const countryId = countrytype.find(
+        (country) => country.countryName === row.country)?.countryId;
+   setCountryId(countryId || 0);
+      setFormFields(data);
       setIsOpen(true);
       setEdit(true);
     }
@@ -387,7 +397,7 @@ const { subscriptionName, ...restData } = data;
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
-        <> <h2 className="text-xl font-semibold text-gray-800 mb-4">Site Configuration</h2>
+        <> <h2 className="text-xl font-semibold text-gray-800 mb-4">Customer Configuration</h2>
         <CustomTable
           headcells={headCells}
           rows={tableValue}

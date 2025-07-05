@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import CustomerConfiguration from '../../components/Customer/customerConfiguration'
 
 function RouteComponent() {
-  return <CustomerConfiguration />
+  return <CustomerConfiguration   hasCreateAccess={true} hasUpdateAccess={true} />
 }
 
 export const Route = createFileRoute('/user/customerConfiguration')({

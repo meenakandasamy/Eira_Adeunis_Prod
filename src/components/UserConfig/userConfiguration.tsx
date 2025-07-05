@@ -318,7 +318,7 @@ const onUpdate = (data: UserUpdateDTO) => {
       setFormFields(row);
       setEdit(true);
       setIsOpen(true);
-    }s
+    }
   };
 
   const allFunctions = {
