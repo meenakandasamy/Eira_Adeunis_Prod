@@ -89,13 +89,9 @@ equipmentCategory?: string;
     const [equipmentcatrgory,setequipmentcatrgory]=useState<category[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
-   const [equipmentType, setEquipmentType] = useState<Array<EquipmentType>>([]);
+   const [equipmentdata, setEquipmentType] = useState<Array<EquipmentType>>([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [CountryId,setCountryId]=useState<number>(0);
   const [siteId, setSiteId] = useState<number>(0);
-  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
-    null,
-  );
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const[Sitedata,setSitedata]=useState<Array<Site>>([]);
 console.log(tableValue);
@@ -149,11 +145,11 @@ console.log(tableValue);
 function onSubmit(data: EquipmentdetailsDTO): void {
   console.log('Raw submitted data:', data);
 
-//   const siteId = Sitedata.find(v => v.siteName === data.siteName);
-//   const categoryId = equipmentcatrgory.find(v => v.equipmentCategory === data.equipmentCategory);
-//   const typeId = equipmentType.find(v => v.equipmentType === data.equipmentType);
-// console.log(typeId, categoryId, siteId); // Debugging
+  const siteId = Sitedata.find(v => v.siteName === data.siteName);
+  const categoryId = equipmentcatrgory.find(v => v.equipmentCategory === data.equipmentCategory);
+  const equipmentTypee = equipmentdata.find(v => v.equipmentType === data.equipmentType);
 
+  const PrimaryEquipment = data?.isPrimaryEquipment === "yes" ? "1" : "2";
 
   const {
     equipmentType,
@@ -164,20 +160,25 @@ function onSubmit(data: EquipmentdetailsDTO): void {
 
   const payload: EquipmentdetailsDTO = {
     ...filteredData,
-   
-    // equipmentTypeId: typeId?.equipmentTypeId || 0,
-    // equipmentCategoryId: categoryId?.categoryId || 0,
-    // siteId: siteId?.siteId || 2, // consider validating fallback
-    createdBy: "5",
+    equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
+    equipmentCategoryId: categoryId?.categoryId || 0,
+    siteId: siteId?.siteId || 2, // Consider handling this fallback with validation
+    createdBy: 5,
     equipmentadditionalfield: [],
-    companyId: "2",
+    companyId: 2,
+
+    acCapacity: Number(data?.acCapacity),
+    dcCapacity: Number(data?.dcCapacity),
     status: data.status === 'Active' ? 1 : 0,
+    isPrimaryEquipment: Number(PrimaryEquipment),
+    noOfComponents:Number(data.noOfComponents),
+    primaryMapEquip:Number(data.primaryMapEquip)
   };
 
   console.log('Data before validation:', payload);
 
   postMutation.mutate(
-    { customer: payload },
+    { equipmentDetails: payload },
     {
       onSuccess: () => {
         toast.success('Product added successfully!');
@@ -191,6 +192,7 @@ function onSubmit(data: EquipmentdetailsDTO): void {
     }
   );
 }
+
 
 
 
@@ -288,7 +290,7 @@ function onSubmit(data: EquipmentdetailsDTO): void {
     {
       name: 'acCapacity',
       label: 'Ac Capacity',
-      type: 'text',
+      type: 'number',
       placeholder: 'state',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -396,6 +398,18 @@ function onSubmit(data: EquipmentdetailsDTO): void {
     {
       name: 'noOfComponents',
       label: 'No Of Components',
+      type: 'number',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'remarks',
+      label: 'Remark',
       type: 'text',
       placeholder: 'address',
       styles: {
@@ -432,7 +446,7 @@ function onSubmit(data: EquipmentdetailsDTO): void {
      
     ],
 
-    equipmentType: equipmentType.map((type) => type.equipmentType || ''),
+    equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
  
      siteName: Sitedata.map((site) => site.siteName),
          equipmentCategory: equipmentcatrgory.map((state) => state.equipmentCategory || ''),
