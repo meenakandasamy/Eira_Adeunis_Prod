@@ -11,12 +11,15 @@ import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/q
 import { CustomTable } from '@/components/table/customTable';
  import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import { commonQuery, commonServices } from '@/integrations/Services/commonService';
 import {
 FetchAllstatuss,
 UpdatestatusById,
 AddNewstatus
 } from '@/integrations/Services/statusService';
+import {
+FetchAllCustomerr
+} from '@/integrations/Services/commonService';
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
  statusQuery,
@@ -25,30 +28,12 @@ import {
 
 interface userProps extends BaseProps { }
 export default function UserConfiguration(props: userProps): JSX.Element {
-  interface SiteType {
-    siteTypeId: number; 
-siteType?: string;
+ 
+    interface customerdata {
+    customerId: number;
+customerName?: string;
   }
-    interface SectorType {
-    sectorTypeId: number;
-sectorName?: string;
-  }
-   interface Time {
-    timezoneId: number;
-timezoneName?: string;
-  }
-  interface State {
-  stateId: number;
-  stateName?: string;
-}
-   interface country {
-    countryId: number;
-countryName?: string;
-  }
-   interface units {
-    unitsId: number;
-units?: string;
-  }
+
   const headCells: Array<HeadCell> = [
     { id: 'statusMasterName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
    
@@ -57,40 +42,29 @@ units?: string;
   ];
 
   const defaultValues = {
-    address: '',
-    city: '',
-    combinedDataLogger: '',
-    energyGenBasedOn: '',
-    latitude: '',
-    longitude: '',
-    multipleController: '',
-    sectorType:"",
-    state:"",
-    siteName: '',
-    siteType: '',
-    timezoneName: '',
-    country: '',
-    postalCode: '',
-    status: 'Active',
-    createdBy: 2,
+    statusMasterName:'',
+    customerName:'',
+    status:'Active',
+    statusMasterId:"",
   };
 
    const { hasCreateAccess, hasUpdateAccess,  } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
- 
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
-    null,
-  );
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+  const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: statusQuery. GET_ALL_STATUS,
       api: FetchAllstatuss,
       setState: setTableValue,
+    },
+     {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api: FetchAllCustomerr,
+      setState: setCustomer,
     },
   
     
@@ -110,49 +84,20 @@ units?: string;
 function onSubmit(data: statusDTO): void {
   console.log('Form Data:', data);
 
-  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
+  const customer = customerdata.find(v => v.customerName === data.customerName);
 
-  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
-  const multipleControllerValue = data.multipleController === "yes";
-
-  const {
-    siteType,
-    timezoneName,
-    sectorType,
-    energyGenBasedOn,
-    combinedDataLogger,
-    multipleController,
-    ...filteredData
-  } = data;
-
-  const payload: SiteDTO = {
-    ...filteredData,
-    installationCapacity: String(data.installationCapacity),
-    latitude: String(data.latitude),
-    longitude: String(data.longitude),
-    postalCode: String(data.postalCode),
-    energyGenBasedOn: energyGenBasedOnValue,
-    multipleController: multipleControllerValue,
-    siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0",
-    status: data.status === "Active" ? 1 : 0,
-    customerId: 2,
-    createdBy: "5",
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
-    siteReference: "IN-ANUT-45",
-    combinedDataLogger: combinedDataLoggerValue,
-    sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+const {customerName,...filter}=data
+  const payload: statusDTO = {
+    ...filter, // Assuming filter is defined
+    customerId: customer?.customerId || '',
+    status: data?.status === "Active" ? 1 : 0,
+    createdBy:"2"
   };
 
   console.log('Payload for submission:', payload);
 
   postMutation.mutate(
-    { Site: payload },
+    { Status: payload },
     {
       onSuccess: () => {
         toast.success('Product added successfully!');
@@ -171,43 +116,22 @@ function onSubmit(data: statusDTO): void {
   function onUpdate(data: statusUpdateDTO): void {
     console.log(data);
     
-  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
+  
 
-  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
-  const multipleControllerValue = data.multipleController === "yes";
+ const customer = customerdata.find(v => v.customerName === data.customerName);
 
-  const payload: SiteDTO = {
-    address: data.address,
-    city: data.city,
-    country: data.country,
-    installationCapacity: String(data.installationCapacity), // Ensure string
-    units: "Wp",
-    latitude: String(data.latitude),
-    longitude: String(data.longitude),
-    postalCode: String(data.postalCode),
-    energyGenBasedOn: energyGenBasedOnValue,
-    multipleController: multipleControllerValue,
-    siteLocationUrl: "https://www.google.com/maps",
-    siteName: data.siteName,
-    state: data.state,
-    timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0", // Schema expects string
-    status: data.status === "Active" ? 1 : 0,
-    customerId: 2,
-    lastUpdatedBy: "5",
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
-    siteReference: "IN-ANUT-45",
-    combinedDataLogger: combinedDataLoggerValue,
-    sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+const {customerName,lastUpdatedDate,createdBy,statusParameterMaping,userName,...filter}=data
+  const payload: statusUpdateDTO = {
+    ...filter, // Assuming filter is defined
+    customerId: customer?.customerId || '',
+    status: data?.status === "Active" ? 1 : 0,
+    lastUpdatedBy:"2"
+    
   };
     console.log('Data before validation:', payload);
-    console.log(data.siteId);
+
     putMutation.mutate(
-      { siteId: data.siteId?.toString() || '', site: payload },
+      { StatusId: data.statusMasterId?.toString() || '', Status: payload },
       {
         onSuccess: () => {
           toast.success('Product updated successfully!');
@@ -235,7 +159,7 @@ function onSubmit(data: statusDTO): void {
       },
     },
     {
-      name: 'sectorType',
+      name: 'customerName',
       label: 'Customer Name',
   type: 'select',
       placeholder: 'Sector Type',
@@ -260,14 +184,13 @@ function onSubmit(data: statusDTO): void {
     },
   ];
   const options = {
-    energyGenBasedOn: [
-      'Inverter',
-      'Energy Meter',
-    ],
+  
      status: [
       'Active',
-      'InActive',
+      'Inactive',
     ],
+  
+      customerName: customerdata.map((type) => type.customerName || ''),
 
 
   };
@@ -292,36 +215,17 @@ function onSubmit(data: statusDTO): void {
     setIsOpen(false);
     setEdit(false); 
     setFormFields(defaultValues); 
-    setProductToDeleteId(null); 
-    setShowDeleteConfirm(false); 
+
   };
 
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Delete') {
-      setProductToDeleteId(row.productId?.toString() || null);
-      setFormFields(row);
-      setShowDeleteConfirm(true);
-    } else if (option === 'Edit') {
+     if (option === 'Edit') {
       console.log(row);
       
-      const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
-  const selectedTimezone = timezone.find(v => v.timezoneName === row?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === row?.siteType);
-  const energyGenBasedOnValue = row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter";
-  const combinedDataLoggerValue = row.combinedDataLogger === "";
-  const multipleControllerValue = row.multipleController === "yes";
-  const datas={
-    ...row,
-    sectorType: selectedSector?.sectorName || '',
-    timezoneName: selectedTimezone?.timezoneName || '',
-    siteType: selectedSite?.siteType || '',
-    energyGenBasedOn: energyGenBasedOnValue,
-    combinedDataLogger: combinedDataLoggerValue ? 'yes' : 'no',
-    multipleControllerValue: multipleControllerValue ? 'yes' : 'no',
-  }
 
-      setFormFields(datas);
+
+      setFormFields(row);
       setIsOpen(true);
       setEdit(true);
     }

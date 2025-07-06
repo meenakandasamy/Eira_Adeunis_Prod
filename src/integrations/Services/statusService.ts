@@ -34,18 +34,18 @@ export const FetchAllstatuss = async () => {
 
 
 export const UpdatestatusById = async (data: {
-  statusId: string
-  status: statusUpdateDTOType
+  StatusId: string
+  Status: statusUpdateDTOType
 }) => {
   console.log(data)
 
   try {
-    const parsedData = Validator.parse(statusUpdateSchema, data.status)
+    const parsedData = Validator.parse(statusUpdateSchema, data.Status)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
     const response = await baseUrl.put(
-      `${statusEndpoints.updatestatus}/${data.statusId}`,
+      `${statusEndpoints.updatestatus}/${data.StatusId}`,
       parsedData.data,
     )
     return response.data
@@ -55,11 +55,11 @@ export const UpdatestatusById = async (data: {
   }
 }
 
-export const AddNewstatus = async (data: { status: statusDTOType }) => {
+export const AddNewstatus = async (data: { Status: statusDTOType }) => {
   console.log(data)
 
   try {
-    const parsedData = Validator.parse(statusSaveSchema, data.status)
+    const parsedData = Validator.parse(statusSaveSchema, data.Status)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
