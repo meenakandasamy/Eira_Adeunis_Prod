@@ -21,6 +21,7 @@ import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
 
 interface RoleProps extends BaseProps { }
 export default function RolePage(props: RoleProps): JSX.Element {
+    const Id = sessionStorage.getItem("customerId")
   interface Activitydata {
     activityId: number;
     activityName: string;
@@ -100,21 +101,19 @@ export default function RolePage(props: RoleProps): JSX.Element {
         | undefined;
 
       return {
-        createdDate: currentDate,
-        lastUpdatedDate: currentDate,
         activityId: activityInfo.activityId,
-        status: 0,
+        status: data.status==="Active"?1:0,
         create: permission?.create ? 1 : 0,
         edit: permission?.edit ? 1 : 0,
         view: permission?.view ? 1 : 0,
-        activityName: activityInfo.activityName,
       };
     });
 
     const payload = {
       roleName: data.roleName,
+      companyId:Number(Id),
       description: data.description,
-      status: Number(data.status) || 0,
+      status: data.status==="Active"?1:0,
       createdBy: 0,
       lastUpdatedBy: 0,
       userMap,
@@ -123,7 +122,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
     console.log('Payload:', payload);
 
     postMutation.mutate(
-      { role: payload },
+      { Role: payload },
 
       {
         onSuccess: () => {

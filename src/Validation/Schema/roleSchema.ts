@@ -1,26 +1,25 @@
 import { z } from 'zod';
 
 const PermissionSchema = z.object({
-  createdDate: z.string(),
-  lastUpdatedDate: z.string(),
+
   activityId: z.number(),
   status: z.number(),
   create: z.number(),
   edit: z.number(),
   view: z.number(),
   activityName: z.string(),
-  roleMapId: z.number().optional()
-
 });
 
 
 const RoleBase = z.object({
   roleName: z.string(),
+  mapId:z.number(),
   roleId: z.number().optional(),
   description: z.string(),
   status: z.number(),
   createdBy: z.number(),
   lastUpdatedBy: z.number(),
+  companyId:z.number(),
   userMap: z.array(PermissionSchema),
 });
 
