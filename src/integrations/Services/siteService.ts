@@ -136,6 +136,7 @@ export const AddNewSite = async (data: { Site: SiteDTOType}) => {
     throw error;
   }
 };
+
 export const DeleteSiteById = async (data: { SiteId: string }) => {
   try {
     const response = await baseUrl.delete(
