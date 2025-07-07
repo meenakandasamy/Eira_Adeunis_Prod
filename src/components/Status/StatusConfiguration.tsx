@@ -92,7 +92,7 @@ function onSubmit(data: statusDTO): void {
 
   const customer = customerdata.find(v => v.customerName === data.customerName);
 
-const {customerName,...filter}=data
+const {customerName,statusMasterId,...filter}=data
   const payload: statusDTO = {
     ...filter, // Assuming filter is defined
     customerId: customer?.customerId || '',
@@ -126,7 +126,7 @@ const {customerName,...filter}=data
 
  const customer = customerdata.find(v => v.customerName === data.customerName);
 
-const {customerName,lastUpdatedDate,createdBy,statusParameterMaping,userName,...filter}=data
+const {customerName,lastUpdatedDate,createdBy,statusParameterMaping,userName,statusMasterIdcreatedDate,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, // Assuming filter is defined
     customerId: customer?.customerId || '',
