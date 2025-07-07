@@ -19,6 +19,7 @@ import { Route as UserUserConfigRouteImport } from './routes/user/user-config'
 import { Route as UserStatusConfigurationRouteImport } from './routes/user/statusConfiguration'
 import { Route as UserSiteConfigurationRouteImport } from './routes/user/siteConfiguration'
 import { Route as UserNewUserRouteImport } from './routes/user/new-user'
+import { Route as UserNewErrorCodeRouteImport } from './routes/user/new-error-code'
 import { Route as UserHomeRouteImport } from './routes/user/home'
 import { Route as UserErrorCodeRouteImport } from './routes/user/errorCode'
 import { Route as UserEquipmentDetailsRouteImport } from './routes/user/equipmentDetails'
@@ -78,6 +79,11 @@ const UserSiteConfigurationRoute = UserSiteConfigurationRouteImport.update({
 const UserNewUserRoute = UserNewUserRouteImport.update({
   id: '/new-user',
   path: '/new-user',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserNewErrorCodeRoute = UserNewErrorCodeRouteImport.update({
+  id: '/new-error-code',
+  path: '/new-error-code',
   getParentRoute: () => UserRouteRoute,
 } as any)
 const UserHomeRoute = UserHomeRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
   '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
+  '/user/new-error-code': typeof UserNewErrorCodeRoute
   '/user/new-user': typeof UserNewUserRoute
   '/user/siteConfiguration': typeof UserSiteConfigurationRoute
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
   '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
+  '/user/new-error-code': typeof UserNewErrorCodeRoute
   '/user/new-user': typeof UserNewUserRoute
   '/user/siteConfiguration': typeof UserSiteConfigurationRoute
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
   '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
+  '/user/new-error-code': typeof UserNewErrorCodeRoute
   '/user/new-user': typeof UserNewUserRoute
   '/user/siteConfiguration': typeof UserSiteConfigurationRoute
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/user/equipmentDetails'
     | '/user/errorCode'
     | '/user/home'
+    | '/user/new-error-code'
     | '/user/new-user'
     | '/user/siteConfiguration'
     | '/user/statusConfiguration'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/user/equipmentDetails'
     | '/user/errorCode'
     | '/user/home'
+    | '/user/new-error-code'
     | '/user/new-user'
     | '/user/siteConfiguration'
     | '/user/statusConfiguration'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/user/equipmentDetails'
     | '/user/errorCode'
     | '/user/home'
+    | '/user/new-error-code'
     | '/user/new-user'
     | '/user/siteConfiguration'
     | '/user/statusConfiguration'
@@ -353,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserNewUserRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/user/new-error-code': {
+      id: '/user/new-error-code'
+      path: '/new-error-code'
+      fullPath: '/user/new-error-code'
+      preLoaderRoute: typeof UserNewErrorCodeRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/user/home': {
       id: '/user/home'
       path: '/home'
@@ -433,6 +452,7 @@ interface UserRouteRouteChildren {
   UserEquipmentDetailsRoute: typeof UserEquipmentDetailsRoute
   UserErrorCodeRoute: typeof UserErrorCodeRoute
   UserHomeRoute: typeof UserHomeRoute
+  UserNewErrorCodeRoute: typeof UserNewErrorCodeRoute
   UserNewUserRoute: typeof UserNewUserRoute
   UserSiteConfigurationRoute: typeof UserSiteConfigurationRoute
   UserStatusConfigurationRoute: typeof UserStatusConfigurationRoute
@@ -447,6 +467,7 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserEquipmentDetailsRoute: UserEquipmentDetailsRoute,
   UserErrorCodeRoute: UserErrorCodeRoute,
   UserHomeRoute: UserHomeRoute,
+  UserNewErrorCodeRoute: UserNewErrorCodeRoute,
   UserNewUserRoute: UserNewUserRoute,
   UserSiteConfigurationRoute: UserSiteConfigurationRoute,
   UserStatusConfigurationRoute: UserStatusConfigurationRoute,
