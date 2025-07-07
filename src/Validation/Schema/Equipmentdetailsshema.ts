@@ -6,7 +6,8 @@ const BaseEquipmentdetailsSchema = z.object({
   siteId: z.number(),
   acCapacity: z.number(),
   dcCapacity: z.number(),
-  createdBy: z.number(),
+  createdBy: z.number().optional(),
+  lastUpdatedBy:z.number().optional(),
   remarks: z.string(),
   status: z.number(),
   displayName: z.string(),
@@ -22,8 +23,9 @@ const BaseEquipmentdetailsSchema = z.object({
   acUnits: z.string(),
   deviceSn:z.string(),
   serialNo: z.string(),
-  primaryMapEquip: z.number().optional(), // Optional field for primary equipment mapping
-  equipmentadditionalfield: z.array(z.any()) // Empty array or any type
+  equipmentId:z.number().optional(),
+  primaryMapEquip: z.number().optional(), 
+  equipmentadditionalfield: z.array(z.any()) 
 });
 
 
