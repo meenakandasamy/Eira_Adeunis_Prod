@@ -147,7 +147,13 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
-      setState: setTableValue,
+    setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
       id: siteIddata ?? '',
     },
     {

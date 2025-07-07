@@ -59,7 +59,13 @@ customerName?: string;
     {
       queryKey: statusQuery. GET_ALL_STATUS,
       api: FetchAllstatuss,
-      setState: setTableValue,
+      setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
     },
      {
       queryKey: commonQuery.GET_ALL_CUSTOMER,

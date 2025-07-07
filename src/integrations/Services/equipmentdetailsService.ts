@@ -48,14 +48,9 @@ export const FetchAllEquipmentType = async (SiteId:string|number) => {
 
 
 export const UpdateEquipmentdetailsById = async (data: {
-  
-  
   EquipmentdetailsId: string;
   Equipmentdetails: EquipmentdetailsUpdateDTO;
 }) => {
- 
-  
-  
   try {
     const parsedData = Validator.parse(EquipmentdetailsUpdateSchema, data.Equipmentdetails);
     if (!parsedData.success) {
@@ -74,8 +69,6 @@ export const UpdateEquipmentdetailsById = async (data: {
 
 
 export const AddNewEquipmentdetails = async (data: { equipmentDetails: EquipmentdetailsDTO}) => {
-  console.log(data);
-  
   try {
     const parsedData = Validator.parse(EquipmentdetailsSaveSchema, data.equipmentDetails);
     if (!parsedData.success) {
@@ -97,11 +90,7 @@ export const AddNewEquipmentdetails = async (data: { equipmentDetails: Equipment
 
 export const customerServices = {
   FetchAllEquipmentdetailss,
-
   AddNewEquipmentdetails,
   UpdateEquipmentdetailsById,
   FetchAllEquipmentType,
-
-
-
 };

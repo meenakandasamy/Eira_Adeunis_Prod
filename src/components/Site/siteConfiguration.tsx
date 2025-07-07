@@ -107,7 +107,13 @@ units?: string;
     {
       queryKey: SiteQuery.GET_ALL_SITE,
       api: FetchAllSites,
-      setState: setTableValue,
+      setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
     },
     {
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
