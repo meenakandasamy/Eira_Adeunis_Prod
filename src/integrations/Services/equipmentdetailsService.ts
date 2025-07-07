@@ -20,12 +20,12 @@ export enum EquipmentdetailsQuery {
 enum EquipmentdetailsEndpoints {
   getAllEquipmentdetails = import.meta.env.VITE_GETALL_EQUIPMENT_DEATILS,
   updateEquipmentdetails = import.meta.env.VITE_GETALL_EQUIPMENT_DETAILS_UPDATE,
-  addEquipmentdetails = import.meta.env.VIT_VITE_GETALL_EQUIPMENT_DETAILS_ADD,
+  addEquipmentdetails = import.meta.env.VITE_GETALL_EQUIPMENT_DETAILS_ADD,
   getAllEquipmentType = import.meta.env.VITE_EQUIPMENT_TYPE_LIST,
   
 
 }
-const id =2
+
 export const FetchAllEquipmentdetailss = async (SiteId:string|number) => {
   try {
     const response = await baseUrl.get(`${EquipmentdetailsEndpoints.getAllEquipmentdetails}/${SiteId}`);
@@ -74,14 +74,18 @@ export const UpdateEquipmentdetailsById = async (data: {
 
 
 export const AddNewEquipmentdetails = async (data: { equipmentDetails: EquipmentdetailsDTO}) => {
+  console.log(data);
+  
   try {
     const parsedData = Validator.parse(EquipmentdetailsSaveSchema, data.equipmentDetails);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
+    console.log(parsedData.data);
+    
     const response = await baseUrl.post(
       `${EquipmentdetailsEndpoints.addEquipmentdetails}`,
-      parsedData.data,
+      [parsedData.data],
     );
     return response.data;
   } catch (error: any) {

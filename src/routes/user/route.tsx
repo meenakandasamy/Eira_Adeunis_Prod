@@ -16,8 +16,8 @@ function RouteComponent() {
   const [configOpen, setConfigOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
 const handleLogout = () => {
-    localStorage.removeItem('userToken'); // ✅ Clear auth token
-    navigate({ to: '/login' });           // ✅ Redirect to login
+    localStorage.removeItem('userToken'); 
+    navigate({ to: '/login' });
   };
   return (
     <div className="flex min-h-screen">

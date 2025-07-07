@@ -110,7 +110,8 @@ console.log(tableValue);
     queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
     api: FetchAllEquipmentdetailss,
     setState: setTableValue,
-    id:Sitedata.length > 0 ? Sitedata[0].siteId : 2, // Default to first site or a specific site ID
+     id: Sitedata.length > 0 ? Sitedata[0].siteId : "",
+  // enabled: Sitedata.length > 0,// Default to first site or a specific site ID
   },
    {
 
@@ -151,6 +152,7 @@ function onSubmit(data: EquipmentdetailsDTO): void {
 
   const PrimaryEquipment = data?.isPrimaryEquipment === "yes" ? "1" : "2";
 
+
   const {
     equipmentType,
     equipmentCategory,
@@ -162,11 +164,16 @@ function onSubmit(data: EquipmentdetailsDTO): void {
     ...filteredData,
     equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
     equipmentCategoryId: categoryId?.categoryId || 0,
-    siteId: siteId?.siteId || 2, // Consider handling this fallback with validation
-    createdBy: 5,
-    equipmentadditionalfield: [],
-    companyId: 2,
+    siteId: siteId?.siteId || 2,
+    createdBy: 3,
 
+    equipmentadditionalfield: [],
+    warrantyDate:"",
+    installationDate:"",
+    deviceSn:"",
+   
+ warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
+installationDate: new Date(data.installationDate).toISOString().split('T')[0],
     acCapacity: Number(data?.acCapacity),
     dcCapacity: Number(data?.dcCapacity),
     status: data.status === 'Active' ? 1 : 0,
@@ -210,8 +217,6 @@ function onSubmit(data: EquipmentdetailsDTO): void {
     status: data.status === 'Active' ? 1 : 0,
     
   };
-    console.log('Data before validation:', payload);
-   
     putMutation.mutate(
       {  CustomerId: data.companyId?.toString() || '', Customer: payload },
       {
@@ -323,18 +328,7 @@ function onSubmit(data: EquipmentdetailsDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-      {
-      name: 'contactPerson',
-      label: 'Contact Person',
-      type: 'text',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+      
       {
       name: 'serialNo',
       label: 'Serial Number',
@@ -538,17 +532,7 @@ function onSubmit(data: EquipmentdetailsDTO): void {
   </div>
 )}
 
-      {/* Delete Confirmation Modal */}
-      {/* <ConfirmationModal
-        isOpen={showDeleteConfirm}
-        onClose={handleClose}
-        onConfirm={handleConfirmDelete}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete Product ${formFields.productName}?`}
-        confirmButtonText="Delete"
-        cancelButtonText="Cancel"
-        cancelButtonColor="gray"
-      /> */}
+ 
     </div>
   );
 }

@@ -15,7 +15,7 @@ enum UserEndpoints {
   updateUser = import.meta.env.VITE_USER_UPDATE,
 }
 
-const customerId = 2;
+const customerId = sessionStorage.getItem("customerId");
 
 
 export const FetchAllUsers = async () => {

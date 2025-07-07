@@ -13,13 +13,14 @@ const BaseEquipmentdetailsSchema = z.object({
   equipmentCategoryId: z.number(),
   equipmentTypeId: z.number(),
   isPrimaryEquipment: z.number(), 
-  installationDate: z.string(), 
-  warrantyDate: z.string(),
+  installationDate: z.string().optional(), 
+  warrantyDate: z.string().optional(),
   latitude: z.string(),
   longitude: z.string(),
   noOfComponents: z.number(),
   dcUnits: z.string(),
   acUnits: z.string(),
+  deviceSn:z.string(),
   serialNo: z.string(),
   primaryMapEquip: z.number().optional(), // Optional field for primary equipment mapping
   equipmentadditionalfield: z.array(z.any()) // Empty array or any type

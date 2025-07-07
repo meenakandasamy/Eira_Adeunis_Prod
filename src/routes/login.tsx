@@ -34,9 +34,25 @@ function LoginPage() {
       console.log('Full login response:', JSON.stringify(data, null, 2));
 
       if (data?.accesstoken) {
+        const userData = data;
+        console.log(userData);
+        
         localStorage.setItem('userToken', data.accesstoken);
-        console.log('Navigation triggered');
-        navigate({ to: '/user/home' });
+         navigate({ to: '/user/home' });
+           sessionStorage.setItem("emailId", userData.emailId);
+      sessionStorage.setItem("customerName", userData.customerName);
+      sessionStorage.setItem("userTypeId", String(userData.userTypeId));
+      sessionStorage.setItem("userName", userData.userName);
+      sessionStorage.setItem("companyName", userData.companyName);
+      sessionStorage.setItem("roleId", String(userData.roleId));
+      sessionStorage.setItem("customerId", String(userData.customerId));
+      sessionStorage.setItem("userId", String(userData.userId));
+      sessionStorage.setItem("subscriptionId", String(userData.subscriptionId));
+      sessionStorage.setItem("userTypeName", userData.userTypeName);
+      sessionStorage.setItem("subscriptionName", userData.subscriptionName);
+      sessionStorage.setItem("firstLogin", String(userData.first_Login));
+      sessionStorage.setItem("companyId", String(userData.companyId));
+      sessionStorage.setItem("jwtToken", userData.accesstoken);
       } else {
         console.error('Invalid login response: no token found');
       }

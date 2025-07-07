@@ -10,7 +10,8 @@ enum commonEndpoints {
  
 
 }
-const Id=1
+
+const Id = sessionStorage.getItem("customerId");
 
 export const FetchAllSites = async () => {
   try {

@@ -25,10 +25,11 @@ enum CustomerEndpoints {
    getAllSubscription = import.meta.env.VITE_GETALL_SUBSCRIPTION,
 
 }
-const id =2
+const Id = sessionStorage.getItem("companyId");
+
 export const FetchAllCustomers = async () => {
   try {
-    const response = await baseUrl.get(`${CustomerEndpoints.getAllCustomer}/${id}`);
+    const response = await baseUrl.get(`${CustomerEndpoints.getAllCustomer}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Customers:', error.message);

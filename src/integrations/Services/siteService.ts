@@ -34,10 +34,10 @@ enum SiteEndpoints {
   addSite = import.meta.env.VITE_SITE_SAVE,
   getAllSiteCapacityUnits = import.meta.env.VITE_SITE_CAPASITY_UNITS,
 }
-const id = 2
+const Id = sessionStorage.getItem("companyId");
 export const FetchAllSites = async () => {
   try {
-    const response = await baseUrl.get(`${SiteEndpoints.getAllSite}/${id}`)
+    const response = await baseUrl.get(`${SiteEndpoints.getAllSite}/${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Sites:', error.message)

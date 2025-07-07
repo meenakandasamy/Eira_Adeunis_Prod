@@ -20,7 +20,7 @@ enum statusEndpoints {
   addstatus = import.meta.env.VITE_STATUS_CONFIG_SAVE,
   
 }
-const id = 1
+const id = sessionStorage.getItem("companyId");
 export const FetchAllstatuss = async () => {
   try {
     const response = await baseUrl.get(`${statusEndpoints.getAllstatus}/${id}`)
