@@ -22,6 +22,8 @@ import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
 interface RoleProps extends BaseProps { }
 export default function RolePage(props: RoleProps): JSX.Element {
     const Id = sessionStorage.getItem("customerId")
+    const Idd=sessionStorage.getItem("companyId")
+    const User=sessionStorage.getItem("userId")
   interface Activitydata {
     activityId: number;
     activityName: string;
@@ -53,6 +55,8 @@ export default function RolePage(props: RoleProps): JSX.Element {
     status: 'Active',
   };
   const [formFields, setFormFields] = useState(defaultValues);
+  console.log(formFields);
+  
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
@@ -92,90 +96,103 @@ export default function RolePage(props: RoleProps): JSX.Element {
 
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
-  function onSubmit(data: RoleDTO): void {
-    const currentDate = new Date().toISOString();
+function onSubmit(data: RoleDTO): void {
+  console.log(data);
 
-    const userMap = activity.map((activityInfo) => {
-      const permission = data[activityInfo.activityName as keyof RoleDTO] as
-        | { create: number; edit: number; view: number }
-        | undefined;
+  // Remove "Select All" from data
+  const filteredData = { ...data };
+  delete filteredData["Select All"];
 
-      return {
-        activityId: activityInfo.activityId,
-        status: data.status==="Active"?1:0,
-        create: permission?.create ? 1 : 0,
-        edit: permission?.edit ? 1 : 0,
-        view: permission?.view ? 1 : 0,
-      };
-    });
+const userMap = activity
+  .map((activityInfo) => {
+    const permission = filteredData[activityInfo.activityName as keyof RoleDTO] as
+      | { create: number; edit: number; view: number }
+      | undefined;
 
-    const payload = {
-      roleName: data.roleName,
-      companyId:Number(Id),
-      description: data.description,
-      status: data.status==="Active"?1:0,
-      createdBy: 0,
-      lastUpdatedBy: 0,
-      userMap,
+    return {
+      activityId: activityInfo.activityId,
+      status: 1,
+      create: permission?.create ? 1 : 0,
+      edit: permission?.edit ? 1 : 0,
+      view: permission?.view ? 1 : 0,
     };
+  })
+  .filter((item) => item.activityId !== 0); // Remove items with activityId === 0
 
-    console.log('Payload:', payload);
+const payload = {
+  roleName: filteredData.roleName,
+  companyId: Number(Idd),
+  customerId: Number(Id),
+  description: filteredData.description,
+  status: 1,
+  createdBy: Number(User),
+  userMap,
+};
+  console.log('Payload:', payload);
 
-    postMutation.mutate(
-      { Role: payload },
-
-      {
-        onSuccess: () => {
-          toast.success('Role added successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues);
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add Role: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
+  postMutation.mutate(
+    { Role: payload },
+    {
+      onSuccess: () => {
+        toast.success('Role added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
       },
-    );
-  }
+      onError: (error: any) => {
+        toast.error(`Failed to add Role: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
+
 
   function onUpdate(data: RoleUpdateDTO): void {
+ console.log(data);
+ const filteredData = { ...data };
 
+ 
+  const currentDate = Date.now();   
+console.log(filteredData);
+             // or new Date().toISOString() if your backend expects an ISO string
 
-    const currentDate = new Date().toISOString();
+  type Permission = {
+    create: boolean;
+    edit: boolean;
+    view: boolean;
+    roleId: number;
+    mapId: number;
+  };
 
-    const userMap = activity.map((activityInfo) => {
-      const permission = data[
-        activityInfo.activityName as keyof RoleUpdateDTO
-      ] as { create: number; edit: number; view: number } | undefined;
+  const userMap = activity
+    .map(activityInfo => {
+      const permission = (filteredData as any)[activityInfo.activityName] as Permission | undefined;
 
-      data.status = data.status === 1 ? 1 : 0;
       return {
-        lastUpdatedDate: currentDate,
-        createdDate: data.createdDate,
-        roleMapId: data.roleMapId,
         activityId: activityInfo.activityId,
-        roleId: data.roleId,
-        status: data.status,
-        create: permission?.create ? 1 : 0,
-        edit: permission?.edit ? 1 : 0,
-        view: permission?.view ? 1 : 0,
-        activityName: activityInfo.activityName,
+        mapId:     permission?.mapId  ?? 0,
+        status:    formFields.status === "Active" ? 1 : 0,
+        create:    permission?.create ? 1 : 0,
+        edit:      permission?.edit   ? 1 : 0,
+        view:      permission?.view   ? 1 : 0,
       };
-    });
+    })
+    .filter(item => item.activityId !== 0);
 
-    const payload = {
-      roleId: data.roleId,
-      roleName: data.roleName,
-      description: data.description,
-      status: Number(data.status),
-      createdBy: 0,
-      lastUpdatedBy: 0,
-      userMap,
-    };
+  const payload = {
+    roleName:      filteredData.roleName,
+    companyId:     Number(Idd),
+    customerId:    Number(Id),
+    description:   filteredData.description,
+    status:        formFields.status === "Active" ? 1 : 0,
+    lastUpdatedBy: Number(User),
+    userMap,
+  };
+
     console.log(payload,"ghghssj")
 
     putMutation.mutate(
-      { roleId: data.roleId?.toString() || '', role: payload },
+      { RoleId: data.roleId?.toString() || '', Role: payload },
       {
         onSuccess: () => {
           toast.success('Role updated successfully!');
@@ -294,6 +311,8 @@ export default function RolePage(props: RoleProps): JSX.Element {
   // };
 
   function handleOptionClick(option: string, row: Row) {
+    console.log(row);
+    
     const permissionMap = row.usermap?.reduce(
       (acc: any, item: any) => {
         acc[item.activityName] = {
@@ -301,7 +320,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
           edit: item.edit === 1,
           view: item.view === 1,
           roleId: item.roleId,
-          roleMapId: item.roleMapId,
+          mapId: item.mapId,
         };
         return acc;
       },
@@ -320,7 +339,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
       edit: allEdit,
       view: allView
     };
-    row.status = row.status === 1 ? 'Active' : 'Inactive';
+
     const datats = {
       ...permissionMap,
       ...row,

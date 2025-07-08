@@ -7,19 +7,19 @@ const PermissionSchema = z.object({
   create: z.number(),
   edit: z.number(),
   view: z.number(),
-  activityName: z.string(),
+  mapId:z.number().optional(),
 });
 
 
 const RoleBase = z.object({
   roleName: z.string(),
-  mapId:z.number(),
-  roleId: z.number().optional(),
   description: z.string(),
   status: z.number(),
+  roleId:z.number().optional(),
   createdBy: z.number(),
-  lastUpdatedBy: z.number(),
+  lastUpdatedBy: z.number().optional(),
   companyId:z.number(),
+  customerId:z.number(),
   userMap: z.array(PermissionSchema),
 });
 
