@@ -179,7 +179,27 @@ const allFunctions = {
         hide={{ filter: false, hidden: false, download: false }}
       />
 
-    
+      {isOpen && (
+        <div className="fixed inset-0 flex  justify-center">
+          <div
+           // className="absolute inset-0 bg-black opacity-50"
+            onClick={() => setIsOpen(false)}
+          />
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={onUpdate}
+              onClose={() => {
+                setIsOpen(false);
+                navigate({ to: '/user/statusConfiguration' }); // 👈 navigate on cancel
+              }}
+              fields={fields}
+              options={options}
+              //styles={formStyles}
+              label="Update Status"
+              buttonLabel="Update"
+            />
+        </div>
+      )}
     </div>
   );
 }
@@ -195,7 +215,7 @@ const formStyles = {
   label: 'text-sm font-bold text-black mb-1',
   container:
     'flex items-center justify-center min-h-screen p-4 overflow-auto',
-  form: 'w-full border rounded-xl p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+ // form: 'w-full border rounded-xl p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
   submitButton: 'bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600',
   cancelButton: 'bg-red-500 text-white py-1 px-2 rounded hover:bg-red-600',
 };

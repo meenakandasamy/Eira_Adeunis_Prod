@@ -67,21 +67,23 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen">
       {/* Left Image Section */}
-      <div className="hidden md:block md:w-1/2">
-        <img
-          src={`${import.meta.env.BASE_URL}adeunisBg.png`}
-          alt="Visual"
-          className="w-full h-full object-cover"
-        />
+<div className="w-full md:w-1/2 h-screen flex justify-center items-center">
+  <img
+    src={`${import.meta.env.BASE_URL}image.jpg`}
+    alt="Visual"
+    className="w-full h-full "
+  />
+</div>
 
-      </div>
+
+
 
       {/* Right Form Section */}
       <div className="w-full md:w-1/2 flex items-center justify-center bg-white p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-6">
-            <img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
+            <img src={`${import.meta.env.BASE_URL}Webdyn.png`} alt="Logo" className="h-12" />
           </div>
 
           {/* Title */}

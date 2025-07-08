@@ -1,4 +1,3 @@
-// src/pages/user/new-status.tsx
 import { useState } from 'react';
 import { useRouter, createFileRoute } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -112,33 +111,35 @@ function NewStatus(): JSX.Element {
   if (isError) return <div className="text-center mt-10">Something went wrong...</div>;
 
   return (
-    <div className="p-4">
-      <CustomForm
-        initialValues={formFields}
-        submitFunction={onSubmit}
-        onClose={() => router.navigate({ to: '/user/statusConfiguration' })}
-        fields={fields}
-        options={options}
-        styles={formStyles}
-        label="Create New Status"
-        buttonLabel="Submit"
-      />
-    </div>
+   <div className="p-7 mt-50 flex items-center justify-center">
+  <CustomForm
+    initialValues={formFields}
+    submitFunction={onSubmit}
+    onClose={() => router.navigate({ to: '/user/statusConfiguration' })}
+    fields={fields}
+    options={options}
+    styles={formStyles}
+    label="Create New Status"
+    buttonLabel="Submit"
+  />
+</div>
+
   );
 }
 
 const inputStyles = {
   wrapper: 'flex flex-col gap-1',
   label: 'text-sm font-medium text-gray-500',
-  input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  input:
+    'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
 };
 
 const formStyles = {
   label: 'text-sm font-bold text-black mb-1',
-  container: 'flex items-center justify-center min-h-screen p-4 overflow-auto',
-  form: 'w-[90%] md:w-[70%] border rounded-xl p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-  submitButton: 'bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600',
-  cancelButton: 'bg-red-500 text-white py-1 px-2 rounded hover:bg-red-600',
+  container: 'w-full flex items-center justify-center p-4',
+  form: 'w-full max-w-md border rounded-xl p-5 shadow-lg flex flex-col bg-white gap-4',
+  submitButton: 'bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600',
+  cancelButton: 'bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600',
 };
 
 export default NewStatus;
