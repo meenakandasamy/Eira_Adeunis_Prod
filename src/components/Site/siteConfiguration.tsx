@@ -24,8 +24,8 @@ import {
   siteServices
 } from '@/integrations/Services/siteService';
 
-interface userProps extendsp BaseProps { }
-export default function siteConfiguration(props: userProps): JSX.Element {
+interface userProps extends BaseProps { }
+export default function UserConfiguration(props: userProps): JSX.Element {
   interface SiteType {
     siteTypeId: number; 
 siteType?: string;
