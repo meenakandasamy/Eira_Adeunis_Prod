@@ -76,7 +76,13 @@ const [CountryId,setCountryId]=useState<number>(0);
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api: userServices.FetchAllUsers,
-      setState: setTableValue,
+        setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
     },
      {
       queryKey: UserQuery.GET_ALL_USER_ROLE ,
@@ -333,8 +339,7 @@ const onUpdate = (data: UserUpdateDTO) => {
       ) : isError ? (
         toast.error('Failed to load users!')
       ) : (
-        <>
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">User Configuration</h2>
+       
           <CustomTable
             headcells={headCells}
             rows={tableValue}
@@ -343,7 +348,7 @@ const onUpdate = (data: UserUpdateDTO) => {
             access={{ hasCreateAccess, hasUpdateAccess }}
             hide={{ filter: false, hidden: false, download: false }}
           />
-        </>
+        
       )}
 
       {isOpen && (

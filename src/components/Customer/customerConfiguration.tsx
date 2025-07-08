@@ -397,11 +397,11 @@ const { subscriptionName, ...restData } = data;
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
-        <> <h2 className="text-xl font-semibold text-gray-800 mb-4">Customer Configuration</h2>
+      
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Site Configuartion"
+          pageName="Customer Configuartion"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
@@ -414,7 +414,7 @@ const { subscriptionName, ...restData } = data;
             download: false,
           }}
         />
-        </>
+        
       )}
     {isOpen && (
   <div className="fixed inset-0 flex items-center justify-center z-50">
