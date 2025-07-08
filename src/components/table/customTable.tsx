@@ -179,6 +179,14 @@ export const CustomTable = ({
   <div style={{ flexGrow: 1 }}>
     <Typography style={{ fontSize: "15px", fontWeight: "bold" }}>{pageName}</Typography>
   </div>
+  {/* <div>
+    <Tabs defaultValue="account">
+  <TabsList>
+    <TabsTrigger value="account">Account</TabsTrigger>
+    <TabsTrigger value="password">Password</TabsTrigger>
+  </TabsList>
+</Tabs>
+  </div> */}
 
   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
     <Typography>{labeldata}:</Typography>
