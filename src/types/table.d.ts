@@ -30,6 +30,7 @@ export type TableProps = {
   headcells: Array<HeadCell>;
   rows: Array<Row>;
   pageName: string;
+  labeldata:string;
   functions?: allFns;
   access: { hasCreateAccess: boolean; hasUpdateAccess: boolean };
   hide?: hide;

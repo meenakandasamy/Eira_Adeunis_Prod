@@ -596,6 +596,7 @@ setSiteIddata(SiteId?.siteId);
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
+            labeldata="site"
   customSelectOptions={{
     options: Sitedata.map((site) => site.siteName), // ✅ must be an array
     selectedValue: selectedRole,

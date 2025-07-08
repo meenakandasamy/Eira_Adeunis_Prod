@@ -22,6 +22,7 @@ export const CustomTable = ({
   headcells,
   rows,
   pageName,
+  labeldata,
   functions = {},
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
@@ -176,9 +177,11 @@ export const CustomTable = ({
           <CardContent >
 <div style={{ display: 'flex', alignItems: 'center' }}>
   <div style={{ flexGrow: 1 }}>
-    <Typography>{pageName}</Typography>
+    <Typography style={{ fontSize: "15px", fontWeight: "bold" }}>{pageName}</Typography>
   </div>
-  <div>
+
+  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <Typography>{labeldata}:</Typography>
     {Array.isArray(customSelectOptions?.options) && (
       <select
         value={customSelectOptions.selectedValue}
@@ -195,6 +198,7 @@ export const CustomTable = ({
     )}
   </div>
 </div>
+
 </CardContent>
 </Card>
 
