@@ -291,24 +291,6 @@ console.log(filteredData);
     // setShowDeleteConfirm(false);
   };
 
-  // const handleConfirmDelete = () => {
-  //   console.log(roleDeleteId);
-
-  //   if (roleDeleteId) {
-  //     deleteMutation.mutate(
-  //       { roleId: roleDeleteId },
-  //       {
-  //         onSuccess: () => toast.success('Role deleted successfully!'),
-  //         onError: (error: any) =>
-  //           toast.error(`Failed to delete Role: ${error.message || error}`),
-  //         onSettled: () => {
-  //           setroleDeleteId(null);
-  //           setShowDeleteConfirm(false);
-  //         },
-  //       },
-  //     );
-  //   }
-  // };
 
   function handleOptionClick(option: string, row: Row) {
     console.log(row);

@@ -16,12 +16,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Typography } from '@mui/material';
 
 export const CustomTable = ({
   headcells,
   rows,
   pageName,
   functions = {},
+  customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
   editOptions = ['Edit'],
@@ -170,6 +172,33 @@ export const CustomTable = ({
   return (
     <div className="w-full">
       {/* Search + Actions Toolbar */}
+        <Card>
+          <CardContent >
+<div style={{ display: 'flex', alignItems: 'center' }}>
+  <div style={{ flexGrow: 1 }}>
+    <Typography>{pageName}</Typography>
+  </div>
+  <div>
+    {Array.isArray(customSelectOptions?.options) && (
+      <select
+        value={customSelectOptions.selectedValue}
+        onChange={(e) => customSelectOptions.onChange(e.target.value)}
+        className="border rounded px-2 py-1"
+        style={{ width: '200px' }}
+      >
+        {customSelectOptions.options.map((option, index) => (
+          <option key={index} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    )}
+  </div>
+</div>
+</CardContent>
+</Card>
+
+
       <div className="py-2">
         <Card>
           <CardContent className="flex justify-between">

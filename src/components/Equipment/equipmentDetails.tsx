@@ -133,6 +133,11 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   console.log(siteIddata)
+const [selectedRole, setSelectedRole] = useState(
+  Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : ''
+);
+  console.log(selectedRole);
+  
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
@@ -522,6 +527,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       (state) => state.equipmentCategory || '',
     ),
   }
+console.log(options.siteName);
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
@@ -565,7 +571,14 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
+const handlechangeSite=(value)=>{
+setSelectedRole(value)
+const SiteId=Sitedata?.find(da=>da?.siteName===value)
 
+
+setSiteIddata(SiteId?.siteId);
+
+}
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -573,27 +586,28 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
-        <>
-          {' '}
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">
-            Equipment Details
-          </h2>
+       
           <CustomTable
             headcells={headCells}
             rows={tableValue}
-            pageName="Equipment Details Configuartion"
+            pageName="Equipment Details"
             functions={allFunctions}
             access={{
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
+  customSelectOptions={{
+    options: Sitedata.map((site) => site.siteName), // ✅ must be an array
+    selectedValue: selectedRole,
+onChange: (value) => handlechangeSite(value),
+  }}
             hide={{
               filter: false,
               hidden: false,
               download: false,
             }}
           />
-        </>
+        
       )}
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -612,6 +626,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
                   ? 'Update Equipment Details'
                   : 'Create New Equipment Details'
               }
+              
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>
