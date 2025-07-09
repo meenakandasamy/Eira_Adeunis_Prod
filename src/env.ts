@@ -16,8 +16,54 @@ export const env = createEnv({
     VITE_API_BASE_URL: z.string().url(),
     VITE_ENCRYPT_KEY: z.string().length(32),
     VITE_ENCRYPT_IV: z.string().length(16),
-  },
 
+    VITE_SITE_LIST_BASE_USERID: z.string(),
+    VITE_STATUS_LIST: z.string(),
+    VITE_CUSTOMER_LIST_BASE_COMPANYID: z.string(),
+
+    VITE_GETALL_SITE_CONFIGURATION: z.string(),
+    VITE_GETALL_SITE_TYPE: z.string(),
+    VITE_GETALL_SITE_SECTOR_TYPE: z.string(),
+    VITE_GETALL_SITE_TIME_ZONE: z.string(),
+    VITE_GETALL_SITE_COUNTRY_LIST: z.string(),
+    VITE_COUNTRY_BASE_STATE: z.string(),
+    VITE_SITE_UPDATE: z.string(),
+    VITE_SITE_SAVE: z.string(),
+    VITE_SITE_CAPASITY_UNITS: z.string(),
+
+    VITE_GETALL_CUSTOMER_CONFIGURATION: z.string(),
+    VITE_CUSTOMER_SAVE: z.string(),
+    VITE_CUSTOMER_UPDATE: z.string(),
+    VITE_GETALL_SUBSCRIPTION: z.string(),
+
+    VITE_GETALL_USER_CONFIGURATION: z.string(),
+    VITE_USER_SAVE: z.string(),
+    VITE_USER_UPDATE: z.string(),
+    VITE_USER_ROLE: z.string(),
+
+    VITE_GETALL_EQUIPMENT_DEATILS: z.string(),
+    VITE_CATEGORY_GETALL: z.string(),
+    VITE_EQUIPMENT_TYPE_LIST: z.string(),
+    VITE_GETALL_EQUIPMENT_DETAILS_ADD: z.string(),
+    VITE_GETALL_EQUIPMENT_DETAILS_UPDATE: z.string(),
+    VITE_GETALL_EQUIPMENT_PRIMARY_MAP: z.string(),
+
+    VITE_GETALL_STATU_CONFIGURATION: z.string(),
+    VITE_STATUS_CONFIG_UPDATE: z.string(),
+    VITE_STATUS_CONFIG_SAVE: z.string(),
+
+    VITE_GETALL_ROLE_ACTIVITY: z.string(),
+    VITE_ROLE_LIST_CUSTOMERId: z.string(),
+    VITE_ROLE_ADD: z.string(),
+    VITE_ROLE_UPDATE: z.string(),
+
+    VITE_GET_ALL_CUSTOMERS_BY_COMPANY_ID: z.string(),
+    VITE_GET_ALL_CATEGORY_BY_CUSTOMER_ID: z.string(),
+    VITE_GET_ALL_EQUIPMENT_TYPE_LIST: z.string(),
+    VITE_GET_ALL_STATUS_LIST: z.string(),
+    VITE_ADD_ERROR_CODE: z.string(),
+    VITE_GET_ERROR_CODE_BY_EQUIP_TYPE: z.string(),
+  },
   /**
    * What object holds the environment variables at runtime. This is usually
    * `process.env` or `import.meta.env`.

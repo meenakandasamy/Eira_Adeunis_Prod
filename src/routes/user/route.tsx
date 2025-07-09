@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router';
+import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
   ChevronDown,
@@ -6,9 +6,10 @@ import {
   ChevronRight,
   Settings,
 } from 'lucide-react';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import packageJson from '../../../package.json';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import Footer from '@/components/footer';
 
 export const Route = createFileRoute('/user')({
@@ -30,9 +31,8 @@ function RouteComponent() {
     <div className="flex min-h-screen">
       {/* Sidebar */}
       <aside
-        className={`${
-          isSidebarOpen ? 'w-64' : 'w-16'
-        } bg-gray-800 text-white p-4 transition-all duration-300 ease-in-out overflow-hidden flex flex-col justify-between`}
+        className={`${isSidebarOpen ? 'w-64' : 'w-16'
+          } bg-gray-800 text-white p-4 transition-all duration-300 ease-in-out overflow-hidden flex flex-col justify-between`}
       >
         {/* Sidebar Top Content */}
         <div className="space-y-4">
@@ -49,9 +49,8 @@ function RouteComponent() {
               )}
             </button>
             <h2
-              className={`text-xl font-bold whitespace-nowrap transition-opacity duration-200 ${
-                isSidebarOpen ? 'opacity-100' : 'opacity-0'
-              }`}
+              className={`text-xl font-bold whitespace-nowrap transition-opacity duration-200 ${isSidebarOpen ? 'opacity-100' : 'opacity-0'
+                }`}
             >
               User Panel
             </h2>
@@ -88,9 +87,8 @@ function RouteComponent() {
               {isSidebarOpen && (
                 <ChevronDown
                   size={16}
-                  className={`ml-auto transition-transform duration-200 ${
-                    configOpen ? 'rotate-180' : 'rotate-0'
-                  }`}
+                  className={`ml-auto transition-transform duration-200 ${configOpen ? 'rotate-180' : 'rotate-0'
+                    }`}
                 />
               )}
             </button>
@@ -135,9 +133,8 @@ function RouteComponent() {
               {isSidebarOpen && (
                 <ChevronDown
                   size={16}
-                  className={`ml-auto transition-transform duration-200 ${
-                    adminOpen ? 'rotate-180' : 'rotate-0'
-                  }`}
+                  className={`ml-auto transition-transform duration-200 ${adminOpen ? 'rotate-180' : 'rotate-0'
+                    }`}
                 />
               )}
             </button>
@@ -228,7 +225,7 @@ function RouteComponent() {
         {/* Footer */}
         <Footer
           companyName="Adeunis"
-          version="1.0.0"
+          version={packageJson.version}
           links={[
             { label: 'Privacy', href: '#' },
             { label: 'Terms', href: '#' },
