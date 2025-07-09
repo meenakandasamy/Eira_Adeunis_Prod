@@ -8,6 +8,12 @@ import { TableRowComponent } from './TableRow';
 import { Pagination } from './Pagination';
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
+// import {
+//   Tabs,
+//   TabsList,
+//   TabsTrigger,
+//   TabsContent,
+// } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -189,7 +195,7 @@ export const CustomTable = ({
   </div> */}
 
   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-    <Typography>{labeldata}:</Typography>
+    <Typography>{labeldata}</Typography>
     {Array.isArray(customSelectOptions?.options) && (
       <select
         value={customSelectOptions.selectedValue}
