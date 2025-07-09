@@ -133,11 +133,11 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   console.log(siteIddata)
-const [selectedRole, setSelectedRole] = useState(
-  Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : ''
-);
-  console.log(selectedRole);
-  
+  const [selectedRole, setSelectedRole] = useState(
+    Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
+  )
+  console.log(selectedRole)
+
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
@@ -152,13 +152,13 @@ const [selectedRole, setSelectedRole] = useState(
     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
-    setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
       id: siteIddata ?? '',
     },
     {
@@ -527,7 +527,7 @@ const [selectedRole, setSelectedRole] = useState(
       (state) => state.equipmentCategory || '',
     ),
   }
-console.log(options.siteName);
+  console.log(options.siteName)
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
@@ -571,14 +571,12 @@ console.log(options.siteName);
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-const handlechangeSite=(value)=>{
-setSelectedRole(value)
-const SiteId=Sitedata?.find(da=>da?.siteName===value)
+  const handlechangeSite = (value) => {
+    setSelectedRole(value)
+    const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
-
-setSiteIddata(SiteId?.siteId);
-
-}
+    setSiteIddata(SiteId?.siteId)
+  }
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -586,29 +584,29 @@ setSiteIddata(SiteId?.siteId);
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
-       
-          <CustomTable
-            headcells={headCells}
-            rows={tableValue}
-            pageName="Equipment Details"
-            functions={allFunctions}
-            access={{
-              hasCreateAccess: true,
-              hasUpdateAccess: true,
-            }}
-            labeldata="site:"
-  customSelectOptions={{
-    options: Sitedata.map((site) => site.siteName), // ✅ must be an array
-    selectedValue: selectedRole,
-onChange: (value) => handlechangeSite(value),
-  }}
-            hide={{
-              filter: false,
-              hidden: false,
-              download: false,
-            }}
-          />
-        
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Equipment Details"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: true,
+            hasUpdateAccess: true,
+          }}
+          labeldata="site:"
+          isdropdown={true}
+          tablabel="Equipment"
+          customSelectOptions={{
+            options: Sitedata.map((site) => site.siteName), // ✅ must be an array
+            selectedValue: selectedRole,
+            onChange: (value) => handlechangeSite(value),
+          }}
+          hide={{
+            filter: false,
+            hidden: false,
+            download: false,
+          }}
+        />
       )}
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -627,7 +625,6 @@ onChange: (value) => handlechangeSite(value),
                   ? 'Update Equipment Details'
                   : 'Create New Equipment Details'
               }
-              
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

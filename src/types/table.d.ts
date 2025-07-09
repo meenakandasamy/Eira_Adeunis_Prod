@@ -31,6 +31,8 @@ export type TableProps = {
   rows: Array<Row>;
   pageName: string;
   labeldata:string;
+  isdropdown:boolean;
+  tablabel:String
   functions?: allFns;
   access: { hasCreateAccess: boolean; hasUpdateAccess: boolean };
   hide?: hide;

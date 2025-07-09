@@ -63,7 +63,7 @@ units?: string;
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
      { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-      //{ id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 
@@ -603,6 +603,8 @@ units: unitdata.map((unit) => unit.units || ''),
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: hasUpdateAccess,
           }}
+          isdropdown={false}
+          tablabel="Site"
           hide={{
            
             filter: false,

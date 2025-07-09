@@ -344,6 +344,7 @@ const onUpdate = (data: UserUpdateDTO) => {
             headcells={headCells}
             rows={tableValue}
             pageName="User Configuration"
+            tablabel="User"
             functions={allFunctions}
             access={{ hasCreateAccess, hasUpdateAccess }}
             hide={{ filter: false, hidden: false, download: false }}

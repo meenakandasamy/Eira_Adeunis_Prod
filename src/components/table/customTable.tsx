@@ -8,12 +8,12 @@ import { TableRowComponent } from './TableRow';
 import { Pagination } from './Pagination';
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
-// import {
-//   Tabs,
-//   TabsList,
-//   TabsTrigger,
-//   TabsContent,
-// } from '@/components/ui/tabs';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -29,6 +29,8 @@ export const CustomTable = ({
   rows,
   pageName,
   labeldata,
+  tablabel,
+  isdropdown,
   functions = {},
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
@@ -49,6 +51,7 @@ export const CustomTable = ({
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
+  const [selectedTab, setSelectedTab] = React.useState('total');
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<
     Array<Row>
@@ -81,16 +84,27 @@ export const CustomTable = ({
   }, [rows, sortConfig]);
 
   // Apply sorting before filtering
-  const filteredRows = Array.isArray(sortedRows)
-    ? sortedRows.filter((row) =>
-        headcells.some((headcell) => {
-          const cellValue = row[headcell.id]
-            ? row[headcell.id].toString().toLowerCase() || ''
-            : '';
-          return cellValue.includes(searchTerm.toLowerCase());
-        }),
-      )
-    : [];
+ const filteredRows = React.useMemo(() => {
+  let tempRows = sortedRows;
+
+  // Apply tab-based filtering
+  if (selectedTab === 'active') {
+    tempRows = tempRows.filter((row) => row.status === 'Active');
+  } else if (selectedTab === 'inactive') {
+    tempRows = tempRows.filter((row) => row.status === 'Inactive');
+  }
+
+  // Apply search filtering
+  return tempRows.filter((row) =>
+    headcells.some((headcell) => {
+      const cellValue = row[headcell.id]
+        ? row[headcell.id].toString().toLowerCase()
+        : '';
+      return cellValue.includes(searchTerm.toLowerCase());
+    }),
+  );
+}, [sortedRows, selectedTab, searchTerm, headcells]);
+
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
@@ -134,6 +148,8 @@ export const CustomTable = ({
     setRowsPerPage(Number(value));
     setCurrentPage(1);
   };
+  console.log(isdropdown);
+  
 
   function optionPopup(row: Row) {
     return (
@@ -181,20 +197,42 @@ export const CustomTable = ({
       {/* Search + Actions Toolbar */}
         <Card>
           <CardContent >
-<div style={{ display: 'flex', alignItems: 'center' }}>
-  <div style={{ flexGrow: 1 }}>
-    <Typography style={{ fontSize: "15px", fontWeight: "bold" }}>{pageName}</Typography>
+<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+  {/* Left: Page name */}
+  <div style={{ flex: 1 }}>
+    <Typography style={{ fontSize: "15px", fontWeight: "bold" }}>
+      {pageName}
+    </Typography>
   </div>
-  {/* <div>
-    <Tabs defaultValue="account">
-  <TabsList>
-    <TabsTrigger value="account">Account</TabsTrigger>
-    <TabsTrigger value="password">Password</TabsTrigger>
-  </TabsList>
-</Tabs>
-  </div> */}
 
-  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+  {/* Center: Tabs - center if dropdown exists, else align right */}
+  {tablabel?.length > 0 && (
+    <div
+      style={{
+        flex: 1,
+        display: 'flex',
+         alignItems: 'center', 
+        justifyContent: customSelectOptions ? 'center' : 'flex-end',
+      }}
+    >
+      <Tabs value={selectedTab} onValueChange={setSelectedTab}>
+        <TabsList>
+          <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
+          <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
+          <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  )}
+
+  {/* Right: Dropdown if options exist */}
+  <div style={{ 
+    flex: 1, 
+    display: 'flex', 
+    justifyContent: 'flex-end', 
+    alignItems: 'center', 
+    gap: '10px' 
+  }}>
     <Typography>{labeldata}</Typography>
     {Array.isArray(customSelectOptions?.options) && (
       <select
@@ -212,6 +250,7 @@ export const CustomTable = ({
     )}
   </div>
 </div>
+
 
 </CardContent>
 </Card>

@@ -56,6 +56,7 @@ countryName?: string;
     },
     { id: 'contactPerson', label: 'Contact Person', defaultView: true, view: true, filterable: true },
     { id: 'mobileNumber', label: 'Phone Number', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -92,11 +93,18 @@ console.log(tableValue);
 
  const { isLoading, isError } = useQueriesFn([
  
-  {
-    queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-    api: FetchAllCustomers,
-    setState: (res) => setTableValue(Array.isArray(res) ? res : [res]),
+{
+  queryKey: CustomerQuery.GET_ALL_CUSTOMER,
+  api: FetchAllCustomers,
+  setState: (res) => {
+    const data = Array.isArray(res) ? res : [res];
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
   },
+},
     {
     queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION ,
     api: FetchAllsSubscription,
@@ -407,6 +415,7 @@ const { subscriptionName, ...restData } = data;
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: hasUpdateAccess,
           }}
+          tablabel="Customer"
           hide={{
            
             filter: false,
@@ -432,18 +441,6 @@ const { subscriptionName, ...restData } = data;
     </Modal>
   </div>
 )}
-
-      {/* Delete Confirmation Modal */}
-      {/* <ConfirmationModal
-        isOpen={showDeleteConfirm}
-        onClose={handleClose}
-        onConfirm={handleConfirmDelete}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete Product ${formFields.productName}?`}
-        confirmButtonText="Delete"
-        cancelButtonText="Cancel"
-        cancelButtonColor="gray"
-      /> */}
     </div>
   );
 }
