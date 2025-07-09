@@ -82,11 +82,9 @@ countryName?: string;
   const [edit, setEdit] = useState<boolean>(false);
    const [countrytype, setCountrytype] = useState<Array<country>>([]);
 const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   const [CountryId,setCountryId]=useState<number>(0);
-  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
-    null,
-  );
+
   
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 console.log(tableValue);
@@ -96,7 +94,7 @@ console.log(tableValue);
 {
   queryKey: CustomerQuery.GET_ALL_CUSTOMER,
   api: FetchAllCustomers,
-  setState: (res) => {
+  setState: (res:any) => {
     const data = Array.isArray(res) ? res : [res];
     const modified = data.map((item) => ({
       ...item,
@@ -179,11 +177,13 @@ const { subscriptionName, ...restData } = data;
 
  
   function onUpdate(data: CustomerUpdateDTO): void {
+    console.log(data);
+    
   const subscription = Subscription.find(
     (v) => v.subscriptionName === data.subscriptionName
   );
 
-  
+
     const payload: CustomerDTO = {
    ...data,
     subscriptionId: subscription?.subscriptionId || 0,
@@ -274,7 +274,7 @@ const { subscriptionName, ...restData } = data;
         
         if (!countryId) return;
         setCountryId(countryId);
-        setFormFields((prev) => ({ ...prev, [name]: value }));
+        setFormFields((prev:any) => ({ ...prev, [name]: value }));
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -375,19 +375,20 @@ const { subscriptionName, ...restData } = data;
     setIsOpen(false);
     setEdit(false); 
     setFormFields(defaultValues); 
-    setProductToDeleteId(null); 
-    setShowDeleteConfirm(false); 
+; 
   };
 
 
 
   function handleOptionClick(option: string, row: any) {
+    console.log(row);
+    
    if (option === 'Edit') {
-    const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
+    // const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
          const countryId = countrytype.find(
         (country) => country.countryName === row.country)?.countryId;
    setCountryId(countryId || 0);
-      setFormFields(data);
+      setFormFields(row);
       setIsOpen(true);
       setEdit(true);
     }
@@ -406,38 +407,39 @@ const { subscriptionName, ...restData } = data;
         toast.error('Failed to load products!')
       ) : (
       
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Customer Configuartion"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          tablabel="Customer"
-          hide={{
-           
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-        />
+    <CustomTable
+  headcells={headCells}
+  rows={tableValue}
+  pageName="Customer Configuartion"
+  functions={allFunctions}
+  access={{
+    hasCreateAccess: hasCreateAccess,
+    hasUpdateAccess: hasUpdateAccess,
+  }}
+  tablabel="Customer"
+  hide={{
+    filter: false,
+    hidden: false,
+    download: false,
+  }}
+  labeldata={""} // ✅ Add this
+  isdropdown={true}     // ✅ Or false, depending on your use case
+/>
         
       )}
     {isOpen && (
   <div className="fixed inset-0 flex items-center justify-center z-50">
     <Modal open={isOpen} onClose={handleClose}>
-      <CustomForm
-        initialValues={formFields}
-        submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
-        onClose={handleClose}
-        fields={fields}
-        options={options}
-        styles={formStyles}
-        label={edit ? 'Update Customer Details' : 'Create New Customer'}
-        buttonLabel={edit ? 'Update' : 'Submit'}
-      />
+   <CustomForm
+  initialValues={formFields}
+  submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+  onClose={handleClose}
+  fields={fields}
+  options={options}
+  styles={formStyles}
+  label={edit ? 'Update Customer Details' : 'Create New Customer'}
+  buttonLabel={edit ? 'Update' : 'Submit'}
+/>
     </Modal>
   </div>
 )}

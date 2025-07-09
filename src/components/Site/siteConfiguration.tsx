@@ -97,10 +97,7 @@ units?: string;
     const [stateDropdown,setStateDropdown]=useState<State[]>([]);
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
-    null,
-  );
+
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 
   const { isLoading, isError } = useQueriesFn([

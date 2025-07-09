@@ -299,7 +299,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
 
         if (!siteId) return
         setSiteId(siteId)
-        setFormFields((prev) => ({ ...prev, [name]: value }))
+        setFormFields((prev:any) => ({ ...prev, [name]: value }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
