@@ -597,7 +597,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
           isdropdown={true}
           tablabel="Equipment"
           customSelectOptions={{
-            options: Sitedata.map((site) => site.siteName), // ✅ must be an array
+            options: Sitedata.map((site) => site.siteName), 
             selectedValue: selectedRole,
             onChange: (value) => handlechangeSite(value),
           }}
