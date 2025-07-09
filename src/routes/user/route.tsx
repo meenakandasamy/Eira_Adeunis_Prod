@@ -4,7 +4,17 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Settings,
+  Users,             // 👥 User Configuration
+  ShieldCheck,       // 🛡️ User Role Configuration
+  Settings,          // ⚙️ General Configuration
+  Bug,               // 🐞 Error Code
+  ToggleLeft,        // 🔘 Status Configuration
+  ServerCog,         // 💾 FTP Configuration
+  KeyRound,          // 🔑 Administration
+  Building,          // 🏢 Customer Configuration
+  MapPin,            // 📍 Site Configuration
+  Cpu,               // 🧠 Equipment Details
+  SlidersHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -62,7 +72,7 @@ function RouteComponent() {
             onClick={() => navigate({ to: '/user/user-config' })}
             className="w-full flex items-center gap-2 bg-teal-600 text-white hover:bg-teal-700 px-2 py-2"
           >
-            <Settings size={20} />
+            <Users size={20} />
             {isSidebarOpen && <span>User Config</span>}
           </Button>
 
@@ -71,7 +81,7 @@ function RouteComponent() {
             onClick={() => navigate({ to: '/user/userRole' })}
             className="w-full flex items-center gap-2 bg-teal-600 text-white hover:bg-teal-700 px-2 py-2"
           >
-            <Settings size={20} />
+            <ShieldCheck size={20} />
             {isSidebarOpen && <span>User Role</span>}
           </Button>
 
@@ -82,7 +92,7 @@ function RouteComponent() {
               className="flex w-full justify-between items-center px-2 py-2 mt-4 bg-teal-600 rounded hover:bg-teal-700 transition"
             >
               <div className="flex items-center gap-2">
-                <Settings size={16} />
+                <SlidersHorizontal size={16} />
                 {isSidebarOpen && <span>Configuration</span>}
               </div>
               {isSidebarOpen && (
@@ -101,21 +111,21 @@ function RouteComponent() {
                   onClick={() => navigate({ to: '/user/errorCode' })}
                   className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
                 >
-                  <Settings size={16} />
+                  <Bug size={16} />
                   <span>Error Code</span>
                 </button>
                 <button
                   onClick={() => navigate({ to: '/user/statusConfiguration' })}
                   className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
                 >
-                  <Settings size={16} />
+                  <ToggleLeft size={16} />
                   <span>Status Configuration</span>
                 </button>
                 <button
                   onClick={() => navigate({ to: '/user/FTPConfiguration' })}
                   className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
                 >
-                  <Settings size={16} />
+                  <ServerCog size={16} />
                   <span>FTP Configuration</span>
                 </button>
               </div>
@@ -129,7 +139,7 @@ function RouteComponent() {
               className="flex w-full justify-between items-center px-2 py-2 mt-4 bg-teal-600 rounded hover:bg-teal-700 transition"
             >
               <div className="flex items-center gap-2">
-                <Settings size={16} />
+                <KeyRound size={16} />
                 {isSidebarOpen && <span>Administration</span>}
               </div>
               {isSidebarOpen && (
@@ -150,21 +160,21 @@ function RouteComponent() {
                   }
                   className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
                 >
-                  <Settings size={16} />
+                  <Building size={16} />
                   <span>Customer Configuration</span>
                 </button>
                 <button
                   onClick={() => navigate({ to: '/user/siteConfiguration' })}
                   className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
                 >
-                  <Settings size={16} />
+                  <MapPin size={16} />
                   <span>Site Configuration</span>
                 </button>
                 <button
                   onClick={() => navigate({ to: '/user/equipmentDetails' })}
                   className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition"
                 >
-                  <Settings size={16} />
+                  <Cpu size={16} />
                   <span>Equipment Details</span>
                 </button>
                 <button

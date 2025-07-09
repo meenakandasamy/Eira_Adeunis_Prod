@@ -127,32 +127,40 @@ const handleCreateClick = () => {
     }
   };
 
-  const onUpdate = (data: statusUpdateDTO) => {
-    const customer = customerList.find((c) => c.customerName === data.customerName);
-    const payload = {
-      ...data,
-      customerId: customer?.customerId || 0,
-      status: data.status === 'Active' ? 1 : 0,
-      lastUpdatedBy: '2',
-    };
+ const onUpdate = (data: statusUpdateDTO) => {
+  const customer = customerList.find((c) => c.customerName === data.customerName);
+  if (!customer) {
+    toast.error("Invalid customer selected");
+    return;
+  }
 
-    putMutation.mutate(
-      {
-        StatusId: data.statusMasterId?.toString() || '',
-        Status: payload,
-      },
-      {
-        onSuccess: () => {
-          toast.success('Status updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues);
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update status: ${error.message || error}`);
-        },
-      }
-    );
+  const payload: statusUpdateDTO = {
+    statusMasterId: data.statusMasterId,
+    statusMasterName: data.statusMasterName || '', // ✅ Must be present and string
+    customerId: customer.customerId,               // ✅ Required and number
+    status: data.status?.toLowerCase() === 'active' ? 1 : 0, // ✅ Number
+    lastUpdatedBy: '2',
   };
+
+  console.log("Update payload:", payload);
+
+  putMutation.mutate(
+    {
+      StatusId: data.statusMasterId?.toString() || '',
+      Status: payload,
+    },
+    {
+      onSuccess: () => {
+        toast.success('Status updated successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to update status: ${error.message || error}`);
+      },
+    }
+  );
+};
 
   if (isLoading) return <Loader />;
   if (isError)

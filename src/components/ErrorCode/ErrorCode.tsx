@@ -102,7 +102,7 @@ export default function ErrorCode(props: Props): JSX.Element {
       <h2 className="text-xl font-semibold text-gray-800 mb-4">Error Code</h2>
 
       {/* Equipment Type Dropdown */}
-      <div className="mb-4">
+      {/* <div className="mb-4">
         <label htmlFor="equipmentType" className="block mb-1 font-medium text-sm text-gray-700">
           Select Equipment Type:
         </label>
@@ -121,7 +121,7 @@ export default function ErrorCode(props: Props): JSX.Element {
             </option>
           ))}
         </select>
-      </div>
+      </div> */}
 
       {/* Table */}
       {isEquipLoading || isCodesLoading ? (
@@ -138,6 +138,12 @@ export default function ErrorCode(props: Props): JSX.Element {
             hasCreateAccess,
             hasUpdateAccess,
           }}
+           labeldata="Equipment Type:"
+  customSelectOptions={{
+    options: equipmentTypeList.map((equipmentType) => equipmentType.equipmentType), // ✅ must be an array
+    //selectedValue: selectedRole,
+onChange: (value) => handleEquipmentTypeChange(value),
+  }}
           hide={{
             filter: false,
             hidden: false,

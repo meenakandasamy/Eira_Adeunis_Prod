@@ -10,7 +10,7 @@ export default defineConfig({
     TanStackRouterVite({ autoCodeSplitting: true }),
     viteReact(),
     tailwindcss(),
-  ],
+  ], 
   test: {
     globals: true,
     environment: 'jsdom',
