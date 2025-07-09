@@ -86,7 +86,6 @@ units?: string;
     createdBy: 2,
   };
 
-   const { hasCreateAccess, hasUpdateAccess,  } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
@@ -420,7 +419,7 @@ function onSubmit(data: SiteDTO): void {
         
         if (!countryId) return;
         setCountryId(countryId);
-        setFormFields((prev) => ({ ...prev, [name]: value }));},
+        setFormFields((prev:any) => ({ ...prev, [name]: value }));},
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -543,17 +542,12 @@ units: unitdata.map((unit) => unit.units || ''),
     setIsOpen(false);
     setEdit(false); 
     setFormFields(defaultValues); 
-    setProductToDeleteId(null); 
-    setShowDeleteConfirm(false); 
+
   };
 
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Delete') {
-      setProductToDeleteId(row.productId?.toString() || null);
-      setFormFields(row);
-      setShowDeleteConfirm(true);
-    } else if (option === 'Edit') {
+     if (option === 'Edit') {
       console.log(row);
       
       const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
@@ -597,13 +591,14 @@ units: unitdata.map((unit) => unit.units || ''),
           pageName="Site Configuartion"
           functions={allFunctions}
           access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
+            hasCreateAccess: false,
+            hasUpdateAccess: true,
           }}
+            labeldata={""} 
           isdropdown={false}
           tablabel="Site"
           hide={{
-           
+           add:false,
             filter: false,
             hidden: false,
             download: false,

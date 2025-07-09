@@ -194,18 +194,15 @@ export const CustomTable = ({
 
   return (
     <div className="w-full">
-      {/* Search + Actions Toolbar */}
         <Card>
           <CardContent >
 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-  {/* Left: Page name */}
+
   <div style={{ flex: 1 }}>
     <Typography style={{ fontSize: "15px", fontWeight: "bold" }}>
       {pageName}
     </Typography>
   </div>
-
-  {/* Center: Tabs - center if dropdown exists, else align right */}
   {tablabel?.length > 0 && (
     <div
       style={{

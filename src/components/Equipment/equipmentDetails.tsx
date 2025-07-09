@@ -27,7 +27,6 @@ import {
   UpdateEquipmentdetailsById,
   FetchAllEquipmentType,
 } from '@/integrations/Services/equipmentdetailsService'
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { commonQuery } from '@/integrations/Services/commonService'
 import { FetchAllSites } from '@/integrations/Services/commonService'
