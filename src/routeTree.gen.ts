@@ -19,6 +19,8 @@ import { Route as UserUserConfigRouteImport } from './routes/user/user-config'
 import { Route as UserStatusConfigurationRouteImport } from './routes/user/statusConfiguration'
 import { Route as UserSiteConfigurationRouteImport } from './routes/user/siteConfiguration'
 import { Route as UserNewUserRouteImport } from './routes/user/new-user'
+import { Route as UserNewStatusRouteImport } from './routes/user/new-status'
+import { Route as UserNewErrorCodeRouteImport } from './routes/user/new-error-code'
 import { Route as UserHomeRouteImport } from './routes/user/home'
 import { Route as UserErrorCodeRouteImport } from './routes/user/errorCode'
 import { Route as UserEquipmentDetailsRouteImport } from './routes/user/equipmentDetails'
@@ -26,7 +28,7 @@ import { Route as UserEquipmentConfigurationRouteImport } from './routes/user/eq
 import { Route as UserCustomerConfigurationRouteImport } from './routes/user/customerConfiguration'
 import { Route as UserFTPConfigurationRouteImport } from './routes/user/FTPConfiguration'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo.tanstack-query'
-import { Route as AdministrationCompanyConfigurationRouteImport } from './routes/administration/companyConfiguration'
+import { Route as AdeSiteConfigurationRouteImport } from './routes/ade.siteConfiguration'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo.form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo.form.address'
 
@@ -80,6 +82,16 @@ const UserNewUserRoute = UserNewUserRouteImport.update({
   path: '/new-user',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserNewStatusRoute = UserNewStatusRouteImport.update({
+  id: '/new-status',
+  path: '/new-status',
+  getParentRoute: () => UserRouteRoute,
+} as any)
+const UserNewErrorCodeRoute = UserNewErrorCodeRouteImport.update({
+  id: '/new-error-code',
+  path: '/new-error-code',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 const UserHomeRoute = UserHomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -117,12 +129,11 @@ const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
   path: '/demo/tanstack-query',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdministrationCompanyConfigurationRoute =
-  AdministrationCompanyConfigurationRouteImport.update({
-    id: '/administration/companyConfiguration',
-    path: '/administration/companyConfiguration',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const AdeSiteConfigurationRoute = AdeSiteConfigurationRouteImport.update({
+  id: '/ade/siteConfiguration',
+  path: '/ade/siteConfiguration',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DemoFormSimpleRoute = DemoFormSimpleRouteImport.update({
   id: '/demo/form/simple',
   path: '/demo/form/simple',
@@ -140,7 +151,7 @@ export interface FileRoutesByFullPath {
   '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
+  '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
   '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
@@ -148,6 +159,8 @@ export interface FileRoutesByFullPath {
   '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
   '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
+  '/user/new-error-code': typeof UserNewErrorCodeRoute
+  '/user/new-status': typeof UserNewStatusRoute
   '/user/new-user': typeof UserNewUserRoute
   '/user/siteConfiguration': typeof UserSiteConfigurationRoute
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
@@ -162,7 +175,7 @@ export interface FileRoutesByTo {
   '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
+  '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
   '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
@@ -170,6 +183,8 @@ export interface FileRoutesByTo {
   '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
   '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
+  '/user/new-error-code': typeof UserNewErrorCodeRoute
+  '/user/new-status': typeof UserNewStatusRoute
   '/user/new-user': typeof UserNewUserRoute
   '/user/siteConfiguration': typeof UserSiteConfigurationRoute
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
@@ -185,7 +200,7 @@ export interface FileRoutesById {
   '/forgotPassword': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/administration/companyConfiguration': typeof AdministrationCompanyConfigurationRoute
+  '/ade/siteConfiguration': typeof AdeSiteConfigurationRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/user/FTPConfiguration': typeof UserFTPConfigurationRoute
   '/user/customerConfiguration': typeof UserCustomerConfigurationRoute
@@ -193,6 +208,8 @@ export interface FileRoutesById {
   '/user/equipmentDetails': typeof UserEquipmentDetailsRoute
   '/user/errorCode': typeof UserErrorCodeRoute
   '/user/home': typeof UserHomeRoute
+  '/user/new-error-code': typeof UserNewErrorCodeRoute
+  '/user/new-status': typeof UserNewStatusRoute
   '/user/new-user': typeof UserNewUserRoute
   '/user/siteConfiguration': typeof UserSiteConfigurationRoute
   '/user/statusConfiguration': typeof UserStatusConfigurationRoute
@@ -209,7 +226,7 @@ export interface FileRouteTypes {
     | '/forgotPassword'
     | '/login'
     | '/signup'
-    | '/administration/companyConfiguration'
+    | '/ade/siteConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
     | '/user/customerConfiguration'
@@ -217,6 +234,8 @@ export interface FileRouteTypes {
     | '/user/equipmentDetails'
     | '/user/errorCode'
     | '/user/home'
+    | '/user/new-error-code'
+    | '/user/new-status'
     | '/user/new-user'
     | '/user/siteConfiguration'
     | '/user/statusConfiguration'
@@ -231,7 +250,7 @@ export interface FileRouteTypes {
     | '/forgotPassword'
     | '/login'
     | '/signup'
-    | '/administration/companyConfiguration'
+    | '/ade/siteConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
     | '/user/customerConfiguration'
@@ -239,6 +258,8 @@ export interface FileRouteTypes {
     | '/user/equipmentDetails'
     | '/user/errorCode'
     | '/user/home'
+    | '/user/new-error-code'
+    | '/user/new-status'
     | '/user/new-user'
     | '/user/siteConfiguration'
     | '/user/statusConfiguration'
@@ -253,7 +274,7 @@ export interface FileRouteTypes {
     | '/forgotPassword'
     | '/login'
     | '/signup'
-    | '/administration/companyConfiguration'
+    | '/ade/siteConfiguration'
     | '/demo/tanstack-query'
     | '/user/FTPConfiguration'
     | '/user/customerConfiguration'
@@ -261,6 +282,8 @@ export interface FileRouteTypes {
     | '/user/equipmentDetails'
     | '/user/errorCode'
     | '/user/home'
+    | '/user/new-error-code'
+    | '/user/new-status'
     | '/user/new-user'
     | '/user/siteConfiguration'
     | '/user/statusConfiguration'
@@ -276,7 +299,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
-  AdministrationCompanyConfigurationRoute: typeof AdministrationCompanyConfigurationRoute
+  AdeSiteConfigurationRoute: typeof AdeSiteConfigurationRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
   DemoFormAddressRoute: typeof DemoFormAddressRoute
   DemoFormSimpleRoute: typeof DemoFormSimpleRoute
@@ -354,6 +377,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserNewUserRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/user/new-status': {
+      id: '/user/new-status'
+      path: '/new-status'
+      fullPath: '/user/new-status'
+      preLoaderRoute: typeof UserNewStatusRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
+    '/user/new-error-code': {
+      id: '/user/new-error-code'
+      path: '/new-error-code'
+      fullPath: '/user/new-error-code'
+      preLoaderRoute: typeof UserNewErrorCodeRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
     '/user/home': {
       id: '/user/home'
       path: '/home'
@@ -403,11 +440,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoTanstackQueryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/administration/companyConfiguration': {
-      id: '/administration/companyConfiguration'
-      path: '/administration/companyConfiguration'
-      fullPath: '/administration/companyConfiguration'
-      preLoaderRoute: typeof AdministrationCompanyConfigurationRouteImport
+    '/ade/siteConfiguration': {
+      id: '/ade/siteConfiguration'
+      path: '/ade/siteConfiguration'
+      fullPath: '/ade/siteConfiguration'
+      preLoaderRoute: typeof AdeSiteConfigurationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/form/simple': {
@@ -434,6 +471,8 @@ interface UserRouteRouteChildren {
   UserEquipmentDetailsRoute: typeof UserEquipmentDetailsRoute
   UserErrorCodeRoute: typeof UserErrorCodeRoute
   UserHomeRoute: typeof UserHomeRoute
+  UserNewErrorCodeRoute: typeof UserNewErrorCodeRoute
+  UserNewStatusRoute: typeof UserNewStatusRoute
   UserNewUserRoute: typeof UserNewUserRoute
   UserSiteConfigurationRoute: typeof UserSiteConfigurationRoute
   UserStatusConfigurationRoute: typeof UserStatusConfigurationRoute
@@ -448,6 +487,8 @@ const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserEquipmentDetailsRoute: UserEquipmentDetailsRoute,
   UserErrorCodeRoute: UserErrorCodeRoute,
   UserHomeRoute: UserHomeRoute,
+  UserNewErrorCodeRoute: UserNewErrorCodeRoute,
+  UserNewStatusRoute: UserNewStatusRoute,
   UserNewUserRoute: UserNewUserRoute,
   UserSiteConfigurationRoute: UserSiteConfigurationRoute,
   UserStatusConfigurationRoute: UserStatusConfigurationRoute,
@@ -465,8 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
-  AdministrationCompanyConfigurationRoute:
-    AdministrationCompanyConfigurationRoute,
+  AdeSiteConfigurationRoute: AdeSiteConfigurationRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
   DemoFormAddressRoute: DemoFormAddressRoute,
   DemoFormSimpleRoute: DemoFormSimpleRoute,

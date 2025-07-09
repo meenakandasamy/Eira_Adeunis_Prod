@@ -5,7 +5,7 @@ import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import { resolve } from 'node:path'
 
 export default defineConfig({
-   base: '/adeunisTest/',
+   base: '/adeuniseira/',
   plugins: [
     TanStackRouterVite({ autoCodeSplitting: true }),
     viteReact(),
@@ -21,6 +21,6 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'adeunisTest', // 👈 Set production build output folder here
+    outDir: 'adeuniseira', // 👈 Set production build output folder here
   },
 })

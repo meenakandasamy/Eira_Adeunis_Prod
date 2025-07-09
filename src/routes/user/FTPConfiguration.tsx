@@ -3,7 +3,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import UserForm from '@/components/UserForm'
+import UserForm from '@/components/UserFormTans'
 import UserTable, { type Column } from '@/components/UserTable'
 type Customer = {
   id: number

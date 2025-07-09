@@ -1,0 +1,449 @@
+import { useState } from 'react';
+import Modal from '@mui/material/Modal';
+import { toast } from 'sonner';
+import type { HeadCell, Row } from '@/types/table';
+import type {   CustomerUpdateDTO,
+  CustomerDTO, } from '@/modal/customerDTO';
+import type { BaseProps } from '@/types/common';
+// import type { Field } from '@/types/form';
+import type { JSX } from 'react/jsx-runtime';
+import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
+import { CustomTable } from '@/components/table/customTable'; import { CustomForm } from '@/components/form/customForm';
+import Loader from '@/utils/common/components/loader';
+import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import {
+FetchAllCustomers,
+UpdateCustomerById,
+  AddNewCustomer,
+  FetchAllsSubscription,
+} from '@/integrations/Services/customerService';
+//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
+import {
+ CustomerQuery,
+
+} from '@/integrations/Services/customerService';
+import {
+ SiteQuery,
+ siteServices,
+
+} from '@/integrations/Services/siteService';
+
+
+interface customer extends BaseProps { }
+export default function CustomerConfiguration(props: customer): JSX.Element {
+  interface Subscription {
+    subscriptionId: number;
+    subscriptionName: string;
+    
+  }
+    interface country {
+    countryId: number;
+countryName?: string;
+  }
+  interface State {
+  stateId: number;
+  stateName?: string;
+}
+  const headCells: Array<HeadCell> = [
+    { id: 'companyName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+    { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    {
+      id: 'state',
+      label: 'State',
+      defaultView: true,
+      view: true, filterable: true
+    },
+    { id: 'contactPerson', label: 'Contact Person', defaultView: true, view: true, filterable: true },
+    { id: 'mobileNumber', label: 'Phone Number', defaultView: true, view: true, filterable: true },
+    
+    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
+  ];
+
+  const defaultValues = {
+    customerName: '',
+    subscriptionName: '',
+    emailId: '',
+    customerWebsite: '',
+    country: '',
+    state: '',
+  address: '',
+  contactPerson:"",
+  mobileNumber: '',
+  status:"Active"
+
+  };
+
+  const { hasCreateAccess, hasUpdateAccess, } = props;
+  const [formFields, setFormFields] = useState<any>(defaultValues);
+    const [stateDropdown,setStateDropdown]=useState<State[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [edit, setEdit] = useState<boolean>(false);
+   const [countrytype, setCountrytype] = useState<Array<country>>([]);
+const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [CountryId,setCountryId]=useState<number>(0);
+  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
+    null,
+  );
+  
+  const [tableValue, setTableValue] = useState<Array<Row>>([]);
+console.log(tableValue);
+
+ const { isLoading, isError } = useQueriesFn([
+ 
+  {
+    queryKey: CustomerQuery.GET_ALL_CUSTOMER,
+    api: FetchAllCustomers,
+    setState: (res) => setTableValue(Array.isArray(res) ? res : [res]),
+  },
+    {
+    queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION ,
+    api: FetchAllsSubscription,
+    setState: setAllSubscription,
+  },
+
+    {
+        queryKey: SiteQuery.GET_ALL_COUNTRY,
+        api: siteServices.FetchSiteContry,
+        setState: setCountrytype,
+      },
+]);
+ const StateCallQuery = [
+    {
+      queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
+      api: dropdownServices.FetchAllState,
+      setState: setStateDropdown,
+      id: CountryId,
+    },
+  ];
+    useQueriesFnWithId(StateCallQuery);
+
+  const putMutation = useMutationFn(
+    UpdateCustomerById,
+    CustomerQuery.  GET_ALL_CUSTOMER,
+  );
+  const postMutation = useMutationFn(
+    AddNewCustomer,
+    CustomerQuery.  GET_ALL_CUSTOMER,
+  );
+
+ 
+function onSubmit(data: CustomerDTO): void {
+  console.log('Raw submitted data:', data);
+
+  const subscription = Subscription.find(
+    (v) => v.subscriptionName === data.subscriptionName
+  );
+  console.log(subscription);
+  
+const { subscriptionName, ...restData } = data;
+  const payload: CustomerDTO = {
+   ...data,
+    subscriptionId: subscription?.subscriptionId || 0,
+     createdBy:"5",
+    lastUpdatedBy: "5",
+    customerLogoPath: '',
+    customeradditionalfield: [],
+    companyId: "2",
+    status: data.status === 'Active' ? 1 : 0,
+    
+  };
+
+  console.log('Data before validation:', payload);
+
+  postMutation.mutate(
+    { customer: payload },
+    {
+      onSuccess: () => {
+        toast.success('Product added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add Product: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
+
+
+ 
+  function onUpdate(data: CustomerUpdateDTO): void {
+  const subscription = Subscription.find(
+    (v) => v.subscriptionName === data.subscriptionName
+  );
+
+  
+    const payload: CustomerDTO = {
+   ...data,
+    subscriptionId: subscription?.subscriptionId || 0,
+     createdBy:"5",
+    lastUpdatedBy: "5",
+    customerLogoPath: '',
+    customeradditionalfield: [],
+    companyId: "2",
+    status: data.status === 'Active' ? 1 : 0,
+    
+  };
+    console.log('Data before validation:', payload);
+   
+    putMutation.mutate(
+      {  CustomerId: data.companyId?.toString() || '', Customer: payload },
+      {
+        onSuccess: () => {
+          toast.success('Product updated successfully!');
+          setIsOpen(false);
+          setFormFields(defaultValues); // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Product: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      },
+    );
+  }
+  const fields: Array<Field> = [
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'text',
+      placeholder: 'customerName',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'subscriptionName',
+      label: 'Subscription Name',
+      type: 'select',
+      placeholder: 'subscriptionName',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'emailId',
+      label: 'Email Id',
+      type: 'text',
+      placeholder: 'emailId',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'customerWebsite',
+      label: 'Customer Website',
+      type: 'text',
+      placeholder: 'customerWebsite',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'country',
+      label: 'Country',
+      type: 'select',
+      placeholder: 'Vendor Name',
+        onChange: (name: string, value: any) => {
+        const countryId = countrytype.find(
+          (country) => country.countryName === value,
+        )?.countryId;
+        console.log(countryId);
+        
+        if (!countryId) return;
+        setCountryId(countryId);
+        setFormFields((prev) => ({ ...prev, [name]: value }));
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'state',
+      label: 'State',
+      type: 'select',
+      placeholder: 'state',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'address',
+      label: 'Address',
+      type: 'text',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'contactPerson',
+      label: 'Contact Person',
+      type: 'text',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'text',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'address',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+  ];
+  const options = {
+    status: [
+      'Active',
+      'In Active',
+     
+    ],
+    subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
+     country: countrytype.map((country) => country.countryName),
+         state: stateDropdown.map((state) => state.stateName || ''),
+  };
+
+  const formStyles = {
+    label: 'text-sm font-bold text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  };
+
+  const handleOpen = () => {
+    setFormFields(defaultValues); 
+    setEdit(false); 
+    setIsOpen(true);
+  };
+  const handleClose = () => {
+    setIsOpen(false);
+    setEdit(false); 
+    setFormFields(defaultValues); 
+    setProductToDeleteId(null); 
+    setShowDeleteConfirm(false); 
+  };
+
+
+
+  function handleOptionClick(option: string, row: any) {
+   if (option === 'Edit') {
+    const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
+         const countryId = countrytype.find(
+        (country) => country.countryName === row.country)?.countryId;
+   setCountryId(countryId || 0);
+      setFormFields(data);
+      setIsOpen(true);
+      setEdit(true);
+    }
+  }
+
+  const allFunctions = {
+    addFn: handleOpen,
+    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
+  };
+
+  return (
+    <div className="m-2.5">
+      {isLoading ? (
+        <Loader />
+      ) : isError ? (
+        toast.error('Failed to load products!')
+      ) : (
+      
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Customer Configuartion"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          hide={{
+           
+            filter: false,
+            hidden: false,
+            download: false,
+          }}
+        />
+        
+      )}
+    {isOpen && (
+  <div className="fixed inset-0 flex items-center justify-center z-50">
+    <Modal open={isOpen} onClose={handleClose}>
+      <CustomForm
+        initialValues={formFields}
+        submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+        onClose={handleClose}
+        fields={fields}
+        options={options}
+        styles={formStyles}
+        label={edit ? 'Update Customer Details' : 'Create New Customer'}
+        buttonLabel={edit ? 'Update' : 'Submit'}
+      />
+    </Modal>
+  </div>
+)}
+
+      {/* Delete Confirmation Modal */}
+      {/* <ConfirmationModal
+        isOpen={showDeleteConfirm}
+        onClose={handleClose}
+        onConfirm={handleConfirmDelete}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete Product ${formFields.productName}?`}
+        confirmButtonText="Delete"
+        cancelButtonText="Cancel"
+        cancelButtonColor="gray"
+      /> */}
+    </div>
+  );
+}

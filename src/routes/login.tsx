@@ -34,9 +34,25 @@ function LoginPage() {
       console.log('Full login response:', JSON.stringify(data, null, 2));
 
       if (data?.accesstoken) {
+        const userData = data;
+        console.log(userData);
+        
         localStorage.setItem('userToken', data.accesstoken);
-        console.log('Navigation triggered');
-        navigate({ to: '/user/home' });
+         navigate({ to: '/user/home' });
+           sessionStorage.setItem("emailId", userData.emailId);
+      sessionStorage.setItem("customerName", userData.customerName);
+      sessionStorage.setItem("userTypeId", String(userData.userTypeId));
+      sessionStorage.setItem("userName", userData.userName);
+      sessionStorage.setItem("companyName", userData.companyName);
+      sessionStorage.setItem("roleId", String(userData.roleId));
+      sessionStorage.setItem("customerId", String(userData.customerId));
+      sessionStorage.setItem("userId", String(userData.userId));
+      sessionStorage.setItem("subscriptionId", String(userData.subscriptionId));
+      sessionStorage.setItem("userTypeName", userData.userTypeName);
+      sessionStorage.setItem("subscriptionName", userData.subscriptionName);
+      sessionStorage.setItem("firstLogin", String(userData.first_Login));
+      sessionStorage.setItem("companyId", String(userData.companyId));
+      sessionStorage.setItem("jwtToken", userData.accesstoken);
       } else {
         console.error('Invalid login response: no token found');
       }
@@ -51,21 +67,23 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen">
       {/* Left Image Section */}
-      <div className="hidden md:block md:w-1/2">
-        <img
-          src={`${import.meta.env.BASE_URL}adeunisBg.png`}
-          alt="Visual"
-          className="w-full h-full object-cover"
-        />
+<div className="w-full md:w-1/2 h-screen flex justify-center items-center">
+  <img
+    src={`${import.meta.env.BASE_URL}image.jpg`}
+    alt="Visual"
+    className="w-full h-full "
+  />
+</div>
 
-      </div>
+
+
 
       {/* Right Form Section */}
       <div className="w-full md:w-1/2 flex items-center justify-center bg-white p-8">
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-6">
-            <img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
+            <img src={`${import.meta.env.BASE_URL}Webdyn.png`} alt="Logo" className="h-12" />
           </div>
 
           {/* Title */}
