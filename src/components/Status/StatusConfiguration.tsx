@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
+import type { HeadCell, Row } from '@/types/table';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-
+import type { JSX } from 'react/jsx-runtime';
 import { useQueriesFn, useMutationFn } from '@/utils/common/queryUtils';
 import {
   FetchAllstatuss,
@@ -20,18 +21,16 @@ import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 
 import type { Field } from '@/types/form';
-import type { statusDTO, statusUpdateDTO } from '@/modal/statusDTO';
+import type {  statusUpdateDTO } from '@/modal/statusDTO';
 
 interface customerData {
   customerId: number;
   customerName?: string;
 }
 
-export const Route = createFileRoute('/user/statusConfiguration')({
-  component: StatusConfiguration,
-});
 
-function StatusConfiguration(): JSX.Element {
+
+export default function StatusConfiguration(): JSX.Element {
   const defaultValues = {
     statusMasterName: '',
     customerName: '',
@@ -57,7 +56,13 @@ const handleCreateClick = () => {
     {
       queryKey: statusQuery.GET_ALL_STATUS,
       api: FetchAllstatuss,
-      setState: setTableData,
+         setState: (data: Array<Row>) => {
+           const modified = data.map((item) => ({
+             ...item,
+             status: item.status === 1 ? "Active" : "Inactive",
+           }));
+           setTableData(modified);
+         },
     },
     {
       queryKey: statusQuery.GET_ALL_STATUS_VALUES,
@@ -175,10 +180,10 @@ const allFunctions = {
 
       <CustomTable
         headcells={[
-          { id: 'statusMasterName', label: 'Status Name', view: true },
-          { id: 'customerName', label: 'Customer', view: true },
-          { id: 'status', label: 'Status', view: true },
-          { id: 'action', label: 'Action', view: true },
+          { id: 'statusMasterName', label: 'Status Name', view: true,filterable: true ,defaultView: true},
+          { id: 'customerName', label: 'Customer', view: true ,filterable: true,defaultView: true},
+          { id: 'status', label: 'Status', view: true ,filterable: true,defaultView: true},
+          { id: 'action', label: 'Action', view: true,filterable: true,defaultView: true },
         ]}
         rows={tableData}
         functions={allFunctions}
@@ -219,13 +224,5 @@ const inputStyles = {
     'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
 };
 
-const formStyles = {
-  label: 'text-sm font-bold text-black mb-1',
-  container:
-    'flex items-center justify-center min-h-screen p-4 overflow-auto',
- // form: 'w-full border rounded-xl p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-  submitButton: 'bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600',
-  cancelButton: 'bg-red-500 text-white py-1 px-2 rounded hover:bg-red-600',
-};
 
-export default StatusConfiguration;
+

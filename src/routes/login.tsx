@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { loginUser } from '@/integrations/service/auth';
+import { loginUser } from '@/integrations/Services/auth';
 import { PassEncrypt } from '@/utils/security/PassEncrypt';
 
 export const Route = createFileRoute('/login')({

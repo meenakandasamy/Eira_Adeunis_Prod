@@ -2,8 +2,8 @@ import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
-import type {   SiteUpdateDTO,
-  SiteDTO, } from '@/modal/siteDTO';
+import type {   FtpUpdateDTO,
+  FtpDTO, } from '@/modal/FtpDTO';
 
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
@@ -15,6 +15,8 @@ import Loader from '@/utils/common/components/loader';
 import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
 import {
 FetchAllFtp,
+  FetchAllMode,
+FetchAllType,
 UpdateFtpById,
 AddNewFtp
 } from '@/integrations/Services/FTPService';
@@ -27,9 +29,14 @@ import {
 interface ftpProps extends BaseProps { }
 export default function FtpConfiguration(props: ftpProps): JSX.Element {
 
-   interface units {
-    unitsId: number;
-units?: string;
+   interface fileType {
+    fileTypeId: number;
+fileType?: string;
+  }
+  
+   interface Mode {
+    fileModeId: number;
+fileMode?: string;
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
@@ -44,27 +51,24 @@ units?: string;
   ];
 
   const defaultValues = {
-    address: '',
-    city: '',
-    combinedDataLogger: '',
-    energyGenBasedOn: '',
-    latitude: '',
-    longitude: '',
-    multipleController: '',
-    sectorType:"",
-    state:"",
-    siteName: '',
-    siteType: '',
-    timezoneName: '',
-    country: '',
-    postalCode: '',
-    status: 'Active',
-    createdBy: 2,
-  };
+ftpuserName:"eira_hs_qa"  ,
+ftphosturl:"ftpuserName",
+filepassword:"hs@123",
+siteName:"",
+siteCode:"",
+installationCapacity:"",
+mode:"",
+fileType:"",
+ftpFolder:"",
+status:"",
 
-   const { hasCreateAccess, hasUpdateAccess,  } = props;
+};
+
+
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
+  const [mode, setMode] = useState<Array<Mode>>([]);
+    const [fileType, setfileType] = useState<Array<fileType>>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 
@@ -80,15 +84,24 @@ units?: string;
     setTableValue(modified);
   },
     },
-    
+       {
+      queryKey: FtpQuery.GET_ALL_FTP_Mode,
+      api: FetchAllMode,
+      setState: setMode,
+    },
+        {
+      queryKey: FtpQuery.  GET_ALL_FTP_TYPE,
+      api: FetchAllType,
+      setState: setfileType,
+    },
 
   ]);
-  
+    const { hasCreateAccess, hasUpdateAccess, session } = props;
 
-  // const putMutation = useMutationFn(
-  //   UpdateSiteById,
-  //  FtpQuery.GET_ALL_FTP,
-  // );
+  const putMutation = useMutationFn(
+    UpdateFtpById,
+   FtpQuery.GET_ALL_FTP,
+  );
   // const postMutation = useMutationFn(
   //   AddNewSite,
   // FtpQuery.GET_ALL_FTP,
@@ -155,58 +168,28 @@ function onSubmit(data: SiteDTO): void {
 }
 
 
-  function onUpdate(data: SiteUpdateDTO): void {
+  function onUpdate(data: FtpUpdateDTO): void {
     console.log(data);
     
-  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
-
-  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
-  const multipleControllerValue = data.multipleController === "yes";
-
-  const payload: SiteDTO = {
-    address: data.address,
-    city: data.city,
-    country: data.country,
-    installationCapacity: String(data.installationCapacity), // Ensure string
-    units: "Wp",
-    latitude: String(data.latitude),
-    longitude: String(data.longitude),
-    postalCode: String(data.postalCode),
-    energyGenBasedOn: energyGenBasedOnValue,
-    multipleController: multipleControllerValue,
-    siteLocationUrl: "https://www.google.com/maps",
-    siteName: data.siteName,
-    state: data.state,
-    timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0", // Schema expects string
-    status: data.status === "Active" ? 1 : 0,
-    customerId: 2,
-    lastUpdatedBy: "5",
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
-    siteReference: "IN-ANUT-45",
-    combinedDataLogger: combinedDataLoggerValue,
-    sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+  const payload: FtpUpdateDTO = {
+  ...data
   };
     console.log('Data before validation:', payload);
     console.log(data.siteId);
-    // putMutation.mutate(
-    //   { siteId: data.siteId?.toString() || '', site: payload },
-    //   {
-    //     onSuccess: () => {
-    //       toast.success('Product updated successfully!');
-    //       setIsOpen(false);
-    //       setFormFields(defaultValues); // Reset form fields
-    //     },
-    //     onError: (error: any) => {
-    //       toast.error(`Failed to update Product: ${error.message || error}`);
-    //       setFormFields(defaultValues);
-    //     },
-    //   },
-    // );
+    putMutation.mutate(
+      { siteId: data.siteId?.toString() || '', site: payload },
+      {
+        onSuccess: () => {
+          toast.success('Product updated successfully!');
+          setIsOpen(false);
+          setFormFields(defaultValues); // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Product: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      },
+    );
   }
   const fields: Array<Field> = [
     {
@@ -236,8 +219,8 @@ function onSubmit(data: SiteDTO): void {
       },
     },
         {
-      name: 'fileFrequency',
-      label: 'File Frequency',
+      name: 'installationCapacity',
+      label: 'Site Capacity',
       type: 'text',
       placeholder: 'Unit Price',
       styles: {
@@ -248,9 +231,9 @@ function onSubmit(data: SiteDTO): void {
       },
     },
     {
-      name: 'MOde',
-      label: 'File Frequency',
-      type: 'text',
+      name: 'mode',
+      label: 'Mode',
+      type: 'select',
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -262,6 +245,18 @@ function onSubmit(data: SiteDTO): void {
       {
       name: 'fileType',
       label: 'File Type',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+       {
+      name: 'ftpuserName',
+      label: 'FTP User Name',
       type: 'text',
       placeholder: 'Unit Price',
       styles: {
@@ -271,7 +266,42 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    
+        {
+      name: 'filepassword',
+      label: 'FTP Password',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'ftphosturl',
+      label: 'FTP Host Url',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'ftpFolder',
+      label: 'FTP Folder Name',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
          {
       name: 'status',
       label: 'Status',
@@ -294,6 +324,9 @@ function onSubmit(data: SiteDTO): void {
       'Active',
       'InActive',
     ],
+    mode:mode.map((map)=>map.fileMode||""),
+    fileType:fileType.map((type)=>type.fileType||"")
+
  
 
   };
@@ -324,24 +357,15 @@ function onSubmit(data: SiteDTO): void {
   function handleOptionClick(option: string, row: any) {
     if (option === 'Edit') {
       console.log(row);
-      
-      const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
-  const selectedTimezone = timezone.find(v => v.timezoneName === row?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === row?.siteType);
-  const energyGenBasedOnValue = row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter";
-  const combinedDataLoggerValue = row.combinedDataLogger === "";
-  const multipleControllerValue = row.multipleController === "yes";
-  const datas={
+
+  const data ={
     ...row,
-    sectorType: selectedSector?.sectorName || '',
-    timezoneName: selectedTimezone?.timezoneName || '',
-    siteType: selectedSite?.siteType || '',
-    energyGenBasedOn: energyGenBasedOnValue,
-    combinedDataLogger: combinedDataLoggerValue ? 'yes' : 'no',
-    multipleControllerValue: multipleControllerValue ? 'yes' : 'no',
+    ftpuserName:"eira_hs_qa"  ,
+ftphosturl:"http://3.109.2.47",
+filepassword:"hs@123"
   }
 
-      setFormFields(datas);
+      setFormFields(data);
       setIsOpen(true);
       setEdit(true);
     }
@@ -363,7 +387,7 @@ function onSubmit(data: SiteDTO): void {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Site Configuartion"
+          pageName="FTP Configuartion"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
@@ -403,18 +427,6 @@ function onSubmit(data: SiteDTO): void {
           </Modal>
         </div>
       )}
-
-      {/* Delete Confirmation Modal */}
-      {/* <ConfirmationModal
-        isOpen={showDeleteConfirm}
-        onClose={handleClose}
-        onConfirm={handleConfirmDelete}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete Product ${formFields.productName}?`}
-        confirmButtonText="Delete"
-        cancelButtonText="Cancel"
-        cancelButtonColor="gray"
-      /> */}
     </div>
   );
 }

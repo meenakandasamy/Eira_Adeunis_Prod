@@ -5,7 +5,7 @@ import {
   signupUser,
   fetchUserTypes,
   fetchSubscriptionList,
-} from '@/integrations/service/auth';
+} from '@/integrations/Services/auth';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

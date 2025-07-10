@@ -3,7 +3,8 @@ import SiteConfiguration from '../../components/Site/siteConfiguration'
 
 function RouteComponent() {
   return <SiteConfiguration 
-  hasCreateAccess={true} hasUpdateAccess={true}
+
+    // session={session}
   />
 }
 

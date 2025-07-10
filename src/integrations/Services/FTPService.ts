@@ -12,21 +12,15 @@ import { Validator } from '@/Validation/Schema/ValidatorData'
 
 export enum FtpQuery {
   GET_ALL_FTP = 'getAllFtp',
-  GET_ALL_Ftp_TYPE = 'getAllFtpType',
-  GET_ALL_SECTOR_TYPE = 'getAllSectorType',
-  GET_ALL_TIME_ZONE = 'getAllTimeZone',
-  GET_ALL_COUNTRY = 'getAllCountry',
-  GET_ALL_STATE = 'getAllState',
-  GET_Ftp_BY_ID = 'getFtpById',
-  GET_ALL_CAPACITY_UNITS = 'getAllFtpCapacityUnits',
+  GET_ALL_FTP_TYPE = 'getAllFiletype',
+  GET_ALL_FTP_Mode='getfilemode',
+
 }
 enum FtpEndpoints {
   getAllFtp = import.meta.env.VITE_GET_ALL_FTP,
   getAllFiletype = import.meta.env.VITE_GET_FILE_TYPE,
   getfilemode = import.meta.env.VITE_GET_FILE_MODE,
-  updateFtp = import.meta.env.VITE_Ftp_UPDATE,
-  addFtp = import.meta.env.VITE_Ftp_SAVE,
-  getAllFtpCapacityUnits = import.meta.env.VITE_Ftp_CAPASITY_UNITS,
+
 }
 const Id = sessionStorage.getItem("companyId");
 export const FetchAllFtp = async () => {
@@ -38,15 +32,25 @@ export const FetchAllFtp = async () => {
     throw error
   }
 }
-export const FetchAllSectorType = async () => {
+export const FetchAllMode = async () => {
   try {
-    const response = await baseUrl.get(`${FtpEndpoints.getAllSectorType}`)
+    const response = await baseUrl.get(`${FtpEndpoints.getfilemode}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Ftp:', error.message)
     throw error
   }
 }
+export const FetchAllType= async () => {
+  try {
+    const response = await baseUrl.get(`${FtpEndpoints.getAllFiletype}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Ftp:', error.message)
+    throw error
+  }
+}
+
 
 export const UpdateFtpById = async (data: {
   FtpId: string
@@ -92,8 +96,8 @@ export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
 
 export const Ftpervices = {
   FetchAllFtp,
-  FetchAllSectorType,
-
+  FetchAllMode,
+FetchAllType,
   AddNewFtp,
   UpdateFtpById,
 

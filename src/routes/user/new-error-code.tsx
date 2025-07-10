@@ -8,7 +8,7 @@ import Loader from '@/utils/common/components/loader';
 import { useQueriesFn, useMutationFn } from '@/utils/common/queryUtils';
 import {
   AddErrorCode,
-  UpdateErrorCode,
+  // UpdateErrorCode,
   errorCodeServices,
   ErrorCodeQuery,
 } from '@/integrations/Services/errorcodeService';
@@ -52,7 +52,7 @@ function NewErrorCodePage() {
   ]);
 
   const postMutation = useMutationFn(AddErrorCode, ErrorCodeQuery.GET_ALL_ERROR_CODES);
-  const updateMutation = useMutationFn(UpdateErrorCode, ErrorCodeQuery.GET_ALL_ERROR_CODES);
+  // const updateMutation = useMutationFn(UpdateErrorCode, ErrorCodeQuery.GET_ALL_ERROR_CODES);
 
   const onSubmit = (data: any) => {
     const payload = mapToPayload(data);

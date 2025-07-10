@@ -3,7 +3,7 @@ import UserConfiguration from '../../components/UserConfig/userConfiguration'
 
 function RouteComponent() {
   return <UserConfiguration
-  hasCreateAccess={true} hasUpdateAccess={true}
+  // hasCreateAccess={true} hasUpdateAccess={true}
   />
 }
 

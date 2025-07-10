@@ -27,8 +27,8 @@ interface State {
   stateId: number;
   stateName?: string;
 }
-export default function UserConfiguration(props: UserProps) {
-  const { hasCreateAccess, hasUpdateAccess } = props;
+export default function UserConfiguration() {
+  // const { hasCreateAccess, hasUpdateAccess } = props;
 
   const headCells: HeadCell[] = [
     { id: 'firstName', label: 'First Name', defaultView: true, view: true, filterable: true },
@@ -123,7 +123,7 @@ const payload: UserDTO = {
   lastUpdatedBy: 5,
   companyId: 1,
   customerId: 2,
-  roleId: selectRolre?.roleId||0,
+  roleId: selectRolre?.roleId,
   status: data.status === 'Active' ? 1 : 0,
   useradditionalfield: []
 };
@@ -346,7 +346,7 @@ const onUpdate = (data: UserUpdateDTO) => {
             pageName="User Configuration"
             tablabel="User"
             functions={allFunctions}
-            access={{ hasCreateAccess, hasUpdateAccess }}
+            access={{ hasCreateAccess:true, hasUpdateAccess:true }}
             hide={{ filter: false, hidden: false, download: false }}
           />
         

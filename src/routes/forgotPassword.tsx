@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { forgotPassword } from '@/integrations/service/auth'; // ✅ Import the function
+import { forgotPassword } from '@/integrations/Services/auth'; // ✅ Import the function
 
 export const Route = createFileRoute('/forgotPassword')({
   component: ForgotPasswordPage,

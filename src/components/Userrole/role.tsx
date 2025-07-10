@@ -356,6 +356,8 @@ console.log(filteredData);
           rows={tableValue}
           pageName="roles"
           tablabel="Role"
+          labeldata=""
+          isdropdown={false}
           functions={allFunctions}
           access={{
             hasCreateAccess: true,
