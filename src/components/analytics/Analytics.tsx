@@ -80,10 +80,11 @@ export const Analytics = () => {
             </Card>
 
             {/* Right Panel */}
-            <Card className="flex-[80%] h-full flex">
-                <CardContent className="flex-1 flex items-center justify-center">
-                    <div className="w-full h-64 bg-gray-200 flex items-center justify-center rounded border">
-                        <span className="text-gray-500">Chart Placeholder</span>
+            <Card className="flex-[80%] h-full flex shadow-md border border-muted-foreground/10">
+                <CardContent className="flex-1 flex flex-col p-2">
+                    <div className="flex-1 border rounded-lg p-2 flex flex-col bg-muted/10">
+                        <div className="text-gray-500">Toolbar</div>
+                        <div className="text-gray-500">Chart Placeholder</div>
                     </div>
                 </CardContent>
             </Card>
