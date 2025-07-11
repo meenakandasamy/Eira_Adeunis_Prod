@@ -10,6 +10,8 @@ export enum EquipmentConfigQuery {
   GET_ALL_SITE_LIST = 'getAllSiteListByUserId',
   GET_EQUIPMENT_BY_SITE_ID = 'getEquipmentListBySiteId',
   GET_ALL_STATUS_LIST = 'getAllStatusList',
+    GET_ALL_EQUIOPMENT_DETAILS= 'getAllEquipmentdetails',
+
 }
 
 // ✅ API endpoints pulled from environment
@@ -17,10 +19,19 @@ const EquipmentConfigEndpoints = {
   getAllSiteList: import.meta.env.VITE_SITE_LIST_BASE_USERID,
   getEquipmentList: import.meta.env.VITE_EQUIPMENT_LIST_BY_SITEID,
   getStatusList: import.meta.env.VITE_STATUS_LIST,
-  addEquipment: import.meta.env.VITE_EQUIPMENT_SAVE,
   updateEquipment: import.meta.env.VITE_EQUIPMENT_UPDATE,
-};
+    getAllEquipmentdetails : import.meta.env.VITE_GETALL_EQUIPMENT_DEATILS,
 
+};
+export const FetchAllEquipmentdetailss = async (SiteId:string|number) => {
+  try {
+    const response = await baseUrl.get(`${EquipmentConfigEndpoints.getAllEquipmentdetails}/${SiteId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Equipmentdetailss:', error.message);
+    throw error;
+  }
+};
 // ✅ Fetch all sites by userId
 export const FetchAllSitesByUserId = async (userId: string | number) => {
   try {
@@ -54,16 +65,6 @@ export const FetchAllStatusValues = async () => {
   }
 };
 
-// ✅ POST: Add new equipment
-export const AddNewEquipmentConfig = async (payload: EquipmentconfigDTOType) => {
-  try {
-    const response = await baseUrl.post(EquipmentConfigEndpoints.addEquipment, payload);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error adding equipment configuration:', error.message);
-    throw error;
-  }
-};
 
 // ✅ PUT: Update equipment
 export const UpdateEquipmentConfig = async (payload: EquipmentconfigUpdateDTOType) => {
@@ -81,6 +82,6 @@ export const equipmentConfigService = {
   FetchAllSitesByUserId,
   FetchAllEquipmentsBySiteId,
   FetchAllStatusValues,
-  AddNewEquipmentConfig,
   UpdateEquipmentConfig,
+  FetchAllEquipmentdetailss
 };
