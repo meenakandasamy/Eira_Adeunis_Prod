@@ -61,6 +61,13 @@ mode:"",
 fileType:"",
 ftpFolder:"",
 status:"",
+alarm_Dir:"",
+config_Dir:"",
+bin_Dir:"",
+cert_Dir:"",
+cmd_Dir:"",
+data_Dir:"",
+
 
 };
 
@@ -170,9 +177,26 @@ function onSubmit(data: SiteDTO): void {
 
   function onUpdate(data: FtpUpdateDTO): void {
     console.log(data);
+
     
   const payload: FtpUpdateDTO = {
-  ...data
+    alarm_Dir: "",
+      config_Dir: `${data?.siteCode}/CONFIG`,
+      bin_Dir: "",
+      cert_Dir: "",
+      cmd_Dir: "",
+      data_Dir: "",
+      log_Dir: `${data.siteCode}/LOG`,
+      script_Dir: `${data.siteCode}/SCRIPT`,
+      def_Dir: `${data.siteCode}/DEF`,
+
+      fileType: data.fileType,
+      fileFrequency: data.fileFrequency,
+      lastUpdatedBy: 5,
+      siteId: data.siteId,
+      siteCode:data.siteCode,
+
+      ftpFolder: data.ftpFolder,
   };
     console.log('Data before validation:', payload);
     console.log(data.siteId);
@@ -180,7 +204,7 @@ function onSubmit(data: SiteDTO): void {
       { siteId: data.siteId?.toString() || '', site: payload },
       {
         onSuccess: () => {
-          toast.success('Product updated successfully!');
+          toast.success('Ftp updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
@@ -219,8 +243,8 @@ function onSubmit(data: SiteDTO): void {
       },
     },
         {
-      name: 'installationCapacity',
-      label: 'Site Capacity',
+      name: 'fileFrequency',
+      label: 'File Frequency',
       type: 'text',
       placeholder: 'Unit Price',
       styles: {
@@ -230,6 +254,7 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+
     {
       name: 'mode',
       label: 'Mode',
@@ -393,7 +418,9 @@ filepassword:"hs@123"
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: true,
           }}
+             labeldata={""} 
           isdropdown={false}
+         
           tablabel=""
           hide={{
            
@@ -421,7 +448,7 @@ filepassword:"hs@123"
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Site Details' : 'Create New Site'}
+              label={edit ? 'Update FTP Config' : 'Create FTP Config'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

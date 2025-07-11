@@ -10,14 +10,15 @@ const FtpPayloadSchema = z.object({
   log_Dir: z.string(),
   script_Dir: z.string(),
   def_Dir: z.string(),
-  modeOfDataTransfer: z.string(),
+  // modeOfDataTransfer: z.string().optional(),
   fileType: z.string().optional(),
   fileFrequency: z.number(),
   lastUpdatedBy: z.number(),
   siteId: z.number(),
-  site_Configurationid: z.number(),
-  ftpFolder: z.string(),
-});
+  // site_Configurationid: z.number().optional(),
+  ftpFolder: z.string().nullable(),
+  siteCode: z.string().optional(),
+})
 
 export const FtpSaveSchema = FtpPayloadSchema;
 export const FtpUpdateSchema = FtpPayloadSchema.partial();

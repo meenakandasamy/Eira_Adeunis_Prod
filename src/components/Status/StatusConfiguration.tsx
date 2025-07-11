@@ -80,7 +80,12 @@ const handleCreateClick = () => {
   ]);
 
   const putMutation = useMutationFn(UpdatestatusById, statusQuery.GET_ALL_STATUS);
-
+  const headCells: Array<HeadCell> = [
+ { id: 'statusMasterName', label: 'Status Name', view: true,filterable: true ,defaultView: true},
+          { id: 'customerName', label: 'Customer', view: true ,filterable: true,defaultView: true},
+          { id: 'status', label: 'Status', view: true ,filterable: true,defaultView: true},
+          { id: 'action', label: 'Action', view: true,filterable: true,defaultView: true },
+  ];
   const fields: Field[] = [
     {
       name: 'statusMasterName',
@@ -179,12 +184,8 @@ const allFunctions = {
   
 
       <CustomTable
-        headcells={[
-          { id: 'statusMasterName', label: 'Status Name', view: true,filterable: true ,defaultView: true},
-          { id: 'customerName', label: 'Customer', view: true ,filterable: true,defaultView: true},
-          { id: 'status', label: 'Status', view: true ,filterable: true,defaultView: true},
-          { id: 'action', label: 'Action', view: true,filterable: true,defaultView: true },
-        ]}
+        headcells={headCells}
+         tablabel="Status"
         rows={tableData}
         functions={allFunctions}
         pageName="Status Configuration"
@@ -195,7 +196,6 @@ const allFunctions = {
       {isOpen && (
         <div className="fixed inset-0 flex  justify-center">
           <div
-           // className="absolute inset-0 bg-black opacity-50"
             onClick={() => setIsOpen(false)}
           />
             <CustomForm
@@ -203,7 +203,7 @@ const allFunctions = {
               submitFunction={onUpdate}
               onClose={() => {
                 setIsOpen(false);
-                navigate({ to: '/user/statusConfiguration' }); // 👈 navigate on cancel
+                navigate({ to: '/user/statusConfiguration' });
               }}
               fields={fields}
               options={options}
