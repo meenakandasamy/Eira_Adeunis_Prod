@@ -51,7 +51,7 @@ export const Analytics = () => {
         { label: 'Set Point', value: 'setpoint' },
         { label: 'String Current', value: 'string_current' },
         { label: 'String Current - Heatmap', value: 'string_current - heatmap' },
-        { label: 'String Current - Average', value: 'string_current - heatmap' },
+        { label: 'String Current - Average', value: 'string_current - average' },
         { label: 'Active Power', value: 'active_power' },
         { label: 'Performance Ratio', value: 'performance_ratio' },
         { label: 'Expected Deviation', value: 'expected_deviation' },

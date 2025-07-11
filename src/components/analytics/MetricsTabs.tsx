@@ -76,7 +76,6 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                             options={metrics}
                             placeholder="Select a metric"
                             onChange={onMetricChange}
-                            maxHeight="200px"
                         />
                     </div>
 
