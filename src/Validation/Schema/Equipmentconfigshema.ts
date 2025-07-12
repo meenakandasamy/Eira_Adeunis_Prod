@@ -5,19 +5,23 @@ import { z } from 'zod';
 const BaseEquipmentconfigSchema = z.object({
   siteName: z.string(),
   displayName: z.string(),
-  dailyGeneration: z.string(),
+ dailyGenBasedOn: z.number(),
   serialNo: z.string(),
-  modbusAddress: z.string(),
-  productionFlag: z.string(),
+  modBusAddress: z.string(),
+  prodFlag: z.string(), // Number as string for dropdown
+    ftpDefDevicesn: z.string(),
   controller: z.string(),
-  dataLogger: z.string(),
-  statusMaster: z.string(),
+  dataLoggerID: z.string(),
+  statusMasterID: z.string(),
+  siteId:z.number(),
   createdDate: z.string(),
-  status: z.union([z.literal('Active'), z.literal('Inactive')]),
-  equipmentConfigId: z.number().optional(),
+  energyCounter:z.string(), // 1 = Yes, 0 = No
+  status: z.number(),
+  equipmentId: z.number().optional(),
   createdBy: z.number().optional(),
   lastUpdatedBy: z.number().optional(),
 });
+
 
 export const EquipmentconfigSaveSchema = BaseEquipmentconfigSchema;
 export const EquipmentconfigUpdateSchema = BaseEquipmentconfigSchema.partial();
