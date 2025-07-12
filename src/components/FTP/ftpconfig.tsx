@@ -57,17 +57,17 @@ filepassword:"hs@123",
 siteName:"",
 siteCode:"",
 installationCapacity:"",
-mode:"",
 fileType:"",
 ftpFolder:"",
 status:"",
 alarm_Dir:"",
-config_Dir:"",
 bin_Dir:"",
 cert_Dir:"",
 cmd_Dir:"",
 data_Dir:"",
-
+  site_Configurationid:"",
+  modeOfTransfer:"",
+  siteId:"",
 
 };
 
@@ -109,112 +109,101 @@ data_Dir:"",
     UpdateFtpById,
    FtpQuery.GET_ALL_FTP,
   );
-  // const postMutation = useMutationFn(
-  //   AddNewSite,
-  // FtpQuery.GET_ALL_FTP,
-  // );
+  const postMutation = useMutationFn(
+    AddNewFtp,
+  FtpQuery.GET_ALL_FTP,
+  );
 
-function onSubmit(data: SiteDTO): void {
-  console.log('Form Data:', data);
 
-  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
 
-  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
-  const multipleControllerValue = data.multipleController === "yes";
+
+function onUpdate(data: FtpUpdateDTO): void {
+  console.log(data);
 
   const {
-    siteType,
-    timezoneName,
-    sectorType,
-    energyGenBasedOn,
-    combinedDataLogger,
-    multipleController,
-    ...filteredData
+    ftpuserName,
+    ftphosturl,
+    filepassword,
+    siteName,
+    ftpFolder,
+    ...filter
   } = data;
 
-  const payload: SiteDTO = {
-    ...filteredData,
-    installationCapacity: String(data.installationCapacity),
-    latitude: String(data.latitude),
-    longitude: String(data.longitude),
-    postalCode: String(data.postalCode),
-    energyGenBasedOn: energyGenBasedOnValue,
-    multipleController: multipleControllerValue,
-    siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0",
-    status: data.status === "Active" ? 1 : 0,
-    customerId: 2,
-    createdBy: "5",
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
-    siteReference: "IN-ANUT-45",
-    combinedDataLogger: combinedDataLoggerValue,
-    sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+  const status = String(data?.status) === "Active" ? 1 : 0;
+
+  // ✅ Validate ftpFolder
+  if (!ftpFolder || typeof ftpFolder !== 'string' || !ftpFolder.trim()) {
+    toast.error("Invalid FTP folder path");
+    return;
+  }
+
+  // ✅ Format ftpFolder
+  let folderName = ftpFolder;
+  let beforeStr = folderName.replace(/\\/g, '\\\\');
+  let fullPart = beforeStr.split('\\');
+  let firstPart = fullPart[0].toLowerCase();
+
+  if (firstPart === 'ice' || firstPart === 'enerparc') {
+    fullPart[0] = './';
+  }
+
+  beforeStr = fullPart.join('\\');
+  const returnableStr = beforeStr.replace(/\\\\/g, '\\');
+  console.log(returnableStr, 'returnableStr');
+
+  const payload: FtpUpdateDTO = {
+    // ...filter,
+    // config_Dir: `${data?.siteCode}/CONFIG`,
+    // log_Dir: `${data.siteCode}/LOG`,
+    // script_Dir: `${data.siteCode}/SCRIPT`,
+    // def_Dir: `${data.siteCode}/DEF`,
+    fileType: data.fileType,
+    fileFrequency: data.fileFrequency,
+    createdBy: 5,
+    siteId: data.siteId,
+    siteCode: data.siteCode,
+    modeOfTransfer:data.modeOfTransfer,
+    // status: status,
+ 
+    ftpFolder: returnableStr,
   };
 
-  console.log('Payload for submission:', payload);
+  console.log(payload);
 
-  // postMutation.mutate(
-  //   { Site: payload },
-  //   {
-  //     onSuccess: () => {
-  //       toast.success('Product added successfully!');
-  //       setIsOpen(false);
-  //       setFormFields(defaultValues);
-  //     },
-  //     onError: (error: any) => {
-  //       toast.error(`Failed to add Product: ${error.message || error}`);
-  //       setFormFields(defaultValues);
-  //     },
-  //   }
-  // );
+  postMutation.mutate(
+    { Ftp: payload },
+    {
+      onSuccess: () => {
+        toast.success('Product added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add Product: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+
+  // Uncomment if you use putMutation
+  /*
+  putMutation.mutate(
+    { FtpId: data.FtpId?.toString() || '', Ftp: payload },
+    {
+      onSuccess: () => {
+        toast.success('Ftp updated successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to update Product: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    },
+  );
+  */
 }
 
-
-  function onUpdate(data: FtpUpdateDTO): void {
-    console.log(data);
-
-    
-  const payload: FtpUpdateDTO = {
-    alarm_Dir: "",
-      config_Dir: `${data?.siteCode}/CONFIG`,
-      bin_Dir: "",
-      cert_Dir: "",
-      cmd_Dir: "",
-      data_Dir: "",
-      log_Dir: `${data.siteCode}/LOG`,
-      script_Dir: `${data.siteCode}/SCRIPT`,
-      def_Dir: `${data.siteCode}/DEF`,
-
-      fileType: data.fileType,
-      fileFrequency: data.fileFrequency,
-      lastUpdatedBy: 5,
-      siteId: data.siteId,
-      siteCode:data.siteCode,
-
-      ftpFolder: data.ftpFolder,
-  };
-    console.log('Data before validation:', payload);
-    console.log(data.siteId);
-    putMutation.mutate(
-      { siteId: data.siteId?.toString() || '', site: payload },
-      {
-        onSuccess: () => {
-          toast.success('Ftp updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
-      },
-    );
-  }
   const fields: Array<Field> = [
     {
       name: 'siteName',
@@ -256,7 +245,7 @@ function onSubmit(data: SiteDTO): void {
     },
 
     {
-      name: 'mode',
+      name: 'modeOfTransfer',
       label: 'Mode',
       type: 'select',
       placeholder: 'Unit Price',
@@ -349,11 +338,8 @@ function onSubmit(data: SiteDTO): void {
       'Active',
       'InActive',
     ],
-    mode:mode.map((map)=>map.fileMode||""),
+    modeOfTransfer:mode.map((map)=>map.fileMode||""),
     fileType:fileType.map((type)=>type.fileType||"")
-
- 
-
   };
 
   const formStyles = {
@@ -382,9 +368,15 @@ function onSubmit(data: SiteDTO): void {
   function handleOptionClick(option: string, row: any) {
     if (option === 'Edit') {
       console.log(row);
+   const defaultKeys = Object.keys(defaultValues);
 
+    const datas = defaultKeys.reduce((acc: any, key) => {
+      acc[key] = row[key] ?? defaultValues[key];
+      return acc;
+    }, {});
   const data ={
-    ...row,
+    ...datas,
+
     ftpuserName:"eira_hs_qa"  ,
 ftphosturl:"http://3.109.2.47",
 filepassword:"hs@123"
@@ -442,7 +434,7 @@ filepassword:"hs@123"
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
+                edit ? onUpdate(data) :""
               }
               onClose={handleClose}
               fields={fields}

@@ -20,6 +20,7 @@ enum FtpEndpoints {
   getAllFtp = import.meta.env.VITE_GET_ALL_FTP,
   getAllFiletype = import.meta.env.VITE_GET_FILE_TYPE,
   getfilemode = import.meta.env.VITE_GET_FILE_MODE,
+  getSave=import.meta.env.VITE_GET_FTP_SAVE
 
 }
 const Id = sessionStorage.getItem("companyId");
@@ -83,7 +84,7 @@ export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
       throw new Error(parsedData.error)
     }
     const response = await baseUrl.post(
-      `${FtpEndpoints.addFtp}`,
+      `${FtpEndpoints.getSave}`,
       parsedData.data,
     )
     return response.data
