@@ -1,638 +1,475 @@
-import { useState, useEffect } from 'react'
-import Modal from '@mui/material/Modal'
-import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
-import type {
-  EquipmentdetailsUpdateDTO,
-  EquipmentdetailsDTO,
-} from '@/modal/equipmentdetailsDTO'
-import type { BaseProps } from '@/types/common'
-// import type { Field } from '@/types/form';
-import type { JSX } from 'react/jsx-runtime'
+// import { useState, useEffect } from 'react';
+// import Modal from '@mui/material/Modal';
+// import { toast } from 'sonner';
+// import type { HeadCell, Row } from '@/types/table';
+// import type { EquipmentdetailsUpdateDTO } from '@/modal/equipmentdetailsDTO';
+// import { commonQuery } from '@/integrations/Services/commonService';
+// import { FetchAllSites } from '@/integrations/Services/commonService';
+// import type { BaseProps } from '@/types/common';
+// import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+// import { CustomTable } from '@/components/table/customTable';
+// import { CustomForm } from '@/components/form/customForm';
+// import Loader from '@/utils/common/components/loader';
+// import {
+//   FetchAllStatusValues,
+//   EquipmentConfigQuery,
+//   UpdateEquipmentConfig,
+//   FetchAllEquipmentdetailss
+// } from '@/integrations/Services/equipmentconfigService';
+
+// interface Equipment extends BaseProps {}
+
+// export default function EquipmentConfiguration(props: Equipment) {
+//   interface Type {
+//     statusId: number;
+//     label?: string;
+//   }
+
+//   interface Site {
+//     siteId: number;
+//     siteName?: string;
+//   }
+
+//   const headCells: Array<HeadCell> = [
+//     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+//     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
+//     { id: 'dailyGeneration', label: 'Daily Generation', view: true, filterable: true },
+//     { id: 'serialNo', label: 'Serial Number', view: true, filterable: true },
+//     { id: 'modbusAddress', label: 'Modbus Address', view: true, filterable: true },
+//     { id: 'productionFlag', label: 'Production Flag', view: true, filterable: true },
+//     { id: 'controller', label: 'Controller', view: true, filterable: true },
+//     { id: 'dataLogger', label: 'Data Logger', view: true, filterable: true },
+//     { id: 'statusMaster', label: 'Status Master', view: true, filterable: true },
+//     { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
+//     { id: 'status', label: 'Status', view: true, filterable: true },
+//     { id: 'action', label: 'Action', view: true, filterable: false },
+//   ];
+
+//   const [formFields, setFormFields] = useState<any>({});
+//   const [equipmentTypes, setEquipmentTypes] = useState<Array<Type>>([]);
+//   const [siteId, setSiteId] = useState<number>(0);
+//   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+//   const [Sitedata, setSitedata] = useState<Array<Site>>([]);
+//   const [selectedRole, setSelectedRole] = useState('');
+//   const [equipmentsideid, setEquipmentsideid] = useState<Array<any>>([]);
+//   const [siteIddata, setSiteIddata] = useState<number | null>(null);
+//   const [isOpen, setIsOpen] = useState(false);
+//   const [edit, setEdit] = useState<boolean>(false);
+
+//   const putMutation = useMutationFn(UpdateEquipmentConfig, EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID);
+
+//   const { isLoading, isError } = useQueriesFn([
+//     {
+//       queryKey: commonQuery.GET_USER_BASE_SITE,
+//       api: FetchAllSites,
+//       setState: setSitedata,
+//     },
+//     {
+//       queryKey: EquipmentConfigQuery.GET_ALL_STATUS_LIST,
+//       api: FetchAllStatusValues,
+//       setState: setEquipmentTypes,
+//     },
+//   ]);
+
+//   useEffect(() => {
+//     if (Sitedata.length > 0) {
+//       setSiteIddata(Sitedata[0].siteId);
+//     }
+//   }, [Sitedata]);
+
+//   useEffect(() => {
+//     if (siteIddata !== null) {
+//       fetchEquipmentsBySite(siteIddata);
+//     }
+//   }, [siteIddata]);
+
+//   const fetchEquipmentsBySite = async (siteId: number) => {
+//     try {
+//       const res = await FetchAllEquipmentdetailss(siteId);
+//       const modified = res.map((item: any) => ({
+//         ...item,
+//         status: item.status === 1 ? 'Active' : 'Inactive',
+//       }));
+//       setTableValue(modified);
+//       setEquipmentsideid(modified);
+//     } catch (error: any) {
+//       toast.error(`Failed to fetch equipment data: ${error.message || error}`);
+//     }
+//   };
+
+//   function onUpdate(data: EquipmentdetailsUpdateDTO): void {
+//     const siteObj = Sitedata.find((v) => v.siteName === data.siteName);
+//     const payload: EquipmentdetailsUpdateDTO = {
+//       ...data,
+//       siteId: siteObj?.siteId || 0,
+//       status: data.status === 'Active' ? 1 : 0,
+//       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
+//     };
+
+//     putMutation.mutate(
+//       {
+//         EquipmentdetailsId: data.equipmentId?.toString() || '',
+//         Equipmentdetails: payload,
+//       },
+//       {
+//         onSuccess: () => {
+//           toast.success('Equipment updated successfully!');
+//           setIsOpen(false);
+//           setFormFields({});
+//           if (siteIddata !== null) fetchEquipmentsBySite(siteIddata); // 🔄 Re-fetch after update
+//         },
+//         onError: (error: any) => {
+//           toast.error(`Failed to update Equipment: ${error.message || error}`);
+//         },
+//       }
+//     );
+//   }
+
+//   const fields = [
+//     { name: 'siteName', label: 'Site Name', type: 'select', placeholder: 'Select site' },
+//     { name: 'displayName', label: 'Equipment Name', type: 'select', placeholder: 'Enter equipment name' },
+//     { name: 'dailyGenBasedOn', label: 'Daily Generation', type: 'text', placeholder: 'e.g., 12.5' },
+//     { name: 'serialNo', label: 'Serial No', type: 'text', placeholder: 'e.g., 12.5' },
+//     { name: 'modBusAddress', label: 'ModbusAddress', type: 'text' },
+//     { name: 'prodFlag', label: 'Production Flag', type: 'text' },
+//     { name: 'deviceSn', label: 'Device Sn', type: 'text' },
+//     { name: 'energyCounter', label: 'Energy Counter', type: 'text' },
+//     { name: 'controller', label: 'Controller', type: 'text' },
+//     { name: 'dataLoggerId', label: 'Data Logger', type: 'text' },
+//     { name: 'statusMasterId', label: 'Status Master ', type: 'text' },
+//     { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+//   ];
+
+//   const options = {
+//     status: equipmentTypes.map((status) => status.label || ''),
+//     siteName: Sitedata.map((site) => site.siteName),
+//     displayName: equipmentsideid.map((equip) => equip.displayName || ''),
+//   };
+
+//   const handlechangeSite = (value: string) => {
+//     setSelectedRole(value);
+//     const found = Sitedata.find((site) => site.siteName === value);
+//     if (found) {
+//       setSiteId(found.siteId);
+//       setSiteIddata(found.siteId);
+//     }
+//   };
+
+//   return (
+//     <div className="m-2.5">
+//       {isLoading ? (
+//         <Loader />
+//       ) : isError ? (
+//         toast.error('Failed to load data!')
+//       ) : (
+//         <CustomTable
+//           headcells={headCells}
+//           rows={tableValue}
+//           pageName="Equipment Configuration"
+//           functions={{
+//             optionHandler: (option: any, row: any) => {
+//               if (option === 'Edit') {
+//                 setSiteId(row.siteId);
+//                 setFormFields(row);
+//                 setEdit(true);
+//                 setIsOpen(true);
+//               }
+//             },
+//           }}
+//           labeldata="site:"
+//           customSelectOptions={{
+//             options: Sitedata.map((x) => x.siteName),
+//             selectedValue: selectedRole,
+//             onChange: handlechangeSite,
+//           }}
+//           access={{ hasCreateAccess: false, hasUpdateAccess: true }}
+//           hide={{ filter: false, hidden: false, download: false }}
+//         />
+//       )}
+
+//       {isOpen && (
+//         <div className="fixed inset-0 flex items-center justify-center z-50">
+//           <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+//             <div className="max-h-[90vh] overflow-auto">
+//               <CustomForm
+//                 initialValues={formFields}
+//                 submitFunction={onUpdate}
+//                 onClose={() => setIsOpen(false)}
+//                 fields={fields}
+//                 options={options}
+//                 styles={{}}
+//                 label="Update Equipment Details"
+//                 buttonLabel="Update"
+//               />
+//             </div>
+//           </Modal>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+import { useState, useEffect } from 'react';
+import Modal from '@mui/material/Modal';
+import { toast } from 'sonner';
+import type { HeadCell, Row } from '@/types/table';
+import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO';
+import { FetchAllSites } from '@/integrations/Services/commonService';
+import type { BaseProps } from '@/types/common';
+import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { CustomTable } from '@/components/table/customTable';
+import { CustomForm } from '@/components/form/customForm';
+import Loader from '@/utils/common/components/loader';
 import {
-  useMutationFn,
-  useQueriesFn,
-  useQueriesFnWithId,
-} from '@/utils/common/queryUtils'
-import { CustomTable } from '@/components/table/customTable'
-import { CustomForm } from '@/components/form/customForm'
-import Loader from '@/utils/common/components/loader'
-import {
-  dropdownServices,
-  dropdownQuery,
-} from '@/integrations/Services/dropdownService'
-import {
+  EquipmentConfigQuery,
+  UpdateEquipmentConfig,
   FetchAllEquipmentdetailss,
-  AddNewEquipmentdetails,
-  UpdateEquipmentdetailsById,
-  FetchAllEquipmentType,
-} from '@/integrations/Services/equipmentdetailsService'
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
-import { commonQuery } from '@/integrations/Services/commonService'
-import { FetchAllSites } from '@/integrations/Services/commonService'
+} from '@/integrations/Services/equipmentconfigService';
 
 interface Equipment extends BaseProps {}
-export default function EquipmentConfiguration(props: Equipment): JSX.Element {
+
+export default function EquipmentConfiguration(props: Equipment) {
   interface Site {
-    siteId: number
-    siteName: string
+    siteId: number;
+    siteName?: string;
   }
-  interface category {
-    categoryId: number
-    equipmentCategory?: string
+  interface Datalogger {
+    dataLoggerId: number;
+    dataLoggerName?: string;
   }
-  interface EquipmentType {
-    equipmentTypeId: number
-    equipmentType?: string
+  interface Statusmaster {
+    statusMasterId: number;
+    statusMasterName?: string;
   }
+
   const headCells: Array<HeadCell> = [
-    {
-      id: 'displayName',
-      label: 'Equipment Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'siteName',
-      label: 'Site Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'equipmentCategory',
-      label: 'Equipment Category',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'acCapacity',
-      label: 'AC Capacity',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'dcCapacity',
-      label: 'DC Capacity',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'status',
-      label: 'Status',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
+    { id: 'dailyGeneration', label: 'Daily Generation', view: true, filterable: true },
+    { id: 'serialNo', label: 'Serial Number', view: true, filterable: true },
+    { id: 'modbusAddress', label: 'Modbus Address', view: true, filterable: true },
+    { id: 'productionFlag', label: 'Production Flag', view: true, filterable: true },
+    { id: 'controller', label: 'Controller', view: true, filterable: true },
+    { id: 'dataLoggerName', label: 'Data Logger', view: true, filterable: true },
+    { id: 'statusMasterName', label: 'Status Master', view: true, filterable: true },
+    { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
+    { id: 'status', label: 'Status', view: true, filterable: true },
+    { id: 'action', label: 'Action', view: true, filterable: false },
+  ];
 
-    {
-      id: 'action',
-      label: 'Action',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-  ]
+  const [formFields, setFormFields] = useState<any>({});
+  const [siteId, setSiteId] = useState<number>(0);
+  const [tableValue, setTableValue] = useState<Array<Row>>([]);
+  const [Sitedata, setSitedata] = useState<Array<Site>>([]);
+  const [selectedRole, setSelectedRole] = useState('');
+  const [equipmentsideid, setEquipmentsideid] = useState<Array<any>>([]);
+  const [siteIddata, setSiteIddata] = useState<number | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [edit, setEdit] = useState<boolean>(false);
+  const [dataLoggerList, setDataLoggerList] = useState<Array<Datalogger>>([]);
+  const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>([]);
 
-  const defaultValues = {
-    siteName: '',
-    displayName: '',
-    equipmentCategory: '',
-    equipmentType: '',
-    acCapacity: '',
-    installationDate: '',
-    warrantyDate: '',
-    serialNo: '',
-    latitude: '',
-    longitude: '',
-    noOfComponents: '',
-    isPrimaryEquipment: '',
-    primaryMapEquip: '',
-    dcCapacity: '',
-    dcUnits: 'kwp',
-    acUnits: 'kW',
-    contactPerson: '',
-    remarks: '',
-    equipmentId: '',
-    status: 'Active',
-  }
+  const putMutation = useMutationFn(UpdateEquipmentConfig, EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID);
 
-  const [formFields, setFormFields] = useState<any>(defaultValues)
-  const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
-  const [isOpen, setIsOpen] = useState(false)
-  const [edit, setEdit] = useState<boolean>(false)
-  const [equipmentdata, setEquipmentType] = useState<Array<EquipmentType>>([])
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [siteId, setSiteId] = useState<number>(0)
-  const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [siteIddata, setSiteIddata] = useState<number | null>(null)
-  console.log(siteIddata)
-const [selectedRole, setSelectedRole] = useState(
-  Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : ''
-);
-  console.log(selectedRole);
-  
-  useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId)
-    }
-  }, [Sitedata])
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
+      queryKey: EquipmentConfigQuery.GET_ALL_SITE_LIST,
       api: FetchAllSites,
       setState: setSitedata,
     },
-    {
-      queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-      api: FetchAllEquipmentdetailss,
-    setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-      id: siteIddata ?? '',
-    },
-    {
-      queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_TYPE_LIST,
-      api: FetchAllEquipmentType,
-      setState: setEquipmentType,
-    },
-  ])
-  const StateCallQuery = [
-    {
-      queryKey: dropdownQuery.GET_CATEGORY_BASE_CATEGORY,
-      api: dropdownServices.FetchEquipmentcategory,
-      setState: setequipmentcatrgory,
-      id: siteId,
-    },
-  ]
-  useQueriesFnWithId(StateCallQuery)
-
-  const putMutation = useMutationFn(
-    UpdateEquipmentdetailsById,
-    EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-  )
-  const postMutation = useMutationFn(
-    AddNewEquipmentdetails,
-    EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-  )
-
-  function onSubmit(data: EquipmentdetailsDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = data?.isPrimaryEquipment === 'yes' ? '1' : '2'
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-
-    const payload: EquipmentdetailsDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      createdBy: 5,
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: data.status === 'Active' ? 1 : 0,
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
-    }
-
-    console.log('Data before validation:', payload)
-
-    postMutation.mutate(
-      { equipmentDetails: payload },
       {
-        onSuccess: () => {
-          toast.success('Product added successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`)
-          setFormFields(defaultValues)
-        },
-      },
-    )
-  }
+      queryKey: EquipmentConfigQuery.GET_DATALOGGER_LIST_BY_SITE_ID,
+      api: FetchAllSites,
+      setState: setSitedata,
+    },
+      {
+      queryKey: EquipmentConfigQuery.GET_ALL_SITE_LIST,
+      api: FetchAllSites,
+      setState: setSitedata,
+    },
+  ]);
 
-  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    console.log(data)
-
-    const PrimaryEquipment = data?.isPrimaryEquipment === 'yes' ? '1' : '2'
-
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-    const payload: EquipmentdetailsUpdateDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: data.status === 'Active' ? 1 : 0,
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+  useEffect(() => {
+    if (Sitedata.length > 0) {
+      setSiteIddata(Sitedata[0].siteId);
     }
-    console.log(payload)
+  }, [Sitedata]);
 
+  useEffect(() => {
+    if (siteIddata !== null) {
+      fetchEquipmentsBySite(siteIddata);
+    }
+  }, [siteIddata]);
+
+  const fetchEquipmentsBySite = async (siteId: number) => {
+    try {
+      const res = await FetchAllEquipmentdetailss(siteId);
+
+      const modified = res.map((item: any) => ({
+        ...item,
+        status: item.status === 1 ? 'Active' : 'Inactive',
+        dailyGenBasedOn: item.dailyGenBasedOn === 1 ? 'Today Energy' : 'Total Energy',
+        energyCounter: item.energyCounter === '1' ? 'Yes' : 'No',
+        prodFlag: String(item.prodFlag),
+      }));
+
+      setTableValue(modified);
+      setEquipmentsideid(modified);
+
+      // ✅ Unique Data Logger Names
+      const loggerNames = [...new Set(res.map((x: any) => x.dataLoggerName).filter(Boolean))];
+      setDataLoggerList(loggerNames);
+
+      // ✅ Unique Status Master Names
+      const statusNames = [...new Set(res.map((x: any) => x.statusMasterName).filter(Boolean))];
+      setStatusMasterList(statusNames);
+    } catch (error: any) {
+      toast.error(`Failed to fetch equipment data: ${error.message || error}`);
+    }
+  };
+
+
+
+  function onUpdate(data: EquipmentconfigUpdateDTO): void {
+    console.log(data,"dkjkj");
+    
+  const siteObj = Sitedata.find((v) => v.siteName === data.siteName);
+  const loggerObj = dataLoggerList.find((v) => v.dataLoggerName === data.dataLoggerID);
+  const statusMasterObj = equipmentsideid.find((v) => v.statusMasterName === data.statusMasterID);
+  console.log(statusMasterObj);
+  console.log(loggerObj);
+  
+
+  
+  const status =String( data.status) === 'Active' ? 1 : 0
+const payload: EquipmentconfigUpdateDTO = {
+  equipmentId: data.equipmentId,
+  siteId: siteObj?.siteId || 0,
+  displayName: data.displayName,
+  serialNo: data.serialNo,
+  modBusAddress: data.modBusAddress,
+  prodFlag: (data.prodFlag),
+  controller: data.controller,
+  energyCounter: data.energyCounter === 'Yes' ? '1' : '0',  // ✅ fix
+   dataLoggerId: loggerObj?.dataLoggerId || 4,               // ✅ fallback to valid ID
+  statusMasterId: statusMasterObj?.statusMasterId || 1,     // ✅ fallback to valid ID
+  status: status,
+              // ✅ must be string
+ dailyGenBasedOn:
+  data.dailyGenBasedOn === 'Today Energy'
+    ? 1
+    : data.dailyGenBasedOn === 'Total Energy'
+    ? 2
+    : 1, // ✅ number
+
+  lastUpdatedBy: Number(sessionStorage.getItem('userId')),
+};
+console.log(payload);
+
+ 
     putMutation.mutate(
       {
-        EquipmentdetailsId: data.equipmentId?.toString() || '',
-        Equipmentdetails: payload,
+        EquipmentId: payload.equipmentId?.toString() || '',
+        Equipmentconfig: payload,
       },
       {
         onSuccess: () => {
           toast.success('Product updated successfully!')
           setIsOpen(false)
-          setFormFields(defaultValues) // Reset form fields
+        //   setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {
           toast.error(`Failed to update Product: ${error.message || error}`)
-          setFormFields(defaultValues)
+        //   setFormFields(defaultValues)
         },
       },
     )
   }
-  const fields: Array<Field> = [
-    {
-      name: 'siteName',
-      label: 'Site Name',
-      type: 'select',
-      placeholder: 'customerName',
-      onChange: (name: string, value: any) => {
-        const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
-        console.log(siteId)
-
-        if (!siteId) return
-        setSiteId(siteId)
-        setFormFields((prev) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
-      name: 'displayName',
-      label: 'Equipment Name',
-      type: 'text',
-      placeholder: 'Inv-02',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'equipmentCategory',
-      label: 'Equipment Category',
-      type: 'select',
-      placeholder: 'customerWebsite',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-    {
-      name: 'equipmentType',
-      label: 'Equipment Type',
-      type: 'select',
-      placeholder: 'Vendor Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'acCapacity',
-      label: 'Ac Capacity',
-      type: 'number',
-      placeholder: 'state',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'acUnits',
-      label: 'Ac Units',
-      type: 'select',
-      placeholder: 'state',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'acCapacity',
-      label: 'Dc Capacity',
-      type: 'number',
-      placeholder: 'state',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'dcUnits',
-      label: 'Dc Units',
-      type: 'select',
-      placeholder: 'state',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'installationDate',
-      label: 'InstallationDate',
-      type: 'date',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'warrantyDate',
-      label: 'Warranty Date',
-      type: 'date',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
-      name: 'serialNo',
-      label: 'Serial Number',
-      type: 'text',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'latitude',
-      label: 'Latitude',
-      type: 'text',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'longitude',
-      label: 'Longitude',
-      type: 'text',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'isPrimaryEquipment',
-      label: 'Primary Equipment',
-      type: 'select',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    //      {
-    //   name: 'primaryMapEquip',
-    //   label: 'Primary Equipment Map',
-    //   type: 'text',
-    //   placeholder: 'address',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
-    {
-      name: 'noOfComponents',
-      label: 'No Of Components',
-      type: 'number',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'remarks',
-      label: 'Remark',
-      type: 'text',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-  ]
   const options = {
-    status: ['Active', 'Inactive'],
-    isPrimaryEquipment: ['Yes', 'No'],
-    acUnits: ['kw'],
-    dcUnits: ['kwp'],
-    equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
     siteName: Sitedata.map((site) => site.siteName),
-    equipmentCategory: equipmentcatrgory.map(
-      (state) => state.equipmentCategory || '',
-    ),
-  }
-console.log(options.siteName);
+    displayName: equipmentsideid.map((equip) => equip.displayName || ''),
+    dailyGenBasedOn: ['Today Energy', 'Total Energy'],
+    prodFlag: ['1', '2'],
+    energyCounter: ['Yes', 'No'],
+    status: ['Active', 'Inactive'],
+    dataLoggerId: dataLoggerList,
+    statusMasterId: statusMasterList,
+  };
 
-  const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
-    container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-    submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-    cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  }
+ const fields = [
+  { name: 'siteName', label: 'Site Name', type: 'select', options: options.siteName },
+  { name: 'displayName', label: 'Equipment Name', type: 'select', options: options.displayName },
+  { name: 'dailyGenBasedOn', label: 'Daily Generation', type: 'select', options: options.dailyGenBasedOn },
+  { name: 'serialNo', label: 'Serial No', type: 'text' },
+  { name: 'modBusAddress', label: 'Modbus Address', type: 'text' },
+  { name: 'prodFlag', label: 'Production Flag', type: 'select', options: options.prodFlag },
+  { name: 'deviceSn', label: 'Device Sn', type: 'text' },
+  { name: 'energyCounter', label: 'Energy Counter', type: 'select', options: options.energyCounter },
+  { name: 'controller', label: 'Controller', type: 'text' },
+  { name: 'dataLoggerId', label: 'Data Logger', type: 'select', options: options.dataLoggerId },
+  { name: 'statusMasterId', label: 'Status Master', type: 'select', options: options.statusMasterId },
+  { name: 'status', label: 'Status', type: 'select', options: options.status },
+];
 
-  const handleOpen = () => {
-    setFormFields(defaultValues)
-    setEdit(false)
-    setIsOpen(true)
-  }
-  const handleClose = () => {
-    setIsOpen(false)
-    setEdit(false)
-    setFormFields(defaultValues)
-    setShowDeleteConfirm(false)
-  }
 
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
-      setSiteId(row.siteId)
-      setFormFields((prev) => {
-        const filteredValues: any = {}
-        Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
-        })
-        return filteredValues
-      })
-      setIsOpen(true)
-      setEdit(true)
+  const handlechangeSite = (value: string) => {
+    setSelectedRole(value);
+    const found = Sitedata.find((site) => site.siteName === value);
+    if (found) {
+      setSiteId(found.siteId);
+      setSiteIddata(found.siteId);
     }
-  }
+  };
 
-  const allFunctions = {
-    addFn: handleOpen,
-    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  }
-const handlechangeSite=(value)=>{
-setSelectedRole(value)
-const SiteId=Sitedata?.find(da=>da?.siteName===value)
-
-
-setSiteIddata(SiteId?.siteId);
-
-}
   return (
     <div className="m-2.5">
       {isLoading ? (
         <Loader />
       ) : isError ? (
-        toast.error('Failed to load products!')
+        toast.error('Failed to load data!')
       ) : (
-       
-          <CustomTable
-            headcells={headCells}
-            rows={tableValue}
-            pageName="Equipment Details"
-            functions={allFunctions}
-            access={{
-              hasCreateAccess: true,
-              hasUpdateAccess: true,
-            }}
-            labeldata="site:"
-  customSelectOptions={{
-    options: Sitedata.map((site) => site.siteName), // ✅ must be an array
-    selectedValue: selectedRole,
-onChange: (value) => handlechangeSite(value),
-  }}
-            hide={{
-              filter: false,
-              hidden: false,
-              download: false,
-            }}
-          />
-        
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Equipment Configuration"
+          functions={{
+            optionHandler: (option: any, row: any) => {
+              if (option === 'Edit') {
+                setSiteId(row.siteId);
+                setFormFields(row);
+                setEdit(true);
+                setIsOpen(true);
+              }
+            },
+          }}
+          labeldata="site:"
+          customSelectOptions={{
+            options: Sitedata.map((x) => x.siteName),
+            selectedValue: selectedRole,
+            onChange: handlechangeSite,
+          }}
+          access={{ hasCreateAccess: false, hasUpdateAccess: true }}
+          hide={{ filter: false, hidden: false, download: false }}
+        />
       )}
+
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit
-                  ? 'Update Equipment Details'
-                  : 'Create New Equipment Details'
-              }
-              
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+            <div className="max-h-[90vh] overflow-auto">
+              <CustomForm
+                initialValues={formFields}
+                submitFunction={onUpdate}
+                onClose={() => setIsOpen(false)}
+                fields={fields}
+                options={options}
+                styles={{}}
+                label="Update Equipment Details"
+                buttonLabel="Update"
+              />
+            </div>
           </Modal>
         </div>
       )}
     </div>
-  )
+  );
 }
