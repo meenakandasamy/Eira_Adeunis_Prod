@@ -6,6 +6,12 @@ interface EquipmentSelectListProps {
     onChange: (selected: Array<string>) => void;
 }
 
+/**
+ * A multi-select component to select equipment from a list
+ * 
+ * @param {{ equipmentList: Array<string>, selected: Array<string>, onChange: (selected: Array<string>) => void }} props
+ * @returns {JSX.Element} A div containing a label and a list of checkboxes
+ */
 export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = ({
     equipmentList,
     selected,

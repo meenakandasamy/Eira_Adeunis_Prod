@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
  * @returns A React component that renders a sidebar with toggleable sections containing links.
  */
 export default function Sidebar() {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
     const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
     const navigate = useNavigate();
 

@@ -47,7 +47,7 @@ export const sidebarItems: Array<SidebarItem> = [
     label: 'Analytics',
     icon: <ChartArea size={16} />,
     items: [
-      { to: '/analytics/', label: 'Analytics', icon: <ChartBarBig size={16} /> },
+      { to: '/analytics/', label: 'Quick Analytics', icon: <ChartBarBig size={16} /> },
     ],
   }
 ];
