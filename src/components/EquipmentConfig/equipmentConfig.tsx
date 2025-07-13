@@ -14,7 +14,12 @@ import {
   EquipmentConfigQuery,
   UpdateEquipmentConfig,
   FetchAllEquipmentdetailss,
+  FetchDataLoggerListBySiteId,
+  FetchStatusListByCompanyId,
+  FetchAllEquipmentsBySiteId
 } from '@/integrations/Services/equipmentconfigService';
+import {EquipmentdetailsQuery}from '@/integrations/Services/equipmentdetailsService'
+import { string } from 'zod';
 
 interface Equipment extends BaseProps {}
 
@@ -27,11 +32,39 @@ export default function EquipmentConfiguration(props: Equipment) {
     dataLoggerId: number;
     dataLoggerName?: string;
   }
+    interface Equipment {
+    equipmentId: number;
+    disaplayName?: string;
+  }
   interface Statusmaster {
     statusMasterId: number;
     statusMasterName?: string;
   }
+  
+const defaultValues = {
+   
+    siteId: "",
+    equipmentId:"",
+    equipmentName:"",
+    siteName:"",
+   dataLoggerName:"",
+    dailyGenBasedOn:"",
+    dataLoggerId: "",
+    energyCounter: "",
+    ftpDefDevicesn: "",
+    modBusAddress: "",
+    deviceSn: "",
+    controller: "",
+    prodFlag: "",
+    status: "",
+    statusMasterName:"",
+    displayName:"",
+    statusMasterId: "",
+    lastUpdatedBy:"",
+    serialNo:"",
+device_Sn:""
 
+  }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
@@ -52,13 +85,17 @@ export default function EquipmentConfiguration(props: Equipment) {
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const [Sitedata, setSitedata] = useState<Array<Site>>([]);
   const [selectedRole, setSelectedRole] = useState('');
-  const [equipmentsideid, setEquipmentsideid] = useState<Array<any>>([]);
+  const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([]);
   const [siteIddata, setSiteIddata] = useState<number | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [dataLoggerList, setDataLoggerList] = useState<Array<Datalogger>>([]);
   const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>([]);
-
+useEffect(() => {
+    if (Sitedata.length > 0) {
+      setSiteIddata(Sitedata[0].siteId);
+    }
+  }, [Sitedata]);
   const putMutation = useMutationFn(UpdateEquipmentConfig, EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID);
 
   const { isLoading, isError } = useQueriesFn([
@@ -67,114 +104,95 @@ export default function EquipmentConfiguration(props: Equipment) {
       api: FetchAllSites,
       setState: setSitedata,
     },
-      {
-      queryKey: EquipmentConfigQuery.GET_DATALOGGER_LIST_BY_SITE_ID,
-      api: FetchAllSites,
-      setState: setSitedata,
+          {
+      queryKey: EquipmentConfigQuery. GET_DATALOGGER_LIST_BY_SITE_ID,
+      api: FetchDataLoggerListBySiteId,
+      setState: setDataLoggerList,
+      id: siteIddata ?? '',
     },
       {
-      queryKey: EquipmentConfigQuery.GET_ALL_SITE_LIST,
-      api: FetchAllSites,
-      setState: setSitedata,
+      queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
+      api: FetchStatusListByCompanyId,
+      setState: setStatusMasterList,
+      // id: siteIddata ?? '',
     },
-  ]);
-
-  useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId);
-    }
-  }, [Sitedata]);
-
-  useEffect(() => {
-    if (siteIddata !== null) {
-      fetchEquipmentsBySite(siteIddata);
-    }
-  }, [siteIddata]);
-
-  const fetchEquipmentsBySite = async (siteId: number) => {
-    try {
-      const res = await FetchAllEquipmentdetailss(siteId);
-
-      const modified = res.map((item: any) => ({
-        ...item,
-        status: item.status === 1 ? 'Active' : 'Inactive',
+      {
+      queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
+      api: FetchAllEquipmentsBySiteId,
+      setState: setEquipmentsideid,
+      id: siteIddata ?? '',
+    },
+    
+      {
+      queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
+      api: FetchAllEquipmentdetailss,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+             status: item.status === 1 ? 'Active' : 'Inactive',
         dailyGenBasedOn: item.dailyGenBasedOn === 1 ? 'Today Energy' : 'Total Energy',
         energyCounter: item.energyCounter === '1' ? 'Yes' : 'No',
         prodFlag: String(item.prodFlag),
-      }));
+        }))
+        setTableValue(modified)
+      },
+      id: siteIddata ?? '',
+    },
+   
+ 
+  ]);
 
-      setTableValue(modified);
-      setEquipmentsideid(modified);
+  
 
-      // ✅ Unique Data Logger Names
-      const loggerNames = [...new Set(res.map((x: any) => x.dataLoggerName).filter(Boolean))];
-      setDataLoggerList(loggerNames);
 
-      // ✅ Unique Status Master Names
-      const statusNames = [...new Set(res.map((x: any) => x.statusMasterName).filter(Boolean))];
-      setStatusMasterList(statusNames);
-    } catch (error: any) {
-      toast.error(`Failed to fetch equipment data: ${error.message || error}`);
-    }
+function onUpdate(data: EquipmentconfigUpdateDTO): void {
+  const daily =String(data.dailyGenBasedOn)==="Today Energy"?1:2
+    const Energy =(data.energyCounter)==="Yes"?"1":"0"
+    const status=String(data.status)==="Active"?1:0
+        const statusmaster = statusMasterList.find(
+      (v) => v.statusMasterName === data.statusMasterName,
+    )
+       const datalogger = dataLoggerList.find(
+      (v) => v.dataLoggerName === data.dataLoggerName,
+    )
+
+  const payload: EquipmentconfigUpdateDTO = {
+    siteId: data.siteId,
+    equipmentId: data.equipmentId,
+    dailyGenBasedOn: daily,
+    dataLoggerId: datalogger?.dataLoggerId||0,
+    energyCounter: Energy,
+    ftpDefDevicesn: data.ftpDefDevicesn,
+    modBusAddress: data.modBusAddress,
+    deviceSn: data.deviceSn,
+    controller: data.controller,
+    prodFlag: Number(data.prodFlag),
+    status: status,
+    statusMasterId: statusmaster?.statusMasterId||0,
+    lastUpdatedBy: Number(sessionStorage.getItem('userId')),
   };
 
+  console.log(payload);
 
-
-  function onUpdate(data: EquipmentconfigUpdateDTO): void {
-    console.log(data,"dkjkj");
-    
-  const siteObj = Sitedata.find((v) => v.siteName === data.siteName);
-  const loggerObj = dataLoggerList.find((v) => v.dataLoggerName === data.dataLoggerID);
-  const statusMasterObj = equipmentsideid.find((v) => v.statusMasterName === data.statusMasterID);
-  console.log(statusMasterObj);
-  console.log(loggerObj);
-  
-
-  
-  const status =String( data.status) === 'Active' ? 1 : 0
-const payload: EquipmentconfigUpdateDTO = {
-  equipmentId: data.equipmentId,
-  siteId: siteObj?.siteId || 0,
-  displayName: data.displayName,
-  serialNo: data.serialNo,
-  modBusAddress: data.modBusAddress,
-  prodFlag: (data.prodFlag),
-  controller: data.controller,
-  energyCounter: data.energyCounter === 'Yes' ? '1' : '0',  // ✅ fix
-   dataLoggerId: loggerObj?.dataLoggerId || 4,               // ✅ fallback to valid ID
-  statusMasterId: statusMasterObj?.statusMasterId || 1,     // ✅ fallback to valid ID
-  status: status,
-              // ✅ must be string
- dailyGenBasedOn:
-  data.dailyGenBasedOn === 'Today Energy'
-    ? 1
-    : data.dailyGenBasedOn === 'Total Energy'
-    ? 2
-    : 1, // ✅ number
-
-  lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-};
-console.log(payload);
-
- 
-    putMutation.mutate(
-      {
-        EquipmentId: payload.equipmentId?.toString() || '',
-        Equipmentconfig: payload,
+  putMutation.mutate(
+    {
+      EquipmentId: payload.equipmentId?.toString() || '',
+      Equipmentconfig: payload,
+    },
+    {
+      onSuccess: () => {
+        toast.success('Product updated successfully!');
+        setIsOpen(false);
+        // setFormFields(defaultValues); // If needed
       },
-      {
-        onSuccess: () => {
-          toast.success('Product updated successfully!')
-          setIsOpen(false)
-        //   setFormFields(defaultValues) // Reset form fields
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`)
-        //   setFormFields(defaultValues)
-        },
+      onError: (error: any) => {
+        toast.error(`Failed to update Product: ${error.message || error}`);
+        // setFormFields(defaultValues); // If needed
       },
-    )
-  }
+    }
+  );
+}
+
   const options = {
     siteName: Sitedata.map((site) => site.siteName),
     displayName: equipmentsideid.map((equip) => equip.displayName || ''),
@@ -182,8 +200,8 @@ console.log(payload);
     prodFlag: ['1', '2'],
     energyCounter: ['Yes', 'No'],
     status: ['Active', 'Inactive'],
-    dataLoggerId: dataLoggerList,
-    statusMasterId: statusMasterList,
+    statusMasterName:statusMasterList.map((status)=>status.statusMasterName),
+   dataLoggerName:dataLoggerList.map((data)=>data.dataLoggerName)
   };
 
  const fields = [
@@ -193,11 +211,11 @@ console.log(payload);
   { name: 'serialNo', label: 'Serial No', type: 'text' },
   { name: 'modBusAddress', label: 'Modbus Address', type: 'text' },
   { name: 'prodFlag', label: 'Production Flag', type: 'select', options: options.prodFlag },
-  { name: 'deviceSn', label: 'Device Sn', type: 'text' },
+  { name: 'device_Sn', label: 'Device Sn', type: 'text' },
   { name: 'energyCounter', label: 'Energy Counter', type: 'select', options: options.energyCounter },
   { name: 'controller', label: 'Controller', type: 'text' },
-  { name: 'dataLoggerId', label: 'Data Logger', type: 'select', options: options.dataLoggerId },
-  { name: 'statusMasterId', label: 'Status Master', type: 'select', options: options.statusMasterId },
+  { name: 'dataLoggerName', label: 'Data Logger', type: 'select', options: options.dataLoggerId },
+  { name: 'statusMasterName', label: 'Status Master', type: 'select', options: options.statusMasterId },
   { name: 'status', label: 'Status', type: 'select', options: options.status },
 ];
 
@@ -210,6 +228,24 @@ console.log(payload);
       setSiteIddata(found.siteId);
     }
   };
+   const allFunctions = {
+   
+    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
+  }
+  function handleOptionClick(option: string, row: any) {
+    if (option === 'Edit') {
+      setSiteId(row.siteId)
+      setFormFields((prev) => {
+        const filteredValues: any = {}
+        Object.keys(defaultValues).forEach((key) => {
+          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
+        })
+        return filteredValues
+      })
+      setIsOpen(true)
+      setEdit(true)
+    }
+  }
 
   return (
     <div className="m-2.5">
@@ -222,16 +258,7 @@ console.log(payload);
           headcells={headCells}
           rows={tableValue}
           pageName="Equipment Configuration"
-          functions={{
-            optionHandler: (option: any, row: any) => {
-              if (option === 'Edit') {
-                setSiteId(row.siteId);
-                setFormFields(row);
-                setEdit(true);
-                setIsOpen(true);
-              }
-            },
-          }}
+          functions={allFunctions}
           labeldata="site:"
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),

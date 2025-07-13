@@ -35,10 +35,13 @@ export const CustomTable = ({
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
-  editOptions = ['Edit'],
+
+  editOptions = [pageName==="FTP Configuartion"?"Config":'Edit'],
   onClick,
   clickableColumn,
 }: TableProps) => {
+  console.log(pageName);
+  
   const {
     addFn = () => {},
     // filterFn = () => {},

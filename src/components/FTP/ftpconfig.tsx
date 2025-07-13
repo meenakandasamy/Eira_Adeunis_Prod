@@ -366,7 +366,7 @@ function onUpdate(data: FtpUpdateDTO): void {
 
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
+    if (option === 'Config') {
       console.log(row);
    const defaultKeys = Object.keys(defaultValues);
 
@@ -374,6 +374,8 @@ function onUpdate(data: FtpUpdateDTO): void {
       acc[key] = row[key] ?? defaultValues[key];
       return acc;
     }, {});
+
+  const selectedTimezone = fileType.find(v => v.timezoneName === datas.timezoneName);
   const data ={
     ...datas,
 

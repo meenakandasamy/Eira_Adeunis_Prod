@@ -1,25 +1,22 @@
 // File: src/Validation/Schema/equipmentconfigschema.ts
 
 import { z } from 'zod';
-
 const BaseEquipmentconfigSchema = z.object({
-  siteName: z.string(),
-  displayName: z.string(),
- dailyGenBasedOn: z.number(),
-  serialNo: z.string(),
+  siteId: z.number(),
+  equipmentId: z.number(),
+  dailyGenBasedOn: z.number(),
+  dataLoggerId: z.number(),
+  energyCounter: z.string(),
+  ftpDefDevicesn: z.string(),
   modBusAddress: z.string(),
-  prodFlag: z.string(), // Number as string for dropdown
-    ftpDefDevicesn: z.string(),
+  deviceSn: z.string(),
   controller: z.string(),
-  dataLoggerID: z.string(),
-  statusMasterID: z.string(),
-  siteId:z.number(),
-  createdDate: z.string(),
-  energyCounter:z.string(), // 1 = Yes, 0 = No
+  prodFlag: z.number(),
   status: z.number(),
-  equipmentId: z.number().optional(),
-  createdBy: z.number().optional(),
-  lastUpdatedBy: z.number().optional(),
+  statusMasterName:z.string().optional(),
+  dataLoggerName:z.string().optional(),
+  statusMasterId: z.number(),
+  lastUpdatedBy: z.number()
 });
 
 

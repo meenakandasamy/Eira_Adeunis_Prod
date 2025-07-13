@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
 import type {   SiteUpdateDTO,
   SiteDTO, } from '@/modal/siteDTO';
-
+import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
@@ -23,9 +23,10 @@ import {
  SiteQuery,
   siteServices
 } from '@/integrations/Services/siteService';
-
+import { createFileRoute } from '@tanstack/react-router'
 // interface siteProps extends BaseProps { }
 export default function SiteConfiguration(): JSX.Element {
+    const router = useRouter()
      
   interface SiteType {
     siteTypeId: number; 
@@ -597,6 +598,10 @@ console.log(countryIdd);
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
 
+   const handlesiteNameClick = (row: Row) => {
+  router.navigate({ to: '/user/siteoverview' })
+  
+  };
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -623,6 +628,8 @@ console.log(countryIdd);
             hidden: false,
             download: false,
           }}
+               onClick={handlesiteNameClick}
+          clickableColumn="siteName"
         />
         
       )}

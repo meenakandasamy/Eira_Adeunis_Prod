@@ -236,9 +236,8 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
 
   function onUpdate(data: EquipmentdetailsUpdateDTO): void {
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
+
+    
     const equipmentTypee = equipmentdata.find(
       (v) => v.equipmentType === data.equipmentType,
     )
