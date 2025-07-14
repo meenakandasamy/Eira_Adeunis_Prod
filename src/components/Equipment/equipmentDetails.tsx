@@ -29,7 +29,7 @@ import {
 } from '@/integrations/Services/equipmentdetailsService'
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { commonQuery } from '@/integrations/Services/commonService'
-import { FetchAllSites } from '@/integrations/Services/commonService'
+import { FetchSiteList } from '@/integrations/Services/commonService'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentConfiguration(props: Equipment): JSX.Element {
@@ -145,7 +145,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: FetchAllSites,
+      api: FetchSiteList,
       setState: setSitedata,
     },
     {
@@ -594,6 +594,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
           labeldata="site:"
           isdropdown={true}
           tablabel="Equipment"
+          
           customSelectOptions={{
             options: Sitedata.map((site) => site.siteName), 
             selectedValue: selectedRole,

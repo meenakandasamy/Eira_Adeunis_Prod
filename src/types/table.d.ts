@@ -8,6 +8,10 @@ export type HeadCell = {
   filterable?: boolean;
   sortable?: number;
 };
+export type Tab ={
+  label: string;
+    value: string;
+}
 
 export type Row = {
   [key: string]: any;
@@ -31,6 +35,9 @@ export type TableProps = {
   rows: Array<Row>;
   pageName: string;
   labeldata:string;
+    selectedTab?: string;
+    setSelectedTab?:string
+  tabsData:Array<Tab>;
   isdropdown:boolean;
   tablabel:String
   functions?: allFns;

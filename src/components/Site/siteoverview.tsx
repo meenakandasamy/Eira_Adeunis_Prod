@@ -1,56 +1,51 @@
-import { useState } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type {   SiteUpdateDTO,
-  SiteDTO, } from '@/modal/siteDTO';
+import { useState  } from 'react';
 
-import type { BaseProps } from '@/types/common';
+import { toast } from 'sonner';
+import type { HeadCell, Row ,Tab} from '@/types/table';
+
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
- import { CustomForm } from '@/components/form/customForm';
+import { useQueriesFn ,useQueriesFnWithId,useQueriesFnWithIdd} from '@/utils/common/queryUtils';
+import { SiteCutomtable} from '@/components/table/siteCustomtable';
+
 import Loader from '@/utils/common/components/loader';
 import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
-import {
-FetchAllSites,
-AddNewSite,
-UpdateSiteById
-} from '@/integrations/Services/siteService';
+
+import { useSearch } from '@tanstack/react-router';
+import { commonQuery } from '@/integrations/Services/commonService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
- SiteQuery,
-  siteServices
-} from '@/integrations/Services/siteService';
+ SiteoverviewQuery,
+  SiteOverviewService,
+  FetchAllInverter,
+  FetchAllMeter,
+  FetchAllSiteDetails,
+  FetchAllString
+} from '@/integrations/Services/Siteoverview';
+import {FetchSiteList} from '@/integrations/Services/commonService'
 
-// interface siteProps extends BaseProps { }
 export default function SiteConfiguration(): JSX.Element {
-     
-  interface SiteType {
-    siteTypeId: number; 
-siteType?: string;
+const { siteName,siteId } = useSearch({ from: '/user/siteoverview' });
+    const [siteIddata, setSiteIddata] = useState<number>(siteId)
+const [selectedRole, setSelectedRole] = useState<string>(siteName);
+const [tabvalue,setTabvalue]=useState<String>("")
+console.log(tabvalue);
+
+  interface Site {
+    siteId: number
+    siteName: string
   }
-    interface SectorType {
-    sectorTypeId: number;
-sectorName?: string;
-  }
-   interface Time {
-    timezoneId: number;
-timezoneName?: string;
-  }
-  interface State {
-  stateId: number;
-  stateName?: string;
-}
-   interface country {
-    countryId: number;
-countryName?: string;
-  }
-   interface units {
-    unitsId: number;
-units?: string;
-  }
+   const [Sitedata, setSitedata] = useState<Array<Site>>([])
+  const [meters, setMeter] = useState<Array<Row>>([]);
+    const [allString, setAllstring] = useState<Array<Row>>([]);
+    const [equipmentIds, setEquipmentIds] = useState("");
+    console.log(equipmentIds);
+    
+       const [allequipment, setAllEquipment] = useState<Array<Row>>([]);
+        const [inverter, setInverter] = useState<Array<Row>>([]);
+    const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
+    console.log(siteDetails);
+    
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
     { id: 'siteType', label: 'Site Type', defaultView: true, view: true, filterable: true },
@@ -67,535 +62,86 @@ units?: string;
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
+  const tabs:Array<Tab>=[
+   
+  { label: 'Over View', value: 'overview' },
+  { label: 'Inverter', value: 'inverter' },
+  { label: 'String', value: 'string' },
+  { label: 'Meter', value: 'meter' },
+
+  ]
     const User=sessionStorage.getItem("userId")
-  const defaultValues = {
-    address: '',
-    city: '',
-    combinedDataLogger: '',
-    energyGenBasedOn: '',
-    latitude: '',
-    longitude: '',
-    multipleController: '',
-    installationCapacity:'',
-    sectorType:"",
-    state:"",
-    siteName: '',
-    siteType: '',
-    timezoneName: '',
-    country: '',
-    postalCode: '',
-    siteId:'',
-    status: 'Active',
-    createdBy: 2,
-  };
 
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  const [isOpen, setIsOpen] = useState(false);
-  const [edit, setEdit] = useState<boolean>(false);
-  const [timezone, setTimezone] = useState<Array<Time>>([]);
-  const [sectortype, setSectortype] = useState<Array<SectorType>>([]);
-  const [countrytype, setCountrytype] = useState<Array<country>>([]);
-  const [sitetype, setSitetype] = useState<Array<SiteType>>([]);
-    const [stateDropdown,setStateDropdown]=useState<State[]>([]);
-    const [CountryId,setCountryId]=useState<number>(0);
-    const [unitdata, setUnits] = useState<Array<units>>([]);
 
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: SiteQuery.GET_ALL_SITE,
-      api: FetchAllSites,
-      setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-    },
-    {
-      queryKey: SiteQuery.GET_ALL_SITE_TYPE,
-      api: siteServices.FetchAllSiteType,
-      setState: setSitetype,
-    },
-    {
-      queryKey: SiteQuery.GET_ALL_TIME_ZONE,
-      api: siteServices.FetchAllTimeZone,
-      setState: setTimezone,
-    },
       {
-      queryKey: SiteQuery.GET_ALL_SECTOR_TYPE,
-      api: siteServices.FetchAllSectorType,
-      setState: setSectortype,
-    },
-       {
-      queryKey: SiteQuery.GET_ALL_COUNTRY,
-      api: siteServices.FetchSiteContry,
-      setState: setCountrytype,
-    },
-       {
-      queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
-      api: siteServices.FetchAllUnits,
-      setState: setUnits,
-    },
+          queryKey: commonQuery.GET_USER_BASE_SITE,
+          api: FetchSiteList,
+          setState: setSitedata,
+        },
+ 
+ 
 
   ]);
-    const StateCallQuery = [
-      {
-        queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
-        api: dropdownServices.FetchAllState,
-        setState: setStateDropdown,
-        id: CountryId,
-      },
-    ];
-    useQueriesFnWithId(StateCallQuery);
-
-  const putMutation = useMutationFn(
-    UpdateSiteById,
-   SiteQuery.GET_ALL_SITE,
-  );
-  const postMutation = useMutationFn(
-    AddNewSite,
-  SiteQuery.GET_ALL_SITE,
-  );
-
-function onSubmit(data: SiteDTO): void {
-  console.log('Form Data:', data);
-
-  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
-
-  const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
-  const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
-  const status=String(data?.status)==="Active"?1:0
-
-  const {
-  
-    energyGenBasedOn,
-    combinedDataLogger,
-    multipleController,
-    ...filteredData
-  } = data;
-
-  const payload: SiteDTO = {
-    ...filteredData,
-    installationCapacity: String(data.installationCapacity),
-    latitude: String(data.latitude),
-    longitude: String(data.longitude),
-    postalCode: String(data.postalCode),
-    energyGenBasedOn: energyGenBasedOnValue,
-    multipleController: multipleControllerValue,
-    siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0",
-    status: status,
-    customerId: 2,
-    createdBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
-    siteReference: "IN-ANUT-45",
-    combinedDataLogger: combinedDataLoggerValue,
-    sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
-  };
-
-  console.log('Payload for submission:', payload);
-
-  postMutation.mutate(
-    { Site: payload },
+   
+  const StateCallQuery = [
     {
-      onSuccess: () => {
-        toast.success('Site added successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add Site: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
-    }
-  );
-}
-
-
-  function onUpdate(data: SiteUpdateDTO): void {
-    console.log(data);
-  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
-
-  const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
-  const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
-  const status=String(data?.status)==="Active"?1:0
-
-  const {
-  
-    energyGenBasedOn,
-    combinedDataLogger,
-    multipleController,
-    ...filteredData
-  } = data;
-
-  const payload: SiteUpdateDTO = {
-    ...filteredData,
-    installationCapacity: String(data.installationCapacity),
-    latitude: String(data.latitude),
-    longitude: String(data.longitude),
-    postalCode: String(data.postalCode),
-    energyGenBasedOn: energyGenBasedOnValue,
-    multipleController: multipleControllerValue,
-    siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0",
-    status: status,
-    customerId: 2,
-    createdBy: String(User),
-    lastUpdatedBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
-    siteReference: "IN-ANUT-45",
-    combinedDataLogger: combinedDataLoggerValue,
-    sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
-  };
-
-    console.log('Data before validation:', payload);
-    console.log(data.siteId);
-    putMutation.mutate(
-      { siteId: data.siteId?.toString() || '', site: payload },
-      {
-        onSuccess: () => {
-          toast.success('Site updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
-      },
-    );
-  }
-  const fields: Array<Field> = [
-    {
-      name: 'siteName',
-      label: 'Site Name',
-      type: 'text',
-      placeholder: 'Site Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'sectorType',
-      label: 'Site Type',
-  type: 'select',
-      placeholder: 'Sector Type',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'siteType',
-      label: 'Site Type',
-      type: 'select',
-      placeholder: 'site Type',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-    
-       {
-      name: 'installationCapacity',
-      label: 'InstallationCapacity',
-      type: 'text',
-      placeholder: 'Description',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      queryKey: SiteoverviewQuery.GET_ALL_SITE_DETAILS,
+      api: SiteOverviewService.FetchAllSiteDetails,
+      setState: setSiteDetails,
+      id: siteIddata,
     },
        {
-      name: 'units',
-      label: 'Units',
-      type: 'select',
-      placeholder: 'Description',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      queryKey: SiteoverviewQuery.GET_ALL_METER,
+      api: SiteOverviewService.FetchAllMeter,
+      setState: setMeter,
+      id: siteIddata,
     },
-    {
-      name: 'energyGenBasedOn',
-      label: 'Energy Gen Based',
-      type: 'select',
-      placeholder: 'Vendor Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'latitude',
-      label: 'Latitude',
-      type: 'text',
-      placeholder: 'Description',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'longitude',
-      label: 'Longitude',
-      type: 'number',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-      {
-      name: 'timezoneName',
-      label: 'Time Zone',
-      type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-        {
-      name: 'address',
-      label: 'Address',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-         {
-      name: 'postalCode',
-      label: 'Postal Code',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    
-         {
-      name: 'country',
-      label: 'Country',
-      type: 'select',
-      placeholder: 'Unit Price',
-         onChange: (name: string, value: any) => {
-        const countryId = countrytype.find(
-          (country) => country.countryName === value,
-        )?.countryId;
-        console.log(countryId);
-        
-        if (!countryId) return;
-        setCountryId(countryId);
-        setFormFields((prev:any) => ({ ...prev, [name]: value }));},
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-          {
-      name: 'state',
-      label: 'State',
-      type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-             {
-      name: 'city',
-      label: 'City',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-              {
-      name: 'multipleController',
-      label: 'Multi Controller',
-      type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    
-          {
-      name: 'combinedDataLogger',
-      label: 'Combined DataLogger',
-      type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-        {
-      name: 'combinedSites',
-      label: 'Combined Sensor',
-      type: 'text',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-         {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-  ];
-  const options = {
-    energyGenBasedOn: [
-      'Inverter',
-      'Energy Meter',
-    ],
-     status: [
-      'Active',
-      'InActive',
-    ],
-    state: stateDropdown.map((state) => state.stateName || ''),
-    combinedDataLogger:['yes','No'],
-     multipleController:['yes','No'],
-units: unitdata.map((unit) => unit.units || ''),
-       sectorType: sectortype.map((vendor) => vendor.sectorName),
-       siteType: sitetype.map((type) => type.siteType),
-       timezoneName: timezone.map((tz) => tz.timezoneName),
-       country: countrytype.map((country) => country.countryName),
        
+   
+    {
+    queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
+    api: SiteOverviewService.FetchAllEquipement,
+    setState: (data:any) => {
+      setAllEquipment(data);
+      const ids = data.map(equip => equip.equipmentId);
+      setEquipmentIds(ids);
+    },
+    id: siteIddata,
+  },
+       {
+      queryKey: SiteoverviewQuery.GET_ALL_STRING,
+      api: SiteOverviewService.FetchAllString,
+      setState: setAllstring,
+      id: equipmentIds,
+      
+    },
+   
+  ]
+  useQueriesFnWithId(StateCallQuery)
+const statueinverter = [  {
+      queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
+      api: SiteOverviewService.FetchAllInverter,
+      setState: setInverter,
+          args: [siteIddata, siteDetails[0]?.irradiation],
 
-  };
+   
+    },]
+  useQueriesFnWithIdd(statueinverter)
+  const handlechangeSite = (value:string) => {
+    setSelectedRole(value)
+    const SiteId = Sitedata?.find((da) => da?.siteName === value)
+console.log(SiteId);
 
-  const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
-    container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-    submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-    cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
-  const handleOpen = () => {
-    setFormFields(defaultValues); 
-    setEdit(false); 
-    setIsOpen(true);
-  };
-  const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); 
-    setFormFields(defaultValues); 
-
-  };
-
-
-
-function handleOptionClick(option: string, row: any) {
-  if (option === 'Edit') {
-    console.log(row);
-
-    const defaultKeys = Object.keys(defaultValues);
-
-    const datas = defaultKeys.reduce((acc: any, key) => {
-      acc[key] = row[key] ?? defaultValues[key];
-      return acc;
-    }, {});
-        const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
-  const selectedTimezone = timezone.find(v => v.timezoneName === row?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === row?.siteType);
-     const countryIdd = countrytype.find(
-          (country) => country.countryName === datas.country,
-        )?.countryId;
-console.log(countryIdd);
-
-        if (!countryIdd) return;
-        setCountryId(countryIdd);
-    const value = {
-      ...datas,
-       sectorType: selectedSector?.sectorName || '',
-    timezoneName: selectedTimezone?.timezoneName || '',
-    siteType: selectedSite?.siteType || '',
-      energyGenBasedOn: row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter",
-      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
-      multipleController: row.multipleController === true ? 'yes' : 'no',
-    };
-    console.log(value);
-
-    setFormFields(value);
-    setIsOpen(true);
-    setEdit(true);
+    setSiteIddata(Number(SiteId?.siteId))
   }
-}
 
-  const allFunctions = {
-    addFn: handleOpen,
-    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
+  const handletabchange=(value:any)=>{
+console.log(value);
+setTabvalue(String(value))
 
+  }
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -604,51 +150,37 @@ console.log(countryIdd);
         toast.error('Failed to load products!')
       ) : (
 
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Site Configuartion"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-            labeldata={""} 
-          isdropdown={false}
-          tablabel="Site"
-          hide={{
-           add:false,
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-          
-        />
+       <SiteCutomtable
+  headcells={headCells}
+  rows={meters}
+  pageName="Site Overview"
+  access={{
+    hasCreateAccess: true,
+    hasUpdateAccess: true,
+  }}
+  tabsData={tabs}
+  onTabChange={handletabchange}
+  customSelectOptions={{
+    options: Sitedata.map((x) => x.siteName),
+    selectedValue: selectedRole,
+    onChange: handlechangeSite,
+  }}
+  labeldata=""
+  isdropdown={false}
+  tablabel="Site"
+  hide={{
+    add: false,
+    filter: false,
+    hidden: false,
+    download: false,
+  }}
+  // onClick={handlesiteNameClick} // Uncomment if needed
+  clickableColumn="siteName"
+/>
+
         
       )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Site Details' : 'Create New Site'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
+     
     </div>
   );
 }

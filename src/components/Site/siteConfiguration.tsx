@@ -598,10 +598,17 @@ console.log(countryIdd);
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
 
-   const handlesiteNameClick = (row: Row) => {
-  router.navigate({ to: '/user/siteoverview' })
-  
-  };
+  const handleSiteNameClick = (row: Row) => {
+    console.log(row.siteId,row?.siteName);
+    
+  router.navigate({
+    to: '/user/siteoverview',
+    search: {
+      siteName: row.siteName,
+      siteId: row.siteId // Pass only what's needed
+    },
+  });
+};
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -628,7 +635,7 @@ console.log(countryIdd);
             hidden: false,
             download: false,
           }}
-               onClick={handlesiteNameClick}
+               onClick={handleSiteNameClick}
           clickableColumn="siteName"
         />
         

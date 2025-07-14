@@ -11,9 +11,9 @@ enum commonEndpoints {
 
 }
 
-const Id = sessionStorage.getItem("customerId");
+const Id = sessionStorage.getItem("userId");
 
-export const FetchAllSites = async () => {
+export const FetchSiteList = async () => {
   try {
     const response = await baseUrl.get(`${commonEndpoints.getallsite}/${Id}`)
     return response.data
@@ -32,6 +32,6 @@ export const FetchAllCustomerr = async () => {
   }
 }
 export const commonServices = {
-FetchAllSites,
+FetchSiteList,
 FetchAllCustomerr
 };
