@@ -609,6 +609,10 @@ console.log(countryIdd);
     },
   });
 };
+console.log(tableValue);
+console.log(headCells);
+
+
   return (
     <div className="m-2.5">
       {isLoading ? (

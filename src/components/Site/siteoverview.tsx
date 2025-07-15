@@ -46,22 +46,34 @@ console.log(tabvalue);
     const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
     console.log(siteDetails);
     
-  const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-    { id: 'siteType', label: 'Site Type', defaultView: true, view: true, filterable: true },
-    { id: 'sectorName', label: 'Sector Type', defaultView: true, view: true, filterable: true },
-    {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
-      defaultView: true,
-      view: true, filterable: true
-    },
-    { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
-    { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
+
+const headCells: HeadCell[] = [
+  { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
+  { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
+  { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
+  { id: 'todayEnergy', label: 'Today Energy (kWh)', defaultView: true, view: true, filterable: true },
+  { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
+  { id: 'peakPower', label: 'Peak Power (kW)', defaultView: true, view: true, filterable: true },
+  { id: 'paramStatusName', label: 'Inverter Status', defaultView: true, view: true, filterable: true },
+  { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+  { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
+];
+
+const meter: HeadCell[] = [
+  { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
+  { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
+  { id: 'reactivePower', label: 'Reactive Power (kWh)', defaultView: true, view: true, filterable: true },
+  { id: 'powerFactor', label: 'Power Factor', defaultView: true, view: true, filterable: true },
+  { id: 'importEnergy', label: 'Import Energy (kWh)', defaultView: true, view: true, filterable: true },
+  { id: 'exportEnergy', label: 'Export Energy', defaultView: true, view: true, filterable: true },
+  { id: 'peakPower', label: 'Peak Power', defaultView: true, view: true, filterable: true },
+  { id: 'lastUpdated', label: 'Last Updated', defaultView: true, view: true, filterable: true },
+];
+
+const string = meter; // Avoid duplicating the exact same structure
+
+const tabsdata = tabvalue === "inverter" ? headCells : tabvalue === "meter" ? meter : string;
+
   const tabs:Array<Tab>=[
    
   { label: 'Over View', value: 'overview' },
@@ -142,6 +154,8 @@ console.log(value);
 setTabvalue(String(value))
 
   }
+    
+  const table=tabvalue==="inverter"?inverter:tabvalue==="meter"?meters:allString
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -151,8 +165,8 @@ setTabvalue(String(value))
       ) : (
 
        <SiteCutomtable
-  headcells={headCells}
-  rows={meters}
+  headcells={tabsdata}
+  rows={table}
   pageName="Site Overview"
   access={{
     hasCreateAccess: true,
