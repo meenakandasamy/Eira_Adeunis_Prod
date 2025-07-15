@@ -47,7 +47,7 @@ console.log(tabvalue);
     console.log(siteDetails);
     
 
-const headCells: HeadCell[] = [
+const inverterHeadCells: HeadCell[] = [
   { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
   { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
   { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
@@ -59,7 +59,7 @@ const headCells: HeadCell[] = [
   { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
 
-const meter: HeadCell[] = [
+const defaultHeadCells: HeadCell[] = [
   { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
   { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
   { id: 'reactivePower', label: 'Reactive Power (kWh)', defaultView: true, view: true, filterable: true },
@@ -69,10 +69,17 @@ const meter: HeadCell[] = [
   { id: 'peakPower', label: 'Peak Power', defaultView: true, view: true, filterable: true },
   { id: 'lastUpdated', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
+    
+  const table=tabvalue==="overview"?inverter:tabvalue==="meter"?meters:allString
 
-const string = meter; // Avoid duplicating the exact same structure
 
-const tabsdata = tabvalue === "inverter" ? headCells : tabvalue === "meter" ? meter : string;
+const headCells: HeadCell[] = tabvalue === "inverter" 
+  ? inverterHeadCells 
+  : tabvalue === "meter" 
+  ? defaultHeadCells 
+  : defaultHeadCells;
+console.log(headCells);
+
 
   const tabs:Array<Tab>=[
    
@@ -155,7 +162,7 @@ setTabvalue(String(value))
 
   }
     
-  const table=tabvalue==="inverter"?inverter:tabvalue==="meter"?meters:allString
+ 
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -165,7 +172,7 @@ setTabvalue(String(value))
       ) : (
 
        <SiteCutomtable
-  headcells={tabsdata}
+  headcells={headCells}
   rows={table}
   pageName="Site Overview"
   access={{

@@ -44,7 +44,7 @@ export const SiteCutomtable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTab, setSelectedTab] = useState<string | undefined>(undefined);
+  const [selectedTab, setSelectedTab] = useState<string | undefined>("overview");
   const [handledHeadCells, setHandledHeadCells] = useState(headcells);
   const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
@@ -188,7 +188,7 @@ export const SiteCutomtable = ({
         </Card>
       </div>
 
-      {/* Main Table */}
+     {selectedTab==="overview"?(<div></div>):(
       <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
           <div
@@ -229,7 +229,7 @@ export const SiteCutomtable = ({
             />
           </div>
         </CardContent>
-      </Card>
+      </Card>)}
     </div>
   );
 };
