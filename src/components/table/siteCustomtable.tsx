@@ -5,8 +5,8 @@ import { Table, TableBody, TableHeader } from '../ui/table';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
 import { Pagination } from './Pagination';
-import { CustomTabs } from './CustomTab';
-
+import { CustomTabs } from './CustomTab'; 
+import TableCard from "@/components/table/stringTable";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@mui/material';
+import {Siteoverview} from "../Site/siteoverview"
 
 import type { HeadCell, Row, TableProps } from '@/types/table';
 
@@ -25,6 +26,7 @@ export const SiteCutomtable = ({
   rows,
   pageName,
   labeldata,
+  details,
   tabsData,
   tablabel,
   isdropdown,
@@ -40,14 +42,20 @@ export const SiteCutomtable = ({
     addFn = () => {},
     optionHandler = () => {},
   } = functions;
+console.log(headcells);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState<string | undefined>("overview");
+  console.log(selectedTab);
+  
   const [handledHeadCells, setHandledHeadCells] = useState(headcells);
   const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  function handleHeadCellsFromTable(modifiedHeadcells: Array<HeadCell>) {
+    setHandledHeadCells(modifiedHeadcells);
+  }
 
   const sortedRows = React.useMemo(() => {
     if (!sortConfig) return rows;
@@ -188,7 +196,7 @@ export const SiteCutomtable = ({
         </Card>
       </div>
 
-     {selectedTab==="overview"?(<div></div>):(
+     {selectedTab==="overview"?(<div><Siteoverview details={details}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
       <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
           <div

@@ -32,6 +32,7 @@ type hide = {
 };
 export type TableProps = {
   headcells: Array<HeadCell>;
+  details:Array<Row>
   rows: Array<Row>;
   pageName: string;
   labeldata:string;

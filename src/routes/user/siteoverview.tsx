@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import SiteConfiguration from '../../components/Site/siteoverview';
+import SiteConfiguration from '../../components/Site/siteoverviewtable';
 import { z } from 'zod';
 
 export const Route = createFileRoute('/user/siteoverview')({

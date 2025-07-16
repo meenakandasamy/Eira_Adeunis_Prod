@@ -4,7 +4,7 @@ import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO';
-import { FetchAllSites } from '@/integrations/Services/commonService';
+import { FetchSiteList } from '@/integrations/Services/commonService';
 import type { BaseProps } from '@/types/common';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
