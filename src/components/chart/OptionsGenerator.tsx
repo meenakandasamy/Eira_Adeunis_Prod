@@ -1,0 +1,202 @@
+import { renderToString } from "react-dom/server";
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { DataViewTable } from './DataViewTable';
+import { generateSeriesData } from './SeriesDataGenerator'
+import type { SeriesConfigItem } from './SeriesDataGenerator'
+import type {
+  EChartsOption,
+  SeriesOption as EChartsSeriesOption,
+} from 'echarts'
+
+
+interface OptionsGeneratorProps {
+  series: Array<EChartsSeriesOption>
+  xAxisData: Array<any>
+  chartType: 'line' | 'bar'
+  xAxisName?: string
+  yAxisNames?: Array<string>
+  title?: string
+}
+
+function generateOptions({
+  series,
+  xAxisData,
+  xAxisName = '',
+  yAxisNames = [],
+  title = '',
+}: OptionsGeneratorProps): EChartsOption {
+
+
+  return {
+    title: { text: title },
+    tooltip: { trigger: 'axis' },
+    legend: {
+      data: series.map((s) => s.name).filter((n): n is string => !!n),
+    },
+    xAxis: {
+      type: 'category',
+      data: xAxisData,
+      name: xAxisName,
+      axisLabel: {
+        formatter: (val: string) =>
+          val.length > 10 ? val.slice(0, 10) + '...' : val,
+      },
+      axisLine: {
+        onZero: false,
+      },
+    },
+    yAxis:
+      yAxisNames.length > 1
+        ? yAxisNames.map((name) => ({
+          type: 'value',
+          name,
+          min: "dataMin",
+        }))
+        : [{ type: 'value', name: yAxisNames[0] || '' }],
+    series: series.map((s) => ({
+      ...s,
+      showSymbol: false,
+    })),
+    dataZoom: [
+      {
+        type: 'slider',
+        show: true,
+        xAxisIndex: 0,
+        start: 0,
+        end: 100,
+      },
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        start: 0,
+        end: 100,
+      },
+    ],
+    grid: {
+      top: 80,
+      containLabel: true,
+    },
+    toolbox: {
+      feature: {
+        dataZoom: { yAxisIndex: 'none', },
+        dataView: {
+          readOnly: false, optionToContent: (opt) => {
+            return renderToString(<DataViewTable option={opt as EChartsOption} />);
+          },
+        },
+        saveAsImage: {},
+        myExportExcel: {
+          show: true,
+          title: 'Export to Excel',
+          icon: 'path://M10 1v2h4V1h2v2h4V1h2v6H8V1h2zm-1 8h18v13H9V9zm2 2v9h14v-9H11z',
+          onclick: async function (chart: any) {
+            const opt = chart.getOption()
+            const xData = opt.xAxis?.[0]?.data || []
+            const seriesData = opt.series || []
+
+            const workbook = new ExcelJS.Workbook()
+            const sheet = workbook.addWorksheet('Chart Data')
+
+            // Header row
+            const header = ['Time', ...seriesData.map((s: any) => s.name)]
+            sheet.addRow(header)
+
+            // Data rows
+            for (let i = 0; i < xData.length; i++) {
+              const row = [xData[i]]
+              seriesData.forEach((s: any) => {
+                row.push(s.data?.[i] ?? '')
+              })
+              sheet.addRow(row)
+            }
+
+            const buffer = await workbook.xlsx.writeBuffer()
+
+            const titleText = opt.title?.[0]?.text || 'data'
+            const locale = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+            const filename = `${titleText}-${locale}.xlsx`
+
+            saveAs(new Blob([buffer]), filename)
+          }
+        },
+      },
+      right: 10,
+    },
+
+    aria: {
+      enabled: true,
+    },
+    visualMap: undefined,
+  }
+}
+
+interface YAxisConfigItem {
+  name: string
+  index?: number
+}
+
+export interface FinalOptionsProps {
+  data: Array<Record<string, any>>
+  seriesConfig: Array<SeriesConfigItem>
+  xAxisKey: string
+  title?: string
+  xAxisName?: string
+  yAxis?: Array<YAxisConfigItem>
+  chartType?: 'line' | 'bar'
+  showOnlyTimeOnXAxis?: boolean
+}
+
+/**
+ * Generates the final echarts options for a chart based on the given data and
+ * series config.
+ *
+ * The function takes in the following props:
+ * - `data`: The data to be used in the chart.
+ * - `seriesConfig`: An array of objects, each containing the following properties:
+ *   - `key`: The key in the data objects whose value should be used as the series data.
+ *   - `name`: The name of the series.
+ *   - `yAxisIndex`: Optional, defaults to 0, the index of the yAxis in the echarts options.
+ *   - `type`: Optional, defaults to 'line', the type of the series.
+ * - `xAxisKey`: The key in the data objects whose value should be used as the x-axis data.
+ * - `title`: Optional, defaults to an empty string, the title of the chart.
+ * - `xAxisName`: Optional, defaults to an empty string, the name of the x-axis.
+ * - `yAxis`: Optional, defaults to an empty array, an array of objects with the following
+ *   properties:
+ *   - `name`: The name of the yAxis.
+ *   - `index`: Optional, defaults to 0, the index of the yAxis in the echarts options.
+ * - `chartType`: Optional, defaults to 'line', the type of the chart.
+ * - `showOnlyTimeOnXAxis`: Optional, defaults to false, whether to show only the time on the x-axis.
+ *
+ * The function returns an `EChartsOption` object.
+ */
+export function generateFinalOptions({
+  data,
+  seriesConfig,
+  xAxisKey,
+  title = '',
+  xAxisName = '',
+  yAxis = [],
+  chartType = 'line',
+  showOnlyTimeOnXAxis = false,
+}: FinalOptionsProps): EChartsOption {
+  const xAxisData = data.map((item) => {
+    const val = item[xAxisKey]
+    if (showOnlyTimeOnXAxis) {
+      const date = new Date(val)
+      return date.toTimeString().slice(0, 5)
+    }
+    return val
+  })
+
+  const series = generateSeriesData({ data, seriesConfig })
+
+  return generateOptions({
+    series,
+    xAxisData,
+    title,
+    xAxisName,
+    chartType,
+    yAxisNames: yAxis.map((y) => y.name),
+  })
+}

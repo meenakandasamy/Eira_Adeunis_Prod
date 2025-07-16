@@ -4,6 +4,7 @@ import {
     endOfMonth,
     endOfWeek,
     endOfYear,
+    isToday,
     startOfMonth,
     startOfWeek,
     startOfYear,
@@ -30,7 +31,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-type RangeType = "daily" | "weekly" | "monthly" | "yearly" | "custom"
+export type RangeType = "daily" | "weekly" | "monthly" | "yearly" | "custom"
 
 const buttonClass =
     "cursor-pointer hover:bg-muted/20 focus-visible:ring-0 focus:outline-none active:bg-muted/30 transition-colors hover:text-muted-foreground"
@@ -41,7 +42,9 @@ const Divider = () => (
 
 interface DateRangeControllerProps {
     value: DateRange
+    range: RangeType
     onChange: (range: DateRange) => void
+    onRangeTypeChange: (type: RangeType) => void
 }
 
 /**
@@ -54,8 +57,8 @@ interface DateRangeControllerProps {
  *
  * @returns a DateRangeController component
  */
-export function DateRangeController({ value, onChange }: DateRangeControllerProps) {
-    const [rangeType, setRangeType] = useState<RangeType>("daily")
+export function DateRangeController({ value, range, onChange, onRangeTypeChange }: DateRangeControllerProps) {
+    const [rangeType, setRangeType] = useState<RangeType>(range)
 
     const [isPopoverOpen, setIsPopoverOpen] = useState(false)
     const [customRange, setCustomRange] = useState<DateRange>(value)
@@ -79,12 +82,18 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
      * @param {Date} from - The new start date.
      * @param {Date} to   - The new end date.
      */
-    const updateDates = (from: Date, to: Date) => {
-        setStartDate(from)
-        setEndDate(to)
-        setCustomRange({ from, to })
-        onChange({ from, to })
+    const updateDates = (from: Date, to: Date, rangeVal: RangeType) => {
+        const today = new Date()
+        const clampedTo = to > today ? today : to
+        const clampedFrom = from > clampedTo ? clampedTo : from
+
+        setStartDate(clampedFrom)
+        setEndDate(clampedTo)
+        setCustomRange({ from: clampedFrom, to: clampedTo })
+        onChange({ from: clampedFrom, to: clampedTo })
+        onRangeTypeChange(rangeVal)
     }
+
 
 
     /**
@@ -119,6 +128,7 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
      * @param {Date} [referenceDate] - The reference date to use when determining the start and end dates. Defaults to the current date.
      */
     const updateRange = (type: RangeType, referenceDate: Date = new Date()) => {
+        const today = new Date()
         let start = referenceDate
         let end = referenceDate
 
@@ -144,7 +154,10 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
                 break
         }
 
-        updateDates(start, end)
+        if (end > today) end = today
+        if (start > end) start = end
+
+        updateDates(start, end, type)
         setRangeType(type)
     }
 
@@ -215,7 +228,7 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
 
                 <Divider />
 
-                <PrevNextButton direction="next" onClick={() => shiftRange("next")} />
+                <PrevNextButton disabled={isToday(endDate)} direction="next" onClick={() => shiftRange("next")} />
 
                 <Divider />
 
@@ -230,7 +243,7 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
 
                 <CalendarPopover
                     customRange={customRange}
-                    updateDates={updateDates}
+                    updateDates={(from, to) => updateDates(from, to, "custom")}
                     setRangeType={setRangeType}
                 />
             </div>
@@ -246,6 +259,7 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
  * - `direction`: whether the button navigates to the previous or next date
  *   range.
  * - `onClick`: the function to be called when the button is clicked.
+ * - `disabled`: whether the button is disabled.
  *
  * @returns a button component with a tooltip that displays "Previous" or
  * "Next" depending on the `direction` prop.
@@ -253,9 +267,11 @@ export function DateRangeController({ value, onChange }: DateRangeControllerProp
 function PrevNextButton({
     direction,
     onClick,
+    disabled
 }: {
     direction: "prev" | "next"
     onClick: () => void
+    disabled?: boolean
 }) {
     const Icon = direction === "prev" ? ChevronLeft : ChevronRight
     const tooltipText = direction === "prev" ? "Previous" : "Next"
@@ -269,6 +285,7 @@ function PrevNextButton({
                     onClick={onClick}
                     className={buttonClass}
                     aria-label={tooltipText}
+                    disabled={disabled}
                 >
                     <Icon className="h-5 w-5" />
                 </Button>
@@ -383,11 +400,15 @@ function CalendarPopover({
                     selected={customRange}
                     onSelect={(range) => {
                         if (range?.from && range.to) {
-                            updateDates(range.from, range.to)
+                            const today = new Date()
+                            const clampedTo = range.to > today ? today : range.to
+                            const clampedFrom = range.from > clampedTo ? clampedTo : range.from
+                            updateDates(clampedFrom, clampedTo)
                             setRangeType("custom")
                         }
                     }}
                     numberOfMonths={2}
+                    hidden={{ after: new Date() }}
                 />
             </PopoverContent>
         </Popover>

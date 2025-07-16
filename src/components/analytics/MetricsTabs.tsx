@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ITabs } from '../common/ITabs';
 import { ISelect } from '../common/ISelect';
 import { EquipmentSelectList } from './EquipmentList';
 
 interface Site {
-    id: string;
-    name: string;
+    siteId: number;
+    siteName: string;
+    energyGenBasedOn: number;
+    siteFrequency: number | null;
+    installationCapacity: number;
+    latitude: string;
+    longitude: string;
+    sldImagePath: string | null;
+    domain: string;
+    energyFlag: any;
 }
 
 interface Metric {
@@ -13,10 +21,25 @@ interface Metric {
     value: string;
 }
 
+export interface Equipment {
+    equipmentCategory: string;
+    fuelConsumption: number | null;
+    displayName: string;
+    acCapacity: number;
+    dailyGenBasedOn: number;
+    dataLoggerId: number;
+    equipmentCategoryId: number;
+    siteId: number;
+    equipmentId: number;
+    dcCapacity: number;
+}
+
 interface MetricsTabsProps {
     sites: Array<Site>;
+    selectedSite: number;
     metrics: Array<Metric>;
-    equipmentList: Array<string>;
+    selectedMetric: string;
+    equipmentList: Array<Equipment>;
     selectedEquipments: Array<string>;
     setSelectedEquipments: (equipments: Array<string>) => void;
     onSiteChange: (siteId: string) => void;
@@ -38,7 +61,9 @@ interface MetricsTabsProps {
  * 
  * Props:
  * - sites: An array of site objects, each containing an id and name.
+ * - selectedSite: The currently selected site's id.
  * - metrics: An array of metric objects, each with a label and value.
+ * - selectedMetric: The currently selected metric's value.
  * - equipmentList: An array of strings representing available equipment.
  * - selectedEquipments: An array of strings representing currently selected equipment.
  * - setSelectedEquipments: Function to update the selected equipment.
@@ -48,13 +73,19 @@ interface MetricsTabsProps {
 
 export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     sites = [],
+    selectedSite,
     metrics = [],
+    selectedMetric,
     equipmentList = [],
     selectedEquipments = [],
     setSelectedEquipments,
     onSiteChange,
     onMetricChange,
 }) => {
+    const EqupmentListToOption = useMemo(() => {
+        return equipmentList.map((e) => (e.displayName));
+    }, [equipmentList]);
+
     const tabs = [
         {
             label: 'Key Metrics',
@@ -64,9 +95,10 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                     <div className="rounded-md border p-3 bg-background shadow-sm space-y-2">
                         <label className="text-sm font-medium text-muted-foreground">Site</label>
                         <ISelect
-                            options={sites.map((s) => ({ label: s.name, value: s.id }))}
+                            options={sites.map((s) => ({ label: s.siteName, value: s.siteId }))}
                             placeholder="Select a site"
                             onChange={onSiteChange}
+                            value={selectedSite as unknown as string}
                         />
                     </div>
 
@@ -76,13 +108,15 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                             options={metrics}
                             placeholder="Select a metric"
                             onChange={onMetricChange}
+                            value={selectedMetric}
                         />
                     </div>
 
                     <EquipmentSelectList
-                        equipmentList={equipmentList}
+                        equipmentList={EqupmentListToOption}
                         selected={selectedEquipments}
                         onChange={setSelectedEquipments}
+
                     />
 
                 </>

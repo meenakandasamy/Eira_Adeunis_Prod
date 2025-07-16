@@ -1,41 +1,41 @@
-import { useMutation, useQueries, useQuery } from '@tanstack/react-query';
-import { getContext } from '@/integrations/tanstack-query/root-provider';
+import { useMutation, useQueries, useQuery } from '@tanstack/react-query'
+import { getContext } from '@/integrations/tanstack-query/root-provider'
 
-const { queryClient } = getContext();
+const { queryClient } = getContext()
 
 export interface QueryConfig {
-  queryKey: string;
-  api: any;
-  setState?: any;
-  id?: string | object | number;
+  queryKey: string
+  api: any
+  setState?: any
+  id?: string | object | number | null
 }
 
 // Refetch queries
 const refetchQuery = (queryKey: string) =>
   queryClient.refetchQueries({
     queryKey: [queryKey],
-  });
+  })
 
 // Invalidate queries
 const invalidateQuery = (queryKey: string) =>
   queryClient.invalidateQueries({
     queryKey: [queryKey],
-  });
+  })
 
 const useQueryFn = (queryConfig: QueryConfig) => {
-  const { queryKey, api, setState, id } = queryConfig;
+  const { queryKey, api, setState, id } = queryConfig
   const { data, isLoading, isError } = useQuery({
     queryKey: id ? [queryKey, id] : [queryKey],
     queryFn: async () => {
-      const response = await api(id);
-      setState(response);
-      return response;
+      const response = await api(id)
+      setState && setState(response)
+      return response
     },
-    enabled: id ? !!id : true,
-  });
+    enabled: typeof id === 'undefined' || id != null,
+  })
 
-  return { data, isLoading, isError };
-};
+  return { data, isLoading, isError }
+}
 
 // Multi-query hook
 const useQueriesFn = (queryConfig: Array<QueryConfig>) => {
@@ -43,37 +43,37 @@ const useQueriesFn = (queryConfig: Array<QueryConfig>) => {
     queries: queryConfig.map(({ queryKey, api, setState, id }) => ({
       queryKey: id ? [queryKey, id] : [queryKey],
       queryFn: async () => {
-        const responseData = await api(id);
-        setState?.(responseData);
-        return responseData;
+        const responseData = await api(id)
+        setState?.(responseData)
+        return responseData
       },
       enabled: id ? !!id : true,
     })),
-  });
+  })
 
-  const isLoading = response.some((res) => res.isLoading);
-  const isError = response.some((res) => res.isError);
-  const status = response.map((res) => res.status);
-  const data = response.map((res) => res.data);
-  return { data, isLoading, status, isError };
-};
+  const isLoading = response.some((res) => res.isLoading)
+  const isError = response.some((res) => res.isError)
+  const status = response.map((res) => res.status)
+  const data = response.map((res) => res.data)
+  return { data, isLoading, status, isError }
+}
 
 const useQueriesFnWithId = (queryConfig: Array<QueryConfig>) => {
   const response = useQueries({
     queries: queryConfig.map(({ queryKey, api, setState, id }) => ({
       queryKey: [queryKey, id],
       queryFn: async () => {
-        const responseData = await api(id);
-        setState?.(responseData);
-        return responseData;
+        const responseData = await api(id)
+        setState?.(responseData)
+        return responseData
       },
       enabled: !!id,
     })),
-  });
-  const isLoading = response.some((res) => res.isLoading);
-  const isError = response.some((res) => res.isError);
-  return { response, isLoading, isError };
-};
+  })
+  const isLoading = response.some((res) => res.isLoading)
+  const isError = response.some((res) => res.isError)
+  return { response, isLoading, isError }
+}
 
 const useDependentQueries = (
   dependentStatus: Array<'success' | 'pending' | 'error'>,
@@ -83,32 +83,32 @@ const useDependentQueries = (
 ) => {
   const isStatusSuccess = dependentStatus.every(
     (status) => status === 'success',
-  );
-  console.log(isStatusSuccess, 'isStatusSuccess');
+  )
+  console.log(isStatusSuccess, 'isStatusSuccess')
 
   const response = useQueries({
     queries: queryConfig.map(({ queryKey, api, setState }) => ({
       queryKey: [queryKey],
       queryFn: async () => {
-        const responseData = await api();
-        const formattedData = dependentLogic(responseData, dependentResponse);
-        setState?.(formattedData);
-        return formattedData;
+        const responseData = await api()
+        const formattedData = dependentLogic(responseData, dependentResponse)
+        setState?.(formattedData)
+        return formattedData
       },
       enabled: isStatusSuccess,
     })),
-  });
+  })
 
-  const isLoading = isStatusSuccess && response.some((res) => res.isLoading);
-  const isError = isStatusSuccess && response.some((res) => res.isError);
-  const data = response.map((res) => res.data);
+  const isLoading = isStatusSuccess && response.some((res) => res.isLoading)
+  const isError = isStatusSuccess && response.some((res) => res.isError)
+  const data = response.map((res) => res.data)
 
   return {
     response: isStatusSuccess ? data : [],
     isLoading,
     isError,
-  };
-};
+  }
+}
 
 const useDependentQueriesWithId = (
   dependentStatus: Array<'success' | 'pending' | 'error'>,
@@ -118,44 +118,44 @@ const useDependentQueriesWithId = (
 ) => {
   const isStatusSuccess = dependentStatus.every(
     (status) => status === 'success',
-  );
+  )
 
   const response = useQueries({
     queries: queryConfig.map(({ queryKey, api, setState, id }) => ({
       queryKey: [queryKey, id],
       queryFn: async () => {
-        const responseData = await api(id);
-        const formattedData = dependentLogic(responseData, dependentResponse);
-        setState?.(formattedData);
-        return formattedData;
+        const responseData = await api(id)
+        const formattedData = dependentLogic(responseData, dependentResponse)
+        setState?.(formattedData)
+        return formattedData
       },
       enabled: isStatusSuccess && !!id,
     })),
-  });
+  })
 
-  const isLoading = isStatusSuccess && response.some((res) => res.isLoading);
-  const isError = isStatusSuccess && response.some((res) => res.isError);
-  const data = response.map((res) => res.data);
+  const isLoading = isStatusSuccess && response.some((res) => res.isLoading)
+  const isError = isStatusSuccess && response.some((res) => res.isError)
+  const data = response.map((res) => res.data)
 
   return {
     response: isStatusSuccess ? data : [],
     isLoading,
     isError,
-  };
-};
+  }
+}
 // Mutation hook
 const useMutationFn = (api: any, refetch: any) => {
   const mutation = useMutation({
     mutationFn: (data: any) => api(data),
     onSuccess: () => {
-      refetchQuery(refetch);
+      refetchQuery(refetch)
     },
     onError: (error: any) => {
-      console.error(error);
+      console.error(error)
     },
-  });
-  return mutation;
-};
+  })
+  return mutation
+}
 
 export {
   useQueryFn,
@@ -166,4 +166,4 @@ export {
   useDependentQueriesWithId,
   invalidateQuery,
   refetchQuery,
-};
+}

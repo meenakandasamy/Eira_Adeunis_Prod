@@ -39,6 +39,7 @@ export function generateSeriesData({
         name,
         type: 'line',
         yAxisIndex,
+        smooth: true,
         data: data.map((item) => item[key]),
       } as LineSeriesOption
     }

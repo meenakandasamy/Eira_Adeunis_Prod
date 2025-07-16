@@ -1,76 +1,45 @@
 import React from 'react';
 import ReactECharts from 'echarts-for-react';
-import { generateSeriesData } from './SeriesDataGenerator';
-import { generateOptions } from './OptionsGenerator';
+import { FileWarning } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { generateFinalOptions } from './OptionsGenerator';
 import type { SeriesConfigItem } from './SeriesDataGenerator';
 import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
     chartName: string
     data: Array<Record<string, any>>
+    chartType: 'line' | 'bar'
+    rangeType: string
 }
 
-interface YAxisConfigItem {
+export interface YAxisConfigItem {
     name: string
     index?: number
 }
 
-interface FinalOptionsProps {
-    data: Array<Record<string, any>>
-    seriesConfig: Array<SeriesConfigItem>
-    xAxisKey: string
-    title?: string
-    xAxisName?: string
-    yAxis?: Array<YAxisConfigItem>
-    chartType?: 'line' | 'bar'
-}
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType }) => {
+    if (data.length === 0) {
+        return (
+            <div className="w-full h-full flex items-center justify-center px-4">
+                <Alert
+                    variant="default"
+                    className="w-full max-w-lg bg-muted/30 border border-muted-foreground/20 rounded-xl shadow-md p-6 text-center"
+                >
+                    <AlertTitle className="text-xl font-semibold text-muted-foreground">
+                        <FileWarning className="mx-auto mb-4 h-10 w-10 text-muted-foreground" /> No Data Available
+                    </AlertTitle>
 
-/**
- * Generates the final echarts options for a chart based on the given data and
- * series config.
- *
- * The function takes in the following props:
- * - `data`: The data to be used in the chart.
- * - `seriesConfig`: An array of objects, each containing the following properties:
- *   - `key`: The key in the data objects whose value should be used as the series data.
- *   - `name`: The name of the series.
- *   - `yAxisIndex`: Optional, defaults to 0, the index of the yAxis in the echarts options.
- *   - `type`: Optional, defaults to 'line', the type of the series.
- * - `xAxisKey`: The key in the data objects whose value should be used as the x-axis data.
- * - `title`: Optional, defaults to an empty string, the title of the chart.
- * - `xAxisName`: Optional, defaults to an empty string, the name of the x-axis.
- * - `yAxis`: Optional, defaults to an empty array, an array of objects with the following
- *   properties:
- *   - `name`: The name of the yAxis.
- *   - `index`: Optional, defaults to 0, the index of the yAxis in the echarts options.
- * - `chartType`: Optional, defaults to 'line', the type of the chart.
- *
- * The function returns an `EChartsOption` object.
- */
-export function generateFinalOptions({
-    data,
-    seriesConfig,
-    xAxisKey,
-    title = '',
-    xAxisName = '',
-    yAxis = [],
-    chartType = 'line',
-}: FinalOptionsProps): EChartsOption {
-    const series = generateSeriesData({ data, seriesConfig })
-    const xAxisData = data.map((item) => item[xAxisKey])
+                    <AlertDescription className="mt-2 text-sm text-muted-foreground flex justify-center items-center">
+                        We couldn't find any data for your current selection.
+                        <br />
+                        Try adjusting your filters or selecting a different date range.
+                    </AlertDescription>
+                </Alert>
+            </div>
+        );
+    }
 
-    return generateOptions({
-        series,
-        xAxisData,
-        title,
-        xAxisName,
-        chartType,
-        yAxisNames: yAxis.map(y => y.name),
-    })
-}
-
-
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data }) => {
     let renderOptions: EChartsOption = {
         title: { text: 'No Data' },
         xAxis: { type: 'category', data: [] },
@@ -79,15 +48,28 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data }) =
     };
 
     if (chartName === 'Daily Generation') {
-        const seriesConfig: Array<SeriesConfigItem> = [
-            { key: 'irradiation', name: 'Irradiation', type: 'line', yAxisIndex: 0 },
-            { key: 'totalActivePower', name: 'Total Active Power', type: 'bar', yAxisIndex: 1 },
+        let seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'irradiation', name: 'Irradiance (W/m²)', type: 'line', yAxisIndex: 0 },
+            { key: 'totalActivePower', name: 'Active Power (kW)', type: 'line', yAxisIndex: 1 },
         ];
 
-        const yAxis: Array<YAxisConfigItem> = [
-            { name: 'Irradiation', index: 0 },
-            { name: 'Active Power (kW)', index: 1 },
+        let yAxis: Array<YAxisConfigItem> = [
+            { name: 'Irradiance (W/m²)', index: 0 },
+            { name: 'Total Active Power (kW)', index: 1 },
         ];
+        console.log(chartType, rangeType);
+
+        if (chartType === 'bar' || rangeType !== 'daily') {
+            seriesConfig = [
+                { key: 'irradiation', name: 'Irradiation (kW/m²)', type: 'line', yAxisIndex: 0 },
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 1 },
+            ];
+
+            yAxis = [
+                { name: 'Irradiation (kW/m²)', index: 0 },
+                { name: 'Energy Generation (kWh)', index: 1 },
+            ];
+        }
 
         renderOptions = generateFinalOptions({
             data,
@@ -96,6 +78,8 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data }) =
             title: "Daily Generation",
             xAxisName: 'Time',
             yAxis,
+            chartType: 'line',
+            showOnlyTimeOnXAxis: true
         });
     }
 
@@ -103,6 +87,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data }) =
         <ReactECharts
             option={renderOptions}
             style={{ height: '100%', width: '100%' }}
+            opts={{ renderer: 'canvas' }}
+            notMerge={true}
+            lazyUpdate={true}
         />
     );
 };
