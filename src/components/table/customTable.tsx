@@ -255,28 +255,7 @@ export const CustomTable = ({
 </CardContent>
 </Card>
 
-   <div className="py-2">
-        <Card>
-          <CardContent className="flex justify-between">
-            <SearchBar
-              searchTerm={searchTerm}
-              onChange={handleSearch}
-              key={pageName + 'search'}
-            />
-            <ToolbarActions
-              access={access}
-              addFn={addFn}
-              hide={hide}
-              downloadableRows={downloadableRows}
-              pageName={pageName}
-              key={pageName + 'toolbar'}
-              headCells={headcells}
-              handleHeadCellsFromActions={handleHeadCellsFromTable}
-              handleFilter={handleFilterTable}
-            />
-          </CardContent>
-        </Card>
-      </div>
+  
       <div className="py-2">
         <Card>
           <CardContent className="flex justify-between">

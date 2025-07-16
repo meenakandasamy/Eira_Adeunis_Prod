@@ -40,6 +40,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/siteConfiguration', label: 'Site Configuration', icon: <Settings size={16} /> },
       { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Settings size={16} /> },
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', icon: <Settings size={16} /> },
+          { to: '/user/standardParameter', label: 'Standard Parameter', icon: <Settings size={16} /> },
     ],
   },
   {
