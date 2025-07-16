@@ -2,8 +2,8 @@ import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
-import type {   SiteUpdateDTO,
-  SiteDTO, } from '@/modal/siteDTO';
+import type {   standardparameterDTO,
+  standardparameterUpdateDTO, } from '@/modal/standardparameterDTO';
 import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
@@ -12,7 +12,7 @@ import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/q
 import { CustomTable } from '@/components/table/customTable';
  import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import { commonServices, commonQuery } from '@/integrations/Services/commonService';
 import {
 FetchAllstandardparameters,
 AddNewstandardparameter,
@@ -32,32 +32,29 @@ export default function SiteConfiguration(): JSX.Element {
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
-    const User=sessionStorage.getItem("userId")
+  interface customer{
+    customerId: number; 
+customerName?: string;
+  }
+    interface status {
+    value: number;
+label?: string;
+  }
+
   const defaultValues = {
-    address: '',
-    city: '',
-    combinedDataLogger: '',
-    energyGenBasedOn: '',
-    latitude: '',
-    longitude: '',
-    multipleController: '',
-    installationCapacity:'',
-    sectorType:"",
-    state:"",
-    siteName: '',
-    siteType: '',
-    timezoneName: '',
-    country: '',
-    postalCode: '',
-    siteId:'',
+    stdParameterName:"",
+    stdUom:"",
     status: 'Active',
-    createdBy: 2,
+customerName:"",
+    description:""
   };
 
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
+    const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
-
+    const [status, setStatus] = useState<Array<status>>([]);
+    const [Customer,setCustomer]=useState<customer[]>([]);
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: standardparameterQuery. GET_ALL_STANDARDPARAMETER,
@@ -70,10 +67,21 @@ export default function SiteConfiguration(): JSX.Element {
     setTableValue(modified);
   },
     },
+      {
+      queryKey: commonQuery.   GET_ALL_STATUS,
+      api:commonServices. FetchStatusList,
+      setState: setStatus
+    },
+      {
+      queryKey: commonQuery. GET_ALL_CUSTOMER,
+      api:commonServices. FetchAllCustomerr,
+      setState:setCustomer,
+    },
 
 
   ]);
- 
+   const User=sessionStorage.getItem("userId")
+console.log(User);
 
   const putMutation = useMutationFn(
     UpdatestandardparameterById,
@@ -84,17 +92,28 @@ export default function SiteConfiguration(): JSX.Element {
   standardparameterQuery.GET_ALL_STANDARDPARAMETER,
   );
 
-function onSubmit(data: SiteDTO): void {
+function onSubmit(data: standardparameterDTO): void {
+    console.log(data);
+    
+  const statusdata = status.find(v => v.label === String(data.status));
+    const customerr = Customer.find(v => v.customerName === data.customerName);
+    console.log(customerr,statusdata);
+    
+
+  const payload: standardparameterDTO = {
+   ...data,
+   status:statusdata?.value || 0,
+   customerId:customerr?.customerId||0,
+  createdBy: Number(User),
 
 
-  const payload: SiteDTO = {
-   
+
   };
 
   console.log('Payload for submission:', payload);
 
   postMutation.mutate(
-    { Site: payload },
+    { standard: payload },
     {
       onSuccess: () => {
         toast.success('Site added successfully!');
@@ -135,7 +154,54 @@ function onSubmit(data: SiteDTO): void {
     );
   }
   const fields: Array<Field> = [
-  
+       {
+      name: 'stdParameterName',
+      label: 'Parameter Name',
+      type: 'text',
+      placeholder: 'ActivePower',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'stdUom',
+      label: 'UOM',
+      type: 'text',
+      placeholder: 'watt',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'description',
+      label: 'Description',
+      type: 'text',
+      placeholder: 'watt',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Choose Customer',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
          {
       name: 'status',
       label: 'Status',
@@ -151,10 +217,8 @@ function onSubmit(data: SiteDTO): void {
   ];
   const options = {
 
-     status: [
-      'Active',
-      'InActive',
-    ],
+      status: status.map((state) => state.label || ''),
+    customerName: Customer.map((state) => state.customerName || ''),
  
   };
 
@@ -184,12 +248,12 @@ function onSubmit(data: SiteDTO): void {
 
 
 function handleOptionClick(option: string, row: any) {
-  if (option === 'Edit') {
+//   if (option === 'Edit') {
    
-    setFormFields(Row);
-    setIsOpen(true);
-    setEdit(true);
-  }
+//     setFormFields(Row);
+//     setIsOpen(true);
+//     setEdit(true);
+//   }
 }
 
   const allFunctions = {
@@ -204,7 +268,7 @@ function handleOptionClick(option: string, row: any) {
     to: '/user/siteoverview',
     search: {
       siteName: row.siteName,
-      siteId: row.siteId // Pass only what's needed
+      siteId: row.siteId
     },
   });
 };

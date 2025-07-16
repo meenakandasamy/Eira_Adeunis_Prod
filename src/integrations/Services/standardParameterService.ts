@@ -55,11 +55,11 @@ export const UpdatestandardparameterById = async (data: {
   }
 }
 
-export const AddNewstandardparameter = async (data: { Standardparameter: standardparameterDTOType }) => {
+export const AddNewstandardparameter = async (data: { standard: standardparameterDTOType }) => {
   console.log(data)
 
   try {
-    const parsedData = Validator.parse(standardparameterSaveSchema, data.Standardparameter)
+    const parsedData = Validator.parse(standardparameterSaveSchema, data.standard)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
