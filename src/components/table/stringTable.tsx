@@ -74,6 +74,11 @@ export default function StringTable({ row }: { row: any[] }) {
   key={idx}
   style={{
     backgroundColor,
+    color,
+    border: "3px solid #D2D2D2",
+    maxWidth: "100px",
+    fontWeight: 700,
+    overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     paddingTop: 2, // reduced padding
