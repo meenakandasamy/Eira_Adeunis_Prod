@@ -18,6 +18,16 @@ export interface YAxisConfigItem {
     index?: number
 }
 
+/**
+ * A wrapper around the echarts component that renders a chart based on the given data and type.
+ *
+ * If the given data is empty, it renders a centered alert instead of the chart.
+ *
+ * @param chartName - The name of the chart to render.
+ * @param data - The data to render in the chart.
+ * @param chartType - The type of the chart to render. Can be either 'line' or 'bar'.
+ * @param rangeType - The type of the date range selected. Can be either 'daily', 'weekly', 'monthly', or 'yearly'.
+ */
 export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType }) => {
     if (data.length === 0) {
         return (

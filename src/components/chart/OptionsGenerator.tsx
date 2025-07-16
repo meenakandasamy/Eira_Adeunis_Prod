@@ -19,6 +19,18 @@ interface OptionsGeneratorProps {
   title?: string
 }
 
+/**
+ * Generates an echarts options object for a chart based on the given props.
+ *
+ * Props:
+ * - `series`: An array of echarts series objects.
+ * - `xAxisData`: An array of values for the x-axis.
+ * - `xAxisName`: Optional. The name of the x-axis.
+ * - `yAxisNames`: Optional. An array of names for the y-axes.
+ * - `title`: Optional. The title of the chart.
+ *
+ * The function returns an echarts options object.
+ */
 function generateOptions({
   series,
   xAxisData,
