@@ -639,8 +639,8 @@ console.log(headCells);
             hidden: false,
             download: false,
           }}
-               onClick={handleSiteNameClick}
-          clickableColumn="siteName"
+          //      onClick={handleSiteNameClick}
+          // clickableColumn="siteName"
         />
         
       )}

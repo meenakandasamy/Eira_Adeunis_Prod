@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import { EllipsisVertical } from 'lucide-react';
 
 import { Table, TableBody, TableHeader } from '../ui/table';
@@ -42,15 +42,19 @@ export const SiteCutomtable = ({
     addFn = () => {},
     optionHandler = () => {},
   } = functions;
-console.log(headcells);
+console.log(headcells,"headcells");
 
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState<string | undefined>("overview");
-  console.log(selectedTab);
+ useEffect(() => {
+  setHandledHeadCells(headcells);
+}, [headcells]);
   
   const [handledHeadCells, setHandledHeadCells] = useState(headcells);
+  console.log(handledHeadCells,"handledHeadCells");
+  
   const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
   function handleHeadCellsFromTable(modifiedHeadcells: Array<HeadCell>) {
@@ -214,7 +218,7 @@ console.log(headcells);
                   onSort={handleSort}
                 />
               </TableHeader>
-              <TableBody>
+              <TableBody >
                 {paginatedRows.map((row, idx) => (
                   <TableRowComponent
                     key={idx}

@@ -21,6 +21,7 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
+
 import {
   FetchAllEquipmentdetailss,
   AddNewEquipmentdetails,
