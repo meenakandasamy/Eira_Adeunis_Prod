@@ -162,10 +162,30 @@ function LegendItem({ label, value, color }: { label: string; value: number; col
   );
 }
 
-function EnergyCard({ label, value, bgColor, textColor }: { label: string; value: string | number; bgColor: string; textColor: string }) {
+function EnergyCard({
+  label,
+  value,
+  bgColor,
+  textColor,
+}: {
+  label: string;
+  value: string | number;
+  bgColor: string;
+  textColor: string;
+}) {
+  // ✅ Format value: max 3 digits like 5.77 or 123
+  const formattedValue =
+    typeof value === "number"
+      ? value >= 100
+        ? value.toFixed(0) // No decimal if ≥ 100
+        : value.toFixed(2) // Two decimals if < 100
+      : value;
+
   return (
-    <div className={`rounded-lg shadow-md p-4 ${bgColor} ${textColor} flex flex-col items-center justify-center`}>
-      <div className="text-2xl font-bold">{value}</div>
+    <div
+      className={`rounded-lg shadow-md p-4 ${bgColor} ${textColor} flex flex-col items-center justify-center`}
+    >
+      <div className="text-2xl font-bold">{formattedValue}</div>
       <div className="text-sm mt-1">{label}</div>
     </div>
   );
