@@ -128,7 +128,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             yAxis,
             chartType: 'line',
             showOnlyTimeOnXAxis: false,
-            groupByKey: timeBased ? 'equipmentName' : undefined
+            groupByKey: chartType === 'line' && rangeType !== 'daily' ? 'equipmentName' : undefined
         });
         console.log(renderOptions);
 
