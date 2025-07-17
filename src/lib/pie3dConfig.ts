@@ -18,7 +18,10 @@ export function getDonutChartOptions(SiteStatistics: any): Highcharts.Options {
       },
     },
     legend: {
-      enabled: false, // we use custom legend
+      enabled: false, // Using custom legend outside chart
+    },
+    credits: {
+      enabled: false, // ✅ Removes "Highcharts.com" watermark
     },
     plotOptions: {
       pie: {
@@ -26,8 +29,7 @@ export function getDonutChartOptions(SiteStatistics: any): Highcharts.Options {
         allowPointSelect: true,
         cursor: "pointer",
         dataLabels: {
-          enabled: true,
-          format: "{point.name}: {point.y}",
+          enabled: false, // No labels inside donut
         },
       },
     },
