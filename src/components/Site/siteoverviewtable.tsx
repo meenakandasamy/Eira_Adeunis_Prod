@@ -21,9 +21,11 @@ import {
 } from '@/integrations/Services/Siteoverview';
 import {FetchSiteList} from '@/integrations/Services/commonService'
 
-export default function SiteConfiguration(): JSX.Element {
+export default function SitOverview(): JSX.Element {
 const { siteName,siteId } = useSearch({ from: '/user/siteoverview' });
-    const [siteIddata, setSiteIddata] = useState<number>(siteId)
+const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
+ 
+      const [siteIddata, setSiteIddata] = useState<number>(siteId)
 const [selectedRole, setSelectedRole] = useState<string>(siteName);
 const [tabvalue,setTabvalue]=useState<String>("overview")
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([]);
@@ -44,8 +46,8 @@ console.log(tabvalue);
     
        const [allequipment, setAllEquipment] = useState<Array<Row>>([]);
         const [inverter, setInverter] = useState<Array<Row>>([]);
-    const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
-    console.log(allequipment);
+    
+    console.log(inverter);
    
 console.log(allString);
 const inverterHeadCells: HeadCell[] = [
@@ -56,7 +58,7 @@ const inverterHeadCells: HeadCell[] = [
   { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
   { id: 'peakPower', label: 'Peak Power (kW)', defaultView: true, view: true, filterable: true },
   { id: 'paramStatusName', label: 'Inverter Status', defaultView: true, view: true, filterable: true },
-  { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+  { id: 'derivedStatusName', label: 'Status', defaultView: true, view: true, filterable: true },
   { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
 
@@ -89,10 +91,11 @@ const data: HeadCell[] = [
       setCelldata(defaultHeadCells);
     
   }, [tabvalue]);
-  // const table=tabvalue==="inverter"?headCelldata:celldata
-  // console.log(table);
+  const table=tabvalue==="inverter"?inverterHeadCells:defaultHeadCells
+  console.log(table,"table");
   
     const tabledata=tabvalue==="inverter"?inverter:tabvalue==="stringdata"?allString:meters
+
 
   const tabs:Array<Tab>=[
    
@@ -127,7 +130,17 @@ const data: HeadCell[] = [
        {
       queryKey: SiteoverviewQuery.GET_ALL_METER,
       api: SiteOverviewService.FetchAllMeter,
-      setState: setMeter,
+   setState: (data: any) => {
+  const formattedData = data.map((item: any) => ({
+    ...item,
+    activePower: item.activePower ? (item.activePower / 1000).toFixed(2) : null,
+    reactivePower: item.reactivePower?.toFixed(2),
+    powerFactor: item.powerFactor?.toFixed(2),
+    lastUpdated: item.lastUpdated?.split('.')[0],
+  }));
+  setMeter(formattedData);
+},
+
       id: siteIddata,
     },
        
@@ -161,6 +174,7 @@ const data: HeadCell[] = [
           displayName: matchingEquip?.displayName || '', // add displayName if matched
         };
       });
+console.log(enrichedData);
 
       setAllstring(enrichedData);
     },
@@ -169,14 +183,25 @@ const data: HeadCell[] = [
    
   ]
   useQueriesFnWithId(StateCallQuery)
-const statueinverter = [  {
-      queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
-      api: SiteOverviewService.FetchAllInverter,
-      setState: setInverter,
-          args: [siteIddata, siteDetails[0]?.irradiation],
+const statueinverter = [
+  {
+    queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
+    api: SiteOverviewService.FetchAllInverter,
+    setState: (data: any) => {
+      const formattedData = data.map((item: any) => ({
+        ...item,
+          activePower: item.activePower ? (item.activePower / 1000).toFixed(2) :"0:00",
+        irradiation: item.irradiation?.toFixed(2),
+        todayEnergy: item.todayEnergy?.toFixed(2),
+        performanceRatio: item.performanceRatio?.replace('%', '').trim(),
+        energyLastUpdate: item.energyLastUpdate?.split('.')[0],
+      }));
+      setInverter(formattedData);
+    },
+    args: [siteIddata, siteDetails[0]?.irradiation],
+  },
+];
 
-   
-    },]
   useQueriesFnWithIdd(statueinverter)
   const handlechangeSite = (value:string) => {
     setSelectedRole(value)
@@ -204,8 +229,8 @@ setTabvalue(String(value))
         toast.error('Failed to load products!')
       ) : (
         <div>
-{tabvalue==="inverter"?(     <SiteCutomtable
-  headcells={inverterHeadCells}
+     <SiteCutomtable
+  headcells={table}
   rows={tabledata}
   details={siteDetails}
   pageName="Site Overview"
@@ -231,34 +256,7 @@ setTabvalue(String(value))
   }}
   // onClick={handlesiteNameClick} // Uncomment if needed
   clickableColumn="siteName"
-/>):(     <SiteCutomtable
-  headcells={celldata}
-  rows={tabledata}
-  details={siteDetails}
-  pageName="Site Overview"
-  access={{
-    hasCreateAccess: true,
-    hasUpdateAccess: true,
-  }}
-  tabsData={tabs}
-  onTabChange={handletabchange}
-  customSelectOptions={{
-    options: Sitedata.map((x) => x.siteName),
-    selectedValue: selectedRole,
-    onChange: handlechangeSite,
-  }}
-  labeldata=""
-  isdropdown={false}
-  tablabel="Site"
-  hide={{
-    add: false,
-    filter: false,
-    hidden: false,
-    download: false,
-  }}
-  // onClick={handlesiteNameClick} // Uncomment if needed
-  clickableColumn="siteName"
-/>)}
+/>
   </div>
 
         

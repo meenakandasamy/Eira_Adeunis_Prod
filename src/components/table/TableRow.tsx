@@ -47,7 +47,19 @@ export const TableRowComponent = ({
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]
                   ? formatDate(row[headcell.id], 'yyyy-mm-dd')
-                  : row[headcell.id]}
+                  :headcell.id === 'performanceRatio'
+        ? (
+            <span
+              className={
+                row[headcell.id] == 0
+                  ? 'text-red-500 font-semibold'
+                  : 'text-green-600 font-semibold'
+              }
+            >
+              {row[headcell.id]}
+            </span>
+          )
+        : row[headcell.id]}
           </TableCell>
         ),
     )}

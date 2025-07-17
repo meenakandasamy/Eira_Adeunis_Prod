@@ -4,7 +4,7 @@ import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO';
-import { FetchSiteList } from '@/integrations/Services/commonService';
+
 import type { BaseProps } from '@/types/common';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
@@ -18,6 +18,8 @@ import {
   FetchStatusListByCompanyId,
   FetchAllEquipmentsBySiteId
 } from '@/integrations/Services/equipmentconfigService';
+import { commonQuery } from '@/integrations/Services/commonService'
+import { FetchSiteList } from '@/integrations/Services/commonService'
 import {EquipmentdetailsQuery}from '@/integrations/Services/equipmentdetailsService'
 import { string } from 'zod';
 
@@ -100,8 +102,8 @@ useEffect(() => {
 
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: EquipmentConfigQuery.GET_ALL_SITE_LIST,
-      api: FetchAllSites,
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: FetchSiteList,
       setState: setSitedata,
     },
           {

@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 export const env = createEnv({
   server: {
-    SERVER_URL: z.string().url().optional(),
+    SERVER_URL: z.url().optional(),
   },
 
   /**
@@ -13,9 +13,10 @@ export const env = createEnv({
   clientPrefix: 'VITE_',
 
   client: {
-    VITE_API_BASE_URL: z.string().url(),
-    VITE_API_COMMON:z.string().url(),
-    VITE_DATACOLLECTION_API:z.string().url(),
+    VITE_API_BASE_URL: z.url(),
+    VITE_API_COMMON: z.url(),
+    VITE_DATACOLLECTION_API: z.url(),
+
     VITE_ENCRYPT_KEY: z.string().length(32),
     VITE_ENCRYPT_IV: z.string().length(16),
 
@@ -65,6 +66,13 @@ export const env = createEnv({
     VITE_GET_ALL_STATUS_LIST: z.string(),
     VITE_ADD_ERROR_CODE: z.string(),
     VITE_GET_ERROR_CODE_BY_EQUIP_TYPE: z.string(),
+
+    VITE_GET_SITEDROPDOWN_BY_USERID: z.string(),
+    VITE_GET_EQUIPMENT_DROPDOWN_BY_SITEID: z.string(),
+
+    VITE_GET_TOTAL_ACTIVE_POWER: z.string(),
+    VITE_GET_CUMMULATIVE_GENERATION: z.string(),
+    VITE_GET_SPECIFIC_YIELD_DATA: z.string(),
   },
   /**
    * What object holds the environment variables at runtime. This is usually

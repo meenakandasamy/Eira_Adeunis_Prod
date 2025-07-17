@@ -10,10 +10,12 @@ const baseUrl = axios.create({
 })
 
 const BaseURLcommon = axios.create({
-  baseURL: API_BASE_COMMON, // ✅ Correct key is `baseURL`
+  baseURL: API_BASE_COMMON,
 })
 const Datacollect = axios.create({
-  baseURL: API_DATACOLLECTION, // ✅ Correct key is `baseURL`
+  baseURL: API_DATACOLLECTION,
 })
-
-export { baseUrl, BaseURLcommon ,Datacollect}
+const analyticsBaseUrl = axios.create({
+  baseURL: API_DATACOLLECTION,
+})
+export { baseUrl, BaseURLcommon, Datacollect, analyticsBaseUrl }

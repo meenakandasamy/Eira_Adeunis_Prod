@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { SiteStatusCardPage } from './SiteStatusCardPage'
+import { SiteStatusCardPage } from '../../components/dashboard/SiteStatusCardPage'
 import { PlantMapCardPage } from './PlantMapCard'
 import { QuickInsightsTable } from './QuickInsightsTable'
 
