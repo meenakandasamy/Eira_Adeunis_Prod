@@ -102,7 +102,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             { name: 'Energy Generation (kWh)', index: 0 },
             { name: 'Specific Yield', index: 1 },
         ];
-        console.log(chartType, rangeType);
+        console.log(chartType, rangeType, data);
 
         if (chartType === 'line' && rangeType !== 'daily') {
             seriesConfig = [
@@ -115,19 +115,20 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                 { name: 'Specific Yield', index: 1 },
             ];
         }
-        console.log(data);
+
+        const timeBased = chartType !== 'line' || rangeType !== 'daily'
 
         renderOptions = generateFinalOptions({
             data,
             seriesConfig,
-            xAxisKey: chartType !== 'line' || rangeType !== 'daily' ? 'timeStamp' : 'equipmentName',
+            xAxisKey: timeBased ? 'timeStamp' : 'equipmentName',
             title: "Daily Generation",
-            xAxisName: chartType !== 'line' || rangeType !== 'daily' ? 'Time' : 'Equipment',
-            xRotate: chartType !== 'line' || rangeType !== 'daily' ? 0 : 30,
+            xAxisName: timeBased ? 'Time' : 'Equipment',
+            xRotate: timeBased ? 0 : 30,
             yAxis,
             chartType: 'line',
             showOnlyTimeOnXAxis: false,
-            groupByKey: chartType !== 'line' || rangeType !== 'daily' ? 'equipmentName' : undefined
+            groupByKey: timeBased ? 'equipmentName' : undefined
         });
         console.log(renderOptions);
 

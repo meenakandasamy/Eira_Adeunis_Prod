@@ -4,11 +4,11 @@ import { getContext } from '@/integrations/tanstack-query/root-provider'
 const { queryClient } = getContext()
 
 export interface QueryConfig {
-  queryKey: string;
-  api: any;
-  setState?: any;
-  id?: string | object | number;
-  args?:any[],
+  queryKey: string
+  api: any
+  setState?: any
+  id?: string | object | number | undefined | null
+  args?: Array<any>
 }
 
 // Refetch queries
@@ -70,29 +70,29 @@ const useQueriesFnWithId = (queryConfig: Array<QueryConfig>) => {
       },
       enabled: !!id,
     })),
-  });
-  const isLoading = response.some((res) => res.isLoading);
-  const isError = response.some((res) => res.isError);
-  return { response, isLoading, isError };
-};
+  })
+  const isLoading = response.some((res) => res.isLoading)
+  const isError = response.some((res) => res.isError)
+  return { response, isLoading, isError }
+}
 const useQueriesFnWithIdd = (queryConfig: Array<QueryConfig>) => {
   const response = useQueries({
     queries: queryConfig.map(({ queryKey, api, setState, args = [] }) => ({
       queryKey: [queryKey, ...args], // Include all args in key
       queryFn: async () => {
-        const responseData = await api(...args);
-        setState?.(responseData);
-        return responseData;
+        const responseData = await api(...args)
+        setState?.(responseData)
+        return responseData
       },
       enabled: args.every((arg) => arg !== undefined && arg !== null),
     })),
-  });
+  })
 
-  const isLoading = response.some((res) => res.isLoading);
-  const isError = response.some((res) => res.isError);
+  const isLoading = response.some((res) => res.isLoading)
+  const isError = response.some((res) => res.isError)
 
-  return { response, isLoading, isError };
-};
+  return { response, isLoading, isError }
+}
 
 const useDependentQueries = (
   dependentStatus: Array<'success' | 'pending' | 'error'>,
