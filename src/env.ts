@@ -14,7 +14,7 @@ export const env = createEnv({
 
   client: {
     VITE_API_BASE_URL: z.url(),
-    VITE_ANALYTICS_BASE_URL: z.url(),
+    VITE_DATACOLLECTION_API: z.url(),
 
     VITE_ENCRYPT_KEY: z.string().length(32),
     VITE_ENCRYPT_IV: z.string().length(16),

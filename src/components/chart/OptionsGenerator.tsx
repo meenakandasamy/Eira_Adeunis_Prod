@@ -49,7 +49,31 @@ function generateOptions({
       renderMode: 'html',
       enterable: true,
       confine: true,
-      extraCssText: 'max-height: 200px; overflow-y: auto; overflow-x: hidden; white-space: normal;',
+      extraCssText: 'max-height: 200px; overflow-y: auto;',
+      position: function (point, _params, _dom, _rect, size) {
+        // point: mouse position
+        const tooltipWidth = size.contentSize[0];
+        const tooltipHeight = size.contentSize[1];
+        const [x, y] = point;
+
+        // Offset it a bit from the cursor to avoid jitter
+        let left = x + 10;
+        let top = y - tooltipHeight / 2;
+
+        // Clamp within viewport
+        const docWidth = document.body.clientWidth;
+        const docHeight = document.body.clientHeight;
+
+        if (left + tooltipWidth > docWidth) {
+          left = docWidth - tooltipWidth - 10;
+        }
+        if (top + tooltipHeight > docHeight) {
+          top = docHeight - tooltipHeight - 10;
+        }
+        if (top < 0) top = 10;
+
+        return [left, top];
+      },
     },
     legend: {
       type: 'scroll',
