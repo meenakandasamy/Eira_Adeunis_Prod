@@ -87,7 +87,7 @@ units?: string;
     postalCode: '',
     siteId:'',
     status: 'Active',
-    createdBy: 2,
+    
   };
 
   const [formFields, setFormFields] = useState<any>(defaultValues);

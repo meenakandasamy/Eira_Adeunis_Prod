@@ -30,6 +30,8 @@ import {
 
 
 interface customer extends BaseProps { }
+  const User=sessionStorage.getItem("userId")
+    const companyId=sessionStorage.getItem("userId")
 export default function CustomerConfiguration(props: customer): JSX.Element {
   interface Subscription {
     subscriptionId: number;
@@ -134,7 +136,7 @@ console.log(tableValue);
     CustomerQuery.  GET_ALL_CUSTOMER,
   );
 
- 
+
 function onSubmit(data: CustomerDTO): void {
   console.log('Raw submitted data:', data);
 
@@ -147,11 +149,11 @@ const { subscriptionName, ...restData } = data;
   const payload: CustomerDTO = {
    ...data,
     subscriptionId: subscription?.subscriptionId || 0,
-     createdBy:"5",
-    lastUpdatedBy: "5",
+     createdBy:String(User),
+    lastUpdatedBy: String(User),
     customerLogoPath: '',
     customeradditionalfield: [],
-    companyId: "2",
+    companyId: String(companyId),
     status: data.status === 'Active' ? 1 : 0,
     
   };
@@ -187,8 +189,8 @@ const { subscriptionName, ...restData } = data;
     const payload: CustomerDTO = {
    ...data,
     subscriptionId: subscription?.subscriptionId || 0,
-     createdBy:"5",
-    lastUpdatedBy: "5",
+       createdBy:String(User),
+    lastUpdatedBy: String(User),
     customerLogoPath: '',
     customeradditionalfield: [],
     companyId: "2",

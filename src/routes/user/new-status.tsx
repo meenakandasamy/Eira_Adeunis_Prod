@@ -24,7 +24,7 @@ interface customerData {
 export const Route = createFileRoute('/user/new-status')({
   component: NewStatus,
 });
-
+  const User=sessionStorage.getItem("userId")
 function NewStatus(): JSX.Element {
   const router = useRouter();
 
@@ -61,7 +61,7 @@ function NewStatus(): JSX.Element {
       ...data,
       customerId: customer?.customerId || 0,
       status: data.status === 'Active' ? 1 : 0,
-      createdBy: '2',
+     createdBy: String(User),
     };
 
     postMutation.mutate(

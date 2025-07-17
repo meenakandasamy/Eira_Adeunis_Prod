@@ -34,6 +34,7 @@ import { FetchSiteList } from '@/integrations/Services/commonService'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentConfiguration(props: Equipment): JSX.Element {
+    const User=sessionStorage.getItem("userId")
   interface Site {
     siteId: number
     siteName: string
@@ -201,8 +202,8 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       ...filteredData,
       equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
       equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      createdBy: 5,
+      siteId: siteId?.siteId,
+      createdBy: User,
       equipmentadditionalfield: [],
       deviceSn: '',
       warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
@@ -252,7 +253,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
       equipmentCategoryId: categoryId?.categoryId || 0,
       siteId: siteId?.siteId || 2,
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
+      lastUpdatedBy: Number(User),
       equipmentadditionalfield: [],
       deviceSn: '',
       warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
