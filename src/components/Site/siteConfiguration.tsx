@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
 import type {   SiteUpdateDTO,
   SiteDTO, } from '@/modal/siteDTO';
-
+import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
@@ -23,9 +23,11 @@ import {
  SiteQuery,
   siteServices
 } from '@/integrations/Services/siteService';
-
-interface userProps extends BaseProps { }
-export default function UserConfiguration(props: userProps): JSX.Element {
+import { createFileRoute } from '@tanstack/react-router'
+// interface siteProps extends BaseProps { }
+export default function SiteConfiguration(): JSX.Element {
+    const router = useRouter()
+     
   interface SiteType {
     siteTypeId: number; 
 siteType?: string;
@@ -63,10 +65,10 @@ units?: string;
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
      { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-      //{ id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
-
+    const User=sessionStorage.getItem("userId")
   const defaultValues = {
     address: '',
     city: '',
@@ -75,6 +77,7 @@ units?: string;
     latitude: '',
     longitude: '',
     multipleController: '',
+    installationCapacity:'',
     sectorType:"",
     state:"",
     siteName: '',
@@ -82,11 +85,11 @@ units?: string;
     timezoneName: '',
     country: '',
     postalCode: '',
+    siteId:'',
     status: 'Active',
     createdBy: 2,
   };
 
-   const { hasCreateAccess, hasUpdateAccess,  } = props;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
@@ -97,11 +100,9 @@ units?: string;
     const [stateDropdown,setStateDropdown]=useState<State[]>([]);
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [productToDeleteId, setProductToDeleteId] = useState<string | null>(
-    null,
-  );
+
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+console.log(formFields);
 
   const { isLoading, isError } = useQueriesFn([
     {
@@ -164,18 +165,17 @@ units?: string;
 function onSubmit(data: SiteDTO): void {
   console.log('Form Data:', data);
 
-  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
+  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
+  const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
+  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
 
-  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
-  const multipleControllerValue = data.multipleController === "yes";
+  const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
+  const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
+  const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
+  const status=String(data?.status)==="Active"?1:0
 
   const {
-    siteType,
-    timezoneName,
-    sectorType,
+  
     energyGenBasedOn,
     combinedDataLogger,
     multipleController,
@@ -193,9 +193,9 @@ function onSubmit(data: SiteDTO): void {
     siteLocationUrl: "https://www.google.com/maps",
     timezoneId: selectedTimezone?.timezoneId || 0,
     energyCounter: "0",
-    status: data.status === "Active" ? 1 : 0,
+    status: status,
     customerId: 2,
-    createdBy: "5",
+    createdBy: String(User),
     sectorTypeId: selectedSector?.sectorTypeId || 0,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
@@ -209,12 +209,12 @@ function onSubmit(data: SiteDTO): void {
     { Site: payload },
     {
       onSuccess: () => {
-        toast.success('Product added successfully!');
+        toast.success('Site added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Product: ${error.message || error}`);
+        toast.error(`Failed to add Site: ${error.message || error}`);
         setFormFields(defaultValues);
       },
     }
@@ -224,47 +224,52 @@ function onSubmit(data: SiteDTO): void {
 
   function onUpdate(data: SiteUpdateDTO): void {
     console.log(data);
-    
-  const selectedSector = sectortype.find(v => v.sectorName === data?.sectorType);
-  const selectedTimezone = timezone.find(v => v.timezoneName === data?.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data?.siteType);
+  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
+  const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
+  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
 
-  const energyGenBasedOnValue = data.energyGenBasedOn === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue = data.combinedDataLogger === "yes";
-  const multipleControllerValue = data.multipleController === "yes";
+  const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
+  const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
+  const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
+  const status=String(data?.status)==="Active"?1:0
 
-  const payload: SiteDTO = {
-    address: data.address,
-    city: data.city,
-    country: data.country,
-    installationCapacity: String(data.installationCapacity), // Ensure string
-    units: "Wp",
+  const {
+  
+    energyGenBasedOn,
+    combinedDataLogger,
+    multipleController,
+    ...filteredData
+  } = data;
+
+  const payload: SiteUpdateDTO = {
+    ...filteredData,
+    installationCapacity: String(data.installationCapacity),
     latitude: String(data.latitude),
     longitude: String(data.longitude),
     postalCode: String(data.postalCode),
     energyGenBasedOn: energyGenBasedOnValue,
     multipleController: multipleControllerValue,
     siteLocationUrl: "https://www.google.com/maps",
-    siteName: data.siteName,
-    state: data.state,
     timezoneId: selectedTimezone?.timezoneId || 0,
-    energyCounter: "0", // Schema expects string
-    status: data.status === "Active" ? 1 : 0,
+    energyCounter: "0",
+    status: status,
     customerId: 2,
-    lastUpdatedBy: "5",
+    createdBy: String(User),
+    lastUpdatedBy: String(User),
     sectorTypeId: selectedSector?.sectorTypeId || 0,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
     siteTypeId: selectedSite?.siteTypeId || 0,
   };
+
     console.log('Data before validation:', payload);
     console.log(data.siteId);
     putMutation.mutate(
       { siteId: data.siteId?.toString() || '', site: payload },
       {
         onSuccess: () => {
-          toast.success('Product updated successfully!');
+          toast.success('Site updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
@@ -423,7 +428,7 @@ function onSubmit(data: SiteDTO): void {
         
         if (!countryId) return;
         setCountryId(countryId);
-        setFormFields((prev) => ({ ...prev, [name]: value }));},
+        setFormFields((prev:any) => ({ ...prev, [name]: value }));},
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -546,45 +551,67 @@ units: unitdata.map((unit) => unit.units || ''),
     setIsOpen(false);
     setEdit(false); 
     setFormFields(defaultValues); 
-    setProductToDeleteId(null); 
-    setShowDeleteConfirm(false); 
+
   };
 
 
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Delete') {
-      setProductToDeleteId(row.productId?.toString() || null);
-      setFormFields(row);
-      setShowDeleteConfirm(true);
-    } else if (option === 'Edit') {
-      console.log(row);
-      
-      const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
+
+function handleOptionClick(option: string, row: any) {
+  if (option === 'Edit') {
+    console.log(row);
+
+    const defaultKeys = Object.keys(defaultValues);
+
+    const datas = defaultKeys.reduce((acc: any, key) => {
+      acc[key] = row[key] ?? defaultValues[key];
+      return acc;
+    }, {});
+        const selectedSector = sectortype.find(v => v.sectorName === row?.sectorName);
   const selectedTimezone = timezone.find(v => v.timezoneName === row?.timezoneName);
   const selectedSite = sitetype.find(v => v.siteType === row?.siteType);
-  const energyGenBasedOnValue = row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter";
-  const combinedDataLoggerValue = row.combinedDataLogger === "";
-  const multipleControllerValue = row.multipleController === "yes";
-  const datas={
-    ...row,
-    sectorType: selectedSector?.sectorName || '',
+     const countryIdd = countrytype.find(
+          (country) => country.countryName === datas.country,
+        )?.countryId;
+console.log(countryIdd);
+
+        if (!countryIdd) return;
+        setCountryId(countryIdd);
+    const value = {
+      ...datas,
+       sectorType: selectedSector?.sectorName || '',
     timezoneName: selectedTimezone?.timezoneName || '',
     siteType: selectedSite?.siteType || '',
-    energyGenBasedOn: energyGenBasedOnValue,
-    combinedDataLogger: combinedDataLoggerValue ? 'yes' : 'no',
-    multipleControllerValue: multipleControllerValue ? 'yes' : 'no',
-  }
+      energyGenBasedOn: row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter",
+      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
+      multipleController: row.multipleController === true ? 'yes' : 'no',
+    };
+    console.log(value);
 
-      setFormFields(datas);
-      setIsOpen(true);
-      setEdit(true);
-    }
+    setFormFields(value);
+    setIsOpen(true);
+    setEdit(true);
   }
+}
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
+
+  const handleSiteNameClick = (row: Row) => {
+    console.log(row.siteId,row?.siteName);
+    
+  router.navigate({
+    to: '/user/siteoverview',
+    search: {
+      siteName: row.siteName,
+      siteId: row.siteId // Pass only what's needed
+    },
+  });
+};
+console.log(tableValue);
+console.log(headCells);
+
 
   return (
     <div className="m-2.5">
@@ -600,15 +627,20 @@ units: unitdata.map((unit) => unit.units || ''),
           pageName="Site Configuartion"
           functions={allFunctions}
           access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
+            hasCreateAccess: true,
+            hasUpdateAccess: true,
           }}
+            labeldata={""} 
+          isdropdown={false}
+          tablabel="Site"
           hide={{
-           
+           add:false,
             filter: false,
             hidden: false,
             download: false,
           }}
+          //      onClick={handleSiteNameClick}
+          // clickableColumn="siteName"
         />
         
       )}
@@ -635,18 +667,6 @@ units: unitdata.map((unit) => unit.units || ''),
           </Modal>
         </div>
       )}
-
-      {/* Delete Confirmation Modal */}
-      {/* <ConfirmationModal
-        isOpen={showDeleteConfirm}
-        onClose={handleClose}
-        onConfirm={handleConfirmDelete}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete Product ${formFields.productName}?`}
-        confirmButtonText="Delete"
-        cancelButtonText="Cancel"
-        cancelButtonColor="gray"
-      /> */}
     </div>
   );
 }

@@ -355,6 +355,9 @@ console.log(filteredData);
           headcells={headCells}
           rows={tableValue}
           pageName="roles"
+          tablabel="Role"
+          labeldata=""
+          isdropdown={false}
           functions={allFunctions}
           access={{
             hasCreateAccess: true,
@@ -381,6 +384,7 @@ console.log(filteredData);
               submitFunction={(data) =>
                 edit ? onUpdate(data) : onSubmit(data)
               }
+              
               onClose={handleClose}
               fields={fields}
               options={options}

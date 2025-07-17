@@ -17,8 +17,11 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
-    visualizer(),
-  ],
+  ], 
+  test: {
+    globals: true,
+    environment: 'jsdom',
+  },
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),

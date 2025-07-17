@@ -21,16 +21,16 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
+
 import {
   FetchAllEquipmentdetailss,
   AddNewEquipmentdetails,
   UpdateEquipmentdetailsById,
   FetchAllEquipmentType,
 } from '@/integrations/Services/equipmentdetailsService'
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { commonQuery } from '@/integrations/Services/commonService'
-import { FetchAllSites } from '@/integrations/Services/commonService'
+import { FetchSiteList } from '@/integrations/Services/commonService'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentConfiguration(props: Equipment): JSX.Element {
@@ -133,11 +133,11 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   console.log(siteIddata)
-const [selectedRole, setSelectedRole] = useState(
-  Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : ''
-);
-  console.log(selectedRole);
-  
+  const [selectedRole, setSelectedRole] = useState(
+    Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
+  )
+  console.log(selectedRole)
+
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
@@ -146,19 +146,19 @@ const [selectedRole, setSelectedRole] = useState(
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: FetchAllSites,
+      api: FetchSiteList,
       setState: setSitedata,
     },
     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
-    setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
       id: siteIddata ?? '',
     },
     {
@@ -223,7 +223,7 @@ const [selectedRole, setSelectedRole] = useState(
       { equipmentDetails: payload },
       {
         onSuccess: () => {
-          toast.success('Product added successfully!')
+          toast.success('Equipment Details added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
@@ -237,9 +237,8 @@ const [selectedRole, setSelectedRole] = useState(
 
   function onUpdate(data: EquipmentdetailsUpdateDTO): void {
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
+
+    
     const equipmentTypee = equipmentdata.find(
       (v) => v.equipmentType === data.equipmentType,
     )
@@ -276,7 +275,7 @@ const [selectedRole, setSelectedRole] = useState(
       },
       {
         onSuccess: () => {
-          toast.success('Product updated successfully!')
+          toast.success('Equipment Details  updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
         },
@@ -299,7 +298,7 @@ const [selectedRole, setSelectedRole] = useState(
 
         if (!siteId) return
         setSiteId(siteId)
-        setFormFields((prev) => ({ ...prev, [name]: value }))
+        setFormFields((prev:any) => ({ ...prev, [name]: value }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -527,7 +526,7 @@ const [selectedRole, setSelectedRole] = useState(
       (state) => state.equipmentCategory || '',
     ),
   }
-console.log(options.siteName);
+  console.log(options.siteName)
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
@@ -571,14 +570,12 @@ console.log(options.siteName);
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-const handlechangeSite=(value)=>{
-setSelectedRole(value)
-const SiteId=Sitedata?.find(da=>da?.siteName===value)
+  const handlechangeSite = (value) => {
+    setSelectedRole(value)
+    const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
-
-setSiteIddata(SiteId?.siteId);
-
-}
+    setSiteIddata(SiteId?.siteId)
+  }
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -586,29 +583,30 @@ setSiteIddata(SiteId?.siteId);
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
-       
-          <CustomTable
-            headcells={headCells}
-            rows={tableValue}
-            pageName="Equipment Details"
-            functions={allFunctions}
-            access={{
-              hasCreateAccess: true,
-              hasUpdateAccess: true,
-            }}
-            labeldata="site:"
-  customSelectOptions={{
-    options: Sitedata.map((site) => site.siteName), // ✅ must be an array
-    selectedValue: selectedRole,
-onChange: (value) => handlechangeSite(value),
-  }}
-            hide={{
-              filter: false,
-              hidden: false,
-              download: false,
-            }}
-          />
-        
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Equipment Details"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: true,
+            hasUpdateAccess: true,
+          }}
+          labeldata="site:"
+          isdropdown={true}
+          tablabel="Equipment"
+          
+          customSelectOptions={{
+            options: Sitedata.map((site) => site.siteName), 
+            selectedValue: selectedRole,
+            onChange: (value) => handlechangeSite(value),
+          }}
+          hide={{
+            filter: false,
+            hidden: false,
+            download: false,
+          }}
+        />
       )}
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
@@ -627,7 +625,6 @@ onChange: (value) => handlechangeSite(value),
                   ? 'Update Equipment Details'
                   : 'Create New Equipment Details'
               }
-              
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>
