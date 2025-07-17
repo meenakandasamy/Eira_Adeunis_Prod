@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
     addDays,
     endOfMonth,
@@ -15,6 +15,7 @@ import {
     ChevronRight,
     Settings,
 } from "lucide-react"
+import debounce from 'lodash-es/debounce';
 import type { DateRange } from "react-day-picker"
 
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+
 
 export type RangeType = "daily" | "weekly" | "monthly" | "yearly" | "custom"
 
@@ -273,8 +275,17 @@ function PrevNextButton({
     onClick: () => void
     disabled?: boolean
 }) {
+
     const Icon = direction === "prev" ? ChevronLeft : ChevronRight
     const tooltipText = direction === "prev" ? "Previous" : "Next"
+
+    const debouncedClick = useMemo(() => debounce(onClick, 300, { leading: true, trailing: false }), [onClick]);
+
+    useEffect(() => {
+        return () => {
+            debouncedClick.cancel();
+        };
+    }, [debouncedClick]);
 
     return (
         <Tooltip>
@@ -282,7 +293,7 @@ function PrevNextButton({
                 <Button
                     variant="ghost"
                     size="icon"
-                    onClick={onClick}
+                    onClick={debouncedClick}
                     className={buttonClass}
                     aria-label={tooltipText}
                     disabled={disabled}

@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
-import { format } from 'date-fns';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
-import type { Equipment } from './MetricsTabs';
+import { MetricType, createPayloadFromState, transformData } from './AnalyticsConstants';
 import type { RangeType } from '../common/DateRangerController';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
@@ -16,7 +15,7 @@ import { useQueryFn } from '@/utils/common/queryUtils';
 import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
 
-interface Site {
+export interface Site {
     siteId: number;
     siteName: string;
     energyGenBasedOn: number;
@@ -37,6 +36,7 @@ export type AnalyticsPayload = {
     capacity: number;
     energyGenBasedOn: number;
     equipmentIds: Array<number>;
+    equipmentIdAndCapacity?: Array<{ equipmentId: number; capacity: number }>;
     parameters: Array<string | null>;
     range: 'daily' | 'custom' | 'yearly' | 'yearlyCum';
     timeperiod: RangeType;
@@ -50,53 +50,28 @@ enum ChartType {
     Line = "line",
 }
 
-export enum MetricType {
-    DailyGeneration = 'daily_generation',
-    SpecificYield = 'specific_yield',
-    SpecificYieldHeatmap = 'specific_yield_heatmap',
-    SpecificYieldVsIrradiation = 'specific_yield_vs_irradiation',
-    EnergyPerformance = 'energy_performance',
-    ActualVsExpected = 'ActualVsExcepted',
-    CO2Avoidance = 'co2_avoidance',
-    DGPVGridManagement = 'dgpv',
-    FuelConsumption = 'fuel_consumption',
-    CapacityUtilizationFactor = 'capacity_utilization_factor',
-    DeemedGeneration = 'deemed_generation',
-    SetPoint = 'setpoint',
-    StringCurrent = 'string_current',
-    StringCurrentHeatmap = 'string_current - heatmap',
-    StringCurrentAverage = 'string_current - average',
-    ActivePower = 'active_power',
-    PerformanceRatio = 'performance_ratio',
-    ExpectedDeviation = 'expected_deviation',
-    RevenueGeneration = 'revenue_generation',
-    ExportTotalEnergy = 'export_total_power',
-    DailyGenerationTEB = 'daily_generation_teb',
-}
-
-
-export const metrics = [
+const metrics = [
     { label: 'Daily Generation', value: MetricType.DailyGeneration },
     { label: 'Specific Yield', value: MetricType.SpecificYield },
-    { label: 'Specific Yield - Heatmap', value: MetricType.SpecificYieldHeatmap },
-    { label: 'Specific Yield vs Irradiation', value: MetricType.SpecificYieldVsIrradiation },
+    // { label: 'Specific Yield - Heatmap', value: MetricType.SpecificYieldHeatmap },
+    // { label: 'Specific Yield vs Irradiation', value: MetricType.SpecificYieldVsIrradiation },
     { label: 'Energy Performance', value: MetricType.EnergyPerformance },
-    { label: 'Actual vs Expected', value: MetricType.ActualVsExpected },
-    { label: 'CO2 Avoidance', value: MetricType.CO2Avoidance },
+    // { label: 'Actual vs Expected', value: MetricType.ActualVsExpected },
+    // { label: 'CO2 Avoidance', value: MetricType.CO2Avoidance },
     { label: 'DG PV Grid Management', value: MetricType.DGPVGridManagement },
-    { label: 'Fuel Consumption', value: MetricType.FuelConsumption },
-    { label: 'Capacity Utilization Factor', value: MetricType.CapacityUtilizationFactor },
-    { label: 'Deemed Generation', value: MetricType.DeemedGeneration },
-    { label: 'Set Point', value: MetricType.SetPoint },
-    { label: 'String Current', value: MetricType.StringCurrent },
-    { label: 'String Current - Heatmap', value: MetricType.StringCurrentHeatmap },
-    { label: 'String Current - Average', value: MetricType.StringCurrentAverage },
-    { label: 'Active Power', value: MetricType.ActivePower },
-    { label: 'Performance Ratio', value: MetricType.PerformanceRatio },
-    { label: 'Expected Deviation', value: MetricType.ExpectedDeviation },
-    { label: 'Revenue Generation', value: MetricType.RevenueGeneration },
-    { label: 'Export Total Energy', value: MetricType.ExportTotalEnergy },
-    { label: 'Daily Generation TEB', value: MetricType.DailyGenerationTEB },
+    // { label: 'Fuel Consumption', value: MetricType.FuelConsumption },
+    // { label: 'Capacity Utilization Factor', value: MetricType.CapacityUtilizationFactor },
+    // { label: 'Deemed Generation', value: MetricType.DeemedGeneration },
+    // { label: 'Set Point', value: MetricType.SetPoint },
+    // { label: 'String Current', value: MetricType.StringCurrent },
+    // { label: 'String Current - Heatmap', value: MetricType.StringCurrentHeatmap },
+    // { label: 'String Current - Average', value: MetricType.StringCurrentAverage },
+    // { label: 'Active Power', value: MetricType.ActivePower },
+    // { label: 'Performance Ratio', value: MetricType.PerformanceRatio },
+    // { label: 'Expected Deviation', value: MetricType.ExpectedDeviation },
+    // { label: 'Revenue Generation', value: MetricType.RevenueGeneration },
+    // { label: 'Export Total Energy', value: MetricType.ExportTotalEnergy },
+    // { label: 'Daily Generation TEB', value: MetricType.DailyGenerationTEB },
 ];
 
 
@@ -190,87 +165,46 @@ export const Analytics = () => {
     const cummulativeGenerationMutation = useMutation({
         mutationFn: (payload: AnalyticsPayload) => {
             return AnalyticsServices.fetchCummulativeGeneration(payload);
-        }
-        ,
+        },
         mutationKey: [ANALYTICS_QUERY.GET_CUMMULATIVE_GENERATION],
         onError: (error: any) => {
             console.error(error);
         },
     })
 
-
+    const specificYieldMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchSpecificYield(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_SPECIFIC_YIELD],
+        onError: (error: any) => {
+            console.error(error);
+        },
+    })
 
     // analytics api mapper
     function getAnalyticsApi(chosenMetrics: string, type: ChartType, timeperiod: string) {
         switch (chosenMetrics) {
             case MetricType.DailyGeneration:
                 return type === ChartType.Bar || timeperiod !== "daily" ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
+            case MetricType.SpecificYield:
+                return specificYieldMutation.mutateAsync;
         }
     }
 
-    const createPayloadFromState = (): AnalyticsPayload | null => {
-        try {
-            const rangeMap: Record<RangeType, string> = {
-                daily: "daily",
-                weekly: "custom",
-                monthly: "yearly",
-                yearly: "yearlyCum",
-                custom: "custom",
-            };
-
-            const selectedSiteData = sites.find(site => site.siteId === Number(selectedSite));
-            if (!selectedSiteData) {
-                console.warn("No site data found for selected site:", selectedSite);
-                return null;
-            }
-
-            let selectedEquipmentsIds = equipmentList
-                .filter((equipment: Equipment) => selectedEquipments.includes(equipment.displayName))
-                .map((equipment: Equipment) => equipment.equipmentId);
-
-            if (!dateRange.from || !dateRange.to) {
-                console.warn("Invalid date range:", dateRange);
-                return null;
-            }
-
-            if (selectedMetric === MetricType.DailyGeneration) {
-                selectedEquipmentsIds = equipmentList
-                    .filter((equipment: Equipment) => [
-                        "Weather Station",
-                        "Energy Meter",
-                        "String Inverter",
-                        "Central Inverter",
-                    ].includes(equipment.equipmentCategory)).map((equipment: Equipment) => equipment.equipmentId);
-            }
-
-
-            const payload: AnalyticsPayload = {
-                fromDate: format(dateRange.from, "yyyy-MM-dd"),
-                toDate: format(dateRange.to, "yyyy-MM-dd"),
-                siteId: selectedSiteData.siteId,
-                domain: selectedSiteData.domain,
-                capacity: selectedSiteData.installationCapacity,
-                energyGenBasedOn: selectedSiteData.energyGenBasedOn,
-                equipmentIds: selectedEquipmentsIds,
-                parameters: selectedMetric === "active_power" ? ["ActivePower"] : [selectedMetric],
-                range: rangeMap[rangeType] as 'daily' | 'custom' | 'yearly' | 'yearlyCum',
-                timeperiod: rangeType,
-                energyFlag: selectedSiteData.energyFlag || 0,
-                intervalMins: selectedSiteData.siteFrequency || 5,
-                GraphType: selectedMetric as string,
-            };
-
-            return payload;
-        } catch (error) {
-            console.error("Error creating analytics payload:", error);
-            return null;
-        }
-    };
-
     const handleApplyChange = async (type?: ChartType) => {
         const chartTypeView = type ? type : chartType;
+
         try {
-            const payload = createPayloadFromState();
+            const payload = createPayloadFromState({
+                dateRange,
+                selectedSite,
+                sites,
+                equipmentList,
+                selectedEquipments,
+                selectedMetric,
+                rangeType
+            });
 
             if (!payload) return;
 
@@ -279,8 +213,10 @@ export const Analytics = () => {
             if (payload.siteId !== Number(selectedSite) || !analyticsApi) return;
 
             if (
-                chartTypeView === ChartType.Bar || payload.timeperiod !== "daily"
+                (chartTypeView === ChartType.Bar || payload.timeperiod !== "daily") && selectedMetric === MetricType.DailyGeneration
             ) {
+                payload.range = "custom"
+            } else if (chartTypeView === ChartType.Bar && selectedMetric === MetricType.SpecificYield) {
                 payload.range = "custom"
             } else {
                 payload.range = "daily"
@@ -288,7 +224,9 @@ export const Analytics = () => {
 
 
             setIsApplying(true);
-            const data = await analyticsApi(payload);
+            let data = await analyticsApi(payload);
+
+            data = transformData({ data, metric: selectedMetric as string, equipmentList });
 
             setChartData(data);
         } catch (error: any) {
@@ -367,7 +305,7 @@ export const Analytics = () => {
                             </Button>
                         </div>
                         <div className='flex-1 p-4'>
-                            <ChartWrapper chartName='Daily Generation' data={chartData} chartType={chartType} rangeType={rangeType} />
+                            <ChartWrapper chartName={selectedMetric} data={chartData} chartType={chartType} rangeType={rangeType} />
                         </div>
                     </div>
                 </CardContent>

@@ -29,25 +29,47 @@ type SeriesOption = LineSeriesOption | BarSeriesOption
 export function generateSeriesData({
   data,
   seriesConfig,
+  groupByKey,
 }: {
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
+  groupByKey?: string
 }): Array<SeriesOption> {
-  return seriesConfig.map(({ key, name, yAxisIndex = 0, type = 'line' }) => {
-    if (type === 'line') {
+  // If no groupByKey, return a series per metric
+  if (!groupByKey) {
+    return seriesConfig.map(({ key, name, yAxisIndex = 0, type = 'line' }) => {
       return {
         name,
-        type: 'line',
+        type,
         yAxisIndex,
-        smooth: true,
         data: data.map((item) => item[key]),
-      } as LineSeriesOption
-    }
-    return {
-      name,
-      type: 'bar',
-      yAxisIndex,
-      data: data.map((item) => item[key]),
-    } as BarSeriesOption
+        ...(type === 'line' ? { smooth: true } : {}),
+      } as SeriesOption
+    })
+  }
+
+  // Group data by groupByKey
+  const grouped: Record<string, Array<Record<string, any>>> = {}
+  data.forEach((item) => {
+    const group = item[groupByKey]
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    if (!grouped[group]) grouped[group] = []
+    grouped[group].push(item)
   })
+
+  // Create a series per group * per metric key
+  const result: Array<SeriesOption> = []
+  for (const [group, groupItems] of Object.entries(grouped)) {
+    for (const { key, name, yAxisIndex = 0, type = 'line' } of seriesConfig) {
+      result.push({
+        name: `${group} - ${name}`,
+        type,
+        yAxisIndex,
+        data: groupItems.map((item) => item[key]),
+        ...(type === 'line' ? { smooth: true } : {}),
+      } as SeriesOption)
+    }
+  }
+
+  return result
 }

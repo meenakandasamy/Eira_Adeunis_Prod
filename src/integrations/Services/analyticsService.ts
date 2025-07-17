@@ -5,11 +5,13 @@ import { env } from '@/env'
 export enum ANALYTICS_QUERY {
   GET_TOTAL_ACTIVE_POWER = 'getTotalActivePower',
   GET_CUMMULATIVE_GENERATION = 'getCummulativeGeneration',
+  GET_SPECIFIC_YIELD = 'getSpecificYield',
 }
 
 enum analyticsEndpoints {
   getTotalActivePower = env.VITE_GET_TOTAL_ACTIVE_POWER as unknown as number,
   getCummulativeGeneration = env.VITE_GET_CUMMULATIVE_GENERATION as unknown as number,
+  getSpecificYield = env.VITE_GET_SPECIFIC_YIELD_DATA as unknown as number,
 }
 
 const fetchTotalActivePower = async (payload: AnalyticsPayload) => {
@@ -40,7 +42,22 @@ const fetchCummulativeGeneration = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchSpecificYield = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getSpecificYield}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch specific yield',
+    )
+  }
+}
+
 export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
+  fetchSpecificYield,
 }

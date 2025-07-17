@@ -13,6 +13,7 @@ import type {
 interface OptionsGeneratorProps {
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
+  xRotate: number | undefined
   chartType: 'line' | 'bar'
   xAxisName?: string
   yAxisNames?: Array<string>
@@ -34,6 +35,7 @@ interface OptionsGeneratorProps {
 function generateOptions({
   series,
   xAxisData,
+  xRotate = 0,
   xAxisName = '',
   yAxisNames = [],
   title = '',
@@ -42,28 +44,49 @@ function generateOptions({
 
   return {
     title: { text: title },
-    tooltip: { trigger: 'axis' },
+    tooltip: {
+      trigger: 'axis',
+      renderMode: 'html',
+      enterable: true,
+      confine: true,
+      extraCssText: 'max-height: 200px; overflow-y: auto; overflow-x: hidden; white-space: normal;',
+    },
     legend: {
+      type: 'scroll',
+      orient: 'horizontal',
+      height: 40,
+      width: 460,
+      itemGap: 10,
+      pageIconSize: 12,
+      pageTextStyle: {
+        color: '#999',
+      },
       data: series.map((s) => s.name).filter((n): n is string => !!n),
     },
     xAxis: {
       type: 'category',
       data: xAxisData,
       name: xAxisName,
+      nameLocation: 'middle',
+      nameGap: 35,
       axisLabel: {
+        rotate: xRotate,
         formatter: (val: string) =>
           val.length > 10 ? val.slice(0, 10) + '...' : val,
       },
       axisLine: {
         onZero: false,
       },
+      axisTick: {
+        alignWithLabel: true,
+      },
     },
     yAxis:
       yAxisNames.length > 1
-        ? yAxisNames.map((name) => ({
+        ? yAxisNames.map((name, _i) => ({
           type: 'value',
           name,
-          min: "dataMin",
+          min: 0,
         }))
         : [{ type: 'value', name: yAxisNames[0] || '' }],
     series: series.map((s) => ({
@@ -154,9 +177,11 @@ export interface FinalOptionsProps {
   xAxisKey: string
   title?: string
   xAxisName?: string
+  xRotate?: number
   yAxis?: Array<YAxisConfigItem>
   chartType?: 'line' | 'bar'
   showOnlyTimeOnXAxis?: boolean
+  groupByKey?: string;
 }
 
 /**
@@ -179,6 +204,7 @@ export interface FinalOptionsProps {
  *   - `index`: Optional, defaults to 0, the index of the yAxis in the echarts options.
  * - `chartType`: Optional, defaults to 'line', the type of the chart.
  * - `showOnlyTimeOnXAxis`: Optional, defaults to false, whether to show only the time on the x-axis.
+ * - `groupByKey`: Optional, defaults to null, the key to group the data by.
  *
  * The function returns an `EChartsOption` object.
  */
@@ -188,26 +214,29 @@ export function generateFinalOptions({
   xAxisKey,
   title = '',
   xAxisName = '',
+  xRotate,
   yAxis = [],
   chartType = 'line',
   showOnlyTimeOnXAxis = false,
+  groupByKey
 }: FinalOptionsProps): EChartsOption {
-  const xAxisData = data.map((item) => {
-    const val = item[xAxisKey]
-    if (showOnlyTimeOnXAxis) {
-      const date = new Date(val)
-      return date.toTimeString().slice(0, 5)
-    }
-    return val
-  })
 
-  const series = generateSeriesData({ data, seriesConfig })
+  const xAxisData = showOnlyTimeOnXAxis
+    ? data.map((item) => {
+      const val = item[xAxisKey];
+      const date = new Date(val);
+      return date.toTimeString().slice(0, 5);
+    })
+    : Array.from(new Set(data.map((item) => item[xAxisKey])));
+
+  const series = generateSeriesData({ data, seriesConfig, groupByKey })
 
   return generateOptions({
     series,
     xAxisData,
     title,
     xAxisName,
+    xRotate,
     chartType,
     yAxisNames: yAxis.map((y) => y.name),
   })
