@@ -29,6 +29,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/errorCode', label: 'Error Code', icon: <Settings size={16} /> },
       { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <Settings size={16} /> },
       { to: '/user/FTPConfiguration', label: 'FTP Configuration', icon: <Settings size={16} /> },
+      { to: '/user/EquipmentCategory', label: 'Equipment Category', icon: <Settings size={16} /> },
+
     ],
   },
   {
