@@ -46,10 +46,13 @@ label?: string;
     stdUom:"",
     status: 'Active',
 customerName:"",
-    description:""
+    description:"",
+    // stdId:""
   };
 
   const [formFields, setFormFields] = useState<any>(defaultValues);
+  console.log(formFields);
+  
   const [isOpen, setIsOpen] = useState(false);
     const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
@@ -113,10 +116,10 @@ function onSubmit(data: standardparameterDTO): void {
   console.log('Payload for submission:', payload);
 
   postMutation.mutate(
-    { standard: payload },
+    { standard: [payload] },
     {
       onSuccess: () => {
-        toast.success('Site added successfully!');
+        toast.success('Standard Parameter added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
       },
@@ -129,25 +132,34 @@ function onSubmit(data: standardparameterDTO): void {
 }
 
 
-  function onUpdate(data: SiteUpdateDTO): void {
-
-
-  const payload: SiteUpdateDTO = {
+  function onUpdate(data: standardparameterUpdateDTO): void {
+    console.log(data);
     
+    
+  const statusdata = status.find(v => v.label === String(data.status));
+    const customerr = Customer.find(v => v.customerName === data.customerName);
+    console.log(customerr,statusdata);
+    
+
+  const payload: standardparameterUpdateDTO = {
+      ...data,
+   status:statusdata?.value || 0,
+   customerId:customerr?.customerId||0,
+  lastUpdatedBy: Number(User),
   };
 
     console.log('Data before validation:', payload);
-    console.log(data.siteId);
+    console.log(data?.stdId);
     putMutation.mutate(
-      { siteId: data.siteId?.toString() || '', site: payload },
+      { standardId: data?.stdId , standard: payload },
       {
         onSuccess: () => {
-          toast.success('Site updated successfully!');
+          toast.success('Standard Parameter updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`);
+          toast.error(`Failed to update standard Parameter: ${error.message || error}`);
           setFormFields(defaultValues);
         },
       },
@@ -248,12 +260,25 @@ function onSubmit(data: standardparameterDTO): void {
 
 
 function handleOptionClick(option: string, row: any) {
-//   if (option === 'Edit') {
-   
-//     setFormFields(Row);
-//     setIsOpen(true);
-//     setEdit(true);
-//   }
+  if (option === 'Edit') {
+     const defaultKeys = Object.keys(defaultValues);
+
+    const datas = defaultKeys.reduce((acc: any, key) => {
+      acc[key] = row[key] ?? defaultValues[key];
+      return acc;
+    }, {});
+    const datavalue ={
+        ...datas,
+        
+        
+      stdId:row?.stdId
+    }
+    console.log(datavalue);
+    
+    setFormFields(datavalue);
+    setIsOpen(true);
+    setEdit(true);
+  }
 }
 
   const allFunctions = {
@@ -324,7 +349,7 @@ console.log(headCells);
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Site Details' : 'Create New Site'}
+              label={edit ? 'Update Standard Parameter' : 'Create Standard Parameter'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

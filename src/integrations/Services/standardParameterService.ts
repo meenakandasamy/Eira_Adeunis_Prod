@@ -34,18 +34,18 @@ export const FetchAllstandardparameters = async () => {
 
 
 export const UpdatestandardparameterById = async (data: {
-  StandardparameterId: string
-  Standardparameter: standardparameterUpdateDTOType
+  standardId: string
+  standard: standardparameterUpdateDTOType
 }) => {
-  console.log(data)
+  console.log(data,"standard")
 
   try {
-    const parsedData = Validator.parse(standardparameterUpdateSchema, data.Standardparameter)
+    const parsedData = Validator.parse(standardparameterUpdateSchema, data.standard)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
     const response = await baseUrl.put(
-      `${standardparameterEndpoints.updatestandardparameter}/${data.StandardparameterId}`,
+      `${standardparameterEndpoints.updatestandardparameter}/${data.standardId}`,
       parsedData.data,
     )
     return response.data

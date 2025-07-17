@@ -181,7 +181,7 @@ function onUpdate(data: EquipmentconfigUpdateDTO): void {
     },
     {
       onSuccess: () => {
-        toast.success('Product updated successfully!');
+        toast.success(' EquipmentConfig updated successfully!');
         setIsOpen(false);
         // setFormFields(defaultValues); // If needed
       },

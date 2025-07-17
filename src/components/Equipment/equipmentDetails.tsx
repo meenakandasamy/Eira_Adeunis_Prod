@@ -222,7 +222,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       { equipmentDetails: payload },
       {
         onSuccess: () => {
-          toast.success('Product added successfully!')
+          toast.success('Equipment Details added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
@@ -274,7 +274,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       },
       {
         onSuccess: () => {
-          toast.success('Product updated successfully!')
+          toast.success('Equipment Details  updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
         },

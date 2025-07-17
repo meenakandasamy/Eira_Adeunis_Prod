@@ -174,7 +174,7 @@ function onUpdate(data: FtpUpdateDTO): void {
     { Ftp: payload },
     {
       onSuccess: () => {
-        toast.success('Product added successfully!');
+        toast.success('FTP Updated successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
       },

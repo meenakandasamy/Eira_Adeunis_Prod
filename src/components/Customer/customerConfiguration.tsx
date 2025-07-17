@@ -162,7 +162,7 @@ const { subscriptionName, ...restData } = data;
     { customer: payload },
     {
       onSuccess: () => {
-        toast.success('Product added successfully!');
+        toast.success('Customer added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
       },
@@ -201,7 +201,7 @@ const { subscriptionName, ...restData } = data;
       {  CustomerId: data.companyId?.toString() || '', Customer: payload },
       {
         onSuccess: () => {
-          toast.success('Product updated successfully!');
+          toast.success('Customer updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
