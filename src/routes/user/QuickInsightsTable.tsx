@@ -1,11 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
 import { Card, CardContent } from '@/components/ui/card';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { CustomTable } from '@/components/table/customTable';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { RefreshCw, BarChart3 } from 'lucide-react';
 
 export const Route = createFileRoute('/user/QuickInsightsTable')({
   component: QuickInsightsTable,
@@ -14,71 +16,106 @@ export const Route = createFileRoute('/user/QuickInsightsTable')({
 export function QuickInsightsTable() {
   const userId = sessionStorage.getItem('userId') ?? '3';
 
-  const { data = [], isLoading } = useQuery({
+  // ✅ Key for forcing table re-render
+  const [tableKey, setTableKey] = useState(0);
+
+  const { data = [], isLoading, refetch } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
+  // ✅ Table columns
+  const headcells: Array<HeadCell> = [
+    { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
+    { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
+    { id: 'sumOfActivePower', label: 'Active Power', defaultView: true, view: true, filterable: true },
+    { id: 'irradiation', label: 'Irradiation', defaultView: true, view: true, filterable: true },
+    { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
+    { id: 'sumOfTodayEnergy', label: 'Today Energy', defaultView: true, view: true, filterable: true },
+    { id: 'cuf', label: 'CUF (%)', defaultView: true, view: true, filterable: true },
+    { id: 'inverter', label: 'Inverter', defaultView: true, view: true, filterable: true },
+    { id: 'ambientTemperature', label: 'Ambient Temp', defaultView: true, view: true, filterable: true },
+    { id: 'moduleTemperature', label: 'Module Temp', defaultView: true, view: true, filterable: true },
+    { id: 'lastUpdatedTimestamp', label: 'Last Updated', defaultView: true, view: true, filterable: true },
+  ];
+
+  // ✅ Prepare rows (Skeleton when loading)
+  const rows = useMemo(() => {
+    if (isLoading) {
+      return Array.from({ length: 10 }).map(() => ({
+        siteName: <Skeleton className="h-6 w-24" />,
+        performanceRatio: <Skeleton className="h-6 w-16" />,
+        sumOfActivePower: <Skeleton className="h-6 w-16" />,
+        irradiation: <Skeleton className="h-6 w-16" />,
+        specificYield: <Skeleton className="h-6 w-16" />,
+        sumOfTodayEnergy: <Skeleton className="h-6 w-16" />,
+        cuf: <Skeleton className="h-6 w-16" />,
+        inverter: <Skeleton className="h-6 w-16" />,
+        ambientTemperature: <Skeleton className="h-6 w-16" />,
+        moduleTemperature: <Skeleton className="h-6 w-16" />,
+        lastUpdatedTimestamp: <Skeleton className="h-6 w-24" />,
+      }));
+    }
+
+    return data.map((site: any) => ({
+      siteName: site.siteName,
+      performanceRatio: site.performanceRatio,
+      sumOfActivePower: site.sumOfActivePower,
+      irradiation: site.irradiation,
+      specificYield: site.specificYield?.toFixed(2),
+      sumOfTodayEnergy: site.sumOfTodayEnergy,
+      cuf: site.cuf,
+      inverter: (
+        <Badge variant="outline">{`${site.activeInverterCount}/${site.inverterCount}`}</Badge>
+      ),
+      ambientTemperature: `${site.ambientTemperature}°C`,
+      moduleTemperature: `${site.moduleTemperature}°C`,
+      lastUpdatedTimestamp: new Date(site.lastUpdatedTimestamp).toLocaleString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: 'short',
+      }),
+    }));
+  }, [data, isLoading]);
+
+  // ✅ Full refresh handler
+  const handleRefresh = async () => {
+    setTableKey((prev) => prev + 1); // Force re-render
+    await refetch(); // Fetch new data
+  };
+
   return (
     <div className="p-4">
-      <h2 className="text-lg font-semibold mb-4">Quick Insights</h2>
+      {/* Header with refresh + analytics buttons */}
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold">Quick Insights</h2>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" onClick={handleRefresh} title="Refresh Table">
+            <RefreshCw className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="icon" onClick={() => console.log('Analytics')} title="Analytics">
+            <BarChart3 className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
 
-      <Card className="rounded-xl shadow-sm">
-        <CardContent className="p-0 overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted">
-                <TableHead className="text-center">Site Name</TableHead>
-                <TableHead className="text-center">PR (%)</TableHead>
-                <TableHead className="text-center">Active Power</TableHead>
-                <TableHead className="text-center">Irradiation</TableHead>
-                <TableHead className="text-center">Specific Yield</TableHead>
-                <TableHead className="text-center">Today Energy</TableHead>
-                <TableHead className="text-center">CUF (%)</TableHead>
-                <TableHead className="text-center">Inverter</TableHead>
-                <TableHead className="text-center">Ambient Temp</TableHead>
-                <TableHead className="text-center">Module Temp</TableHead>
-                <TableHead className="text-center">Last Updated</TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={11} className="text-center">
-                    <Skeleton className="h-6 w-full" />
-                  </TableCell>
-                </TableRow>
-              ) : (
-                data.map((site: any) => (
-                  <TableRow key={site.siteId}>
-                    <TableCell className="text-center font-medium">{site.siteName}</TableCell>
-                    <TableCell className="text-center">{site.performanceRatio}</TableCell>
-                    <TableCell className="text-center">{site.sumOfActivePower}</TableCell>
-                    <TableCell className="text-center">{site.irradiation}</TableCell>
-                    <TableCell className="text-center">{site.specificYield.toFixed(2)}</TableCell>
-                    <TableCell className="text-center">{site.sumOfTodayEnergy}</TableCell>
-                    <TableCell className="text-center">{site.cuf}</TableCell>
-                    <TableCell className="text-center">
-                      <Badge variant="outline">{`${site.activeInverterCount}/${site.inverterCount}`}</Badge>
-                    </TableCell>
-                    <TableCell className="text-center">{site.ambientTemperature}°C</TableCell>
-                    <TableCell className="text-center">{site.moduleTemperature}°C</TableCell>
-                    <TableCell className="text-center">
-                      {new Date(site.lastUpdatedTimestamp).toLocaleString('en-IN', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        day: '2-digit',
-                        month: 'short',
-                      })}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      {/* Table */}
+          <CustomTable
+            key={tableKey} // ✅ Forces full table reload
+            pageName="Quick Insights"
+            headcells={headcells}
+            rows={rows}
+            labeldata=""
+            tablabel="Sites"
+            isdropdown={false}
+            functions={{
+              addFn: () => console.log('Add new site'),
+            }}
+            customSelectOptions={null}
+            access={{ hasCreateAccess: false, hasUpdateAccess: false }}
+            hide={true}
+          />
     </div>
   );
 }

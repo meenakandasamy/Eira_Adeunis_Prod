@@ -6,17 +6,15 @@ import ReactDOMServer from 'react-dom/server';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
 import { Card, CardContent } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const MAPTILER_API_KEY = 'ENa7J9xQprmlxh64Flmt';
 
 const colorList = [
   '#FF4D4D', '#4DA6FF', '#A64DFF', '#4DFF88', '#FFD24D',
-  '#FF4DB8', '#4DFFF2', '#B84DFF', '#FF944D', '#4D6BFF'
+  '#FF4DB8', '#4DFFF2', '#B84DFF', '#FF944D', '#4D6BFF',
 ];
 
-const getColorByBlockId = (blockId: number) =>
-  colorList[blockId % colorList.length];
+const getColorByIndex = (index: number) => colorList[index % colorList.length];
 
 const getColoredPinSVG = (color: string) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="40" viewBox="0 0 24 48">
@@ -35,7 +33,7 @@ export function PlantMapCardPage() {
     <div className="p-4">
       <Card className="rounded-lg shadow">
         <CardContent className="p-0">
-          <div className="h-[600px] w-full">
+          <div className="h-[800px] w-full">
             <PlantMap />
           </div>
         </CardContent>
@@ -53,7 +51,7 @@ function PlantMap() {
   const { data: blockSiteData, isLoading } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
-    enabled: mapReady, // wait until map is ready
+    enabled: mapReady,
   });
 
   useEffect(() => {
@@ -71,56 +69,54 @@ function PlantMap() {
 
       map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
       (map.current as any).markers = [];
-
-      setMapReady(true); // mark map as initialized
+      setMapReady(true);
     });
 
     return () => map.current?.remove();
   }, []);
 
   useEffect(() => {
-    if (!map.current || !blockSiteData) return;
+    if (!map.current || !blockSiteData || !Array.isArray(blockSiteData)) return;
 
     const currentMap = map.current as any;
     currentMap.markers.forEach((m: any) => m.remove());
     currentMap.markers = [];
 
-    blockSiteData.forEach((block: any) => {
-      const color = getColorByBlockId(block.blockId);
-      const sites = block.siteDetailsForMapDTO || [];
+    const bounds = new maplibregl.LngLatBounds();
 
-      sites.forEach((site: any) => {
-        const lat = parseFloat(site.latitude);
-        const lng = parseFloat(site.longitude);
-        if (isNaN(lat) || isNaN(lng)) return;
+    blockSiteData.forEach((site: any, index: number) => {
+      const lat = parseFloat(site.latitude);
+      const lng = parseFloat(site.longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
 
-        const popupContent = ReactDOMServer.renderToString(
-          <div className="text-sm p-2 rounded-md bg-white shadow-md max-w-xs">
-            <p className="font-semibold text-gray-700">{site.siteName}</p>
-          </div>
-        );
+      const color = getColorByIndex(index);
 
-        const markerElement = document.createElement('div');
-        markerElement.style.transform = 'translate(-50%, -100%)';
-        markerElement.style.cursor = 'pointer';
-        markerElement.style.width = '24px';
-        markerElement.style.height = '40px';
-        markerElement.innerHTML = getColoredPinSVG(color);
+      const popupContent = ReactDOMServer.renderToString(
+        <div className="text-sm p-2 rounded-md bg-white shadow-md max-w-xs">
+          <p className="font-semibold text-gray-700">{site.siteName}</p>
+        </div>
+      );
 
-        const marker = new maplibregl.Marker({ element: markerElement })
-          .setLngLat([lng, lat])
-          .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(popupContent))
-          .addTo(map.current!);
+      const markerElement = document.createElement('div');
+      markerElement.style.transform = 'translate(-50%, -100%)';
+      markerElement.style.cursor = 'pointer';
+      markerElement.style.width = '24px';
+      markerElement.style.height = '40px';
+      markerElement.innerHTML = getColoredPinSVG(color);
 
-        currentMap.markers.push(marker);
-      });
+      const marker = new maplibregl.Marker({ element: markerElement })
+        .setLngLat([lng, lat])
+        .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(popupContent))
+        .addTo(map.current!);
+
+      currentMap.markers.push(marker);
+      bounds.extend([lng, lat]);
     });
+
+    if (!bounds.isEmpty()) {
+      map.current!.fitBounds(bounds, { padding: 50, duration: 1000 });
+    }
   }, [blockSiteData]);
 
-  return (
-    <div
-      ref={mapRef}
-      className="w-full h-full rounded-lg shadow border"
-    />
-  );
+  return <div ref={mapRef} className="w-full h-full rounded-lg shadow border" />;
 }
