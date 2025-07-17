@@ -1,4 +1,18 @@
-import { ChartArea, ChartBarBig,Cpu , LayoutDashboard ,MapPin ,Hammer,KeyRound ,Building ,Users ,ShieldCheck,SlidersHorizontal,Bug ,ToggleLeft,ServerCog ,Wrench  } from 'lucide-react';
+import {
+  Bug,
+  Building,
+  ChartArea,
+  ChartBarBig,
+  Cpu,
+  Hammer,
+  KeyRound,
+  LayoutDashboard,
+  MapPin,
+  ServerCog,
+  ShieldCheck,
+  SlidersHorizontal,
+  ToggleLeft, Users, Wrench
+} from 'lucide-react';
 
 export type SidebarItem = {
   type: 'link' | 'section';
@@ -9,45 +23,45 @@ export type SidebarItem = {
 }
 
 export const sidebarItems: Array<SidebarItem> = [
-     {
+  {
     type: 'link',
     to: '/user/home',
     label: 'Dashboard',
-    icon: <LayoutDashboard  size={20} />,
+    icon: <LayoutDashboard size={20} />,
   },
   {
     type: 'link',
     to: '/user/user-config',
     label: 'User Config',
-    icon: <Users  size={20} />,
+    icon: <Users size={20} />,
   },
- 
+
   {
     type: 'link',
     to: '/user/userRole',
     label: 'User Role',
-    icon: <ShieldCheck  size={20} />,
+    icon: <ShieldCheck size={20} />,
   },
   {
     type: 'section',
     label: 'Configuration',
-    icon: <Wrench  size={16} />,
+    icon: <Wrench size={16} />,
     items: [
-      { to: '/user/errorCode', label: 'Error Code', icon: <Bug  size={16} /> },
-      { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft  size={16} /> },
-      { to: '/user/FTPConfiguration', label: 'FTP Configuration', icon: <ServerCog  size={16} /> },
+      { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
+      { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
+      { to: '/user/FTPConfiguration', label: 'FTP Configuration', icon: <ServerCog size={16} /> },
     ],
   },
   {
     type: 'section',
     label: 'Administration',
-    icon: <KeyRound   size={16} />,
+    icon: <KeyRound size={16} />,
     items: [
-      { to: '/user/customerConfiguration', label: 'Customer Configuration', icon: <Building  size={16} /> },
-      { to: '/user/siteConfiguration', label: 'Site Configuration', icon: <MapPin  size={16} /> },
-      { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu  size={16} /> },
+      { to: '/user/customerConfiguration', label: 'Customer Configuration', icon: <Building size={16} /> },
+      { to: '/user/siteConfiguration', label: 'Site Configuration', icon: <MapPin size={16} /> },
+      { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', icon: <Hammer size={16} /> },
-          { to: '/user/standardParameter', label: 'Standard Parameter', icon: <SlidersHorizontal size={16} /> },
+      { to: '/user/standardParameter', label: 'Standard Parameter', icon: <SlidersHorizontal size={16} /> },
     ],
   },
   {
