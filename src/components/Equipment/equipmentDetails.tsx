@@ -260,8 +260,6 @@ const handlechangeSite = (value:any) => {
     const equipmentTypee = equipmentdata.find(
       (v) => v.equipmentType === data.equipmentType,
     )
-    console.log(data)
-
     const PrimaryEquipment = String(data?.isPrimaryEquipment) === 'yes' ? '1' : '2'
   const statusdata = status.find(
       (v) => v.label === String(data.status),
@@ -269,9 +267,9 @@ const handlechangeSite = (value:any) => {
     const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
     const payload: EquipmentdetailsUpdateDTO = {
       ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
+      equipmentTypeId: equipmentTypee?.equipmentTypeId ,
+      equipmentCategoryId: categoryId?.categoryId,
+      siteId: siteId?.siteId,
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
       equipmentadditionalfield: [],
       deviceSn: '',
@@ -286,17 +284,17 @@ const handlechangeSite = (value:any) => {
       noOfComponents: Number(data.noOfComponents),
       primaryMapEquip: Number(data.primaryMapEquip),
     }
-    console.log(payload)
-
     putMutation.mutate(
       {
         EquipmentdetailsId: data.equipmentId?.toString() || '',
         Equipmentdetails: payload,
+        
       },
       {
         onSuccess: () => {
           toast.success('Equipment Detail updated successfully!')
           setIsOpen(false)
+          // setSiteIddata(Number(siteId?.siteId ))
           setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {

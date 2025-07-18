@@ -148,7 +148,7 @@ function onSubmit(data: CustomerDTO): void {
 const { subscriptionName, ...restData } = data;
   const payload: CustomerDTO = {
    ...data,
-    subscriptionId: subscription?.subscriptionId || 0,
+    subscriptionId: subscription?.subscriptionId ,
      createdBy:String(User),
     lastUpdatedBy: String(User),
     customerLogoPath: '',
@@ -188,7 +188,7 @@ const { subscriptionName, ...restData } = data;
 
     const payload: CustomerDTO = {
    ...data,
-    subscriptionId: subscription?.subscriptionId || 0,
+    subscriptionId: subscription?.subscriptionId ,
        createdBy:String(User),
     lastUpdatedBy: String(User),
     customerLogoPath: '',

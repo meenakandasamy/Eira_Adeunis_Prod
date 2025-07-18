@@ -13,6 +13,7 @@ const BaseEquipmentconfigSchema = z.object({
   controller: z.string(),
   prodFlag: z.number(),
   status: z.number(),
+  device_Sn:z.string(),
   statusMasterName:z.string().optional(),
   dataLoggerName:z.string().optional(),
   statusMasterId: z.number(),
