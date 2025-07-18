@@ -1,17 +1,19 @@
 import { analyticsBaseUrl } from './baseUrl'
-import type { AnalyticsPayload } from '@/components/analytics/Analytics'
+import type { AnalyticsPayload } from '@/components/analytics/AnalyticsConstants'
 import { env } from '@/env'
 
 export enum ANALYTICS_QUERY {
   GET_TOTAL_ACTIVE_POWER = 'getTotalActivePower',
   GET_CUMMULATIVE_GENERATION = 'getCummulativeGeneration',
   GET_SPECIFIC_YIELD = 'getSpecificYield',
+  GET_ENERGY_PERFORMANCE = 'getEnergyPerformance',
 }
 
 enum analyticsEndpoints {
   getTotalActivePower = env.VITE_GET_TOTAL_ACTIVE_POWER as unknown as number,
   getCummulativeGeneration = env.VITE_GET_CUMMULATIVE_GENERATION as unknown as number,
   getSpecificYield = env.VITE_GET_SPECIFIC_YIELD_DATA as unknown as number,
+  getEnergyPerformance = env.VITE_GET_ENERGY_PERFORMANCE as unknown as number,
 }
 
 const fetchTotalActivePower = async (payload: AnalyticsPayload) => {
@@ -56,8 +58,23 @@ const fetchSpecificYield = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchEnergyPerformance = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getEnergyPerformance}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch energy performance',
+    )
+  }
+}
+
 export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
   fetchSpecificYield,
+  fetchEnergyPerformance,
 }

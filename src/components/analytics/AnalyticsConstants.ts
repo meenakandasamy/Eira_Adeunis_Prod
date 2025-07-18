@@ -1,32 +1,90 @@
 import { format } from 'date-fns'
-import type { RangeType } from '../common/DateRangerController'
-import type { AnalyticsPayload, Site } from './Analytics'
-import type { Equipment } from './MetricsTabs'
 import type { DateRange } from 'react-day-picker'
 import { transformDataForSpecificYield } from '@/utils/common/analyticsHelper'
 
-export enum MetricType {
-  DailyGeneration = 'daily_generation',
-  SpecificYield = 'specific_yield',
-  SpecificYieldHeatmap = 'specific_yield_heatmap',
-  SpecificYieldVsIrradiation = 'specific_yield_vs_irradiation',
-  EnergyPerformance = 'energy_performance',
-  ActualVsExpected = 'ActualVsExcepted',
-  CO2Avoidance = 'co2_avoidance',
-  DGPVGridManagement = 'dgpv',
-  FuelConsumption = 'fuel_consumption',
-  CapacityUtilizationFactor = 'capacity_utilization_factor',
-  DeemedGeneration = 'deemed_generation',
-  SetPoint = 'setpoint',
-  StringCurrent = 'string_current',
-  StringCurrentHeatmap = 'string_current_heatmap',
-  StringCurrentAverage = 'string_current_average',
-  ActivePower = 'active_power',
-  PerformanceRatio = 'performance_ratio',
-  ExpectedDeviation = 'expected_deviation',
-  RevenueGeneration = 'revenue_generation',
-  ExportTotalEnergy = 'export_total_power',
-  DailyGenerationTEB = 'daily_generation_teb',
+enum METRIC_TYPE {
+  DAILY_GENERATION = 'daily_generation',
+  SPECIFIC_YIELD = 'specific_yield',
+  SPECIFIC_YIELD_HEATMAP = 'specific_yield_heatmap',
+  SPECIFIC_YIELD_VS_IRRADIATION = 'specific_yield_vs_irradiation',
+  ENERGY_PERFORMANCE = 'energy_performance',
+  ACTUAL_VS_EXPECTED = 'actual_vs_expected',
+  CO2_AVOIDANCE = 'co2_avoidance',
+  DG_PV_GRID_MANAGEMENT = 'dg_pv_grid_management',
+  FUEL_CONSUMPTION = 'fuel_consumption',
+  CAPACITY_UTILIZATION_FACTOR = 'capacity_utilization_factor',
+  DEEMED_GENERATION = 'deemed_generation',
+  SET_POINT = 'set_point',
+  STRING_CURRENT = 'string_current',
+  STRING_CURRENT_HEATMAP = 'string_current_heatmap',
+  STRING_CURRENT_AVERAGE = 'string_current_average',
+  ACTIVE_POWER = 'active_power',
+  PERFORMANCE_RATIO = 'performance_ratio',
+  EXPECTED_DEVIATION = 'expected_deviation',
+  REVENUE_GENERATION = 'revenue_generation',
+  EXPORT_TOTAL_ENERGY = 'export_total_energy',
+  DAILY_GENERATION_TEB = 'daily_generation_teb',
+}
+
+enum CHART_TYPE {
+  BAR = 'bar',
+  LINE = 'line',
+}
+
+enum RANGE_TYPE {
+  DAILY = 'daily',
+  WEEKLY = 'weekly',
+  MONTHLY = 'monthly',
+  YEARLY = 'yearly',
+  CUSTOM = 'custom',
+}
+
+interface Site {
+  siteId: number
+  siteName: string
+  energyGenBasedOn: number
+  siteFrequency: number | null
+  installationCapacity: number
+  latitude: string
+  longitude: string
+  sldImagePath: string | null
+  domain: string
+  energyFlag: number
+}
+
+interface Equipment {
+  equipmentCategory: string
+  fuelConsumption: number | null
+  displayName: string
+  acCapacity: number
+  dailyGenBasedOn: number
+  dataLoggerId: number
+  equipmentCategoryId: number
+  siteId: number
+  equipmentId: number
+  dcCapacity: number
+}
+
+interface Metric {
+  label: string
+  value: string
+}
+
+type AnalyticsPayload = {
+  fromDate: string
+  toDate: string
+  siteId: number
+  domain: string
+  capacity: number
+  energyGenBasedOn: number
+  equipmentIds: Array<number>
+  equipmentIdAndCapacity?: Array<{ equipmentId: number; capacity: number }>
+  parameters: Array<string | null>
+  range: 'daily' | 'custom' | 'yearly' | 'yearlyCum'
+  timeperiod: RANGE_TYPE
+  energyFlag: number
+  intervalMins: number
+  GraphType: string
 }
 
 /**
@@ -43,7 +101,7 @@ export enum MetricType {
  *
  * @returns {AnalyticsPayload | null} - AnalyticsPayload object or null if input is invalid
  */
-export const createPayloadFromState = ({
+const createPayloadFromState = ({
   selectedSite,
   sites,
   equipmentList,
@@ -58,7 +116,7 @@ export const createPayloadFromState = ({
   selectedEquipments: Array<string>
   dateRange: DateRange
   selectedMetric: string | null
-  rangeType: RangeType
+  rangeType: RANGE_TYPE
 }): AnalyticsPayload | null => {
   try {
     if (!selectedSite || !selectedMetric || !dateRange.from || !dateRange.to) {
@@ -78,7 +136,7 @@ export const createPayloadFromState = ({
     }
 
     const rangeMap: Record<
-      RangeType,
+      RANGE_TYPE,
       'daily' | 'custom' | 'yearly' | 'yearlyCum'
     > = {
       daily: 'daily',
@@ -91,7 +149,7 @@ export const createPayloadFromState = ({
     // Determine equipment IDs
     let selectedEquipmentIds: Array<number> = []
 
-    if (selectedMetric === MetricType.DailyGeneration) {
+    if (selectedMetric === METRIC_TYPE.DAILY_GENERATION) {
       selectedEquipmentIds = equipmentList
         .filter((equipment) =>
           [
@@ -130,10 +188,10 @@ export const createPayloadFromState = ({
 
     // Add equipmentIdAndCapacity if required by metric type
     const requiresEquipmentCapacity =
-      selectedMetric === MetricType.SpecificYield ||
-      selectedMetric === MetricType.SpecificYieldHeatmap ||
-      selectedMetric === MetricType.PerformanceRatio ||
-      selectedMetric === MetricType.SpecificYieldVsIrradiation
+      selectedMetric === METRIC_TYPE.SPECIFIC_YIELD ||
+      selectedMetric === METRIC_TYPE.SPECIFIC_YIELD_HEATMAP ||
+      selectedMetric === METRIC_TYPE.PERFORMANCE_RATIO ||
+      selectedMetric === METRIC_TYPE.SPECIFIC_YIELD_VS_IRRADIATION
 
     if (requiresEquipmentCapacity) {
       const equipmentIdAndCapacity =
@@ -162,7 +220,7 @@ export const createPayloadFromState = ({
  * @param {Array<Equipment>} params.equipmentList - The list of equipment objects to find the equipment name.
  * @returns {Array<any>} The transformed data based on the metric type.
  */
-export const transformData = ({
+const transformData = ({
   data,
   metric,
   equipmentList,
@@ -171,7 +229,7 @@ export const transformData = ({
   metric: string
   equipmentList: Array<Equipment>
 }) => {
-  if (metric === MetricType.SpecificYield) {
+  if (metric === METRIC_TYPE.SPECIFIC_YIELD) {
     return data.map((item: any) => ({
       ...item,
       equipmentName: equipmentList.find(
@@ -182,3 +240,13 @@ export const transformData = ({
 
   return data
 }
+
+export {
+  METRIC_TYPE,
+  CHART_TYPE,
+  RANGE_TYPE,
+  createPayloadFromState,
+  transformData,
+}
+
+export type { Site, Equipment, Metric, AnalyticsPayload }

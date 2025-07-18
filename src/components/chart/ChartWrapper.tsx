@@ -2,16 +2,17 @@ import React from 'react';
 import ReactECharts from 'echarts-for-react';
 import { FileWarning } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { MetricType } from '../analytics/AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
+
 import type { SeriesConfigItem } from './SeriesDataGenerator';
 import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
     chartName: string | null
     data: Array<Record<string, any>>
-    chartType: 'line' | 'bar'
-    rangeType: string
+    chartType: CHART_TYPE
+    rangeType: RANGE_TYPE
 }
 
 export interface YAxisConfigItem {
@@ -58,10 +59,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         series: [],
     };
 
-    if (chartName === MetricType.DailyGeneration) {
+    if (chartName === METRIC_TYPE.DAILY_GENERATION) {
         let seriesConfig: Array<SeriesConfigItem> = [
-            { key: 'irradiation', name: 'Irradiance (W/m²)', type: 'line', yAxisIndex: 0 },
-            { key: 'totalActivePower', name: 'Active Power (kW)', type: 'line', yAxisIndex: 1 },
+            { key: 'irradiation', name: 'Irradiance (W/m²)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+            { key: 'totalActivePower', name: 'Active Power (kW)', type: CHART_TYPE.LINE, yAxisIndex: 1 },
         ];
 
         let yAxis: Array<YAxisConfigItem> = [
@@ -69,10 +70,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             { name: 'Total Active Power (kW)', index: 1 },
         ];
 
-        if (chartType === 'bar' || rangeType !== 'daily') {
+        if (chartType === CHART_TYPE.BAR) {
             seriesConfig = [
-                { key: 'irradiation', name: 'Irradiation (kW/m²)', type: 'line', yAxisIndex: 0 },
-                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 1 },
+                { key: 'irradiation', name: 'Irradiation (kW/m²)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 1 },
             ];
 
             yAxis = [
@@ -88,14 +89,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             title: "Daily Generation",
             xAxisName: 'Time',
             yAxis,
-            chartType: 'line',
-            showOnlyTimeOnXAxis: true
+            chartType: CHART_TYPE.LINE,
+            showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
         });
-    } else if (chartName === MetricType.SpecificYield) {
+    } else if (chartName === METRIC_TYPE.SPECIFIC_YIELD) {
 
         let seriesConfig: Array<SeriesConfigItem> = [
-            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 0 },
-            { key: 'specificYield', name: 'Specific Yield', type: 'line', yAxisIndex: 1 },
+            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+            { key: 'specificYield', name: 'Specific Yield', type: CHART_TYPE.BAR, yAxisIndex: 1 },
         ];
 
         let yAxis: Array<YAxisConfigItem> = [
@@ -104,10 +105,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         ];
         console.log(chartType, rangeType, data);
 
-        if (chartType === 'line' && rangeType !== 'daily') {
+        if (chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY) {
             seriesConfig = [
-                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 0 },
-                { key: 'specificYield', name: 'Specific Yield', type: 'line', yAxisIndex: 1 },
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+                { key: 'specificYield', name: 'Specific Yield', type: CHART_TYPE.LINE, yAxisIndex: 1 },
             ];
 
             yAxis = [
@@ -116,7 +117,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             ];
         }
 
-        const timeBased = chartType !== 'line' || rangeType !== 'daily'
+        const timeBased = chartType !== CHART_TYPE.LINE || rangeType !== RANGE_TYPE.DAILY;
 
         renderOptions = generateFinalOptions({
             data,
@@ -126,11 +127,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             xAxisName: timeBased ? 'Time' : 'Equipment',
             xRotate: timeBased ? 0 : 30,
             yAxis,
-            chartType: 'line',
+            chartType: CHART_TYPE.LINE,
             showOnlyTimeOnXAxis: false,
-            groupByKey: chartType === 'line' && rangeType !== 'daily' ? 'equipmentName' : undefined
+            groupByKey: chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY ? 'equipmentName' : undefined
         });
-        console.log(renderOptions);
 
     }
 

@@ -2,37 +2,9 @@ import React, { useMemo } from 'react';
 import { ITabs } from '../common/ITabs';
 import { ISelect } from '../common/ISelect';
 import { EquipmentSelectList } from './EquipmentList';
-
-interface Site {
-    siteId: number;
-    siteName: string;
-    energyGenBasedOn: number;
-    siteFrequency: number | null;
-    installationCapacity: number;
-    latitude: string;
-    longitude: string;
-    sldImagePath: string | null;
-    domain: string;
-    energyFlag: any;
-}
-
-interface Metric {
-    label: string;
-    value: string;
-}
-
-export interface Equipment {
-    equipmentCategory: string;
-    fuelConsumption: number | null;
-    displayName: string;
-    acCapacity: number;
-    dailyGenBasedOn: number;
-    dataLoggerId: number;
-    equipmentCategoryId: number;
-    siteId: number;
-    equipmentId: number;
-    dcCapacity: number;
-}
+import { METRIC_TYPE } from './AnalyticsConstants';
+import type { Equipment, Metric, Site } from './AnalyticsConstants';
+import type { EquipmentItem } from './EquipmentList';
 
 interface MetricsTabsProps {
     sites: Array<Site>;
@@ -83,8 +55,13 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     onMetricChange,
 }) => {
     const EqupmentListToOption = useMemo(() => {
-        return equipmentList.map((e) => (e.displayName));
+        return equipmentList.map((e) => ({ name: e.displayName, disabled: false } as EquipmentItem));
     }, [equipmentList]);
+
+    const allowedMetrics = [
+        METRIC_TYPE.ENERGY_PERFORMANCE,
+        METRIC_TYPE.ACTIVE_POWER,
+    ];
 
     const tabs = [
         {
@@ -116,7 +93,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                         equipmentList={EqupmentListToOption}
                         selected={selectedEquipments}
                         onChange={setSelectedEquipments}
-
+                        disabled={!allowedMetrics.includes(selectedMetric as METRIC_TYPE)}
                     />
 
                 </>

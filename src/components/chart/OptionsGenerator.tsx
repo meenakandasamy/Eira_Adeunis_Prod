@@ -46,34 +46,11 @@ function generateOptions({
     title: { text: title },
     tooltip: {
       trigger: 'axis',
-      renderMode: 'html',
       enterable: true,
       confine: true,
       extraCssText: 'max-height: 200px; overflow-y: auto;',
-      position: function (point, _params, _dom, _rect, size) {
-        // point: mouse position
-        const tooltipWidth = size.contentSize[0];
-        const tooltipHeight = size.contentSize[1];
-        const [x, y] = point;
-
-        // Offset it a bit from the cursor to avoid jitter
-        let left = x + 10;
-        let top = y - tooltipHeight / 2;
-
-        // Clamp within viewport
-        const docWidth = document.body.clientWidth;
-        const docHeight = document.body.clientHeight;
-
-        if (left + tooltipWidth > docWidth) {
-          left = docWidth - tooltipWidth - 10;
-        }
-        if (top + tooltipHeight > docHeight) {
-          top = docHeight - tooltipHeight - 10;
-        }
-        if (top < 0) top = 10;
-
-        return [left, top];
-      },
+      position: "top",
+      align: "center"
     },
     legend: {
       type: 'scroll',
@@ -246,12 +223,24 @@ export function generateFinalOptions({
 }: FinalOptionsProps): EChartsOption {
 
   const xAxisData = showOnlyTimeOnXAxis
-    ? data.map((item) => {
-      const val = item[xAxisKey];
-      const date = new Date(val);
-      return date.toTimeString().slice(0, 5);
-    })
+    ? (() => {
+      const seenDates = new Set<string>();
+      return data.map((item) => {
+        const val = item[xAxisKey];
+        const [dateStr, timeFull] = val.split(' ');
+        const timeStr = timeFull.slice(0, 5);
+
+        if (!seenDates.has(dateStr)) {
+          seenDates.add(dateStr);
+          return `${dateStr} ${timeStr}`;
+        }
+
+        return timeStr;
+      });
+    })()
     : Array.from(new Set(data.map((item) => item[xAxisKey])));
+
+
 
   const series = generateSeriesData({ data, seriesConfig, groupByKey })
 
