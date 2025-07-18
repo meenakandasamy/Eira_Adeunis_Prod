@@ -47,7 +47,7 @@ countryName?: string;
   stateName?: string;
 }
   const headCells: Array<HeadCell> = [
-    { id: 'companyName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
     { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
     { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
     {
