@@ -54,14 +54,19 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     onSiteChange,
     onMetricChange,
 }) => {
+
     const EqupmentListToOption = useMemo(() => {
-        return equipmentList.map((e) => ({ name: e.displayName, disabled: false } as EquipmentItem));
+        return equipmentList
+            .filter((e) => ['String Inverter', 'Central Inverter'].includes(e.equipmentCategory))
+            .map((e) => ({ name: e.displayName, disabled: false } as EquipmentItem));
     }, [equipmentList]);
+
 
     const allowedMetrics = [
         METRIC_TYPE.ENERGY_PERFORMANCE,
         METRIC_TYPE.ACTIVE_POWER,
     ];
+
 
     const tabs = [
         {

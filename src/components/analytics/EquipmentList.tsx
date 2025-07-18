@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 
 export interface EquipmentItem {
     name: string;
@@ -25,13 +25,13 @@ interface EquipmentSelectListProps {
  * The component displays each equipment item with a checkbox. If an item or the entire list is disabled,
  * the checkbox is also disabled, and visual styles are applied to indicate this.
  */
-export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = ({
+export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = React.memo(({
     equipmentList,
     selected,
     onChange,
     disabled = false,
 }) => {
-    const handleToggle = (item: string, isItemDisabled?: boolean) => {
+    const handleToggle = useCallback((item: string, isItemDisabled?: boolean) => {
         if (disabled || isItemDisabled) return;
 
         const updated = selected.includes(item)
@@ -39,7 +39,8 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = ({
             : [...selected, item];
 
         onChange(updated);
-    };
+    }, [selected, onChange, disabled]);
+
 
     return (
         <div
@@ -69,4 +70,4 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = ({
             </div>
         </div>
     );
-};
+});

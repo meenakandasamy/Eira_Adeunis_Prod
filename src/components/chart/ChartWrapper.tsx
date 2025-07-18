@@ -61,7 +61,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
 
     if (chartName === METRIC_TYPE.DAILY_GENERATION) {
         let seriesConfig: Array<SeriesConfigItem> = [
-            { key: 'irradiation', name: 'Irradiance (W/m²)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+            { key: 'irradiation', name: 'Irradiance (W/m²)', type: CHART_TYPE.LINE, yAxisIndex: 0, },
             { key: 'totalActivePower', name: 'Active Power (kW)', type: CHART_TYPE.LINE, yAxisIndex: 1 },
         ];
 
@@ -96,14 +96,13 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
 
         let seriesConfig: Array<SeriesConfigItem> = [
             { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
-            { key: 'specificYield', name: 'Specific Yield', type: CHART_TYPE.BAR, yAxisIndex: 1 },
+            { key: 'specificYield', name: 'Specific Yield', type: CHART_TYPE.LINE, yAxisIndex: 1 },
         ];
 
         let yAxis: Array<YAxisConfigItem> = [
             { name: 'Energy Generation (kWh)', index: 0 },
             { name: 'Specific Yield', index: 1 },
         ];
-        console.log(chartType, rangeType, data);
 
         if (chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY) {
             seriesConfig = [
@@ -123,7 +122,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             data,
             seriesConfig,
             xAxisKey: timeBased ? 'timeStamp' : 'equipmentName',
-            title: "Daily Generation",
+            title: "Specific Yield",
             xAxisName: timeBased ? 'Time' : 'Equipment',
             xRotate: timeBased ? 0 : 30,
             yAxis,
@@ -132,6 +131,71 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             groupByKey: chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY ? 'equipmentName' : undefined
         });
 
+    } else if (chartName === METRIC_TYPE.ENERGY_PERFORMANCE) {
+
+        let seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+        ];
+
+        let yAxis: Array<YAxisConfigItem> = [
+            { name: 'Energy Generation (kWh)', index: 0 },
+        ];
+
+        if (chartType === CHART_TYPE.LINE) {
+            seriesConfig = [
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+            ];
+
+            yAxis = [
+                { name: 'Energy Generation (kWh)', index: 0 },
+            ];
+        }
+
+        renderOptions = generateFinalOptions({
+            data,
+            seriesConfig,
+            xAxisKey: 'timeStamp',
+            title: "Energy Performance",
+            xAxisName: 'Time',
+            yAxis,
+            chartType: CHART_TYPE.LINE,
+            showOnlyTimeOnXAxis: true,
+            groupByKey: 'equipmentName'
+        });
+
+    } else if (chartName === METRIC_TYPE.DG_PV_GRID_MANAGEMENT) {
+        let seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'gridMeter', name: 'Grid (kW)', type: CHART_TYPE.LINE, yAxisIndex: 0, isAreaChart: true },
+            { key: 'solarMeter', name: 'Solar (kW)', type: CHART_TYPE.LINE, yAxisIndex: 0, isAreaChart: true },
+            { key: 'dgMeter', name: 'DG (kW)', type: CHART_TYPE.LINE, yAxisIndex: 0, isAreaChart: true },
+        ];
+
+        let yAxis: Array<YAxisConfigItem> = [
+            { name: 'Active Power (kW)', index: 0 },
+        ];
+
+        if (chartType === CHART_TYPE.BAR) {
+            seriesConfig = [
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+            ];
+
+            yAxis = [
+                { name: 'Energy Generation (kWh)', index: 0 },
+            ];
+        }
+
+
+        renderOptions = generateFinalOptions({
+            data,
+            seriesConfig,
+            xAxisKey: 'timeStamp',
+            title: "DG PV Grid Management",
+            xAxisName: 'Time',
+            yAxis,
+            chartType: CHART_TYPE.LINE,
+            showOnlyTimeOnXAxis: true,
+        });
+        console.log(data, renderOptions);
     }
 
     return (

@@ -160,6 +160,12 @@ const createPayloadFromState = ({
           ].includes(equipment.equipmentCategory),
         )
         .map((equipment) => equipment.equipmentId)
+    } else if (selectedMetric === METRIC_TYPE.ENERGY_PERFORMANCE) {
+      selectedEquipmentIds = equipmentList
+        .filter((equipment) =>
+          selectedEquipments.includes(equipment.displayName),
+        )
+        .map((equipment) => equipment.equipmentId)
     } else {
       selectedEquipmentIds = equipmentList
         .filter((equipment) =>
@@ -236,8 +242,49 @@ const transformData = ({
         (equipment) => equipment.equipmentId === item.equipmentId,
       )?.displayName,
     }))
-  }
+  } else if (metric === METRIC_TYPE.ENERGY_PERFORMANCE) {
+    return data.map((item: any) => ({
+      ...item,
+      equipmentName: equipmentList.find(
+        (equipment) => equipment.equipmentId === item.equipmentId,
+      )?.displayName,
+    }))
+  } else if (metric === METRIC_TYPE.DG_PV_GRID_MANAGEMENT) {
+    type MeterEntry = {
+      todayEnergy: number
+      timeStamp: string
+    }
 
+    type InputData = {
+      [key: string]: Array<MeterEntry> | null | undefined
+    }
+
+    type CombinedEntry = {
+      timeStamp: string
+      [key: string]: number | string
+    }
+
+    function transformByTimeStamp(input: InputData): Array<CombinedEntry> {
+      const timeStampMap = new Map<string, CombinedEntry>()
+
+      for (const [meterKey, entries] of Object.entries(input)) {
+        if (!Array.isArray(entries)) continue
+
+        for (const { todayEnergy, timeStamp } of entries) {
+          if (!timeStampMap.has(timeStamp)) {
+            timeStampMap.set(timeStamp, { timeStamp })
+          }
+
+          const record = timeStampMap.get(timeStamp)!
+          record[meterKey] = todayEnergy
+        }
+      }
+
+      return Array.from(timeStampMap.values())
+    }
+
+    return transformByTimeStamp(data)
+  }
   return data
 }
 

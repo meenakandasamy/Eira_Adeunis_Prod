@@ -5,6 +5,7 @@ export interface SeriesConfigItem {
   name: string
   yAxisIndex?: number
   type?: 'line' | 'bar'
+  isAreaChart?: boolean
 }
 
 type SeriesOption = LineSeriesOption | BarSeriesOption
@@ -17,6 +18,7 @@ type SeriesOption = LineSeriesOption | BarSeriesOption
  * - `name`: the name of the series.
  * - `yAxisIndex`: optional, defaults to 0, the index of the yAxis in the echarts options.
  * - `type`: optional, defaults to 'line', the type of the series.
+ * - `isAreaChart`: optional, defaults to false, whether the series is an area chart.
  *
  * The function returns an array of series options, one for each item in the series config.
  * Each series option is either a `LineSeriesOption` or `BarSeriesOption`.
@@ -35,17 +37,21 @@ export function generateSeriesData({
   seriesConfig: Array<SeriesConfigItem>
   groupByKey?: string
 }): Array<SeriesOption> {
-  // If no groupByKey, return a series per metric
+  // If no groupByKey, return seriesConfig
   if (!groupByKey) {
-    return seriesConfig.map(({ key, name, yAxisIndex = 0, type = 'line' }) => {
-      return {
-        name,
-        type,
-        yAxisIndex,
-        data: data.map((item) => item[key]),
-        ...(type === 'line' ? { smooth: true } : {}),
-      } as SeriesOption
-    })
+    return seriesConfig.map(
+      ({ key, name, yAxisIndex = 0, type = 'line', isAreaChart }) => {
+        const series: SeriesOption = {
+          name,
+          type,
+          yAxisIndex,
+          data: data.map((item) => item[key]),
+          ...(type === 'line' ? { smooth: true } : {}),
+          ...(type === 'line' && isAreaChart ? { areaStyle: {} } : {}),
+        } as SeriesOption
+        return series
+      },
+    )
   }
 
   // Group data by groupByKey
@@ -57,16 +63,22 @@ export function generateSeriesData({
     grouped[group].push(item)
   })
 
-  // Create a series per group * per metric key
   const result: Array<SeriesOption> = []
   for (const [group, groupItems] of Object.entries(grouped)) {
-    for (const { key, name, yAxisIndex = 0, type = 'line' } of seriesConfig) {
+    for (const {
+      key,
+      name,
+      yAxisIndex = 0,
+      type = 'line',
+      isAreaChart,
+    } of seriesConfig) {
       result.push({
         name: `${group} - ${name}`,
         type,
         yAxisIndex,
         data: groupItems.map((item) => item[key]),
         ...(type === 'line' ? { smooth: true } : {}),
+        ...(type === 'line' && isAreaChart ? { areaStyle: {} } : {}),
       } as SeriesOption)
     }
   }

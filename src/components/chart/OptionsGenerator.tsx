@@ -7,6 +7,7 @@ import type { SeriesConfigItem } from './SeriesDataGenerator'
 import type {
   EChartsOption,
   SeriesOption as EChartsSeriesOption,
+  SeriesOption,
 } from 'echarts'
 
 
@@ -52,6 +53,7 @@ function generateOptions({
       position: "top",
       align: "center"
     },
+
     legend: {
       type: 'scroll',
       orient: 'horizontal',
@@ -64,6 +66,7 @@ function generateOptions({
       },
       data: series.map((s) => s.name).filter((n): n is string => !!n),
     },
+
     xAxis: {
       type: 'category',
       data: xAxisData,
@@ -82,6 +85,7 @@ function generateOptions({
         alignWithLabel: true,
       },
     },
+
     yAxis:
       yAxisNames.length > 1
         ? yAxisNames.map((name, _i) => ({
@@ -93,7 +97,9 @@ function generateOptions({
     series: series.map((s) => ({
       ...s,
       showSymbol: false,
-    })),
+      emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
+    })) as Array<SeriesOption>,
+
     dataZoom: [
       {
         type: 'slider',
@@ -109,10 +115,12 @@ function generateOptions({
         end: 100,
       },
     ],
+
     grid: {
       top: 80,
       containLabel: true,
     },
+
     toolbox: {
       feature: {
         dataZoom: { yAxisIndex: 'none', },
@@ -163,6 +171,7 @@ function generateOptions({
     aria: {
       enabled: true,
     },
+
     visualMap: undefined,
   }
 }
@@ -222,28 +231,56 @@ export function generateFinalOptions({
   groupByKey
 }: FinalOptionsProps): EChartsOption {
 
-  const xAxisData = showOnlyTimeOnXAxis
-    ? (() => {
-      const seenDates = new Set<string>();
-      return data.map((item) => {
-        const val = item[xAxisKey];
-        const [dateStr, timeFull] = val.split(' ');
-        const timeStr = timeFull.slice(0, 5);
+  /**
+   * Extracts the unique dates from the given data and returns them as an array.
+   * If `showOnlyTimeOnXAxis` is true, the dates are formatted to only show the time
+   * and the date is only shown once.
+   *
+   * @param {Array<Record<string, any>>} data The data to extract the dates from.
+   * @param {boolean} showOnlyTimeOnXAxis Whether to show only the time on the x-axis.
+   * @returns {Array<string>} The array of unique dates.
+   */
+  const xAxisData = (() => {
+    const uniqueDateTimeList = Array.from(
+      new Set(data.map((item) => item[xAxisKey]).filter(Boolean))
+    );
 
-        if (!seenDates.has(dateStr)) {
-          seenDates.add(dateStr);
-          return `${dateStr} ${timeStr}`;
-        }
+    if (!showOnlyTimeOnXAxis) return uniqueDateTimeList;
 
-        return timeStr;
-      });
-    })()
-    : Array.from(new Set(data.map((item) => item[xAxisKey])));
+    /**
+     * A set to keep track of the dates we have seen so we don't repeat them.
+     */
+    const seenDates = new Set<string>();
 
+    /**
+     * Maps over the unique dates and formats them to only show the time
+     * and the date is only shown once.
+     */
+    return uniqueDateTimeList.map((val) => {
+      const [dateStr, timeFull] = val.split(' ');
+      const timeStr = timeFull?.slice(0, 5);
 
+      if (!timeStr) {
+        return dateStr;
+      }
 
+      if (!seenDates.has(dateStr)) {
+        seenDates.add(dateStr);
+        return `${dateStr} ${timeStr}`;
+      }
+
+      return timeStr;
+    });
+  })();
+
+  /**
+   * Generates an array of series data based on the given data and series config.
+   */
   const series = generateSeriesData({ data, seriesConfig, groupByKey })
 
+  /**
+   * Generates the final echarts options based on the generated series data.
+   */
   return generateOptions({
     series,
     xAxisData,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
@@ -7,7 +7,7 @@ import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData } from './AnalyticsConstants';
-import type { AnalyticsPayload, Site } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
@@ -42,10 +42,9 @@ const metrics = [
 
 
 /**
- * Analytics component displays a left panel with a metrics selector and a right panel with a chart placeholder.
- * The metrics selector is implemented using the MetricsTabs component.
- * The chart placeholder is implemented using a gray background with a centered text.
- * The size of the left panel is 25% of the screen width and the right panel takes the remaining space.
+ * Analytics page to display site performance data.
+ * @description This component fetches data from the backend and displays it in a chart.
+ * @returns {ReactElement} The Analytics component.
  */
 export const Analytics = () => {
     const [sites, setSites] = useState<Array<Site>>([]);
@@ -147,13 +146,37 @@ export const Analytics = () => {
         },
     })
 
+    const energyPerformanceMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchEnergyPerformance(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+    const dvgPvDataMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchDgPvData(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_DG_PV_DATA],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
     // analytics api mapper
-    function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, timeperiod: string) {
+    function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, _timeperiod: string) {
         switch (chosenMetrics) {
             case METRIC_TYPE.DAILY_GENERATION:
                 return type === CHART_TYPE.BAR ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
             case METRIC_TYPE.SPECIFIC_YIELD:
                 return specificYieldMutation.mutateAsync;
+            case METRIC_TYPE.ENERGY_PERFORMANCE:
+                return energyPerformanceMutation.mutateAsync;
+            case METRIC_TYPE.DG_PV_GRID_MANAGEMENT:
+                return dvgPvDataMutation.mutateAsync;
         }
     }
 
@@ -175,23 +198,21 @@ export const Analytics = () => {
 
             const analyticsApi = getAnalyticsApi(selectedMetric as string, chartTypeView, payload.timeperiod);
 
-            if (payload.siteId !== Number(selectedSite) || !analyticsApi) return;
+            if (payload.siteId !== Number(selectedSite) || !analyticsApi || !selectedMetric) return;
 
-            if (
-                chartTypeView === CHART_TYPE.BAR && selectedMetric === METRIC_TYPE.DAILY_GENERATION
-            ) {
-                payload.range = "custom"
-            } else if (chartTypeView === CHART_TYPE.BAR && selectedMetric === METRIC_TYPE.SPECIFIC_YIELD) {
-                payload.range = "custom"
-            } else {
-                payload.range = "daily"
-            }
+            const isBarChartWithCustomMetric = chartTypeView === CHART_TYPE.BAR &&
+                [
+                    METRIC_TYPE.DAILY_GENERATION,
+                    METRIC_TYPE.SPECIFIC_YIELD,
+                    METRIC_TYPE.ENERGY_PERFORMANCE
+                ].includes(selectedMetric as METRIC_TYPE);
 
+            payload.range = isBarChartWithCustomMetric ? "custom" : "daily";
 
             setIsApplying(true);
             let data = await analyticsApi(payload);
 
-            data = transformData({ data, metric: selectedMetric as string, equipmentList });
+            data = transformData({ data, metric: selectedMetric, equipmentList });
 
             setChartData(data);
         } catch (error: any) {
@@ -201,15 +222,50 @@ export const Analytics = () => {
         }
     };
 
+    /**
+     * Updates the selected site and resets selected equipments.
+     *
+     * @param {string} siteId - The ID of the site to be selected.
+     */
     function handleSiteChange(siteId: string) {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
     }
 
+    /**
+     * Handles the change of chart type and applies the new type.
+     *
+     * @param {CHART_TYPE} type - The selected chart type, either line or bar.
+     */
     function handleChatTypeChange(type: CHART_TYPE) {
         handleApplyChange(type);
         setChartType(type);
     }
+
+    /**
+     * Handles the change of metric and resets selected equipments.
+     *
+     * @param {string} metric - The selected metric, one of the keys in METRIC_TYPE.
+     */
+    function handleMetricChange(metric: string) {
+        setSelectedMetric(metric);
+        if (metric === METRIC_TYPE.ENERGY_PERFORMANCE) {
+            setSelectedEquipments(equipmentList.filter((e: Equipment) => [
+                'String Inverter',
+                'Central Inverter',
+            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName));
+        }
+    }
+
+    /**
+     * Updates the selected equipments.
+     * 
+     * @param {Array<string>} equipments - The equipments to be selected.
+     */
+    const handleSetSelectedEquipments = useCallback((equipments: Array<string>) => {
+        setSelectedEquipments(equipments);
+    }, []);
+
 
     if (isLoading) {
         return (<div className="pt-4 flex flex-col md:flex-row gap-2 h-full w-full items-center justify-center">
@@ -230,9 +286,9 @@ export const Analytics = () => {
                             selectedMetric={selectedMetric as string}
                             equipmentList={equipmentList}
                             selectedEquipments={selectedEquipments}
-                            setSelectedEquipments={setSelectedEquipments}
+                            setSelectedEquipments={handleSetSelectedEquipments}
                             onSiteChange={handleSiteChange}
-                            onMetricChange={setSelectedMetric}
+                            onMetricChange={handleMetricChange}
                         />
                     </div>
                 </CardContent>
@@ -254,7 +310,7 @@ export const Analytics = () => {
                             <Button
                                 variant="default"
                                 className="gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
-                                onClick={() => handleApplyChange}
+                                onClick={handleApplyChange as any}
                                 disabled={isApplying}
                             >
                                 <span className="flex items-center gap-2 justify-center">
