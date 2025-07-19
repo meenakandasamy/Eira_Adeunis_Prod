@@ -1,35 +1,14 @@
-// import { baseUrl } from './baseUrl';
 
-// export enum ErrorCodeQuery {
-//   GET_ALL_ERROR_CODES = 'getAllErrorCodesByCustomerId',
-// }
-
-// enum ErrorCodeEndpoints {
-//   getAllErrorCodesByCustomerId = import.meta.env.VITE_GET_ALL_CUSTOMERS_BY_COMPANY_ID,
-// }
-
-// const customerId = 2;
-
-// export const FetchAllErrorCodes = async () => {
-//   try {
-//     const response = await baseUrl.get(
-//       `${ErrorCodeEndpoints.getAllErrorCodesByCustomerId}/${customerId}`
-//     );
-//     return response.data;
-//   } catch (error: any) {
-//     console.error('Error fetching error codes:', error.message);
-//     throw error;
-//   }
-// };
-
-
-// export const errorCodeServices = {
-//   FetchAllErrorCodes,
-  
-// };
 import { baseUrl } from './baseUrl';
 import { Validator } from '@/Validation/Schema/ValidatorData';
-import type { ErrorCodeSaveDTO,ErrorCodeUpdateDTO } from '@/Validation/Schema/ErrorcodeShema';
+import {
+ErrorSaveSchema ,
+ ErrorUpdateSchema
+
+ 
+ 
+} from '@/Validation/Schema/ErrorcodeShema';
+import type { ErrorCodeSaveDTO,ErrorcodeupdateDTO } from '@/Validation/Schema/ErrorcodeShema';
 export enum ErrorCodeQuery {
   GET_ALL_ERROR_CODES = 'getAllErrorCodesByCustomerId',
   GET_ALL_CATEGORIES = 'getAllCategoryListByCustomerId',
@@ -46,6 +25,7 @@ enum ErrorCodeEndpoints {
   getAllEquipmentTypeList = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST,
     getAllErrorStatusList = import.meta.env.VITE_GET_ALL_STATUS_LIST, 
       addErrorCode = import.meta.env.VITE_ADD_ERROR_CODE, // ✅ NEW
+      updateErrorDetail=import.meta.env.VITE_UPDATE_ERROR_CODE,
         getErrorCodesByEquipType = import.meta.env.VITE_GET_ERROR_CODE_BY_EQUIP_TYPE,
  
 
@@ -111,16 +91,52 @@ export const FetchAllErrorStatusList = async () => {
     throw error;
   }
 };
-export const AddErrorCode = async (payload: any) => {
+
+export const AddErrorCode = async (data: { error: ErrorCodeSaveDTO}) => {
+  console.log(data,"equipmentDetails");
+  
   try {
-    const response = await baseUrl.post(`${ErrorCodeEndpoints.addErrorCode}`, payload);
+    const parsedData = Validator.parse(ErrorSaveSchema, data.error);
+    if (!parsedData.success) {
+      throw new Error(parsedData.error);
+    }
+    console.log(parsedData.data);
+    
+    const response = await baseUrl.post(
+      `${ErrorCodeEndpoints.addErrorCode}`,
+      [parsedData.data],
+    );
     return response.data;
   } catch (error: any) {
-    console.error('Error adding new error code:', error.message);
+    console.error('Error adding Site:', error.message);
     throw error;
   }
 };
+export const UpdateErrorById = async (data: {
+  
 
+  
+  ErrorId: Number;
+  Errordata: ErrorcodeupdateDTO;
+}) => {
+ 
+  console.log(data);
+  
+  try {
+    const parsedData = Validator.parse(ErrorUpdateSchema, data.Errordata);
+    if (!parsedData.success) {
+      throw new Error(parsedData.error);
+    }
+    const response = await baseUrl.put(
+      `${ErrorCodeEndpoints.updateErrorDetail}/${data.ErrorId}`,
+      parsedData.data,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('Error updating Equipmentdetails:', error.message);
+    throw error;
+  }
+};
 
 export const errorCodeServices = {
   FetchAllErrorCodes,
@@ -129,4 +145,5 @@ export const errorCodeServices = {
   FetchAllErrorStatusList,
   AddErrorCode,
   FetchErrorCodesByEquipmentType,
+  UpdateErrorById
 };
