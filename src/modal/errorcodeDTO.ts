@@ -1,7 +1,7 @@
 import type {
   ErrorCodeSaveDTO,
-  ErrorCodeUpdateDTO,
+  ErrorcodeupdateDTO,
 } from '@/Validation/Schema/ErrorcodeShema';
 
-export interface ErrorCodeDTO extends ErrorCodeSaveDTO {}
-export interface ErrorCodeUpdateDTO extends ErrorCodeUpdateDTO {}
+export interface ErrorcodeDTO extends ErrorCodeSaveDTO {}
+export interface ErrorcodeUpdateDTO extends ErrorcodeupdateDTO {}

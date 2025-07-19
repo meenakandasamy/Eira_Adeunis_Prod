@@ -29,6 +29,10 @@ interface State {
 }
 export default function UserConfiguration() {
   // const { hasCreateAccess, hasUpdateAccess } = props;
+ const User=sessionStorage.getItem("userId")
+  const companyId=sessionStorage.getItem("companyId")
+  const customerId=sessionStorage.getItem("customerId")
+  const userTypeId=sessionStorage.getItem("userTypeId")
 
   const headCells: HeadCell[] = [
     { id: 'firstName', label: 'First Name', defaultView: true, view: true, filterable: true },
@@ -119,10 +123,10 @@ const { customerName, userTypeName, roleName, ...filteredData } = data;
 const payload: UserDTO = {
   ...filteredData,
   userTypeId: 1,
-  createdBy: 5,
-  lastUpdatedBy: 5,
-  companyId: 1,
-  customerId: 2,
+  createdBy: Number(User),
+  lastUpdatedBy: Number(User),
+  companyId: Number(companyId),
+  customerId: Number(customerId),
   roleId: selectRolre?.roleId,
   status: data.status === 'Active' ? 1 : 0,
   useradditionalfield: []
@@ -172,12 +176,13 @@ const onUpdate = (data: UserUpdateDTO) => {
 
   const payload: UserDTO = {
     ...filteredData,
-    userTypeId: 1, // ideally use a constant
-    createdBy: 5,
-    lastUpdatedBy: 5,
+    userTypeId: Number(userTypeId), // ideally use a constant
+
  postalCode: data.postalCode?.toString() || '',
-    companyId: 1,
-    customerId: 2,
+    createdBy: Number(User),
+  lastUpdatedBy: Number(User),
+  companyId: Number(companyId),
+  customerId: Number(customerId),
     roleId: selectedRole?.roleId || 0,
     status: data.status === 'Active' ? 1 : 0,
     useradditionalfield: [],
