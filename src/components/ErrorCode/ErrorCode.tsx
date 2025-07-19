@@ -105,6 +105,7 @@ export default function ErrorCode(): JSX.Element {
       const modified = data.map((item) => ({
         ...item,
         status: item.status === 1 ? "Active" : "Inactive",
+         priority: item.priority === 1 ? "Low" :item.priority === 2? "Medium":"High",
       }));
       setTableValue(modified);
     },
@@ -305,13 +306,13 @@ const payload: ErrorcodeUpdateDTO = {
       view: true,
       filterable: true,
     },
-    {
-      id: 'ApprovedBy',
-      label: 'Approved By',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+    // {
+    //   id: 'ApprovedBy',
+    //   label: 'Approved By',
+    //   defaultView: true,
+    //   view: true,
+    //   filterable: true,
+    // },
     {
       id: 'status',
       label: 'Status',
