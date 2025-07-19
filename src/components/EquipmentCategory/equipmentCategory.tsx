@@ -279,7 +279,7 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
       },
       {
         onSuccess: () => {
-          toast.success('Equipment Details  updated successfully!')
+          toast.success('Equipment Category updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
         },
@@ -435,7 +435,7 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Equipment Details"
+          pageName="Equipment Category"
           functions={allFunctions}
           access={{
             hasCreateAccess: true,
