@@ -63,7 +63,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
 
 
     const allowedMetrics = [
-        METRIC_TYPE.ENERGY_PERFORMANCE,
+        METRIC_TYPE.INVERTER_PERFORMANCE,
         METRIC_TYPE.ACTIVE_POWER,
     ];
 

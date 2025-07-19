@@ -1,13 +1,16 @@
 import { format } from 'date-fns'
+import { useMutation } from '@tanstack/react-query'
+import type { UseMutationResult } from '@tanstack/react-query'
 import type { DateRange } from 'react-day-picker'
 import { transformDataForSpecificYield } from '@/utils/common/analyticsHelper'
+import { AnalyticsServices } from '@/integrations/Services/analyticsService'
 
 enum METRIC_TYPE {
   DAILY_GENERATION = 'daily_generation',
   SPECIFIC_YIELD = 'specific_yield',
   SPECIFIC_YIELD_HEATMAP = 'specific_yield_heatmap',
   SPECIFIC_YIELD_VS_IRRADIATION = 'specific_yield_vs_irradiation',
-  ENERGY_PERFORMANCE = 'energy_performance',
+  INVERTER_PERFORMANCE = 'inverter_performance',
   ACTUAL_VS_EXPECTED = 'actual_vs_expected',
   CO2_AVOIDANCE = 'co2_avoidance',
   DG_PV_GRID_MANAGEMENT = 'dg_pv_grid_management',
@@ -87,6 +90,20 @@ type AnalyticsPayload = {
   GraphType: string
 }
 
+const useParameterComparisonMutation = (
+  key: string,
+): UseMutationResult<any, any, AnalyticsPayload, unknown> => {
+  return useMutation({
+    mutationFn: (payload: AnalyticsPayload) => {
+      return AnalyticsServices.fetchParameterComparisonData(payload)
+    },
+    mutationKey: [key],
+    onError: (error: any) => {
+      console.error(error)
+    },
+  })
+}
+
 /**
  * Creates an AnalyticsPayload object from the given state.
  *
@@ -160,12 +177,6 @@ const createPayloadFromState = ({
           ].includes(equipment.equipmentCategory),
         )
         .map((equipment) => equipment.equipmentId)
-    } else if (selectedMetric === METRIC_TYPE.ENERGY_PERFORMANCE) {
-      selectedEquipmentIds = equipmentList
-        .filter((equipment) =>
-          selectedEquipments.includes(equipment.displayName),
-        )
-        .map((equipment) => equipment.equipmentId)
     } else {
       selectedEquipmentIds = equipmentList
         .filter((equipment) =>
@@ -210,6 +221,11 @@ const createPayloadFromState = ({
       payload.equipmentIds.push(...additionalIds)
     }
 
+    // Set Custom range for specific metric
+    if (selectedMetric === METRIC_TYPE.CO2_AVOIDANCE) {
+      payload.range = 'custom'
+    }
+
     return payload
   } catch (error) {
     console.error('Error creating analytics payload:', error)
@@ -235,19 +251,21 @@ const transformData = ({
   metric: string
   equipmentList: Array<Equipment>
 }) => {
-  if (metric === METRIC_TYPE.SPECIFIC_YIELD) {
+  const allowDirectEqupMap = [
+    METRIC_TYPE.SPECIFIC_YIELD,
+    METRIC_TYPE.INVERTER_PERFORMANCE,
+    METRIC_TYPE.ACTIVE_POWER,
+  ]
+
+  if (allowDirectEqupMap.includes(metric as METRIC_TYPE)) {
     return data.map((item: any) => ({
       ...item,
-      equipmentName: equipmentList.find(
-        (equipment) => equipment.equipmentId === item.equipmentId,
-      )?.displayName,
-    }))
-  } else if (metric === METRIC_TYPE.ENERGY_PERFORMANCE) {
-    return data.map((item: any) => ({
-      ...item,
-      equipmentName: equipmentList.find(
-        (equipment) => equipment.equipmentId === item.equipmentId,
-      )?.displayName,
+      equipmentName:
+        equipmentList.find(
+          (equipment) =>
+            equipment.equipmentId === item.equipmentId ||
+            item.EquipmentId === equipment.equipmentId,
+        )?.displayName || 'Unknown',
     }))
   } else if (metric === METRIC_TYPE.DG_PV_GRID_MANAGEMENT) {
     type MeterEntry = {
@@ -294,6 +312,7 @@ export {
   RANGE_TYPE,
   createPayloadFromState,
   transformData,
+  useParameterComparisonMutation,
 }
 
 export type { Site, Equipment, Metric, AnalyticsPayload }

@@ -15,10 +15,10 @@ interface OptionsGeneratorProps {
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
   xRotate: number | undefined
-  chartType: 'line' | 'bar'
   xAxisName?: string
   yAxisNames?: Array<string>
   title?: string
+  stacked?: boolean
 }
 
 /**
@@ -30,6 +30,7 @@ interface OptionsGeneratorProps {
  * - `xAxisName`: Optional. The name of the x-axis.
  * - `yAxisNames`: Optional. An array of names for the y-axes.
  * - `title`: Optional. The title of the chart.
+ * - `stacked`: Optional. Whether to stack the series.
  *
  * The function returns an echarts options object.
  */
@@ -40,6 +41,7 @@ function generateOptions({
   xAxisName = '',
   yAxisNames = [],
   title = '',
+  stacked = false
 }: OptionsGeneratorProps): EChartsOption {
 
 
@@ -51,7 +53,19 @@ function generateOptions({
       confine: true,
       extraCssText: 'max-height: 200px; overflow-y: auto;',
       position: "top",
-      align: "center"
+      align: "center",
+      formatter: (params: any) => {
+        let total = 0
+        const rows = params.map((item: any) => {
+          const val = item.value ?? 0
+          total += Number(val)
+          return `${item.marker} ${item.seriesName}: ${val}`
+        })
+        if (stacked) {
+          rows.push(`<strong>Total: ${total}</strong>`)
+        }
+        return rows.join('<br/>')
+      },
     },
 
     legend: {
@@ -87,17 +101,35 @@ function generateOptions({
     },
 
     yAxis:
-      yAxisNames.length > 1
-        ? yAxisNames.map((name, _i) => ({
-          type: 'value',
-          name,
-          min: 0,
-        }))
-        : [{ type: 'value', name: yAxisNames[0] || '' }],
+      yAxisNames.length > 0
+        ? yAxisNames.map((name, index) => {
+          const isRight = index % 2 !== 0;
+          return {
+            type: 'value',
+            name,
+            position: isRight ? 'right' : 'left',
+            offset: Math.floor(index / 2) * 50,
+            alignTicks: true,
+            nameLocation: 'middle',
+            nameRotate: isRight ? 270 : 90,
+            nameGap: 35,
+            axisLabel: {
+              formatter: (value: number, _index: number) => {
+                if (Math.abs(value) >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B'
+                if (Math.abs(value) >= 1_000_000) return (value / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M'
+                if (Math.abs(value) >= 1_000) return (value / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
+                return `${value}`
+              }
+            },
+          }
+        })
+        : [{ type: 'value', name: '' }],
+
     series: series.map((s) => ({
       ...s,
       showSymbol: false,
       emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
+      ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
     })) as Array<SeriesOption>,
 
     dataZoom: [
@@ -189,9 +221,9 @@ export interface FinalOptionsProps {
   xAxisName?: string
   xRotate?: number
   yAxis?: Array<YAxisConfigItem>
-  chartType?: 'line' | 'bar'
   showOnlyTimeOnXAxis?: boolean
   groupByKey?: string;
+  stacked?: boolean
 }
 
 /**
@@ -212,9 +244,9 @@ export interface FinalOptionsProps {
  *   properties:
  *   - `name`: The name of the yAxis.
  *   - `index`: Optional, defaults to 0, the index of the yAxis in the echarts options.
- * - `chartType`: Optional, defaults to 'line', the type of the chart.
  * - `showOnlyTimeOnXAxis`: Optional, defaults to false, whether to show only the time on the x-axis.
  * - `groupByKey`: Optional, defaults to null, the key to group the data by.
+ * - `stacked`: Optional, defaults to false, whether to stack the series.
  *
  * The function returns an `EChartsOption` object.
  */
@@ -226,9 +258,9 @@ export function generateFinalOptions({
   xAxisName = '',
   xRotate,
   yAxis = [],
-  chartType = 'line',
   showOnlyTimeOnXAxis = false,
-  groupByKey
+  groupByKey,
+  stacked = false,
 }: FinalOptionsProps): EChartsOption {
 
   /**
@@ -276,7 +308,7 @@ export function generateFinalOptions({
   /**
    * Generates an array of series data based on the given data and series config.
    */
-  const series = generateSeriesData({ data, seriesConfig, groupByKey })
+  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey });
 
   /**
    * Generates the final echarts options based on the generated series data.
@@ -287,7 +319,7 @@ export function generateFinalOptions({
     title,
     xAxisName,
     xRotate,
-    chartType,
     yAxisNames: yAxis.map((y) => y.name),
+    stacked
   })
 }

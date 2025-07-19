@@ -8,6 +8,8 @@ export enum ANALYTICS_QUERY {
   GET_SPECIFIC_YIELD = 'getSpecificYield',
   GET_ENERGY_PERFORMANCE = 'getEnergyPerformance',
   GET_DG_PV_DATA = 'getDgPvData',
+  GET_ACTIVE_POWER = 'getActivePower',
+  GET_CO2_DATA = 'getCo2Data',
 }
 
 enum analyticsEndpoints {
@@ -16,6 +18,8 @@ enum analyticsEndpoints {
   getSpecificYield = env.VITE_GET_SPECIFIC_YIELD_DATA as unknown as number,
   getEnergyPerformance = env.VITE_GET_ENERGY_PERFORMANCE as unknown as number,
   getDgPvData = env.VITE_GET_DG_PV_DATA as unknown as number,
+  getParameterComparisonData = env.VITE_GET_PARAMETER_COMPARISON_DATA as unknown as number,
+  getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
 }
 
 const fetchTotalActivePower = async (payload: AnalyticsPayload) => {
@@ -88,10 +92,41 @@ const fetchDgPvData = async (payload: AnalyticsPayload) => {
   }
 }
 
+export const fetchParameterComparisonData = async (
+  payload: AnalyticsPayload,
+) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getParameterComparisonData}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message ||
+        'Failed to fetch parameter comparison data',
+    )
+  }
+}
+
+const fetchCo2Data = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getCo2Data}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch co2 data')
+  }
+}
+
 export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
   fetchSpecificYield,
   fetchEnergyPerformance,
   fetchDgPvData,
+  fetchParameterComparisonData,
+  fetchCo2Data,
 }

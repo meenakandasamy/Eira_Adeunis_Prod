@@ -6,7 +6,7 @@ import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
-import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData } from './AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
 import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
@@ -17,25 +17,27 @@ import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/anal
 
 
 const metrics = [
+
     { label: 'Daily Generation', value: METRIC_TYPE.DAILY_GENERATION },
     { label: 'Specific Yield', value: METRIC_TYPE.SPECIFIC_YIELD },
+    { label: 'Inverter Performance', value: METRIC_TYPE.INVERTER_PERFORMANCE },
+    { label: 'Active Power', value: METRIC_TYPE.ACTIVE_POWER },
+    { label: 'CO2 Avoidance', value: METRIC_TYPE.CO2_AVOIDANCE },
+    { label: 'DG PV Grid Management', value: METRIC_TYPE.DG_PV_GRID_MANAGEMENT },
+    { label: 'Deemed Generation', value: METRIC_TYPE.DEEMED_GENERATION },
+    { label: 'String Current', value: METRIC_TYPE.STRING_CURRENT },
+    { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
+    { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
     // { label: 'Specific Yield - Heatmap', value: METRIC_TYPE.SpecificYieldHeatmap },
     // { label: 'Specific Yield vs Irradiation', value: METRIC_TYPE.SpecificYieldVsIrradiation },
-    { label: 'Energy Performance', value: METRIC_TYPE.ENERGY_PERFORMANCE },
     // { label: 'Actual vs Expected', value: METRIC_TYPE.ActualVsExpected },
-    // { label: 'CO2 Avoidance', value: METRIC_TYPE.CO2Avoidance },
-    { label: 'DG PV Grid Management', value: METRIC_TYPE.DG_PV_GRID_MANAGEMENT },
     // { label: 'Fuel Consumption', value: METRIC_TYPE.FuelConsumption },
     // { label: 'Capacity Utilization Factor', value: METRIC_TYPE.CapacityUtilizationFactor },
     // { label: 'Deemed Generation', value: METRIC_TYPE.DeemedGeneration },
     // { label: 'Set Point', value: METRIC_TYPE.SetPoint },
-    // { label: 'String Current', value: METRIC_TYPE.StringCurrent },
     // { label: 'String Current - Heatmap', value: METRIC_TYPE.StringCurrentHeatmap },
     // { label: 'String Current - Average', value: METRIC_TYPE.StringCurrentAverage },
-    // { label: 'Active Power', value: METRIC_TYPE.ActivePower },
-    // { label: 'Performance Ratio', value: METRIC_TYPE.PerformanceRatio },
     // { label: 'Expected Deviation', value: METRIC_TYPE.ExpectedDeviation },
-    // { label: 'Revenue Generation', value: METRIC_TYPE.RevenueGeneration },
     // { label: 'Export Total Energy', value: METRIC_TYPE.ExportTotalEnergy },
     // { label: 'Daily Generation TEB', value: METRIC_TYPE.DailyGenerationTEB },
 ]
@@ -166,6 +168,20 @@ export const Analytics = () => {
         }
     })
 
+    const activePowerMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_ACTIVE_POWER);
+
+    const co2DataMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchCo2Data(payload);
+        }
+        ,
+        mutationKey: [ANALYTICS_QUERY.GET_CO2_DATA],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+
     // analytics api mapper
     function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, _timeperiod: string) {
         switch (chosenMetrics) {
@@ -173,10 +189,14 @@ export const Analytics = () => {
                 return type === CHART_TYPE.BAR ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
             case METRIC_TYPE.SPECIFIC_YIELD:
                 return specificYieldMutation.mutateAsync;
-            case METRIC_TYPE.ENERGY_PERFORMANCE:
+            case METRIC_TYPE.INVERTER_PERFORMANCE:
                 return energyPerformanceMutation.mutateAsync;
             case METRIC_TYPE.DG_PV_GRID_MANAGEMENT:
                 return dvgPvDataMutation.mutateAsync;
+            case METRIC_TYPE.ACTIVE_POWER:
+                return activePowerMutation.mutateAsync;
+            case METRIC_TYPE.CO2_AVOIDANCE:
+                return co2DataMutation.mutateAsync;
         }
     }
 
@@ -204,10 +224,16 @@ export const Analytics = () => {
                 [
                     METRIC_TYPE.DAILY_GENERATION,
                     METRIC_TYPE.SPECIFIC_YIELD,
-                    METRIC_TYPE.ENERGY_PERFORMANCE
+                    METRIC_TYPE.INVERTER_PERFORMANCE,
+                    METRIC_TYPE.DG_PV_GRID_MANAGEMENT
                 ].includes(selectedMetric as METRIC_TYPE);
 
-            payload.range = isBarChartWithCustomMetric ? "custom" : "daily";
+            const skipChange = ![
+                METRIC_TYPE.CO2_AVOIDANCE,].includes(selectedMetric as METRIC_TYPE);
+
+            if (skipChange) {
+                payload.range = isBarChartWithCustomMetric ? "custom" : "daily";
+            }
 
             setIsApplying(true);
             let data = await analyticsApi(payload);
@@ -249,7 +275,9 @@ export const Analytics = () => {
      */
     function handleMetricChange(metric: string) {
         setSelectedMetric(metric);
-        if (metric === METRIC_TYPE.ENERGY_PERFORMANCE) {
+
+        const getInvertersMetric = [METRIC_TYPE.INVERTER_PERFORMANCE, METRIC_TYPE.ACTIVE_POWER];
+        if (getInvertersMetric.includes(metric as METRIC_TYPE)) {
             setSelectedEquipments(equipmentList.filter((e: Equipment) => [
                 'String Inverter',
                 'Central Inverter',
@@ -272,6 +300,11 @@ export const Analytics = () => {
             <Loader className='animate-spin' size={50} color='#3b82f6' />
         </div>);
     };
+
+    const disbaleToggoleFor = [
+        METRIC_TYPE.ACTIVE_POWER,
+        METRIC_TYPE.CO2_AVOIDANCE
+    ]
 
     return (
         <div className="pt-4 flex flex-col md:flex-row gap-2 h-full">
@@ -303,6 +336,7 @@ export const Analytics = () => {
                                 items={toggleItems}
                                 value={chartType}
                                 onChange={(val) => handleChatTypeChange(val as CHART_TYPE)}
+                                disabled={isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE)}
                             />
 
                             <DateRangeController value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} />
