@@ -167,9 +167,9 @@ function onSubmit(data: ErrorcodeDTO): void {
   const equipmentCategoryId = categoryList?.filter((v) => v.equipmentCategory === data.equipmentCategory);
   const customerIdList = errorCodes?.filter((v) => v.customerName === data.customerName);
   const status = statusList?.filter((v) => v.label === String(data.status));
-  const prioritys = String(data.Priority) === 'High' ? 3 : String(data.Priority) === 'Medium' ? 2 : 1;
+  const prioritys = String(data.priority) === 'High' ? 3 : String(data.priority) === 'Medium' ? 2 : 1;
 
-  const { equipmentType, equipmentCategory, customerName,errorId, Priority, ...filteredData } = data;
+  const { equipmentType, equipmentCategory, customerName,errorId, priority, ...filteredData } = data;
 
 
 const payload: ErrorcodeDTO = {
@@ -278,28 +278,28 @@ const payload: ErrorcodeUpdateDTO = {
       filterable: true,
     },
     {
-      id: 'Description',
+      id: 'description',
       label: 'Description',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'ErrorMessage',
+      id: 'messageType',
       label: 'Error Message',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'ErrorType',
+      id: 'errorMessage',
       label: 'Error Type',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'Priority',
+      id: 'priority',
       label: 'Priority',
       defaultView: true,
       view: true,
