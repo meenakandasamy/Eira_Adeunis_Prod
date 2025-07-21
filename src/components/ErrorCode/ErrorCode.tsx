@@ -14,14 +14,14 @@ import {
     useMutationFn,
 } from '@/utils/common/queryUtils'
 import type { ErrorcodeDTO,ErrorcodeUpdateDTO } from '@/modal/errorcodeDTO';
-
+  const User=sessionStorage.getItem("userId")
 import {
   FetchAllEquipmentTypeList,
   FetchErrorCodesByEquipmentType,
   ErrorCodeQuery,
    AddErrorCode,
   errorCodeServices,
-
+UpdateErrorById
 } from '@/integrations/Services/errorcodeService'
 
 interface Props extends BaseProps {}
@@ -45,24 +45,25 @@ export default function ErrorCode(): JSX.Element {
    interface Customer {
     customerId: number
     customerName: string
+    companyId:number
   }
  const defaultValues = {
-  id: undefined,
   errorCode: '',
   customerName: '',
   equipmentCategory: '',
   equipmentType: '',
-  Description: '',
-  ErrorMessage: '',
-  ErrorType: '',
+  description: '',
+  errorMessage: '',
+  messageType: '',
   Priority: '',
-  ApprovedBy: '',
-  status: '',
+  approvedBy: '',
+  status: 'Active',
+  errorId:""
 };
   const [formFields, setFormFields] = useState<any>(defaultValues);
     const [isOpen, setIsOpen] = useState(false)
  const [tableValue, setTableValue] = useState<Array<Row>>([])
-   const [equipmentType, setEquipmentType] = useState<Array<Equipment>>([])
+   const [equipmentTypeIdd, setEquipmentType] = useState<Array<Equipment>>([])
    const [edit, setEdit] = useState<boolean>(false)
   const [equipmenttypeId, setEqiuipmenttypeId] = useState<number | null>(null)
     const [errorCodes, setErrorCodes] = useState<Customer[]>([]);
@@ -70,15 +71,15 @@ export default function ErrorCode(): JSX.Element {
     const [statusList, setStatusList] = useState<status[]>([]);
     const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([]);
    useEffect(() => {
-      if (equipmentType.length > 0) {
-        setEqiuipmenttypeId(equipmentType[0].equipmentTypeId)
+      if (equipmentTypeIdd.length > 0) {
+        setEqiuipmenttypeId(equipmentTypeIdd[0].equipmentTypeId)
       }
-    }, [equipmentType])
+    }, [equipmentTypeIdd])
 
-  //     const putMutation = useMutationFn(
-  //   UpdateEquipmentdetailsById,
-  //   ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
-  // )
+      const putMutation = useMutationFn(
+    UpdateErrorById,
+    ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
+  )
   const postMutation = useMutationFn(
     AddErrorCode,
     ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
@@ -104,6 +105,7 @@ export default function ErrorCode(): JSX.Element {
       const modified = data.map((item) => ({
         ...item,
         status: item.status === 1 ? "Active" : "Inactive",
+         priority: item.priority === 1 ? "Low" :item.priority === 2? "Medium":"High",
       }));
       setTableValue(modified);
     },
@@ -121,75 +123,131 @@ export default function ErrorCode(): JSX.Element {
     setIsOpen(true)
   }
 
-  const handleOptionClick = (option: string, row: any) => {
-    if (option === 'Edit') {
-      // Add logic if needed
-    }
+ const handleOptionClick = (option: string, row: any) => {
+  if (option === 'Edit') {
+    setEdit(true);
+    setIsOpen(true);
+    setFormFields((prev) => {
+      const filteredValues: any = {};
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]; // fallback to default
+      });
+
+      // Map numeric priority to label
+      const priorityLabel =
+        filteredValues.priority === 1
+          ? 'Low'
+          : filteredValues.priority === 2
+          ? 'Medium'
+          : 'High';
+
+      // Construct a new object with priority label + other fields
+      const datas = {
+        priority: priorityLabel,
+        ...filteredValues,
+      };
+
+      console.log('Formatted Data:', datas);
+
+      return datas; // Still returning this to update state
+    });
   }
+};
+
 
 
   const handleEquipmentTypeChange = (value:any) => {
-    const equipment=equipmentType?.filter((data)=>data.equipmentType===value)
+    const equipment=equipmentTypeIdd?.filter((data)=>data.equipmentType===value)
  console.log(equipment);
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
-    function onSubmit(data: ErrorcodeDTO): void {
-      const equipmentTypeId=equipmentTypeList?.filter((v)=>v.equipmentType===data.equipmentType)
-         const equipmentCategoryId=categoryList?.filter((v)=>v.equipmentCategory===data.equipmentCategory)
-              const customerId=errorCodes?.filter((v)=>v.customerName ===data.customerName)
- const status=statusList?.filter((v)=>v.label === String(data.status))
-   console.log(equipmentCategoryId);
-       const { equipmentType, equipmentCategory, customerName, ...filteredData } = data
-      const payload: ErrorcodeDTO = {
-        ...filteredData,
-      categoryId:Number(equipmentCategoryId[0]?.categoryId),
-           customerId:Number(customerId[0]?.customerId),
-           status:Number(status),
-           equipmentTypeId:Number(equipmentTypeId[0]?.equipmentTypeId)
+function onSubmit(data: ErrorcodeDTO): void {
+  console.log(data);
 
-      }
-  
-      console.log('Data before validation:', payload)
-  
-      postMutation.mutate(
-        { equipmentDetails: payload },
-        {
-          onSuccess: () => {
-            toast.success('Equipment Detail added successfully!')
-            setIsOpen(false)
-            setFormFields(defaultValues)
-          },
-          onError: (error: any) => {
-            toast.error(`Failed to add euipment Details: ${error.message || error}`)
-            setFormFields(defaultValues)
-          },
-        },
-      )
+  const equipmentTypeId = equipmentTypeIdd?.filter((v) => v.equipmentType === data.equipmentType);
+  const equipmentCategoryId = categoryList?.filter((v) => v.equipmentCategory === data.equipmentCategory);
+  const customerIdList = errorCodes?.filter((v) => v.customerName === data.customerName);
+  const status = statusList?.filter((v) => v.label === String(data.status));
+  const prioritys = String(data.priority) === 'High' ? 3 : String(data.priority) === 'Medium' ? 2 : 1;
+
+  const { equipmentType, equipmentCategory, customerName,errorId, priority, ...filteredData } = data;
+
+
+const payload: ErrorcodeDTO = {
+  ...filteredData,
+  categoryId: Number(equipmentCategoryId[0]?.categoryId),
+  customerIds: customerIdList?.map((item) => Number(item.customerId)) || [], // ✅ fixed
+  companyId: Number(customerIdList[0]?.companyId),
+  status: Number(status[0]?.value),
+  priority: Number(prioritys),
+  createdBy: String(User),
+  equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
+};
+
+  console.log('Data before validation:', payload);
+
+  postMutation.mutate(
+    { error: payload },
+    {
+      onSuccess: () => {
+        toast.success('Error added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add error: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
     }
-        function onUpdate(data: EquipmentdetailsDTO): void {
-      
-   
-      const payload: EquipmentdetailsDTO = {
-      
-      }
-  
-      console.log('Data before validation:', payload)
-  
-      postMutation.mutate(
-        { equipmentDetails: payload },
-        {
-          onSuccess: () => {
-            toast.success('Equipment Detail added successfully!')
-            setIsOpen(false)
-            setFormFields(defaultValues)
-          },
-          onError: (error: any) => {
-            toast.error(`Failed to add euipment Details: ${error.message || error}`)
-            setFormFields(defaultValues)
-          },
-        },
-      )
+  );
+}
+function onUpdate(data: ErrorcodeUpdateDTO): void {
+  console.log(data);
+
+  const equipmentTypeId = equipmentTypeIdd?.filter((v) => v.equipmentType === data.equipmentType);
+  const equipmentCategoryId = categoryList?.filter((v) => v.equipmentCategory === data.equipmentCategory);
+  const customerIdList = errorCodes?.filter((v) => v.customerName === data.customerName);
+  const status = statusList?.filter((v) => v.label === String(data.status));
+  const prioritys = String(data.priority) === 'High' ? 3 : String(data.priority) === 'Medium' ? 2 : 1;
+console.log(customerIdList);
+
+  const { equipmentType, equipmentCategory, customerName, errorId,priority, ...filteredData } = data;
+
+
+const payload: ErrorcodeUpdateDTO = {
+  ...filteredData,
+  categoryId: Number(equipmentCategoryId[0]?.categoryId),
+  customerId: Number(customerIdList[0]?.customerId), // ✅ fixed
+  companyId: Number(customerIdList[0]?.companyId),
+  status: Number(status[0]?.value),
+  priority: Number(prioritys),
+  lastUpdatedBy: String(User),
+  errorCode:String(data?.errorCode),
+
+  equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
+};
+
+  console.log('Data before validation:', payload);
+
+  putMutation.mutate(
+    {
+      ErrorId: data.errorId,
+      Errordata: payload,
+    },
+    {
+      onSuccess: () => {
+        toast.success('Error Updated  successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add error: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
     }
+  );
+}
+
 
   const headCells: Array<HeadCell> = [
     {
@@ -221,40 +279,40 @@ export default function ErrorCode(): JSX.Element {
       filterable: true,
     },
     {
-      id: 'Description',
+      id: 'description',
       label: 'Description',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'ErrorMessage',
+      id: 'messageType',
       label: 'Error Message',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'ErrorType',
+      id: 'errorMessage',
       label: 'Error Type',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'Priority',
+      id: 'priority',
       label: 'Priority',
       defaultView: true,
       view: true,
       filterable: true,
     },
-    {
-      id: 'ApprovedBy',
-      label: 'Approved By',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+    // {
+    //   id: 'ApprovedBy',
+    //   label: 'Approved By',
+    //   defaultView: true,
+    //   view: true,
+    //   filterable: true,
+    // },
     {
       id: 'status',
       label: 'Status',
@@ -326,7 +384,7 @@ export default function ErrorCode(): JSX.Element {
       },
     },
      {
-      name: 'Description',
+      name: 'description',
       label: 'Description',
       type: 'text',
       placeholder: 'Description',
@@ -338,7 +396,7 @@ export default function ErrorCode(): JSX.Element {
       },
     },
      {
-      name: 'ErrorMessage',
+      name: 'errorMessage',
       label: 'Error Message',
       type: 'text',
       placeholder: 'Error Message',
@@ -350,7 +408,7 @@ export default function ErrorCode(): JSX.Element {
       },
     },
     {
-      name: 'ErrorType',
+      name: 'messageType',
       label: 'Error Type',
       type: 'text',
       placeholder: 'Error Type',
@@ -374,7 +432,7 @@ export default function ErrorCode(): JSX.Element {
       },
     },
      {
-      name: 'ApprovedBy',
+      name: 'approvedBy',
       label: 'Approved By',
       type: 'text',
       placeholder: 'Error Type',
@@ -403,7 +461,7 @@ export default function ErrorCode(): JSX.Element {
     Priority: ['High', 'Medium', 'Low'],
     customerName: errorCodes.map((c) => c.customerName),
     equipmentCategory: categoryList.map((c) => c.equipmentCategory),
-    equipmentType: equipmentTypeList.map((e) => e.equipmentType),
+    equipmentType: equipmentTypeIdd.map((e) => e.equipmentType),
     status: statusList.map((s) => s.label),
   };
   const handleClose = () => {
@@ -440,7 +498,7 @@ export default function ErrorCode(): JSX.Element {
           }}
           labeldata="Equipment Type:"
           customSelectOptions={{
-            options: equipmentType.map(
+            options: equipmentTypeIdd.map(
               (equipmentType) => equipmentType.equipmentType,
             ), 
             onChange: (value:any) => handleEquipmentTypeChange(value),

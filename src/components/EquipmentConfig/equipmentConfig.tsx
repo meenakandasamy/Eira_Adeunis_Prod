@@ -216,8 +216,8 @@ console.log(statusmaster);
   { name: 'device_Sn', label: 'Device Sn', type: 'text' },
   { name: 'energyCounter', label: 'Energy Counter', type: 'select', options: options.energyCounter },
   { name: 'controller', label: 'Controller', type: 'text' },
-  { name: 'dataLoggerName', label: 'Data Logger', type: 'select', options: options.dataLoggerId },
-  { name: 'statusMasterName', label: 'Status Master', type: 'select', options: options.statusMasterId },
+  { name: 'dataLoggerName', label: 'Data Logger', type: 'select'},
+  { name: 'statusMasterName', label: 'Status Master', type: 'select',  },
   { name: 'status', label: 'Status', type: 'select', options: options.status },
 ];
 

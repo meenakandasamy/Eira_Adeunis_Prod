@@ -18,6 +18,7 @@ FetchAllSites,
 AddNewSite,
 UpdateSiteById
 } from '@/integrations/Services/siteService';
+import { commonQuery, commonServices } from '@/integrations/Services/commonService';
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
  SiteQuery,
@@ -69,6 +70,7 @@ units?: string;
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
     const User=sessionStorage.getItem("userId")
+    const CutomerId=sessionStorage.getItem("customerId")
   const defaultValues = {
     address: '',
     city: '',
@@ -86,6 +88,7 @@ units?: string;
     country: '',
     postalCode: '',
     siteId:'',
+    units:"",
     status: 'Active',
     
   };
@@ -100,6 +103,7 @@ units?: string;
     const [stateDropdown,setStateDropdown]=useState<State[]>([]);
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);
+       const [status, setStatus] = useState<Array<status>>([]);
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 console.log(formFields);
@@ -120,6 +124,12 @@ console.log(formFields);
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
       setState: setSitetype,
+    },
+     {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices. FetchStatusList,
+      setState: setStatus
+      
     },
     {
       queryKey: SiteQuery.GET_ALL_TIME_ZONE,
@@ -172,13 +182,17 @@ function onSubmit(data: SiteDTO): void {
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
   const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
-  const status=String(data?.status)==="Active"?1:0
+  const statusdata = status.find(
+      (v) => v.label === String(data.status),
+    )
+    
 
   const {
   
     energyGenBasedOn,
     combinedDataLogger,
     multipleController,
+    siteId,
     ...filteredData
   } = data;
 
@@ -193,8 +207,8 @@ function onSubmit(data: SiteDTO): void {
     siteLocationUrl: "https://www.google.com/maps",
     timezoneId: selectedTimezone?.timezoneId || 0,
     energyCounter: "0",
-    status: status,
-    customerId: 2,
+     status: Number(statusdata?.value),
+    customerId:Number(CutomerId),
     createdBy: String(User),
     sectorTypeId: selectedSector?.sectorTypeId || 0,
     siteReference: "IN-ANUT-45",
@@ -223,7 +237,10 @@ function onSubmit(data: SiteDTO): void {
 
 
   function onUpdate(data: SiteUpdateDTO): void {
-    console.log(data);
+  const statusdata = status.find(
+      (v) => v.label === String(data.status),
+    )
+    
   const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
   const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
   const selectedSite = sitetype.find(v => v.siteType === data.siteType);
@@ -231,7 +248,7 @@ function onSubmit(data: SiteDTO): void {
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
   const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
-  const status=String(data?.status)==="Active"?1:0
+
 
   const {
   
@@ -250,17 +267,17 @@ function onSubmit(data: SiteDTO): void {
     energyGenBasedOn: energyGenBasedOnValue,
     multipleController: multipleControllerValue,
     siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
+    timezoneId: selectedTimezone?.timezoneId ,
     energyCounter: "0",
-    status: status,
-    customerId: 2,
+   status: Number(statusdata?.value),
+    customerId: Number(CutomerId),
     createdBy: String(User),
     lastUpdatedBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
+    sectorTypeId: selectedSector?.sectorTypeId,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+    siteTypeId: selectedSite?.siteTypeId ,
   };
 
     console.log('Data before validation:', payload);
@@ -515,10 +532,7 @@ function onSubmit(data: SiteDTO): void {
       'Inverter',
       'Energy Meter',
     ],
-     status: [
-      'Active',
-      'InActive',
-    ],
+     status: status.map((state) => state.label ),
     state: stateDropdown.map((state) => state.stateName || ''),
     combinedDataLogger:['yes','No'],
      multipleController:['yes','No'],
