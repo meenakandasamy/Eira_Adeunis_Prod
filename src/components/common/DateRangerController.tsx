@@ -46,19 +46,28 @@ interface DateRangeControllerProps {
     range: RANGE_TYPE
     onChange: (range: DateRange) => void
     onRangeTypeChange: (type: RANGE_TYPE) => void
+    disabled?: boolean
 }
 
+
 /**
- * A date range controller that allows the user to select a range of dates.
- * It features a calendar button that opens a popover with a calendar,
- * a settings button that opens a popover with a list of range types,
- * a "prev" button that shifts the range to the previous period,
- * a "next" button that shifts the range to the next period, and
- * a display of the currently selected range.
+ * A component that allows users to select and manage date ranges.
  *
- * @returns a DateRangeController component
+ * This component provides options to select predefined date ranges such as daily, weekly,
+ * monthly, yearly, or a custom range. It displays the current date range and allows users
+ * to navigate to previous or next ranges. Users can also open a calendar popover to select
+ * a custom date range.
+ *
+ * @param {DateRangeControllerProps} props - The props for the DateRangeController component.
+ * @param {DateRange} props.value - The current date range value.
+ * @param {RANGE_TYPE} props.range - The initial range type.
+ * @param {(range: DateRange) => void} props.onChange - Callback when the date range changes.
+ * @param {(type: RANGE_TYPE) => void} props.onRangeTypeChange - Callback when the range type changes.
+ * @param {boolean} [props.disabled] - Whether the component is disabled.
+ *
+ * @returns {JSX.Element} The rendered DateRangeController component.
  */
-export function DateRangeController({ value, range, onChange, onRangeTypeChange }: DateRangeControllerProps) {
+export function DateRangeController({ value, range, onChange, onRangeTypeChange, disabled }: DateRangeControllerProps) {
     const [rangeType, setRangeType] = useState<RANGE_TYPE>(range)
 
     const [isPopoverOpen, setIsPopoverOpen] = useState(false)
@@ -218,7 +227,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange 
 
     return (
         <TooltipProvider>
-            <div className="flex items-center border rounded-md px-1 bg-background shadow-sm w-fit">
+            <div className={`flex items-center border rounded-md px-1 bg-background shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
                 <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} />
 
                 <Divider />

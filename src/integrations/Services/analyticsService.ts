@@ -10,6 +10,8 @@ export enum ANALYTICS_QUERY {
   GET_DG_PV_DATA = 'getDgPvData',
   GET_ACTIVE_POWER = 'getActivePower',
   GET_CO2_DATA = 'getCo2Data',
+  GET_DEEMED_GENERATION = 'getDeemedGeneration',
+  GET_PERFORAMANCE_RATIO = 'getPerformanceRatio',
 }
 
 enum analyticsEndpoints {
@@ -20,6 +22,8 @@ enum analyticsEndpoints {
   getDgPvData = env.VITE_GET_DG_PV_DATA as unknown as number,
   getParameterComparisonData = env.VITE_GET_PARAMETER_COMPARISON_DATA as unknown as number,
   getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
+  getDeemedGeneration = env.VITE_GET_DEEMED_GENERATION as unknown as number,
+  getPerformanceRatio = env.VITE_GET_PERFORMANCE_RATIO as unknown as number,
 }
 
 const fetchTotalActivePower = async (payload: AnalyticsPayload) => {
@@ -121,6 +125,34 @@ const fetchCo2Data = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchDeemedGeneration = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getDeemedGeneration}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch deemed generation',
+    )
+  }
+}
+
+const fetchPerformanceRatio = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getPerformanceRatio}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch performance ratio',
+    )
+  }
+}
+
 export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
@@ -129,4 +161,6 @@ export const AnalyticsServices = {
   fetchDgPvData,
   fetchParameterComparisonData,
   fetchCo2Data,
+  fetchDeemedGeneration,
+  fetchPerformanceRatio,
 }
