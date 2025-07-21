@@ -27,8 +27,8 @@ import {
 } from '@/integrations/Services/statusService';
 import { number, string } from 'zod';
 
-interface userProps extends BaseProps { }
-export default function UserConfiguration(props: userProps): JSX.Element {
+// interface userProps extends BaseProps { }
+export default function Statusconfig(): JSX.Element {
    const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
      const customerId = Number(sessionStorage.getItem("customerId"));
           const userId = Number(sessionStorage.getItem("userId"));
@@ -43,7 +43,6 @@ label?: string;
 
   const headCells: Array<HeadCell> = [
     { id: 'statusMasterName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-   
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -56,8 +55,6 @@ label?: string;
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
-  
-  
    const [status, setStatus] = useState<Array<status>>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
@@ -155,8 +152,6 @@ const {customerName,...filter}=data
     lastUpdatedBy:String(userId)
     
   };
-    console.log('Data before validation:', payload);
-
     putMutation.mutate(
       { StatusId: data.statusMasterId?.toString() || '', Status: payload },
       {
@@ -293,7 +288,8 @@ const fields: Array<Field> = [
           }}
         />
     
-      )}
+    
+    )}
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal

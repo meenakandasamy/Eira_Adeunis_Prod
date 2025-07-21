@@ -110,8 +110,8 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
           />
           <StackItems
             data="todayEvents"
-            title="Today Events"
-            subtitle="Co2"
+            title="Co2"
+            subtitle="Trees Planted"
             icon={<CloudIcon sx={{ fontSize: 40, color: "#13b6ec" }} />}
             value={item.todayEvents}
             subvalue={item.co2}
@@ -126,6 +126,11 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
             color={item.performanceRatio > 100 ? "red" : "black"}
             backgroundColor="#f9f2bf"
           />
+            <StackItems
+                data="Specific Yield"
+              value={(item?.specificYield)?.toFixed(1)}
+                backgroundColor="#f2e0d9"
+              />
           {/* <StackItems
             data="Specific Yield"
             value={Number(item.specificYield).toFixed(2)}
