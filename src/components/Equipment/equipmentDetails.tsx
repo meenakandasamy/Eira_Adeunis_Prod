@@ -264,6 +264,7 @@ const handlechangeSite = (value:any) => {
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
+ 
     const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
     const payload: EquipmentdetailsUpdateDTO = {
       ...filteredData,
