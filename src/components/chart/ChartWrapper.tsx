@@ -2,16 +2,17 @@ import React from 'react';
 import ReactECharts from 'echarts-for-react';
 import { FileWarning } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { MetricType } from '../analytics/AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
+
 import type { SeriesConfigItem } from './SeriesDataGenerator';
 import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
     chartName: string | null
     data: Array<Record<string, any>>
-    chartType: 'line' | 'bar'
-    rangeType: string
+    chartType: CHART_TYPE
+    rangeType: RANGE_TYPE
 }
 
 export interface YAxisConfigItem {
@@ -58,10 +59,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         series: [],
     };
 
-    if (chartName === MetricType.DailyGeneration) {
+    if (chartName === METRIC_TYPE.DAILY_GENERATION) {
         let seriesConfig: Array<SeriesConfigItem> = [
-            { key: 'irradiation', name: 'Irradiance (W/m²)', type: 'line', yAxisIndex: 0 },
-            { key: 'totalActivePower', name: 'Active Power (kW)', type: 'line', yAxisIndex: 1 },
+            { key: 'irradiation', name: 'Irradiance (W/m²)', type: CHART_TYPE.LINE, yAxisIndex: 0, },
+            { key: 'totalActivePower', name: 'Active Power (kW)', type: CHART_TYPE.LINE, yAxisIndex: 1 },
         ];
 
         let yAxis: Array<YAxisConfigItem> = [
@@ -69,10 +70,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             { name: 'Total Active Power (kW)', index: 1 },
         ];
 
-        if (chartType === 'bar' || rangeType !== 'daily') {
+        if (chartType === CHART_TYPE.BAR) {
             seriesConfig = [
-                { key: 'irradiation', name: 'Irradiation (kW/m²)', type: 'line', yAxisIndex: 0 },
-                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 1 },
+                { key: 'irradiation', name: 'Irradiation (kW/m²)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 1 },
             ];
 
             yAxis = [
@@ -86,28 +87,26 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             seriesConfig,
             xAxisKey: 'timeStamp',
             title: "Daily Generation",
-            xAxisName: 'Time',
+            xAxisName: chartType === CHART_TYPE.BAR ? 'Date' : 'Time',
             yAxis,
-            chartType: 'line',
-            showOnlyTimeOnXAxis: true
+            showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
         });
-    } else if (chartName === MetricType.SpecificYield) {
+    } else if (chartName === METRIC_TYPE.SPECIFIC_YIELD) {
 
         let seriesConfig: Array<SeriesConfigItem> = [
-            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 0 },
-            { key: 'specificYield', name: 'Specific Yield', type: 'line', yAxisIndex: 1 },
+            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+            { key: 'specificYield', name: 'Specific Yield', type: CHART_TYPE.LINE, yAxisIndex: 1 },
         ];
 
         let yAxis: Array<YAxisConfigItem> = [
             { name: 'Energy Generation (kWh)', index: 0 },
             { name: 'Specific Yield', index: 1 },
         ];
-        console.log(chartType, rangeType, data);
 
-        if (chartType === 'line' && rangeType !== 'daily') {
+        if (chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY) {
             seriesConfig = [
-                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: 'bar', yAxisIndex: 0 },
-                { key: 'specificYield', name: 'Specific Yield', type: 'line', yAxisIndex: 1 },
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+                { key: 'specificYield', name: 'Specific Yield', type: CHART_TYPE.LINE, yAxisIndex: 1 },
             ];
 
             yAxis = [
@@ -116,22 +115,130 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             ];
         }
 
-        const timeBased = chartType !== 'line' || rangeType !== 'daily'
+        const timeBased = chartType !== CHART_TYPE.LINE || rangeType !== RANGE_TYPE.DAILY;
 
         renderOptions = generateFinalOptions({
             data,
             seriesConfig,
             xAxisKey: timeBased ? 'timeStamp' : 'equipmentName',
-            title: "Daily Generation",
-            xAxisName: timeBased ? 'Time' : 'Equipment',
+            title: "Specific Yield",
+            xAxisName: timeBased ? chartType === CHART_TYPE.BAR ? 'Date' : 'Time' : 'Equipment',
             xRotate: timeBased ? 0 : 30,
             yAxis,
-            chartType: 'line',
             showOnlyTimeOnXAxis: false,
-            groupByKey: timeBased ? 'equipmentName' : undefined
+            groupByKey: chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY ? 'equipmentName' : undefined
         });
-        console.log(renderOptions);
 
+    } else if (chartName === METRIC_TYPE.INVERTER_PERFORMANCE) {
+
+        let seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+        ];
+
+        let yAxis: Array<YAxisConfigItem> = [
+            { name: 'Energy Generation (kWh)', index: 0 },
+        ];
+
+        if (chartType === CHART_TYPE.LINE) {
+            seriesConfig = [
+                { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+            ];
+
+            yAxis = [
+                { name: 'Energy Generation (kWh)', index: 0 },
+            ];
+        }
+
+        renderOptions = generateFinalOptions({
+            data,
+            seriesConfig,
+            xAxisKey: 'timeStamp',
+            title: "Energy Performance",
+            xAxisName: chartType === CHART_TYPE.BAR ? 'Date' : 'Time',
+            yAxis,
+            showOnlyTimeOnXAxis: true,
+            groupByKey: 'equipmentName'
+        });
+
+    } else if (chartName === METRIC_TYPE.DG_PV_GRID_MANAGEMENT) {
+        let seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'gridMeter', name: 'Grid (kW)', color: "#808080b3", type: CHART_TYPE.LINE, yAxisIndex: 0, isAreaChart: true },
+            { key: 'solarMeter', name: 'Solar (kW)', color: "#ffa50080", type: CHART_TYPE.LINE, yAxisIndex: 0, isAreaChart: true },
+            { key: 'dgMeter', name: 'DG (kW)', color: "#1e90ffb3", type: CHART_TYPE.LINE, yAxisIndex: 0, isAreaChart: true },
+        ];
+
+        let yAxis: Array<YAxisConfigItem> = [
+            { name: 'Active Power (kW)', index: 0 },
+        ];
+
+        if (chartType === CHART_TYPE.BAR) {
+            seriesConfig = [
+                { key: 'gridMeter', name: 'Grid (kW)', color: "#808080b3", type: CHART_TYPE.BAR, yAxisIndex: 0, },
+                { key: 'solarMeter', name: 'Solar (kW)', color: "#ffa50080", type: CHART_TYPE.BAR, yAxisIndex: 0, },
+                { key: 'dgMeter', name: 'DG (kW)', color: "#1e90ffb3", type: CHART_TYPE.BAR, yAxisIndex: 0, },
+            ];
+
+            yAxis = [
+                { name: 'Active Power (kW)', index: 0 },
+            ];
+        }
+
+
+        renderOptions = generateFinalOptions({
+            data,
+            seriesConfig,
+            xAxisKey: 'timeStamp',
+            title: "DG PV Grid Management",
+            xAxisName: chartType === CHART_TYPE.BAR ? 'Date' : 'Time',
+            yAxis,
+            showOnlyTimeOnXAxis: true,
+            stacked: chartType === CHART_TYPE.BAR
+        });
+        console.log(data, renderOptions);
+    } else if (chartName === METRIC_TYPE.ACTIVE_POWER) {
+        const seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'ActivePower', name: 'Active Power (kW)', type: CHART_TYPE.LINE, yAxisIndex: 0 },
+        ];
+
+        const yAxis: Array<YAxisConfigItem> = [
+            { name: 'Active Power (kW)', index: 0 },
+        ];
+
+        renderOptions = generateFinalOptions({
+            data,
+            seriesConfig,
+            xAxisKey: 'TimeStamp',
+            title: "Active Power",
+            xAxisName: 'Time',
+            yAxis,
+            showOnlyTimeOnXAxis: true,
+            groupByKey: 'equipmentName'
+        });
+
+        console.log(data, renderOptions);
+
+    } else if (chartName === METRIC_TYPE.CO2_AVOIDANCE) {
+        const seriesConfig: Array<SeriesConfigItem> = [
+            { key: 'todayEnergy', name: 'Energy Generation (kWh)', type: CHART_TYPE.BAR, yAxisIndex: 0 },
+            { key: 'co2', name: 'CO2 Avoidance (Ton)', type: CHART_TYPE.LINE, yAxisIndex: 1 },
+            { key: 'treesPlanted', name: 'Trees Planted', type: CHART_TYPE.LINE, yAxisIndex: 2 },
+
+        ];
+
+        const yAxis: Array<YAxisConfigItem> = [
+            { name: 'Energy Generation (kWh)', index: 0 },
+            { name: 'CO2 Avoidance (Ton)', index: 1 },
+            { name: 'Trees Planted', index: 2 },
+        ];
+
+        renderOptions = generateFinalOptions({
+            data,
+            seriesConfig,
+            xAxisKey: 'timestamp',
+            title: "CO2 Avoidance",
+            xAxisName: 'Date',
+            yAxis,
+        });
     }
 
     return (

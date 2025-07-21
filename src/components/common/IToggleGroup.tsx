@@ -53,7 +53,7 @@ export function IToggleGroup({
         <div
             className={cn(
                 "flex items-center border rounded-md bg-background shadow-sm w-fit",
-                disabled && "opacity-50 pointer-events-none",
+                disabled && "pointer-events-none",
                 className
             )}
         >
@@ -69,7 +69,7 @@ export function IToggleGroup({
                         className={cn(
                             "flex items-center gap-1 px-3 py-2 text-sm transition-colors",
                             isDisabled
-                                ? "text-muted opacity-50 pointer-events-none"
+                                ? "opacity-30 pointer-events-none"
                                 : isActive
                                     ? "bg-blue-100 text-blue-600 font-medium"
                                     : "text-muted-foreground hover:bg-muted/20",

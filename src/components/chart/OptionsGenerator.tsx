@@ -7,6 +7,7 @@ import type { SeriesConfigItem } from './SeriesDataGenerator'
 import type {
   EChartsOption,
   SeriesOption as EChartsSeriesOption,
+  SeriesOption,
 } from 'echarts'
 
 
@@ -14,10 +15,10 @@ interface OptionsGeneratorProps {
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
   xRotate: number | undefined
-  chartType: 'line' | 'bar'
   xAxisName?: string
   yAxisNames?: Array<string>
   title?: string
+  stacked?: boolean
 }
 
 /**
@@ -29,6 +30,7 @@ interface OptionsGeneratorProps {
  * - `xAxisName`: Optional. The name of the x-axis.
  * - `yAxisNames`: Optional. An array of names for the y-axes.
  * - `title`: Optional. The title of the chart.
+ * - `stacked`: Optional. Whether to stack the series.
  *
  * The function returns an echarts options object.
  */
@@ -39,6 +41,7 @@ function generateOptions({
   xAxisName = '',
   yAxisNames = [],
   title = '',
+  stacked = false
 }: OptionsGeneratorProps): EChartsOption {
 
 
@@ -46,35 +49,25 @@ function generateOptions({
     title: { text: title },
     tooltip: {
       trigger: 'axis',
-      renderMode: 'html',
       enterable: true,
       confine: true,
       extraCssText: 'max-height: 200px; overflow-y: auto;',
-      position: function (point, _params, _dom, _rect, size) {
-        // point: mouse position
-        const tooltipWidth = size.contentSize[0];
-        const tooltipHeight = size.contentSize[1];
-        const [x, y] = point;
-
-        // Offset it a bit from the cursor to avoid jitter
-        let left = x + 10;
-        let top = y - tooltipHeight / 2;
-
-        // Clamp within viewport
-        const docWidth = document.body.clientWidth;
-        const docHeight = document.body.clientHeight;
-
-        if (left + tooltipWidth > docWidth) {
-          left = docWidth - tooltipWidth - 10;
+      position: "top",
+      align: "center",
+      formatter: (params: any) => {
+        let total = 0
+        const rows = params.map((item: any) => {
+          const val = item.value ?? 0
+          total += Number(val)
+          return `${item.marker} ${item.seriesName}: ${val}`
+        })
+        if (stacked) {
+          rows.push(`<strong>Total: ${total}</strong>`)
         }
-        if (top + tooltipHeight > docHeight) {
-          top = docHeight - tooltipHeight - 10;
-        }
-        if (top < 0) top = 10;
-
-        return [left, top];
+        return rows.join('<br/>')
       },
     },
+
     legend: {
       type: 'scroll',
       orient: 'horizontal',
@@ -87,6 +80,7 @@ function generateOptions({
       },
       data: series.map((s) => s.name).filter((n): n is string => !!n),
     },
+
     xAxis: {
       type: 'category',
       data: xAxisData,
@@ -105,18 +99,39 @@ function generateOptions({
         alignWithLabel: true,
       },
     },
+
     yAxis:
-      yAxisNames.length > 1
-        ? yAxisNames.map((name, _i) => ({
-          type: 'value',
-          name,
-          min: 0,
-        }))
-        : [{ type: 'value', name: yAxisNames[0] || '' }],
+      yAxisNames.length > 0
+        ? yAxisNames.map((name, index) => {
+          const isRight = index % 2 !== 0;
+          return {
+            type: 'value',
+            name,
+            position: isRight ? 'right' : 'left',
+            offset: Math.floor(index / 2) * 50,
+            alignTicks: true,
+            nameLocation: 'middle',
+            nameRotate: isRight ? 270 : 90,
+            nameGap: 35,
+            axisLabel: {
+              formatter: (value: number, _index: number) => {
+                if (Math.abs(value) >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B'
+                if (Math.abs(value) >= 1_000_000) return (value / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M'
+                if (Math.abs(value) >= 1_000) return (value / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
+                return `${value}`
+              }
+            },
+          }
+        })
+        : [{ type: 'value', name: '' }],
+
     series: series.map((s) => ({
       ...s,
       showSymbol: false,
-    })),
+      emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
+      ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
+    })) as Array<SeriesOption>,
+
     dataZoom: [
       {
         type: 'slider',
@@ -132,10 +147,12 @@ function generateOptions({
         end: 100,
       },
     ],
+
     grid: {
       top: 80,
       containLabel: true,
     },
+
     toolbox: {
       feature: {
         dataZoom: { yAxisIndex: 'none', },
@@ -186,6 +203,7 @@ function generateOptions({
     aria: {
       enabled: true,
     },
+
     visualMap: undefined,
   }
 }
@@ -203,9 +221,9 @@ export interface FinalOptionsProps {
   xAxisName?: string
   xRotate?: number
   yAxis?: Array<YAxisConfigItem>
-  chartType?: 'line' | 'bar'
   showOnlyTimeOnXAxis?: boolean
   groupByKey?: string;
+  stacked?: boolean
 }
 
 /**
@@ -226,9 +244,9 @@ export interface FinalOptionsProps {
  *   properties:
  *   - `name`: The name of the yAxis.
  *   - `index`: Optional, defaults to 0, the index of the yAxis in the echarts options.
- * - `chartType`: Optional, defaults to 'line', the type of the chart.
  * - `showOnlyTimeOnXAxis`: Optional, defaults to false, whether to show only the time on the x-axis.
  * - `groupByKey`: Optional, defaults to null, the key to group the data by.
+ * - `stacked`: Optional, defaults to false, whether to stack the series.
  *
  * The function returns an `EChartsOption` object.
  */
@@ -240,28 +258,68 @@ export function generateFinalOptions({
   xAxisName = '',
   xRotate,
   yAxis = [],
-  chartType = 'line',
   showOnlyTimeOnXAxis = false,
-  groupByKey
+  groupByKey,
+  stacked = false,
 }: FinalOptionsProps): EChartsOption {
 
-  const xAxisData = showOnlyTimeOnXAxis
-    ? data.map((item) => {
-      const val = item[xAxisKey];
-      const date = new Date(val);
-      return date.toTimeString().slice(0, 5);
-    })
-    : Array.from(new Set(data.map((item) => item[xAxisKey])));
+  /**
+   * Extracts the unique dates from the given data and returns them as an array.
+   * If `showOnlyTimeOnXAxis` is true, the dates are formatted to only show the time
+   * and the date is only shown once.
+   *
+   * @param {Array<Record<string, any>>} data The data to extract the dates from.
+   * @param {boolean} showOnlyTimeOnXAxis Whether to show only the time on the x-axis.
+   * @returns {Array<string>} The array of unique dates.
+   */
+  const xAxisData = (() => {
+    const uniqueDateTimeList = Array.from(
+      new Set(data.map((item) => item[xAxisKey]).filter(Boolean))
+    );
 
-  const series = generateSeriesData({ data, seriesConfig, groupByKey })
+    if (!showOnlyTimeOnXAxis) return uniqueDateTimeList;
 
+    /**
+     * A set to keep track of the dates we have seen so we don't repeat them.
+     */
+    const seenDates = new Set<string>();
+
+    /**
+     * Maps over the unique dates and formats them to only show the time
+     * and the date is only shown once.
+     */
+    return uniqueDateTimeList.map((val) => {
+      const [dateStr, timeFull] = val.split(' ');
+      const timeStr = timeFull?.slice(0, 5);
+
+      if (!timeStr) {
+        return dateStr;
+      }
+
+      if (!seenDates.has(dateStr)) {
+        seenDates.add(dateStr);
+        return `${dateStr} ${timeStr}`;
+      }
+
+      return timeStr;
+    });
+  })();
+
+  /**
+   * Generates an array of series data based on the given data and series config.
+   */
+  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey });
+
+  /**
+   * Generates the final echarts options based on the generated series data.
+   */
   return generateOptions({
     series,
     xAxisData,
     title,
     xAxisName,
     xRotate,
-    chartType,
     yAxisNames: yAxis.map((y) => y.name),
+    stacked
   })
 }
