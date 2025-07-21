@@ -280,6 +280,7 @@ const fields: Array<Field> = [
           rows={tableValue}
           pageName="Status Configuartion"
           functions={allFunctions}
+              tablabel="Status"
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
