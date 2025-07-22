@@ -1,17 +1,38 @@
-import { analyticsBaseUrl } from './baseUrl'
-import type { AnalyticsPayload } from '@/components/analytics/Analytics'
+import { analyticsBaseUrl, baseUrl } from './baseUrl'
+import type {
+  AnalyticsPayload,
+  Param,
+} from '@/components/analytics/AnalyticsConstants'
 import { env } from '@/env'
 
 export enum ANALYTICS_QUERY {
   GET_TOTAL_ACTIVE_POWER = 'getTotalActivePower',
   GET_CUMMULATIVE_GENERATION = 'getCummulativeGeneration',
   GET_SPECIFIC_YIELD = 'getSpecificYield',
+  GET_ENERGY_PERFORMANCE = 'getEnergyPerformance',
+  GET_DG_PV_DATA = 'getDgPvData',
+  GET_ACTIVE_POWER = 'getActivePower',
+  GET_CO2_DATA = 'getCo2Data',
+  GET_DEEMED_GENERATION = 'getDeemedGeneration',
+  GET_PERFORAMANCE_RATIO = 'getPerformanceRatio',
+
+  // Utility Functions
+  GET_PARAMS_WITH_LOGGER_ID = 'getParamsWithLoggerId',
 }
 
 enum analyticsEndpoints {
   getTotalActivePower = env.VITE_GET_TOTAL_ACTIVE_POWER as unknown as number,
   getCummulativeGeneration = env.VITE_GET_CUMMULATIVE_GENERATION as unknown as number,
   getSpecificYield = env.VITE_GET_SPECIFIC_YIELD_DATA as unknown as number,
+  getEnergyPerformance = env.VITE_GET_ENERGY_PERFORMANCE as unknown as number,
+  getDgPvData = env.VITE_GET_DG_PV_DATA as unknown as number,
+  getParameterComparisonData = env.VITE_GET_PARAMETER_COMPARISON_DATA as unknown as number,
+  getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
+  getDeemedGeneration = env.VITE_GET_DEEMED_GENERATION as unknown as number,
+  getPerformanceRatio = env.VITE_GET_PERFORMANCE_RATIO as unknown as number,
+
+  // Utility Functions
+  getParamsUsingDataloggerId = env.VITE_GET_PARAMS_USING_DATALOGGERID as unknown as number,
 }
 
 const fetchTotalActivePower = async (payload: AnalyticsPayload) => {
@@ -56,8 +77,120 @@ const fetchSpecificYield = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchEnergyPerformance = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getEnergyPerformance}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch energy performance',
+    )
+  }
+}
+
+const fetchDgPvData = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getDgPvData}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch dg pv data',
+    )
+  }
+}
+
+export const fetchParameterComparisonData = async (
+  payload: AnalyticsPayload,
+) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getParameterComparisonData}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message ||
+        'Failed to fetch parameter comparison data',
+    )
+  }
+}
+
+const fetchCo2Data = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getCo2Data}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch co2 data')
+  }
+}
+
+const fetchDeemedGeneration = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getDeemedGeneration}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch deemed generation',
+    )
+  }
+}
+
+const fetchPerformanceRatio = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getPerformanceRatio}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch performance ratio',
+    )
+  }
+}
+
+// Utility Functions
+const fetchParamsUsingDataloggerId = async (payload: {
+  dataloggerId: Array<number>
+}): Promise<Array<Param> | null> => {
+  try {
+    const response = await baseUrl.post(
+      `${analyticsEndpoints.getParamsUsingDataloggerId}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message ||
+        'Failed to fetch params using datalogger id',
+    )
+  }
+}
+
 export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
   fetchSpecificYield,
+  fetchEnergyPerformance,
+  fetchDgPvData,
+  fetchParameterComparisonData,
+  fetchCo2Data,
+  fetchDeemedGeneration,
+  fetchPerformanceRatio,
+
+  // Utility Functions
+  fetchParamsUsingDataloggerId,
 }

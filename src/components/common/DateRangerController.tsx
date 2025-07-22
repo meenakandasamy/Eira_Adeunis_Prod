@@ -8,6 +8,7 @@ import {
     startOfMonth,
     startOfWeek,
     startOfYear,
+    subMonths,
 } from "date-fns"
 import {
     CalendarIcon,
@@ -16,8 +17,8 @@ import {
     Settings,
 } from "lucide-react"
 import debounce from 'lodash-es/debounce';
+import { RANGE_TYPE } from "../analytics/AnalyticsConstants";
 import type { DateRange } from "react-day-picker"
-
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -33,8 +34,6 @@ import {
 } from "@/components/ui/tooltip"
 
 
-export type RangeType = "daily" | "weekly" | "monthly" | "yearly" | "custom"
-
 const buttonClass =
     "cursor-pointer hover:bg-muted/20 focus-visible:ring-0 focus:outline-none active:bg-muted/30 transition-colors hover:text-muted-foreground"
 
@@ -44,23 +43,32 @@ const Divider = () => (
 
 interface DateRangeControllerProps {
     value: DateRange
-    range: RangeType
+    range: RANGE_TYPE
     onChange: (range: DateRange) => void
-    onRangeTypeChange: (type: RangeType) => void
+    onRangeTypeChange: (type: RANGE_TYPE) => void
+    disabled?: boolean
 }
 
+
 /**
- * A date range controller that allows the user to select a range of dates.
- * It features a calendar button that opens a popover with a calendar,
- * a settings button that opens a popover with a list of range types,
- * a "prev" button that shifts the range to the previous period,
- * a "next" button that shifts the range to the next period, and
- * a display of the currently selected range.
+ * A component that allows users to select and manage date ranges.
  *
- * @returns a DateRangeController component
+ * This component provides options to select predefined date ranges such as daily, weekly,
+ * monthly, yearly, or a custom range. It displays the current date range and allows users
+ * to navigate to previous or next ranges. Users can also open a calendar popover to select
+ * a custom date range.
+ *
+ * @param {DateRangeControllerProps} props - The props for the DateRangeController component.
+ * @param {DateRange} props.value - The current date range value.
+ * @param {RANGE_TYPE} props.range - The initial range type.
+ * @param {(range: DateRange) => void} props.onChange - Callback when the date range changes.
+ * @param {(type: RANGE_TYPE) => void} props.onRangeTypeChange - Callback when the range type changes.
+ * @param {boolean} [props.disabled] - Whether the component is disabled.
+ *
+ * @returns {JSX.Element} The rendered DateRangeController component.
  */
-export function DateRangeController({ value, range, onChange, onRangeTypeChange }: DateRangeControllerProps) {
-    const [rangeType, setRangeType] = useState<RangeType>(range)
+export function DateRangeController({ value, range, onChange, onRangeTypeChange, disabled }: DateRangeControllerProps) {
+    const [rangeType, setRangeType] = useState<RANGE_TYPE>(range)
 
     const [isPopoverOpen, setIsPopoverOpen] = useState(false)
     const [customRange, setCustomRange] = useState<DateRange>(value)
@@ -84,7 +92,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange 
      * @param {Date} from - The new start date.
      * @param {Date} to   - The new end date.
      */
-    const updateDates = (from: Date, to: Date, rangeVal: RangeType) => {
+    const updateDates = (from: Date, to: Date, rangeVal: RANGE_TYPE) => {
         const today = new Date()
         const clampedTo = to > today ? today : to
         const clampedFrom = from > clampedTo ? clampedTo : from
@@ -126,10 +134,10 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange 
      * If the range type is "custom", the start and end dates are set to the values of customRange.from and customRange.to.
      * If these values are undefined, the start and end dates are set to the current date.
      *
-     * @param {RangeType} type - The range type to update the start and end dates for.
+     * @param {RANGE_TYPE} type - The range type to update the start and end dates for.
      * @param {Date} [referenceDate] - The reference date to use when determining the start and end dates. Defaults to the current date.
      */
-    const updateRange = (type: RangeType, referenceDate: Date = new Date()) => {
+    const updateRange = (type: RANGE_TYPE, referenceDate: Date = new Date()) => {
         const today = new Date()
         let start = referenceDate
         let end = referenceDate
@@ -209,9 +217,9 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange 
      * Sets the selected range type to the given type, updates the start and end dates accordingly, and closes the
      * popover that allows the user to select a range type.
      *
-     * @param {RangeType} type - The new selected range type.
+     * @param {RANGE_TYPE} type - The new selected range type.
      */
-    const handleRangeTypeChange = (type: RangeType) => {
+    const handleRangeTypeChange = (type: RANGE_TYPE) => {
         setRangeType(type)
         updateRange(type)
         setIsPopoverOpen(false)
@@ -219,7 +227,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange 
 
     return (
         <TooltipProvider>
-            <div className="flex items-center border rounded-md px-1 bg-background shadow-sm w-fit">
+            <div className={`flex items-center border rounded-md px-1 bg-background shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
                 <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} />
 
                 <Divider />
@@ -245,7 +253,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange 
 
                 <CalendarPopover
                     customRange={customRange}
-                    updateDates={(from, to) => updateDates(from, to, "custom")}
+                    updateDates={(from, to) => updateDates(from, to, RANGE_TYPE.CUSTOM)}
                     setRangeType={setRangeType}
                 />
             </div>
@@ -309,7 +317,7 @@ function PrevNextButton({
 /**
  * A settings popover that allows users to select the range type for the DateRangerController.
  *
- * @param {{ rangeType: RangeType, onRangeTypeChange: (type: RangeType) => void, isOpen: boolean, onOpenChange: (open: boolean) => void }} props
+ * @param {{ rangeType: RANGE_TYPE, onRangeTypeChange: (type: RANGE_TYPE) => void, isOpen: boolean, onOpenChange: (open: boolean) => void }} props
  * - `rangeType`: the current range type. One of "daily", "weekly", "monthly", "yearly", or "custom".
  * - `onRangeTypeChange`: a function that will be called when the user selects a new range type.
  * - `isOpen`: whether the popover is currently open.
@@ -327,8 +335,8 @@ function SettingsPopover({
     isOpen,
     onOpenChange,
 }: {
-    rangeType: RangeType
-    onRangeTypeChange: (type: RangeType) => void
+    rangeType: RANGE_TYPE
+    onRangeTypeChange: (type: RANGE_TYPE) => void
     isOpen: boolean
     onOpenChange: (open: boolean) => void
 }) {
@@ -348,7 +356,7 @@ function SettingsPopover({
             </Tooltip>
             <PopoverContent className="w-40 p-2">
                 <div className="flex flex-col gap-1">
-                    {(["daily", "weekly", "monthly", "yearly"] as Array<RangeType>).map((type) => (
+                    {(["daily", "weekly", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
                         <Button
                             key={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
@@ -367,7 +375,7 @@ function SettingsPopover({
 /**
  * A popover component that allows users to select a custom date range using a calendar.
  *
- * @param {{ customRange: DateRange | undefined, setCustomRange: React.Dispatch<React.SetStateAction<DateRange | undefined>>, setStartDate: React.Dispatch<React.SetStateAction<Date>>, setEndDate: React.Dispatch<React.SetStateAction<Date>>, setRangeType: React.Dispatch<React.SetStateAction<RangeType>> }} props
+ * @param {{ customRange: DateRange | undefined, setCustomRange: React.Dispatch<React.SetStateAction<DateRange | undefined>>, setStartDate: React.Dispatch<React.SetStateAction<Date>>, setEndDate: React.Dispatch<React.SetStateAction<Date>>, setRangeType: React.Dispatch<React.SetStateAction<RANGE_TYPE>> }} props
  * - `customRange`: the currently selected date range.
  * - `setCustomRange`: a function to update the selected date range.
  * - `setStartDate`: a function to update the start date of the range.
@@ -386,7 +394,7 @@ function CalendarPopover({
 }: {
     customRange: DateRange | undefined
     updateDates: (from: Date, to: Date) => void
-    setRangeType: React.Dispatch<React.SetStateAction<RangeType>>
+    setRangeType: React.Dispatch<React.SetStateAction<RANGE_TYPE>>
 }) {
     return (
         <Popover>
@@ -407,7 +415,8 @@ function CalendarPopover({
                 <Calendar
                     autoFocus
                     mode="range"
-                    defaultMonth={customRange?.from}
+                    defaultMonth={startOfMonth(subMonths(new Date(), 1))}
+                    endMonth={endOfMonth(new Date())}
                     selected={customRange}
                     onSelect={(range) => {
                         if (range?.from && range.to) {
@@ -415,7 +424,7 @@ function CalendarPopover({
                             const clampedTo = range.to > today ? today : range.to
                             const clampedFrom = range.from > clampedTo ? clampedTo : range.from
                             updateDates(clampedFrom, clampedTo)
-                            setRangeType("custom")
+                            setRangeType(RANGE_TYPE.CUSTOM)
                         }
                     }}
                     numberOfMonths={2}

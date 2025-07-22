@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
@@ -6,89 +6,56 @@ import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
-import { MetricType, createPayloadFromState, transformData } from './AnalyticsConstants';
-import type { RangeType } from '../common/DateRangerController';
+import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment, Param, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
 import { useQueryFn } from '@/utils/common/queryUtils';
 import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
+import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 
-export interface Site {
-    siteId: number;
-    siteName: string;
-    energyGenBasedOn: number;
-    siteFrequency: number | null;
-    installationCapacity: number;
-    latitude: string;
-    longitude: string;
-    sldImagePath: string | null;
-    domain: string;
-    energyFlag: number;
-}
-
-export type AnalyticsPayload = {
-    fromDate: string;
-    toDate: string;
-    siteId: number;
-    domain: string;
-    capacity: number;
-    energyGenBasedOn: number;
-    equipmentIds: Array<number>;
-    equipmentIdAndCapacity?: Array<{ equipmentId: number; capacity: number }>;
-    parameters: Array<string | null>;
-    range: 'daily' | 'custom' | 'yearly' | 'yearlyCum';
-    timeperiod: RangeType;
-    energyFlag: number;
-    intervalMins: number;
-    GraphType: string;
-};
-
-enum ChartType {
-    Bar = "bar",
-    Line = "line",
-}
 
 const metrics = [
-    { label: 'Daily Generation', value: MetricType.DailyGeneration },
-    { label: 'Specific Yield', value: MetricType.SpecificYield },
-    // { label: 'Specific Yield - Heatmap', value: MetricType.SpecificYieldHeatmap },
-    // { label: 'Specific Yield vs Irradiation', value: MetricType.SpecificYieldVsIrradiation },
-    { label: 'Energy Performance', value: MetricType.EnergyPerformance },
-    // { label: 'Actual vs Expected', value: MetricType.ActualVsExpected },
-    // { label: 'CO2 Avoidance', value: MetricType.CO2Avoidance },
-    { label: 'DG PV Grid Management', value: MetricType.DGPVGridManagement },
-    // { label: 'Fuel Consumption', value: MetricType.FuelConsumption },
-    // { label: 'Capacity Utilization Factor', value: MetricType.CapacityUtilizationFactor },
-    // { label: 'Deemed Generation', value: MetricType.DeemedGeneration },
-    // { label: 'Set Point', value: MetricType.SetPoint },
-    // { label: 'String Current', value: MetricType.StringCurrent },
-    // { label: 'String Current - Heatmap', value: MetricType.StringCurrentHeatmap },
-    // { label: 'String Current - Average', value: MetricType.StringCurrentAverage },
-    // { label: 'Active Power', value: MetricType.ActivePower },
-    // { label: 'Performance Ratio', value: MetricType.PerformanceRatio },
-    // { label: 'Expected Deviation', value: MetricType.ExpectedDeviation },
-    // { label: 'Revenue Generation', value: MetricType.RevenueGeneration },
-    // { label: 'Export Total Energy', value: MetricType.ExportTotalEnergy },
-    // { label: 'Daily Generation TEB', value: MetricType.DailyGenerationTEB },
-];
 
+    { label: 'Daily Generation', value: METRIC_TYPE.DAILY_GENERATION },
+    { label: 'Specific Yield', value: METRIC_TYPE.SPECIFIC_YIELD },
+    { label: 'Inverter Performance', value: METRIC_TYPE.INVERTER_PERFORMANCE },
+    { label: 'Active Power', value: METRIC_TYPE.ACTIVE_POWER },
+    { label: 'CO2 Avoidance', value: METRIC_TYPE.CO2_AVOIDANCE },
+    { label: 'DG PV Grid Management', value: METRIC_TYPE.DG_PV_GRID_MANAGEMENT },
+    { label: 'Deemed Generation', value: METRIC_TYPE.DEEMED_GENERATION },
+    { label: 'String Current', value: METRIC_TYPE.STRING_CURRENT },
+    { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
+    { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
+    // { label: 'Specific Yield - Heatmap', value: METRIC_TYPE.SpecificYieldHeatmap },
+    // { label: 'Specific Yield vs Irradiation', value: METRIC_TYPE.SpecificYieldVsIrradiation },
+    // { label: 'Actual vs Expected', value: METRIC_TYPE.ActualVsExpected },
+    // { label: 'Fuel Consumption', value: METRIC_TYPE.FuelConsumption },
+    // { label: 'Capacity Utilization Factor', value: METRIC_TYPE.CapacityUtilizationFactor },
+    // { label: 'Deemed Generation', value: METRIC_TYPE.DeemedGeneration },
+    // { label: 'Set Point', value: METRIC_TYPE.SetPoint },
+    // { label: 'String Current - Heatmap', value: METRIC_TYPE.StringCurrentHeatmap },
+    // { label: 'String Current - Average', value: METRIC_TYPE.StringCurrentAverage },
+    // { label: 'Expected Deviation', value: METRIC_TYPE.ExpectedDeviation },
+    // { label: 'Export Total Energy', value: METRIC_TYPE.ExportTotalEnergy },
+    // { label: 'Daily Generation TEB', value: METRIC_TYPE.DailyGenerationTEB },
+]
 
 
 /**
- * Analytics component displays a left panel with a metrics selector and a right panel with a chart placeholder.
- * The metrics selector is implemented using the MetricsTabs component.
- * The chart placeholder is implemented using a gray background with a centered text.
- * The size of the left panel is 25% of the screen width and the right panel takes the remaining space.
+ * Analytics page to display site performance data.
+ * @description This component fetches data from the backend and displays it in a chart.
+ * @returns {ReactElement} The Analytics component.
  */
 export const Analytics = () => {
     const [sites, setSites] = useState<Array<Site>>([]);
     const [selectedSite, setSelectedSite] = useState<string | null>(null);
     const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
     const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
-    const [chartType, setChartType] = useState<"bar" | "line">("line");
-    const [rangeType, setRangeType] = useState<RangeType>("daily");
+    const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE);
+    const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY);
 
     const [chartData, setChartData] = useState<Array<any>>([]);
 
@@ -128,6 +95,10 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
+    const { maps: equipMaps, loading: isEquipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+
+    console.log(isEquipMapLoading, equipMaps, 'equipMaps');
+
     useEffect(() => {
         if (selectedSite && equipmentList && equipmentList.length > 0) {
             handleApplyChange();
@@ -140,12 +111,12 @@ export const Analytics = () => {
 
     const toggleItems: Array<ToggleItem> = [
         {
-            value: ChartType.Line,
+            value: CHART_TYPE.LINE,
             icon: <LineChart className="h-5 w-5" />,
             tooltip: "Line Chart view",
         },
         {
-            value: ChartType.Bar,
+            value: CHART_TYPE.BAR,
             icon: <BarChart2 className="h-5 w-5" />,
             tooltip: "Bar Chart view",
         },
@@ -182,17 +153,84 @@ export const Analytics = () => {
         },
     })
 
+    const energyPerformanceMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchEnergyPerformance(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+    const dvgPvDataMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchDgPvData(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_DG_PV_DATA],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+    const activePowerMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_ACTIVE_POWER);
+
+    const co2DataMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchCo2Data(payload);
+        }
+        ,
+        mutationKey: [ANALYTICS_QUERY.GET_CO2_DATA],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+    const deemedGenerationMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchDeemedGeneration(payload);
+        }
+        ,
+        mutationKey: [ANALYTICS_QUERY.GET_DEEMED_GENERATION],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+    const performanceRatioMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchPerformanceRatio(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_PERFORAMANCE_RATIO],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+
     // analytics api mapper
-    function getAnalyticsApi(chosenMetrics: string, type: ChartType, timeperiod: string) {
+    function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, _timeperiod: string) {
         switch (chosenMetrics) {
-            case MetricType.DailyGeneration:
-                return type === ChartType.Bar || timeperiod !== "daily" ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
-            case MetricType.SpecificYield:
+            case METRIC_TYPE.DAILY_GENERATION:
+                return type === CHART_TYPE.BAR ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
+            case METRIC_TYPE.SPECIFIC_YIELD:
                 return specificYieldMutation.mutateAsync;
+            case METRIC_TYPE.INVERTER_PERFORMANCE:
+                return energyPerformanceMutation.mutateAsync;
+            case METRIC_TYPE.DG_PV_GRID_MANAGEMENT:
+                return dvgPvDataMutation.mutateAsync;
+            case METRIC_TYPE.ACTIVE_POWER:
+                return activePowerMutation.mutateAsync;
+            case METRIC_TYPE.CO2_AVOIDANCE:
+                return co2DataMutation.mutateAsync;
+            case METRIC_TYPE.DEEMED_GENERATION:
+                return deemedGenerationMutation.mutateAsync;
+            case METRIC_TYPE.PERFORMANCE_RATIO:
+                return performanceRatioMutation.mutateAsync;
         }
     }
 
-    const handleApplyChange = async (type?: ChartType) => {
+    const handleApplyChange = async (type?: CHART_TYPE) => {
         const chartTypeView = type ? type : chartType;
 
         try {
@@ -208,25 +246,33 @@ export const Analytics = () => {
 
             if (!payload) return;
 
-            const analyticsApi = getAnalyticsApi(selectedMetric as string, chartTypeView as ChartType, payload.timeperiod);
+            const analyticsApi = getAnalyticsApi(selectedMetric as string, chartTypeView, payload.timeperiod);
 
-            if (payload.siteId !== Number(selectedSite) || !analyticsApi) return;
+            if (payload.siteId !== Number(selectedSite) || !analyticsApi || !selectedMetric) return;
 
-            if (
-                (chartTypeView === ChartType.Bar || payload.timeperiod !== "daily") && selectedMetric === MetricType.DailyGeneration
-            ) {
-                payload.range = "custom"
-            } else if (chartTypeView === ChartType.Bar && selectedMetric === MetricType.SpecificYield) {
-                payload.range = "custom"
-            } else {
-                payload.range = "daily"
+            const isBarChartWithCustomMetric = chartTypeView === CHART_TYPE.BAR &&
+                [
+                    METRIC_TYPE.DAILY_GENERATION,
+                    METRIC_TYPE.SPECIFIC_YIELD,
+                    METRIC_TYPE.INVERTER_PERFORMANCE,
+                    METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+                    METRIC_TYPE.DEEMED_GENERATION
+                ].includes(selectedMetric as METRIC_TYPE);
+
+            const skipChange = ![
+                METRIC_TYPE.CO2_AVOIDANCE,
+                METRIC_TYPE.ACTIVE_POWER,
+                METRIC_TYPE.PERFORMANCE_RATIO
+            ].includes(selectedMetric as METRIC_TYPE);
+
+            if (skipChange) {
+                payload.range = isBarChartWithCustomMetric ? "custom" : "daily";
             }
-
 
             setIsApplying(true);
             let data = await analyticsApi(payload);
 
-            data = transformData({ data, metric: selectedMetric as string, equipmentList });
+            data = transformData({ data, metric: selectedMetric, equipmentList });
 
             setChartData(data);
         } catch (error: any) {
@@ -236,21 +282,64 @@ export const Analytics = () => {
         }
     };
 
+    /**
+     * Updates the selected site and resets selected equipments.
+     *
+     * @param {string} siteId - The ID of the site to be selected.
+     */
     function handleSiteChange(siteId: string) {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
     }
 
-    function handleChatTypeChange(type: ChartType) {
+    /**
+     * Handles the change of chart type and applies the new type.
+     *
+     * @param {CHART_TYPE} type - The selected chart type, either line or bar.
+     */
+    function handleChatTypeChange(type: CHART_TYPE) {
         handleApplyChange(type);
         setChartType(type);
     }
+
+    /**
+     * Handles the change of metric and resets selected equipments.
+     *
+     * @param {string} metric - The selected metric, one of the keys in METRIC_TYPE.
+     */
+    function handleMetricChange(metric: string) {
+        setSelectedMetric(metric);
+
+        const getInvertersMetric = [METRIC_TYPE.INVERTER_PERFORMANCE, METRIC_TYPE.ACTIVE_POWER];
+        if (getInvertersMetric.includes(metric as METRIC_TYPE)) {
+            setSelectedEquipments(equipmentList.filter((e: Equipment) => [
+                'String Inverter',
+                'Central Inverter',
+            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName));
+        }
+    }
+
+    /**
+     * Updates the selected equipments.
+     * 
+     * @param {Array<string>} equipments - The equipments to be selected.
+     */
+    const handleSetSelectedEquipments = useCallback((equipments: Array<string>) => {
+        setSelectedEquipments(equipments);
+    }, []);
+
 
     if (isLoading) {
         return (<div className="pt-4 flex flex-col md:flex-row gap-2 h-full w-full items-center justify-center">
             <Loader className='animate-spin' size={50} color='#3b82f6' />
         </div>);
     };
+
+    const disbaleToggoleFor = [
+        METRIC_TYPE.ACTIVE_POWER,
+        METRIC_TYPE.CO2_AVOIDANCE,
+        METRIC_TYPE.PERFORMANCE_RATIO
+    ]
 
     return (
         <div className="pt-4 flex flex-col md:flex-row gap-2 h-full">
@@ -265,9 +354,10 @@ export const Analytics = () => {
                             selectedMetric={selectedMetric as string}
                             equipmentList={equipmentList}
                             selectedEquipments={selectedEquipments}
-                            setSelectedEquipments={setSelectedEquipments}
+                            setSelectedEquipments={handleSetSelectedEquipments}
                             onSiteChange={handleSiteChange}
-                            onMetricChange={setSelectedMetric}
+                            onMetricChange={handleMetricChange}
+                            equipMaps={equipMaps || { catgoryAndEquipmap: {}, dataloggerIdToParamsMap: {}, dataloggerIdToequipMap: {} }}
                         />
                     </div>
                 </CardContent>
@@ -281,15 +371,16 @@ export const Analytics = () => {
                             <IToggleGroup
                                 items={toggleItems}
                                 value={chartType}
-                                onChange={(val) => handleChatTypeChange(val as ChartType)}
+                                onChange={(val) => handleChatTypeChange(val as CHART_TYPE)}
+                                disabled={isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE)}
                             />
 
-                            <DateRangeController value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} />
+                            <DateRangeController key={"date-range"} value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} disabled={isApplying} />
 
                             <Button
                                 variant="default"
                                 className="gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
-                                onClick={() => handleApplyChange}
+                                onClick={handleApplyChange as any}
                                 disabled={isApplying}
                             >
                                 <span className="flex items-center gap-2 justify-center">

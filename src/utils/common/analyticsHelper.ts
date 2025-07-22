@@ -1,4 +1,4 @@
-import type { Equipment } from '@/components/analytics/MetricsTabs'
+import type { Equipment } from '@/components/analytics/AnalyticsConstants'
 
 /**
  * Transforms the input array to remove entries that have a null capacity

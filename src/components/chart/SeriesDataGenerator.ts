@@ -5,9 +5,54 @@ export interface SeriesConfigItem {
   name: string
   yAxisIndex?: number
   type?: 'line' | 'bar'
+  isAreaChart?: boolean
+  color?: string
 }
 
 type SeriesOption = LineSeriesOption | BarSeriesOption
+
+/**
+ * Creates a series option for echarts based on the provided parameters.
+ *
+ * @param {string} name - The name of the series.
+ * @param {'line' | 'bar'} type - The type of the series, either 'line' or 'bar'.
+ * @param {number} yAxisIndex - The index of the yAxis in the echarts options.
+ * @param {any[]} data - An array of data values for the series.
+ * @param {boolean} [isAreaChart] - Optional. Indicates if the series should be an area chart.
+ * @param {string} [color] - Optional. The color for the series line or items.
+ * @returns {SeriesOption} The configured series option.
+ */
+function createSeriesOption({
+  name,
+  type,
+  yAxisIndex,
+  data,
+  isAreaChart,
+  color,
+}: {
+  name: string
+  type: 'line' | 'bar'
+  yAxisIndex: number
+  data: Array<any>
+  isAreaChart?: boolean
+  color?: string
+}): SeriesOption {
+  const base: SeriesOption = {
+    name,
+    type,
+    yAxisIndex,
+    data,
+    ...(type === 'line' && { smooth: true }),
+    ...(type === 'line' && isAreaChart && { areaStyle: {} }),
+    ...(color && {
+      ...(type === 'line'
+        ? { lineStyle: { color }, itemStyle: { color } }
+        : { itemStyle: { color } }),
+    }),
+  }
+
+  return base
+}
 
 /**
  * Generates an array of series data based on the given data and series config.
@@ -17,6 +62,7 @@ type SeriesOption = LineSeriesOption | BarSeriesOption
  * - `name`: the name of the series.
  * - `yAxisIndex`: optional, defaults to 0, the index of the yAxis in the echarts options.
  * - `type`: optional, defaults to 'line', the type of the series.
+ * - `isAreaChart`: optional, defaults to false, whether the series is an area chart.
  *
  * The function returns an array of series options, one for each item in the series config.
  * Each series option is either a `LineSeriesOption` or `BarSeriesOption`.
@@ -30,44 +76,64 @@ export function generateSeriesData({
   data,
   seriesConfig,
   groupByKey,
+  timestampKey,
 }: {
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
   groupByKey?: string
+  timestampKey?: string
 }): Array<SeriesOption> {
-  // If no groupByKey, return a series per metric
+  // If no groupByKey, return seriesConfig
   if (!groupByKey) {
-    return seriesConfig.map(({ key, name, yAxisIndex = 0, type = 'line' }) => {
-      return {
-        name,
-        type,
-        yAxisIndex,
-        data: data.map((item) => item[key]),
-        ...(type === 'line' ? { smooth: true } : {}),
-      } as SeriesOption
-    })
+    return seriesConfig.map((config) =>
+      createSeriesOption({
+        name: config.name,
+        type: config.type ?? 'line',
+        yAxisIndex: config.yAxisIndex ?? 0,
+        data: data.map((item) => item[config.key]),
+        isAreaChart: config.isAreaChart,
+        color: config.color,
+      }),
+    )
   }
 
-  // Group data by groupByKey
-  const grouped: Record<string, Array<Record<string, any>>> = {}
-  data.forEach((item) => {
-    const group = item[groupByKey]
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!grouped[group]) grouped[group] = []
-    grouped[group].push(item)
-  })
+  if (!timestampKey) {
+    console.error('timestampKey is required when groupByKey is provided')
+    return []
+  }
 
-  // Create a series per group * per metric key
+  const allTimestamps = Array.from(
+    new Set(data.map((item) => item[timestampKey])),
+  )
+  allTimestamps.sort()
+
+  const grouped = new Map<string, Map<any, Record<string, any>>>()
+
+  for (const item of data) {
+    const group = item[groupByKey]
+    const ts = item[timestampKey]
+    if (!grouped.has(group)) grouped.set(group, new Map())
+    grouped.get(group)!.set(ts, item)
+  }
+
   const result: Array<SeriesOption> = []
-  for (const [group, groupItems] of Object.entries(grouped)) {
-    for (const { key, name, yAxisIndex = 0, type = 'line' } of seriesConfig) {
-      result.push({
-        name: `${group} - ${name}`,
-        type,
-        yAxisIndex,
-        data: groupItems.map((item) => item[key]),
-        ...(type === 'line' ? { smooth: true } : {}),
-      } as SeriesOption)
+
+  for (const [group, timeMap] of grouped.entries()) {
+    for (const config of seriesConfig) {
+      const seriesData = allTimestamps.map((ts) =>
+        timeMap.has(ts) ? timeMap.get(ts)![config.key] : null,
+      )
+
+      result.push(
+        createSeriesOption({
+          name: `${group} - ${config.name}`,
+          type: config.type ?? 'line',
+          yAxisIndex: config.yAxisIndex ?? 0,
+          data: seriesData,
+          isAreaChart: config.isAreaChart,
+          color: config.color,
+        }),
+      )
     }
   }
 

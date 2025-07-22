@@ -492,10 +492,12 @@ const payload: ErrorcodeUpdateDTO = {
           rows={tableValue}
           pageName="Error Code"
           functions={allFunctions}
+          tablabel="Error"
           access={{
             hasCreateAccess:true,
             hasUpdateAccess:true,
           }}
+          isdropdown={true}
           labeldata="Equipment Type:"
           customSelectOptions={{
             options: equipmentTypeIdd.map(

@@ -600,6 +600,7 @@ console.log(row.status);
             rows={tableValue}
             pageName="Equipment Details"
             functions={allFunctions}
+            tablabel="Equipment"
             access={{
               hasCreateAccess: true,
               hasUpdateAccess: true,

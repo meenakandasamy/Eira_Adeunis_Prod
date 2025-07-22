@@ -73,6 +73,14 @@ export const env = createEnv({
     VITE_GET_TOTAL_ACTIVE_POWER: z.string(),
     VITE_GET_CUMMULATIVE_GENERATION: z.string(),
     VITE_GET_SPECIFIC_YIELD_DATA: z.string(),
+    VITE_GET_ENERGY_PERFORMANCE: z.string(),
+    VITE_GET_DG_PV_DATA: z.string(),
+    VITE_GET_PARAMETER_COMPARISON_DATA: z.string(),
+    VITE_GET_CO2_DATA: z.string(),
+    VITE_GET_DEEMED_GENERATION: z.string(),
+    VITE_GET_PERFORMANCE_RATIO: z.string(),
+
+    VITE_GET_PARAMS_USING_DATALOGGERID: z.string(),
   },
   /**
    * What object holds the environment variables at runtime. This is usually

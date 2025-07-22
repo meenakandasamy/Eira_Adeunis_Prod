@@ -180,50 +180,68 @@ export const CustomTable = ({
       {/* ✅ Conditional header and toolbar */}
       {pageName !== 'Quick Insights' && (
         <>
-          <Card>
-            <CardContent>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ flex: 1 }}>
-                  <Typography style={{ fontSize: '15px', fontWeight: 'bold' }}>{pageName}</Typography>
-                </div>
-                {tablabel?.length > 0 && (
-                  <div
-                    style={{
-                      flex: 1,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: customSelectOptions ? 'center' : 'flex-end',
-                    }}
-                  >
-                    <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-                      <TabsList>
-                        <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-                        <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-                        <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-                      </TabsList>
-                    </Tabs>
-                  </div>
-                )}
-                <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px' }}>
-                  <Typography>{labeldata}</Typography>
-                  {Array.isArray(customSelectOptions?.options) && (
-                    <select
-                      value={customSelectOptions.selectedValue}
-                      onChange={(e) => customSelectOptions.onChange(e.target.value)}
-                      className="border rounded px-2 py-1"
-                      style={{ width: '200px' }}
-                    >
-                      {customSelectOptions.options.map((option, index) => (
-                        <option key={index} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+       <Card>
+  <CardContent>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* Left side: Page title */}
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
+        <Typography style={{ fontSize: '15px', fontWeight: 'bold' }}>{pageName}</Typography>
+      </div>
+
+      {/* Conditionally render Tabs in the center or right */}
+      {isdropdown && tablabel?.length > 0 && (
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
+            <TabsList>
+              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
+              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
+              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+      )}
+
+      {/* Right side: Tabs (if not in center), Label, and Select */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
+        {!isdropdown && tablabel?.length > 0 && (
+          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
+            <TabsList>
+              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
+              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
+              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
+
+        <Typography>{labeldata}</Typography>
+
+        {Array.isArray(customSelectOptions?.options) && (
+          <select
+            value={customSelectOptions.selectedValue}
+            onChange={(e) => customSelectOptions.onChange(e.target.value)}
+            className="border rounded px-2 py-1"
+            style={{ width: '200px' }}
+          >
+            {customSelectOptions.options.map((option, index) => (
+              <option key={index} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+    </div>
+  </CardContent>
+</Card>
+
 
           <div className="py-2">
             <Card>

@@ -1,81 +1,169 @@
-import React from "react";
+import React, {useState,useEffect}from "react";
 import { StackItems } from "@/components/Stackitem/StackItem";
 import BoltIcon from "@mui/icons-material/Bolt";
+import { useMutation } from '@tanstack/react-query';
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import EnergySavingsLeafIcon from "@mui/icons-material/EnergySavingsLeaf";
 import CloudIcon from "@mui/icons-material/Cloud";
+import type {  Equipment,Site,AnalyticsPayload } from '../analytics/AnalyticsConstants';
+import { ChartWrapper } from '../chart/ChartWrapper';
+import type { DateRange } from 'react-day-picker';
 import ReactECharts from "echarts-for-react";
-import { Card, CardContent } from "@/components/ui/card"; // shadcn card
+import { useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
+import {FetchSiteList} from '@/integrations/Services/commonService'
+import { commonQuery } from '@/integrations/Services/commonService'
+import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
+import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
+import {  useParameterComparisonMutation ,createPayloadFromState,CHART_TYPE, METRIC_TYPE, RANGE_TYPE,transformData } from '../analytics/AnalyticsConstants';
+import { Card, CardContent } from "@/components/ui/card";
+ import {
+ SiteoverviewQuery,
+  SiteOverviewService,
 
-export const Siteoverview = ({ details }: { details: any[] }) => {
-      const chartOption = {
-    title: {
-      text: "Activepower",
-    },
-    tooltip: {
-      trigger: "axis",
-    },
-    legend: {
-      data: ["Email", "Union Ads", "Video Ads", "Direct", "Search Engine"],
-    },
-    grid: {
-      left: "3%",
-      right: "4%",
-      bottom: "3%",
-      containLabel: true,
-    },
-    toolbox: {
-      feature: {
-        saveAsImage: {},
-      },
-    },
-    xAxis: {
-      type: "category",
-      boundaryGap: false,
-      data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    series: [
+} from '@/integrations/Services/Siteoverview';
+export const Siteoverview = ({ details}: { details: any[]}) => {
+  
+   const [dateRange, setDateRange] = useState<DateRange>({
+          from: new Date(),
+          to: new Date(),
+      })
+ 
+
+   const [Sitedata, setSitedata] = useState<Array<Site >>([])
+ const sitess: Site[] = Sitedata?.map((item) => ({
+  siteId: item.siteId,
+  siteName: item.siteName,
+  energyGenBasedOn: item.energyGenBasedOn,
+  siteFrequency: item.siteFrequency,
+  installationCapacity: item.installationCapacity,
+  latitude: item.latitude,
+  longitude: item.longitude,
+  
+  sldImagePath:item.sldImagePath,
+  domain:item.domain,
+  energyFlag: item.energyFlag
+ 
+}));
+
+   
+          const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE);
+    const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY)
+ 
+ const sites = details?.map((item) => ({
+  siteId: item.siteId,
+  siteName: item.siteName
+}));
+
+
+  const selectedSite = sites?.[0]?.siteId?.toString() || null;
+
+const [activePowerData, setActivePowerData] = useState<any[]>([]);
+const [energyPerformanceData, setEnergyPerformanceData] = useState([]);
+   const [allequipment, setAllEquipment] = useState<Array<Equipment>>([]);
+const {  } = useQueriesFn([
       {
-        name: "Inv-01",
-        type: "line",
-        stack: "Total",
-        data: [120, 132, 101, 134, 90, 230, 210],
+          queryKey: commonQuery.GET_USER_BASE_SITE,
+          api: FetchSiteList,
+          setState: setSitedata,
+        },
+ 
+ 
+
+  ]);
+  const StateCallQuery = [
+    {
+        queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
+        api: SiteOverviewService.FetchAllEquipement,
+        setState:setAllEquipment,
+        id: selectedSite,
       },
-      {
-        name: "INV-02",
-        type: "line",
-        stack: "Total",
-        data: [220, 182, 191, 234, 290, 330, 310],
-      },
-      {
-        name: "INV-03",
-        type: "line",
-        stack: "Total",
-        data: [150, 232, 201, 154, 190, 330, 410],
-      },
-      {
-        name: "INV-04",
-        type: "line",
-        stack: "Total",
-        data: [320, 332, 301, 334, 390, 330, 320],
-      },
-      {
-        name: "INV-05",
-        type: "line",
-        stack: "Total",
-        data: [820, 932, 901, 934, 1290, 1330, 1320],
-      },
-        {
-        name: "INV-06",
-        type: "line",
-        stack: "Total",
-           data: [320, 332, 301, 334, 390, 330, 320],
-      },
-    ],
+  ]
+    useQueriesFnWithId(StateCallQuery)
+  const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
+  const activePowerMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_ACTIVE_POWER);
+  console.log(activePowerMutation);
+
+const energyPerformanceMutation = useMutation({
+  mutationFn: (payload: AnalyticsPayload) => {
+    return AnalyticsServices.fetchEnergyPerformance(payload);
+  },
+  mutationKey: [ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE],
+  onError: (error: any) => {
+    console.error("Energy performance error", error);
+  },
+});
+
+
+
+useEffect(() => {
+  if (!selectedSite || !allequipment?.length) return;
+
+  // Filter and map equipment for selection
+  const selected = allequipment
+    .filter((e: Equipment) =>
+      ['String Inverter', 'Central Inverter'].includes(e.equipmentCategory)
+    )
+    .map((e: Equipment) => e.displayName);
+
+  setSelectedEquipments(selected);
+
+  const fetchChart = async () => {
+    const selectedMetric = METRIC_TYPE.ACTIVE_POWER;
+    const selectedMetrics = METRIC_TYPE.INVERTER_PERFORMANCE;
+
+    const payloadActivePower = createPayloadFromState({
+      dateRange,
+      selectedSite,
+      sites: sitess,
+      equipmentList: allequipment,
+      selectedEquipments: selected,
+      selectedMetric,
+      rangeType,
+    });
+
+    const payloadInverterPerformance = createPayloadFromState({
+      dateRange,
+      selectedSite,
+      sites: sitess,
+      equipmentList: allequipment,
+      selectedEquipments: selected,
+      selectedMetric: selectedMetrics,
+      rangeType,
+    });
+
+    if (!payloadActivePower || !payloadInverterPerformance) return;
+
+    try {
+      // Fetch both data in parallel
+      const [response, energyData] = await Promise.all([
+        activePowerMutation.mutateAsync(payloadActivePower),
+        energyPerformanceMutation.mutateAsync(payloadInverterPerformance),
+      ]);
+
+      // Transform both datasets
+      const transformedActivePower = transformData({
+        data: response,
+        metric: selectedMetric,
+        equipmentList: allequipment,
+      });
+
+      const transformedEnergy = transformData({
+        data: energyData,
+        metric: selectedMetrics,
+        equipmentList: allequipment,
+      });
+
+      // Set states
+      setActivePowerData(transformedActivePower);
+      setEnergyPerformanceData(transformedEnergy);
+    } catch (error) {
+      console.error("Fetching chart data failed:", error);
+    }
   };
+
+  fetchChart();
+}, [dateRange, rangeType, allequipment, selectedSite, sitess]);
+
   return (
     <div>
     <div className="flex flex-row gap-4 w-full">
@@ -110,8 +198,8 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
           />
           <StackItems
             data="todayEvents"
-            title="Today Events"
-            subtitle="Co2"
+            title="Co2"
+            subtitle="Trees Planted"
             icon={<CloudIcon sx={{ fontSize: 40, color: "#13b6ec" }} />}
             value={item.todayEvents}
             subvalue={item.co2}
@@ -126,6 +214,11 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
             color={item.performanceRatio > 100 ? "red" : "black"}
             backgroundColor="#f9f2bf"
           />
+            <StackItems
+                data="Specific Yield"
+              value={(item?.specificYield)?.toFixed(1)}
+                backgroundColor="#f2e0d9"
+              />
           {/* <StackItems
             data="Specific Yield"
             value={Number(item.specificYield).toFixed(2)}
@@ -134,17 +227,43 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
         </React.Fragment>
       ))}
     </div>
+
+         <div className='flex-1 p-4'>
+       
+                              </div>
+   
   <div className="flex gap-4 mt-8">
   <div className="flex-1">
-    <Card>
-      <ReactECharts option={chartOption} style={{ height: "400px", width: "100%" }} />
+    <Card className="h-150">
+                                 <ChartWrapper
+    chartName={METRIC_TYPE.ACTIVE_POWER}
+    data={activePowerData}
+  
+    
+    chartType={chartType}
+    rangeType={rangeType}
+  />
     </Card>
   </div>
   <div className="flex-1">
-    <Card>
-      <ReactECharts option={chartOption} style={{ height: "400px", width: "100%" }} />
-    </Card>
-  </div>
+  <Card className="h-150"> 
+    {/* <ChartWrapper
+      chartName={ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE}
+      data={energyPerformanceData}
+      chartType={CHART_TYPE.BAR}
+      rangeType={RANGE_TYPE.CUSTOM}
+    /> */}
+                                    <ChartWrapper
+    chartName={METRIC_TYPE.ACTIVE_POWER}
+    data={activePowerData}
+  
+    
+    chartType={chartType}
+    rangeType={rangeType}
+  />
+  </Card>
+</div>
+
 </div>
 
     </div>

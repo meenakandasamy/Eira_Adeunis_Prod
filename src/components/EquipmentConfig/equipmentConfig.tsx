@@ -262,6 +262,7 @@ console.log(statusmaster);
           pageName="Equipment Configuration"
           functions={allFunctions}
           labeldata="site:"
+          tablabel="Equipment"
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
             selectedValue: selectedRole,

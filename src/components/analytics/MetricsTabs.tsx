@@ -2,37 +2,10 @@ import React, { useMemo } from 'react';
 import { ITabs } from '../common/ITabs';
 import { ISelect } from '../common/ISelect';
 import { EquipmentSelectList } from './EquipmentList';
-
-interface Site {
-    siteId: number;
-    siteName: string;
-    energyGenBasedOn: number;
-    siteFrequency: number | null;
-    installationCapacity: number;
-    latitude: string;
-    longitude: string;
-    sldImagePath: string | null;
-    domain: string;
-    energyFlag: any;
-}
-
-interface Metric {
-    label: string;
-    value: string;
-}
-
-export interface Equipment {
-    equipmentCategory: string;
-    fuelConsumption: number | null;
-    displayName: string;
-    acCapacity: number;
-    dailyGenBasedOn: number;
-    dataLoggerId: number;
-    equipmentCategoryId: number;
-    siteId: number;
-    equipmentId: number;
-    dcCapacity: number;
-}
+import { METRIC_TYPE } from './AnalyticsConstants';
+import { GroupedEquipmentAccordion } from './GroupedEquipmentAccordian';
+import type { Equipment, EquipmentMaps, GroupedCategoryMap, Metric, Site } from './AnalyticsConstants';
+import type { EquipmentItem } from './EquipmentList';
 
 interface MetricsTabsProps {
     sites: Array<Site>;
@@ -41,6 +14,7 @@ interface MetricsTabsProps {
     selectedMetric: string;
     equipmentList: Array<Equipment>;
     selectedEquipments: Array<string>;
+    equipMaps: EquipmentMaps
     setSelectedEquipments: (equipments: Array<string>) => void;
     onSiteChange: (siteId: string) => void;
     onMetricChange: (metric: string) => void;
@@ -78,13 +52,33 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     selectedMetric,
     equipmentList = [],
     selectedEquipments = [],
+    equipMaps,
     setSelectedEquipments,
     onSiteChange,
     onMetricChange,
 }) => {
+
     const EqupmentListToOption = useMemo(() => {
-        return equipmentList.map((e) => (e.displayName));
+        return equipmentList
+            .filter((e) => ['String Inverter', 'Central Inverter'].includes(e.equipmentCategory))
+            .map((e) => ({ name: e.displayName, disabled: false } as EquipmentItem));
     }, [equipmentList]);
+
+
+    const allowedMetrics = [
+        METRIC_TYPE.INVERTER_PERFORMANCE,
+        METRIC_TYPE.ACTIVE_POWER,
+    ];
+
+    const grouped = useMemo(() => groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
+
+    const handleEquipmentToggle = (equipmentName: string) => {
+        setSelectedEquipments((prevSelected: Array<string>) =>
+            prevSelected.includes(equipmentName)
+                ? prevSelected.filter((name) => name !== equipmentName)
+                : [...prevSelected, equipmentName]
+        );
+    };
 
     const tabs = [
         {
@@ -116,7 +110,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                         equipmentList={EqupmentListToOption}
                         selected={selectedEquipments}
                         onChange={setSelectedEquipments}
-
+                        disabled={!allowedMetrics.includes(selectedMetric as METRIC_TYPE)}
                     />
 
                 </>
@@ -126,11 +120,8 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
             label: 'Analysis',
             value: 'analysis',
             content: (
-                <div className="p-3 border rounded-md bg-background shadow-sm">
-                    <p className="text-sm font-medium">Analysis Coming Soon</p>
-                    <p className="text-muted-foreground text-xs">
-                        This section will include detailed analysis.
-                    </p>
+                <div className='flex-1'>
+                    <GroupedEquipmentAccordion groupedMap={grouped} selectedEquipments={selectedEquipments} onToggle={setSelectedEquipments} />
                 </div>
             ),
         },
@@ -138,3 +129,28 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
 
     return <ITabs defaultValue="metrics" tabs={tabs} />;
 };
+
+function groupCategories(catgoryAndEquipmap: Record<string, Array<string>>): GroupedCategoryMap {
+    const grouped: GroupedCategoryMap = {};
+
+    for (const [originalCategory, displayNames] of Object.entries(catgoryAndEquipmap)) {
+        const lower = originalCategory.toLowerCase();
+
+        let group = originalCategory; // default group
+
+        if (lower.includes('meter')) {
+            group = 'Meters';
+        } else if (lower.includes('inverter')) {
+            group = 'Inverters';
+        }
+
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        if (!grouped[group]) {
+            grouped[group] = [];
+        }
+
+        grouped[group].push(...displayNames);
+    }
+
+    return grouped;
+}
