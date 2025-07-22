@@ -166,7 +166,12 @@ const createPayloadFromState = ({
     // Determine equipment IDs
     let selectedEquipmentIds: Array<number> = []
 
-    if (selectedMetric === METRIC_TYPE.DAILY_GENERATION) {
+    const includeMeterSensorAndInv = [
+      METRIC_TYPE.DAILY_GENERATION,
+      METRIC_TYPE.DEEMED_GENERATION,
+    ]
+
+    if (includeMeterSensorAndInv.includes(selectedMetric as METRIC_TYPE)) {
       selectedEquipmentIds = equipmentList
         .filter((equipment) =>
           [
@@ -221,8 +226,16 @@ const createPayloadFromState = ({
       payload.equipmentIds.push(...additionalIds)
     }
 
+    const setRangeToCustomForMetrics = [
+      METRIC_TYPE.CO2_AVOIDANCE,
+      METRIC_TYPE.PERFORMANCE_RATIO,
+    ]
+
     // Set Custom range for specific metric
-    if (selectedMetric === METRIC_TYPE.CO2_AVOIDANCE) {
+    if (
+      setRangeToCustomForMetrics.includes(selectedMetric as METRIC_TYPE) &&
+      payload.range === RANGE_TYPE.DAILY
+    ) {
       payload.range = 'custom'
     }
 

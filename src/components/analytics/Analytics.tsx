@@ -181,6 +181,27 @@ export const Analytics = () => {
         }
     })
 
+    const deemedGenerationMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchDeemedGeneration(payload);
+        }
+        ,
+        mutationKey: [ANALYTICS_QUERY.GET_DEEMED_GENERATION],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
+    const performanceRatioMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchPerformanceRatio(payload);
+        },
+        mutationKey: [ANALYTICS_QUERY.GET_PERFORAMANCE_RATIO],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
 
     // analytics api mapper
     function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, _timeperiod: string) {
@@ -197,6 +218,10 @@ export const Analytics = () => {
                 return activePowerMutation.mutateAsync;
             case METRIC_TYPE.CO2_AVOIDANCE:
                 return co2DataMutation.mutateAsync;
+            case METRIC_TYPE.DEEMED_GENERATION:
+                return deemedGenerationMutation.mutateAsync;
+            case METRIC_TYPE.PERFORMANCE_RATIO:
+                return performanceRatioMutation.mutateAsync;
         }
     }
 
@@ -225,11 +250,15 @@ export const Analytics = () => {
                     METRIC_TYPE.DAILY_GENERATION,
                     METRIC_TYPE.SPECIFIC_YIELD,
                     METRIC_TYPE.INVERTER_PERFORMANCE,
-                    METRIC_TYPE.DG_PV_GRID_MANAGEMENT
+                    METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+                    METRIC_TYPE.DEEMED_GENERATION
                 ].includes(selectedMetric as METRIC_TYPE);
 
             const skipChange = ![
-                METRIC_TYPE.CO2_AVOIDANCE,].includes(selectedMetric as METRIC_TYPE);
+                METRIC_TYPE.CO2_AVOIDANCE,
+                METRIC_TYPE.ACTIVE_POWER,
+                METRIC_TYPE.PERFORMANCE_RATIO
+            ].includes(selectedMetric as METRIC_TYPE);
 
             if (skipChange) {
                 payload.range = isBarChartWithCustomMetric ? "custom" : "daily";
@@ -303,7 +332,8 @@ export const Analytics = () => {
 
     const disbaleToggoleFor = [
         METRIC_TYPE.ACTIVE_POWER,
-        METRIC_TYPE.CO2_AVOIDANCE
+        METRIC_TYPE.CO2_AVOIDANCE,
+        METRIC_TYPE.PERFORMANCE_RATIO
     ]
 
     return (
@@ -339,7 +369,7 @@ export const Analytics = () => {
                                 disabled={isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE)}
                             />
 
-                            <DateRangeController value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} />
+                            <DateRangeController key={"date-range"} value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} disabled={isApplying} />
 
                             <Button
                                 variant="default"

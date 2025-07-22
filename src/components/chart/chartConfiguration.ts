@@ -1,0 +1,248 @@
+import {
+  CHART_TYPE,
+  METRIC_TYPE,
+  RANGE_TYPE,
+} from '../analytics/AnalyticsConstants'
+import type { YAxisConfigItem } from './ChartWrapper'
+import type { SeriesConfigItem } from './SeriesDataGenerator'
+
+interface ChartConfig {
+  seriesConfig: Array<SeriesConfigItem>
+  yAxis: Array<YAxisConfigItem>
+  xAxisKey: string
+  title: string
+  xAxisName: string
+  showOnlyTimeOnXAxis?: boolean
+  xRotate?: number
+  stacked?: boolean
+  groupByKey?: string
+}
+
+interface ChartConfigParams {
+  chartType: CHART_TYPE
+  rangeType?: RANGE_TYPE
+}
+
+// Helper function for x-axis name
+const getXAxisName = (chartType: string, fallback: string = 'Time') =>
+  chartType === CHART_TYPE.BAR ? 'Date' : fallback
+
+// Chart configuration definitions
+const chartConfigurations: Partial<
+  Record<METRIC_TYPE, (params: ChartConfigParams) => ChartConfig>
+> = {
+  [METRIC_TYPE.DAILY_GENERATION]: ({ chartType }: ChartConfigParams) => ({
+    seriesConfig:
+      chartType === CHART_TYPE.BAR
+        ? [
+            {
+              key: 'irradiation',
+              name: 'Irradiation (kW/m²)',
+              type: CHART_TYPE.LINE,
+              yAxisIndex: 0,
+            },
+            {
+              key: 'todayEnergy',
+              name: 'Energy Generation (kWh)',
+              type: CHART_TYPE.BAR,
+              yAxisIndex: 1,
+            },
+          ]
+        : [
+            {
+              key: 'irradiation',
+              name: 'Irradiance (W/m²)',
+              type: CHART_TYPE.LINE,
+              yAxisIndex: 0,
+            },
+            {
+              key: 'totalActivePower',
+              name: 'Active Power (kW)',
+              type: CHART_TYPE.LINE,
+              yAxisIndex: 1,
+            },
+          ],
+    yAxis: [
+      { name: 'Irradiance (W/m²)', index: 0 },
+      { name: 'Total Active Power (kW)', index: 1 },
+    ],
+    xAxisKey: 'timeStamp',
+    title: 'Daily Generation',
+    xAxisName: getXAxisName(chartType),
+    showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
+  }),
+
+  [METRIC_TYPE.SPECIFIC_YIELD]: ({
+    chartType,
+    rangeType,
+  }: ChartConfigParams) => {
+    const timeBased =
+      chartType !== CHART_TYPE.LINE || rangeType !== RANGE_TYPE.DAILY
+    return {
+      seriesConfig: [
+        {
+          key: 'todayEnergy',
+          name: 'Energy Generation (kWh)',
+          type: CHART_TYPE.BAR,
+          yAxisIndex: 0,
+        },
+        {
+          key: 'specificYield',
+          name: 'Specific Yield',
+          type: CHART_TYPE.LINE,
+          yAxisIndex: 1,
+        },
+      ],
+      yAxis: [
+        { name: 'Energy Generation (kWh)', index: 0 },
+        { name: 'Specific Yield', index: 1 },
+      ],
+      xAxisKey: timeBased ? 'timeStamp' : 'equipmentName',
+      xAxisName: timeBased ? getXAxisName(chartType) : 'Equipment',
+      xRotate: timeBased ? 0 : 30,
+      title: 'Specific Yield',
+      showOnlyTimeOnXAxis: false,
+      groupByKey:
+        chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY
+          ? 'equipmentName'
+          : undefined,
+    }
+  },
+
+  [METRIC_TYPE.INVERTER_PERFORMANCE]: ({ chartType }: ChartConfigParams) => ({
+    seriesConfig: [
+      {
+        key: 'todayEnergy',
+        name: 'Energy Generation (kWh)',
+        type: chartType === CHART_TYPE.LINE ? CHART_TYPE.LINE : CHART_TYPE.BAR,
+        yAxisIndex: 0,
+      },
+    ],
+    yAxis: [{ name: 'Energy Generation (kWh)', index: 0 }],
+    xAxisKey: 'timeStamp',
+    xAxisName: getXAxisName(chartType),
+    title: 'Energy Performance',
+    showOnlyTimeOnXAxis: true,
+    groupByKey: 'equipmentName',
+  }),
+
+  [METRIC_TYPE.DG_PV_GRID_MANAGEMENT]: ({ chartType }: ChartConfigParams) => {
+    const commonSeries = [
+      { key: 'gridMeter', name: 'Grid (kW)', color: '#808080b3' },
+      { key: 'solarMeter', name: 'Solar (kW)', color: '#ffa50080' },
+      { key: 'dgMeter', name: 'DG (kW)', color: '#1e90ffb3' },
+    ]
+
+    const seriesConfig = commonSeries.map((item) => ({
+      ...item,
+      type: chartType,
+      yAxisIndex: 0,
+      isAreaChart: chartType === CHART_TYPE.LINE,
+    }))
+
+    return {
+      seriesConfig,
+      yAxis: [{ name: 'Active Power (kW)', index: 0 }],
+      xAxisKey: 'timeStamp',
+      xAxisName: getXAxisName(chartType),
+      title: 'DG PV Grid Management',
+      showOnlyTimeOnXAxis: true,
+      stacked: chartType === CHART_TYPE.BAR,
+    }
+  },
+
+  [METRIC_TYPE.ACTIVE_POWER]: () => ({
+    seriesConfig: [
+      {
+        key: 'ActivePower',
+        name: 'Active Power (kW)',
+        type: CHART_TYPE.LINE,
+        yAxisIndex: 0,
+      },
+    ],
+    yAxis: [{ name: 'Active Power (kW)', index: 0 }],
+    xAxisKey: 'TimeStamp',
+    title: 'Active Power',
+    xAxisName: 'Time',
+    showOnlyTimeOnXAxis: true,
+    groupByKey: 'equipmentName',
+  }),
+
+  [METRIC_TYPE.CO2_AVOIDANCE]: () => ({
+    seriesConfig: [
+      {
+        key: 'todayEnergy',
+        name: 'Energy Generation (kWh)',
+        type: CHART_TYPE.BAR,
+        yAxisIndex: 0,
+      },
+      {
+        key: 'co2',
+        name: 'CO2 Avoidance (Ton)',
+        type: CHART_TYPE.LINE,
+        yAxisIndex: 1,
+      },
+      {
+        key: 'treesPlanted',
+        name: 'Trees Planted',
+        type: CHART_TYPE.LINE,
+        yAxisIndex: 2,
+      },
+    ],
+    yAxis: [
+      { name: 'Energy Generation (kWh)', index: 0 },
+      { name: 'CO2 Avoidance (Ton)', index: 1 },
+      { name: 'Trees Planted', index: 2 },
+    ],
+    xAxisKey: 'timestamp',
+    xAxisName: 'Date',
+    title: 'CO2 Avoidance',
+  }),
+
+  [METRIC_TYPE.DEEMED_GENERATION]: ({ chartType }: ChartConfigParams) => {
+    const commonKeys = [
+      { key: 'todayEnergy', name: 'Today Generation (kWh)' },
+      { key: 'deemedGeneration', name: 'Deemed Generation (kWh)' },
+      { key: 'potentialGeneration', name: 'Potential Generation (kWh)' },
+      { key: 'setPoint', name: 'Set Point (%)', yAxisIndex: 1 },
+      { key: 'irradiation', name: 'Irradiation', yAxisIndex: 2 },
+    ]
+
+    const seriesConfig = commonKeys.map(({ key, name, yAxisIndex = 0 }) => ({
+      key,
+      name,
+      type: chartType,
+      yAxisIndex,
+    }))
+
+    return {
+      seriesConfig,
+      yAxis: [
+        { name: 'Energy Generation (kWh)', index: 0 },
+        { name: 'Set Point (%)', index: 1 },
+        { name: 'Irradiation', index: 2 },
+      ],
+      xAxisKey: 'timeStamp',
+      title: 'Deemed Generation',
+      xAxisName: getXAxisName(chartType),
+      showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
+    }
+  },
+
+  [METRIC_TYPE.PERFORMANCE_RATIO]: () => ({
+    seriesConfig: [
+      {
+        key: 'performanceRatio',
+        name: 'Performance Ratio (%)',
+        type: CHART_TYPE.BAR,
+        yAxisIndex: 0,
+      },
+    ],
+    yAxis: [{ name: 'Performance Ratio (%)', index: 0 }],
+    xAxisKey: 'timestamp',
+    xAxisName: 'Date',
+    title: 'Performance Ratio',
+  }),
+}
+
+export { chartConfigurations }

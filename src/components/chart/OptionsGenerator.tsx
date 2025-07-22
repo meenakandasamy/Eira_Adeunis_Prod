@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
+import { METRIC_TYPE } from "../analytics/AnalyticsConstants";
 import { DataViewTable } from './DataViewTable';
 import { generateSeriesData } from './SeriesDataGenerator'
 import type { SeriesConfigItem } from './SeriesDataGenerator'
@@ -12,6 +13,7 @@ import type {
 
 
 interface OptionsGeneratorProps {
+  metric: METRIC_TYPE
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
   xRotate: number | undefined
@@ -25,6 +27,7 @@ interface OptionsGeneratorProps {
  * Generates an echarts options object for a chart based on the given props.
  *
  * Props:
+ * - `metric`: The metric type for the chart.
  * - `series`: An array of echarts series objects.
  * - `xAxisData`: An array of values for the x-axis.
  * - `xAxisName`: Optional. The name of the x-axis.
@@ -35,6 +38,7 @@ interface OptionsGeneratorProps {
  * The function returns an echarts options object.
  */
 function generateOptions({
+  metric,
   series,
   xAxisData,
   xRotate = 0,
@@ -110,6 +114,7 @@ function generateOptions({
             position: isRight ? 'right' : 'left',
             offset: Math.floor(index / 2) * 50,
             alignTicks: true,
+            startValue: metric === METRIC_TYPE.DG_PV_GRID_MANAGEMENT ? undefined : 0,
             nameLocation: 'middle',
             nameRotate: isRight ? 270 : 90,
             nameGap: 35,
@@ -214,6 +219,7 @@ interface YAxisConfigItem {
 }
 
 export interface FinalOptionsProps {
+  metric: METRIC_TYPE
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
   xAxisKey: string
@@ -231,6 +237,7 @@ export interface FinalOptionsProps {
  * series config.
  *
  * The function takes in the following props:
+ * - `metric`: The metric type of the chart.
  * - `data`: The data to be used in the chart.
  * - `seriesConfig`: An array of objects, each containing the following properties:
  *   - `key`: The key in the data objects whose value should be used as the series data.
@@ -251,6 +258,7 @@ export interface FinalOptionsProps {
  * The function returns an `EChartsOption` object.
  */
 export function generateFinalOptions({
+  metric,
   data,
   seriesConfig,
   xAxisKey,
@@ -314,6 +322,7 @@ export function generateFinalOptions({
    * Generates the final echarts options based on the generated series data.
    */
   return generateOptions({
+    metric,
     series,
     xAxisData,
     title,
