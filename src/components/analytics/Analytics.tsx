@@ -7,13 +7,14 @@ import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
-import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment, Param, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
 import { useQueryFn } from '@/utils/common/queryUtils';
 import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
+import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 
 
 const metrics = [
@@ -93,6 +94,10 @@ export const Analytics = () => {
         api: dropdownServices.FetchEquipmentDropdownBySiteId,
         id: selectedSite as string || null
     });
+
+    const { maps: equipMaps, loading: isEquipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+
+    console.log(isEquipMapLoading, equipMaps, 'equipMaps');
 
     useEffect(() => {
         if (selectedSite && equipmentList && equipmentList.length > 0) {
@@ -352,6 +357,7 @@ export const Analytics = () => {
                             setSelectedEquipments={handleSetSelectedEquipments}
                             onSiteChange={handleSiteChange}
                             onMetricChange={handleMetricChange}
+                            equipMaps={equipMaps || { catgoryAndEquipmap: {}, dataloggerIdToParamsMap: {}, dataloggerIdToequipMap: {} }}
                         />
                     </div>
                 </CardContent>

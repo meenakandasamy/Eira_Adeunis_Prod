@@ -90,6 +90,26 @@ type AnalyticsPayload = {
   GraphType: string
 }
 
+interface Param {
+  stdId: number
+  stdParameterName: string
+  stdUom: string
+}
+
+interface OutputMaps {
+  dataloggerIdToequipMap: Record<number, Array<string>>
+  catgoryAndEquipmap: Record<string, Array<string>>
+  dataloggerIdToParamsMap: Record<number, Array<string>>
+}
+
+type GroupedCategoryMap = Record<string, Array<string>>
+
+type EquipmentMaps = {
+  dataloggerIdToequipMap: Record<number, Array<string>>
+  catgoryAndEquipmap: Record<string, Array<string>>
+  dataloggerIdToParamsMap: Record<number, Array<string>>
+}
+
 const useParameterComparisonMutation = (
   key: string,
 ): UseMutationResult<any, any, AnalyticsPayload, unknown> => {
@@ -328,4 +348,13 @@ export {
   useParameterComparisonMutation,
 }
 
-export type { Site, Equipment, Metric, AnalyticsPayload }
+export type {
+  Site,
+  Equipment,
+  Metric,
+  AnalyticsPayload,
+  Param,
+  OutputMaps,
+  GroupedCategoryMap,
+  EquipmentMaps,
+}

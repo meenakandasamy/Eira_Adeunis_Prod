@@ -1,5 +1,8 @@
-import { analyticsBaseUrl } from './baseUrl'
-import type { AnalyticsPayload } from '@/components/analytics/AnalyticsConstants'
+import { analyticsBaseUrl, baseUrl } from './baseUrl'
+import type {
+  AnalyticsPayload,
+  Param,
+} from '@/components/analytics/AnalyticsConstants'
 import { env } from '@/env'
 
 export enum ANALYTICS_QUERY {
@@ -12,6 +15,9 @@ export enum ANALYTICS_QUERY {
   GET_CO2_DATA = 'getCo2Data',
   GET_DEEMED_GENERATION = 'getDeemedGeneration',
   GET_PERFORAMANCE_RATIO = 'getPerformanceRatio',
+
+  // Utility Functions
+  GET_PARAMS_WITH_LOGGER_ID = 'getParamsWithLoggerId',
 }
 
 enum analyticsEndpoints {
@@ -24,6 +30,9 @@ enum analyticsEndpoints {
   getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
   getDeemedGeneration = env.VITE_GET_DEEMED_GENERATION as unknown as number,
   getPerformanceRatio = env.VITE_GET_PERFORMANCE_RATIO as unknown as number,
+
+  // Utility Functions
+  getParamsUsingDataloggerId = env.VITE_GET_PARAMS_USING_DATALOGGERID as unknown as number,
 }
 
 const fetchTotalActivePower = async (payload: AnalyticsPayload) => {
@@ -153,6 +162,24 @@ const fetchPerformanceRatio = async (payload: AnalyticsPayload) => {
   }
 }
 
+// Utility Functions
+const fetchParamsUsingDataloggerId = async (payload: {
+  dataloggerId: Array<number>
+}): Promise<Array<Param> | null> => {
+  try {
+    const response = await baseUrl.post(
+      `${analyticsEndpoints.getParamsUsingDataloggerId}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message ||
+        'Failed to fetch params using datalogger id',
+    )
+  }
+}
+
 export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
@@ -163,4 +190,7 @@ export const AnalyticsServices = {
   fetchCo2Data,
   fetchDeemedGeneration,
   fetchPerformanceRatio,
+
+  // Utility Functions
+  fetchParamsUsingDataloggerId,
 }
