@@ -171,7 +171,9 @@ const fetchParamsUsingDataloggerId = async (payload: {
       `${analyticsEndpoints.getParamsUsingDataloggerId}`,
       payload,
     )
-    return response.data
+    return response.data.filter(
+      (param: Param) => param.stdParameterName !== 'Dummy',
+    )
   } catch (error: any) {
     throw new Error(
       error.response?.data?.message ||

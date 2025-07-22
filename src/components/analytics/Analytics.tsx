@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
@@ -7,7 +7,7 @@ import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
-import type { AnalyticsPayload, Equipment, Param, Site } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
@@ -54,6 +54,7 @@ export const Analytics = () => {
     const [selectedSite, setSelectedSite] = useState<string | null>(null);
     const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
     const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
+    const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
     const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE);
     const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY);
 
@@ -241,6 +242,7 @@ export const Analytics = () => {
                 equipmentList,
                 selectedEquipments,
                 selectedMetric,
+                selectedParams,
                 rangeType
             });
 
@@ -319,15 +321,6 @@ export const Analytics = () => {
         }
     }
 
-    /**
-     * Updates the selected equipments.
-     * 
-     * @param {Array<string>} equipments - The equipments to be selected.
-     */
-    const handleSetSelectedEquipments = useCallback((equipments: Array<string>) => {
-        setSelectedEquipments(equipments);
-    }, []);
-
 
     if (isLoading) {
         return (<div className="pt-4 flex flex-col md:flex-row gap-2 h-full w-full items-center justify-center">
@@ -346,7 +339,7 @@ export const Analytics = () => {
             {/* Left Panel */}
             <Card className="flex-[25%] h-full flex shadow-md border border-muted-foreground/10">
                 <CardContent className="flex-1 flex flex-col p-2">
-                    <div className="flex-1 border rounded-lg p-2 flex flex-col bg-muted/10">
+                    <div className="flex-1 h-[70dvh] border rounded-lg p-2 flex flex-col bg-muted/10">
                         <MetricsTabs
                             sites={sites}
                             selectedSite={selectedSite as unknown as number}
@@ -354,10 +347,12 @@ export const Analytics = () => {
                             selectedMetric={selectedMetric as string}
                             equipmentList={equipmentList}
                             selectedEquipments={selectedEquipments}
-                            setSelectedEquipments={handleSetSelectedEquipments}
+                            selectedParams={selectedParams}
+                            setSelectedEquipments={setSelectedEquipments}
+                            setSelectedParams={setSelectedParams}
                             onSiteChange={handleSiteChange}
                             onMetricChange={handleMetricChange}
-                            equipMaps={equipMaps || { catgoryAndEquipmap: {}, dataloggerIdToParamsMap: {}, dataloggerIdToequipMap: {} }}
+                            equipMaps={equipMaps || { catgoryAndEquipmap: {}, dataloggerIdToParamsMap: {}, dataloggerIdToequipMap: {}, categoryToParamsMap: {} }}
                         />
                     </div>
                 </CardContent>

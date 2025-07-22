@@ -108,6 +108,7 @@ type EquipmentMaps = {
   dataloggerIdToequipMap: Record<number, Array<string>>
   catgoryAndEquipmap: Record<string, Array<string>>
   dataloggerIdToParamsMap: Record<number, Array<string>>
+  categoryToParamsMap: Record<string, Array<string>>
 }
 
 const useParameterComparisonMutation = (
@@ -145,6 +146,7 @@ const createPayloadFromState = ({
   selectedEquipments,
   dateRange,
   selectedMetric,
+  selectedParams,
   rangeType,
 }: {
   selectedSite: string | null
@@ -153,6 +155,7 @@ const createPayloadFromState = ({
   selectedEquipments: Array<string>
   dateRange: DateRange
   selectedMetric: string | null
+  selectedParams: Array<string>
   rangeType: RANGE_TYPE
 }): AnalyticsPayload | null => {
   try {
@@ -220,7 +223,9 @@ const createPayloadFromState = ({
       energyGenBasedOn: selectedSiteData.energyGenBasedOn,
       equipmentIds: [...selectedEquipmentIds],
       parameters:
-        selectedMetric === 'active_power' ? ['ActivePower'] : [selectedMetric],
+        selectedMetric === 'active_power'
+          ? ['ActivePower']
+          : extractParamNames(selectedParams),
       range: rangeMap[rangeType],
       timeperiod: rangeType,
       energyFlag: selectedSiteData.energyFlag || 0,
@@ -339,6 +344,14 @@ const transformData = ({
   return data
 }
 
+function extractParamNames(fullParams: Array<string>): Array<string> {
+  return fullParams.map((param) => {
+    const [, fullName = ''] = param.split('|')
+    const nameOnly = fullName.split(' (')[0] // removes unit like (kWh)
+    return nameOnly.trim()
+  })
+}
+
 export {
   METRIC_TYPE,
   CHART_TYPE,
@@ -346,6 +359,7 @@ export {
   createPayloadFromState,
   transformData,
   useParameterComparisonMutation,
+  extractParamNames,
 }
 
 export type {

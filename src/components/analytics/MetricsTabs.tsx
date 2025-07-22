@@ -14,8 +14,10 @@ interface MetricsTabsProps {
     selectedMetric: string;
     equipmentList: Array<Equipment>;
     selectedEquipments: Array<string>;
+    selectedParams: Array<string>;
     equipMaps: EquipmentMaps
-    setSelectedEquipments: (equipments: Array<string>) => void;
+    setSelectedEquipments: React.Dispatch<React.SetStateAction<Array<string>>>;
+    setSelectedParams: React.Dispatch<React.SetStateAction<Array<string>>>
     onSiteChange: (siteId: string) => void;
     onMetricChange: (metric: string) => void;
 }
@@ -50,10 +52,12 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     selectedSite,
     metrics = [],
     selectedMetric,
+    selectedParams,
     equipmentList = [],
     selectedEquipments = [],
     equipMaps,
     setSelectedEquipments,
+    setSelectedParams,
     onSiteChange,
     onMetricChange,
 }) => {
@@ -71,14 +75,36 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     ];
 
     const grouped = useMemo(() => groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
-
+    const groupedParams = useMemo(() => groupCategories(equipMaps.categoryToParamsMap), [equipMaps]);
     const handleEquipmentToggle = (equipmentName: string) => {
-        setSelectedEquipments((prevSelected: Array<string>) =>
+        setSelectedEquipments((prevSelected) =>
             prevSelected.includes(equipmentName)
                 ? prevSelected.filter((name) => name !== equipmentName)
                 : [...prevSelected, equipmentName]
         );
     };
+
+    const handleToggleParam = (eq: string, param: string) => {
+        const key = `${eq}|${param}`;
+        setSelectedParams(prev =>
+            prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+        );
+    };
+
+    const handleToggleAllParams = (category: string) => {
+        const params = groupedParams[category];
+
+        const paramKeys = params.map(p => `${category}|${p}`);
+        const allSelected = paramKeys.every(k => selectedParams.includes(k));
+
+        setSelectedParams(prev =>
+            allSelected
+                ? prev.filter(k => !paramKeys.includes(k))
+                : [...prev, ...paramKeys.filter(k => !prev.includes(k))]
+        );
+    };
+
+
 
     const tabs = [
         {
@@ -120,11 +146,19 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
             label: 'Analysis',
             value: 'analysis',
             content: (
-                <div className='flex-1'>
-                    <GroupedEquipmentAccordion groupedMap={grouped} selectedEquipments={selectedEquipments} onToggle={setSelectedEquipments} />
+                <div className="flex relative w-full h-[60dvh] overflow-y-auto">
+                    <GroupedEquipmentAccordion
+                        groupedMap={grouped}
+                        paramsMap={groupedParams}
+                        selectedEquipments={selectedEquipments}
+                        selectedParams={selectedParams}
+                        onToggleEquipment={handleEquipmentToggle}
+                        onToggleAllParams={handleToggleAllParams}
+                        onToggleParam={handleToggleParam}
+                    />
                 </div>
             ),
-        },
+        }
     ];
 
     return <ITabs defaultValue="metrics" tabs={tabs} />;
