@@ -16,7 +16,7 @@ import {
 export const Route = createFileRoute('/user/new-error-code')({
   component: NewErrorCodePage,
 });
-
+  const User=sessionStorage.getItem("userId")
 const defaultValues = {
   id: undefined,
   errorCode: '',
@@ -79,7 +79,7 @@ const onUpdate = (data: any) => {
       categoryId: categoryList.find((c) => c.equipmentCategory === data.equipmentCategory)?.categoryId ?? 0,
       equipmentTypeId: equipmentTypeList.find((e) => e.equipmentType === data.equipmentType)?.equipmentTypeId ?? 0,
       status: statusList.find((s) => s.label === data.status)?.statusId ?? 0,
-      createdBy: '3',
+      createdBy: String(User),
       errorCode: data.errorCode,
       priority: data.Priority === 'High' ? 3 : data.Priority === 'Medium' ? 2 : 1,
       customerIds: [1],

@@ -1,86 +1,253 @@
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { useQuery } from '@tanstack/react-query'
-
+import Modal from '@mui/material/Modal';
+import { CustomForm } from '@/components/form/customForm';
 import { CustomTable } from '@/components/table/customTable'
 import Loader from '@/utils/common/components/loader'
 import type { HeadCell, Row } from '@/types/table'
 import type { BaseProps } from '@/types/common'
 import { createFileRoute } from '@tanstack/react-router'
-
+import {
+  useQueriesFnWithId,
+  useQueriesFn,
+    useMutationFn,
+} from '@/utils/common/queryUtils'
+import type { ErrorcodeDTO,ErrorcodeUpdateDTO } from '@/modal/errorcodeDTO';
+  const User=sessionStorage.getItem("userId")
 import {
   FetchAllEquipmentTypeList,
   FetchErrorCodesByEquipmentType,
+  ErrorCodeQuery,
+   AddErrorCode,
+  errorCodeServices,
+UpdateErrorById
 } from '@/integrations/Services/errorcodeService'
 
 interface Props extends BaseProps {}
 
-export const Route = createFileRoute('/user/errorCode')({
-  component: ErrorCode,
-})
 
-export default function ErrorCode(props: Props): JSX.Element {
+export default function ErrorCode(): JSX.Element {
+
   const router = useRouter()
-  const { hasCreateAccess, hasUpdateAccess } = props
+    interface Equipment {
+    equipmentTypeId: number
+    equipmentType: string
+  }
+      interface status {
+    value: number
+    label: string
+  }
+     interface category {
+    categoryId: number
+    equipmentCategory: string
+  }
+   interface Customer {
+    customerId: number
+    customerName: string
+    companyId:number
+  }
+ const defaultValues = {
+  errorCode: '',
+  customerName: '',
+  equipmentCategory: '',
+  equipmentType: '',
+  description: '',
+  errorMessage: '',
+  messageType: '',
+  Priority: '',
+  approvedBy: '',
+  status: 'Active',
+  errorId:""
+};
+  const [formFields, setFormFields] = useState<any>(defaultValues);
+    const [isOpen, setIsOpen] = useState(false)
+ const [tableValue, setTableValue] = useState<Array<Row>>([])
+   const [equipmentTypeIdd, setEquipmentType] = useState<Array<Equipment>>([])
+   const [edit, setEdit] = useState<boolean>(false)
+  const [equipmenttypeId, setEqiuipmenttypeId] = useState<number | null>(null)
+    const [errorCodes, setErrorCodes] = useState<Customer[]>([]);
+    const [categoryList, setCategoryList] = useState<category[]>([]);
+    const [statusList, setStatusList] = useState<status[]>([]);
+    const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([]);
+   useEffect(() => {
+      if (equipmentTypeIdd.length > 0) {
+        setEqiuipmenttypeId(equipmentTypeIdd[0].equipmentTypeId)
+      }
+    }, [equipmentTypeIdd])
 
-  const [selectedEquipmentTypeId, setSelectedEquipmentTypeId] = useState<
-    number | null
-  >(null)
+      const putMutation = useMutationFn(
+    UpdateErrorById,
+    ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
+  )
+  const postMutation = useMutationFn(
+    AddErrorCode,
+    ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
+  )
+   const { isLoading, isError } = useQueriesFn([
+    {
+      queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
+      api: FetchAllEquipmentTypeList,
+      setState: setEquipmentType,
+    },
+    { queryKey: ErrorCodeQuery.GET_ALL_ERROR_CODES, api: errorCodeServices.FetchAllErrorCodes, setState: setErrorCodes },
+    { queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES, api: errorCodeServices.FetchCategoryListByCustomerId, setState: setCategoryList },
+    { queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES, api: errorCodeServices.FetchAllEquipmentTypeList, setState: setEquipmentTypeList },
+    { queryKey: ErrorCodeQuery.GET_ALL_ERROR_STATUS_LIST, api: errorCodeServices.FetchAllErrorStatusList, setState: setStatusList },
+  ])
 
-  const {
-    data: equipmentTypeList = [],
-    isLoading: isEquipLoading,
-    isError: isEquipError,
-  } = useQuery({
-    queryKey: ['equipmentTypes'],
-    queryFn: FetchAllEquipmentTypeList,
-  })
+    const StateCallQuery = [
+    
+        {
+        queryKey: ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
+        api: FetchErrorCodesByEquipmentType,
+        setState: (data: Array<Row>) => {
+      const modified = data.map((item) => ({
+        ...item,
+        status: item.status === 1 ? "Active" : "Inactive",
+         priority: item.priority === 1 ? "Low" :item.priority === 2? "Medium":"High",
+      }));
+      setTableValue(modified);
+    },
+        id: equipmenttypeId ?? '',
+      },
+        
+  
+    ]
+    useQueriesFnWithId(StateCallQuery)
 
-  const {
-    data: errorCodes = [],
-    isLoading: isCodesLoading,
-    isError: isCodesError,
-  } = useQuery({
-    queryKey: ['errorCodesByEquipType', selectedEquipmentTypeId],
-    queryFn: () =>
-      selectedEquipmentTypeId !== null
-        ? FetchErrorCodesByEquipmentType(selectedEquipmentTypeId)
-        : Promise.resolve([]),
-    enabled: selectedEquipmentTypeId !== null,
-  })
-
-  const tableValue: Row[] =
-    errorCodes?.map((item: any, index: number) => ({
-      id: index,
-      errorCode: item.errorCode,
-      customerName: item.customerName,
-      equipmentCategory: item.equipmentCategory,
-      equipmentType: item.equipmentType,
-      Description: item.description,
-      ErrorMessage: item.errorMessage,
-      ErrorType: item.errorType,
-      Priority: item.priority,
-      ApprovedBy: item.approvedBy,
-      status: item.status,
-    })) ?? []
 
   const handleOpen = () => {
-    router.navigate({ to: '/user/new-error-code' })
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
   }
 
-  const handleOptionClick = (option: string, row: any) => {
-    if (option === 'Edit') {
-      // Add logic if needed
+ const handleOptionClick = (option: string, row: any) => {
+  if (option === 'Edit') {
+    setEdit(true);
+    setIsOpen(true);
+    setFormFields((prev) => {
+      const filteredValues: any = {};
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]; // fallback to default
+      });
+
+      // Map numeric priority to label
+      const priorityLabel =
+        filteredValues.priority === 1
+          ? 'Low'
+          : filteredValues.priority === 2
+          ? 'Medium'
+          : 'High';
+
+      // Construct a new object with priority label + other fields
+      const datas = {
+        priority: priorityLabel,
+        ...filteredValues,
+      };
+
+      console.log('Formatted Data:', datas);
+
+      return datas; // Still returning this to update state
+    });
+  }
+};
+
+
+
+  const handleEquipmentTypeChange = (value:any) => {
+    const equipment=equipmentTypeIdd?.filter((data)=>data.equipmentType===value)
+ console.log(equipment);
+    setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
+  }
+function onSubmit(data: ErrorcodeDTO): void {
+  console.log(data);
+
+  const equipmentTypeId = equipmentTypeIdd?.filter((v) => v.equipmentType === data.equipmentType);
+  const equipmentCategoryId = categoryList?.filter((v) => v.equipmentCategory === data.equipmentCategory);
+  const customerIdList = errorCodes?.filter((v) => v.customerName === data.customerName);
+  const status = statusList?.filter((v) => v.label === String(data.status));
+  const prioritys = String(data.priority) === 'High' ? 3 : String(data.priority) === 'Medium' ? 2 : 1;
+
+  const { equipmentType, equipmentCategory, customerName,errorId, priority, ...filteredData } = data;
+
+
+const payload: ErrorcodeDTO = {
+  ...filteredData,
+  categoryId: Number(equipmentCategoryId[0]?.categoryId),
+  customerIds: customerIdList?.map((item) => Number(item.customerId)) || [], // ✅ fixed
+  companyId: Number(customerIdList[0]?.companyId),
+  status: Number(status[0]?.value),
+  priority: Number(prioritys),
+  createdBy: String(User),
+  equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
+};
+
+  console.log('Data before validation:', payload);
+
+  postMutation.mutate(
+    { error: payload },
+    {
+      onSuccess: () => {
+        toast.success('Error added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add error: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
     }
-  }
+  );
+}
+function onUpdate(data: ErrorcodeUpdateDTO): void {
+  console.log(data);
 
-  const handleEquipmentTypeChange = (
-    e: React.ChangeEvent<HTMLSelectElement>,
-  ) => {
-    const value = parseInt(e.target.value, 10)
-    setSelectedEquipmentTypeId(value)
-  }
+  const equipmentTypeId = equipmentTypeIdd?.filter((v) => v.equipmentType === data.equipmentType);
+  const equipmentCategoryId = categoryList?.filter((v) => v.equipmentCategory === data.equipmentCategory);
+  const customerIdList = errorCodes?.filter((v) => v.customerName === data.customerName);
+  const status = statusList?.filter((v) => v.label === String(data.status));
+  const prioritys = String(data.priority) === 'High' ? 3 : String(data.priority) === 'Medium' ? 2 : 1;
+console.log(customerIdList);
+
+  const { equipmentType, equipmentCategory, customerName, errorId,priority, ...filteredData } = data;
+
+
+const payload: ErrorcodeUpdateDTO = {
+  ...filteredData,
+  categoryId: Number(equipmentCategoryId[0]?.categoryId),
+  customerId: Number(customerIdList[0]?.customerId), // ✅ fixed
+  companyId: Number(customerIdList[0]?.companyId),
+  status: Number(status[0]?.value),
+  priority: Number(prioritys),
+  lastUpdatedBy: String(User),
+  errorCode:String(data?.errorCode),
+
+  equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
+};
+
+  console.log('Data before validation:', payload);
+
+  putMutation.mutate(
+    {
+      ErrorId: data.errorId,
+      Errordata: payload,
+    },
+    {
+      onSuccess: () => {
+        toast.success('Error Updated  successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add error: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
+
 
   const headCells: Array<HeadCell> = [
     {
@@ -112,40 +279,40 @@ export default function ErrorCode(props: Props): JSX.Element {
       filterable: true,
     },
     {
-      id: 'Description',
+      id: 'description',
       label: 'Description',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'ErrorMessage',
+      id: 'messageType',
       label: 'Error Message',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'ErrorType',
+      id: 'errorMessage',
       label: 'Error Type',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'Priority',
+      id: 'priority',
       label: 'Priority',
       defaultView: true,
       view: true,
       filterable: true,
     },
-    {
-      id: 'ApprovedBy',
-      label: 'Approved By',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+    // {
+    //   id: 'ApprovedBy',
+    //   label: 'Approved By',
+    //   defaultView: true,
+    //   view: true,
+    //   filterable: true,
+    // },
     {
       id: 'status',
       label: 'Status',
@@ -166,29 +333,177 @@ export default function ErrorCode(props: Props): JSX.Element {
     addFn: handleOpen,
     optionHandler: handleOptionClick,
   }
-
+    const fields = [
+   
+       {
+      name: 'errorCode',
+      label: 'Error Code',
+      type: 'number',
+      placeholder: 'Error Code',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Customer Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'equipmentCategory',
+      label: 'Equipment Category',
+      type: 'select',
+      placeholder: 'Equipment Category',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'equipmentType',
+      label: 'Equipment Type',
+      type: 'select',
+      placeholder: 'Equipment Type',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'description',
+      label: 'Description',
+      type: 'text',
+      placeholder: 'Description',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'errorMessage',
+      label: 'Error Message',
+      type: 'text',
+      placeholder: 'Error Message',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'messageType',
+      label: 'Error Type',
+      type: 'text',
+      placeholder: 'Error Type',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'Priority',
+      label: 'Priority',
+      type: 'select',
+      placeholder: 'Error Type',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'approvedBy',
+      label: 'Approved By',
+      type: 'text',
+      placeholder: 'Error Type',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Error Type',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+   
+  ];
+    const options = {
+    Priority: ['High', 'Medium', 'Low'],
+    customerName: errorCodes.map((c) => c.customerName),
+    equipmentCategory: categoryList.map((c) => c.equipmentCategory),
+    equipmentType: equipmentTypeIdd.map((e) => e.equipmentType),
+    status: statusList.map((s) => s.label),
+  };
+  const handleClose = () => {
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  
+  }
+     const formStyles = {
+    label: 'text-sm font-bold text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  }
   return (
     <div className="m-4">
-      {isEquipLoading || isCodesLoading ? (
+     {isLoading ? (
         <Loader />
-      ) : isEquipError || isCodesError ? (
-        <p className="text-red-600">Failed to load data</p>
+      ) : isError ? (
+         toast.error('Failed to load Erroe!')
       ) : (
         <CustomTable
           headcells={headCells}
           rows={tableValue}
           pageName="Error Code"
           functions={allFunctions}
+          tablabel="Error"
           access={{
-            hasCreateAccess,
-            hasUpdateAccess,
+            hasCreateAccess:true,
+            hasUpdateAccess:true,
           }}
+          isdropdown={true}
           labeldata="Equipment Type:"
           customSelectOptions={{
-            options: equipmentTypeList.map(
+            options: equipmentTypeIdd.map(
               (equipmentType) => equipmentType.equipmentType,
             ), 
-            onChange: (value) => handleEquipmentTypeChange(value),
+            onChange: (value:any) => handleEquipmentTypeChange(value),
           }}
           hide={{
             filter: false,
@@ -196,6 +511,30 @@ export default function ErrorCode(props: Props): JSX.Element {
             download: false,
           }}
         />
+      )}
+        {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+            <div className="max-h-[90vh] overflow-auto">
+                <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label={
+                edit
+                  ? 'Update Error Code'
+                  : 'Create New Error Code'
+              }
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+            </div>
+          </Modal>
+        </div>
       )}
     </div>
   )

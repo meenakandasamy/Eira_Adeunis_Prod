@@ -30,6 +30,8 @@ import {
 
 
 interface customer extends BaseProps { }
+  const User=sessionStorage.getItem("userId")
+    const companyId=sessionStorage.getItem("userId")
 export default function CustomerConfiguration(props: customer): JSX.Element {
   interface Subscription {
     subscriptionId: number;
@@ -45,7 +47,7 @@ countryName?: string;
   stateName?: string;
 }
   const headCells: Array<HeadCell> = [
-    { id: 'companyName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
     { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
     { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
     {
@@ -134,7 +136,7 @@ console.log(tableValue);
     CustomerQuery.  GET_ALL_CUSTOMER,
   );
 
- 
+
 function onSubmit(data: CustomerDTO): void {
   console.log('Raw submitted data:', data);
 
@@ -146,12 +148,12 @@ function onSubmit(data: CustomerDTO): void {
 const { subscriptionName, ...restData } = data;
   const payload: CustomerDTO = {
    ...data,
-    subscriptionId: subscription?.subscriptionId || 0,
-     createdBy:"5",
-    lastUpdatedBy: "5",
+    subscriptionId: subscription?.subscriptionId ,
+     createdBy:String(User),
+    lastUpdatedBy: String(User),
     customerLogoPath: '',
     customeradditionalfield: [],
-    companyId: "2",
+    companyId: String(companyId),
     status: data.status === 'Active' ? 1 : 0,
     
   };
@@ -186,9 +188,9 @@ const { subscriptionName, ...restData } = data;
 
     const payload: CustomerDTO = {
    ...data,
-    subscriptionId: subscription?.subscriptionId || 0,
-     createdBy:"5",
-    lastUpdatedBy: "5",
+    subscriptionId: subscription?.subscriptionId ,
+       createdBy:String(User),
+    lastUpdatedBy: String(User),
     customerLogoPath: '',
     customeradditionalfield: [],
     companyId: "2",

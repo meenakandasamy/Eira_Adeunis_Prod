@@ -17,8 +17,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@mui/material';
-import {Siteoverview} from "../Site/siteoverview"
 
+import {Siteoverview} from "../Site/siteoverview"
 import type { HeadCell, Row, TableProps } from '@/types/table';
 
 export const SiteCutomtable = ({

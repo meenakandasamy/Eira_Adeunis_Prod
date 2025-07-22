@@ -1,20 +1,47 @@
 import { z } from 'zod';
 
 export const ErrorCodepaySchema = z.object({
-  approvedBy: z.string(),
-  categoryId: z.number(),
-  createdBy: z.union([z.string(), z.number()]), // since "3" is a string, but might be number elsewhere
-  equipmentTypeId: z.number(),
-  description: z.string(),
-  errorMessage: z.string(),
+  approvedBy: z.string(),             
+  categoryId: z.number(),              
+  createdBy: z.string().optional(),   
+  lastUpdatedBy:z.string().optional() ,        
+  equipmentTypeId: z.number(),       
+  description: z.string(),          
+  errorMessage: z.string(),  
   messageType: z.string(),
-  errorCode: z.string(),
-  priority: z.number(),
-  status: z.number(),
-  customerIds: z.array(z.number()),
+  errorCode: z.string(),    
+  priority: z.number(), 
+  status: z.number(),    
+  errorId:z.number() .optional()   ,     
+ customerIds: z.array(z.number()).optional(),
+
+  companyId: z.number()  ,
+  customerName:z.string().optional()  ,  
+   equipmentType:z.string().optional()  , 
+    equipmentCategory:z.string().optional()  , 
+});
+export const ErrorCodeUpdateSchema = z.object({
+  approvedBy: z.string(),             
+  categoryId: z.number(),              
+  createdBy: z.string().optional(),   
+  lastUpdatedBy:z.string().optional() ,        
+  equipmentTypeId: z.number(),       
+  description: z.string(),          
+  errorMessage: z.string(),  
+  messageType: z.string(),
+  errorCode: z.string(),    
+  priority: z.number(), 
+  status: z.number(),    
+  errorId:z.number() .optional()   ,     
+
+ customerId:z.number().optional(),
+  companyId: z.number()  ,
+  customerName:z.string().optional()  ,  
+   equipmentType:z.string().optional()  , 
+    equipmentCategory:z.string().optional()  , 
 });
 export const ErrorSaveSchema = ErrorCodepaySchema;
-export const ErrorUpdateSchema = ErrorCodepaySchema.partial();
+export const ErrorUpdateSchema = ErrorCodeUpdateSchema.partial();
 
 export type ErrorCodeSaveDTO = z.infer<typeof ErrorSaveSchema>;
-export type ErrorCodeUpdateDTO = z.infer<typeof ErrorUpdateSchema>;
+export type ErrorcodeupdateDTO = z.infer<typeof ErrorCodeUpdateSchema>;

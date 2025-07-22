@@ -6,6 +6,7 @@ createdBy:z.string().optional(),
   lastUpdatedBy: z.string().optional(),
   customerId: z.number(),
   status: z.number(),
+  customerName:z.string().optional(),
   statusMasterId:z.number().optional(),
   createdDate:z.number().optional(),
 

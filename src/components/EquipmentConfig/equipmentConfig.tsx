@@ -6,7 +6,7 @@ import type { HeadCell, Row } from '@/types/table';
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO';
 
 import type { BaseProps } from '@/types/common';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
@@ -55,7 +55,7 @@ const defaultValues = {
     energyCounter: "",
     ftpDefDevicesn: "",
     modBusAddress: "",
-    deviceSn: "",
+    device_Sn: "",
     controller: "",
     prodFlag: "",
     status: "",
@@ -64,17 +64,14 @@ const defaultValues = {
     statusMasterId: "",
     lastUpdatedBy:"",
     serialNo:"",
-device_Sn:""
+
 
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'dailyGeneration', label: 'Daily Generation', view: true, filterable: true },
     { id: 'serialNo', label: 'Serial Number', view: true, filterable: true },
-    { id: 'modbusAddress', label: 'Modbus Address', view: true, filterable: true },
-    { id: 'productionFlag', label: 'Production Flag', view: true, filterable: true },
-    { id: 'controller', label: 'Controller', view: true, filterable: true },
+    { id: 'modBusAddress', label: 'Modbus Address', view: true, filterable: true },
     { id: 'dataLoggerName', label: 'Data Logger', view: true, filterable: true },
     { id: 'statusMasterName', label: 'Status Master', view: true, filterable: true },
     { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
@@ -106,26 +103,30 @@ useEffect(() => {
       api: FetchSiteList,
       setState: setSitedata,
     },
-          {
-      queryKey: EquipmentConfigQuery. GET_DATALOGGER_LIST_BY_SITE_ID,
-      api: FetchDataLoggerListBySiteId,
-      setState: setDataLoggerList,
-      id: siteIddata ?? '',
-    },
+      
       {
       queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
       api: FetchStatusListByCompanyId,
       setState: setStatusMasterList,
       // id: siteIddata ?? '',
     },
+  ]);
+
+  
+const StateCallQuery = [
       {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
       api: FetchAllEquipmentsBySiteId,
       setState: setEquipmentsideid,
       id: siteIddata ?? '',
     },
-    
-      {
+        {
+      queryKey: EquipmentConfigQuery. GET_DATALOGGER_LIST_BY_SITE_ID,
+      api: FetchDataLoggerListBySiteId,
+      setState: setDataLoggerList,
+      id: siteIddata ?? '',
+    },
+     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
       setState: (data: Array<Row>) => {
@@ -140,12 +141,8 @@ useEffect(() => {
       },
       id: siteIddata ?? '',
     },
-   
- 
-  ]);
-
-  
-
+  ]
+  useQueriesFnWithId(StateCallQuery)
 
 function onUpdate(data: EquipmentconfigUpdateDTO): void {
   const daily =String(data.dailyGenBasedOn)==="Today Energy"?1:2
@@ -157,20 +154,23 @@ function onUpdate(data: EquipmentconfigUpdateDTO): void {
        const datalogger = dataLoggerList.find(
       (v) => v.dataLoggerName === data.dataLoggerName,
     )
+    console.log(data.dataLoggerName,dataLoggerList);
+    
+console.log(statusmaster);
 
   const payload: EquipmentconfigUpdateDTO = {
     siteId: data.siteId,
     equipmentId: data.equipmentId,
     dailyGenBasedOn: daily,
-    dataLoggerId: datalogger?.dataLoggerId||0,
+    dataLoggerId: datalogger?.dataLoggerId,
     energyCounter: Energy,
     ftpDefDevicesn: data.ftpDefDevicesn,
     modBusAddress: data.modBusAddress,
-    deviceSn: data.deviceSn,
+    deviceSn: String(data.device_Sn),
     controller: data.controller,
     prodFlag: Number(data.prodFlag),
     status: status,
-    statusMasterId: statusmaster?.statusMasterId||0,
+    statusMasterId: statusmaster?.statusMasterId,
     lastUpdatedBy: Number(sessionStorage.getItem('userId')),
   };
 
@@ -188,7 +188,7 @@ function onUpdate(data: EquipmentconfigUpdateDTO): void {
         // setFormFields(defaultValues); // If needed
       },
       onError: (error: any) => {
-        toast.error(`Failed to update Product: ${error.message || error}`);
+        toast.error(`Failed to update Equipment Details: ${error.message || error}`);
         // setFormFields(defaultValues); // If needed
       },
     }
@@ -216,8 +216,8 @@ function onUpdate(data: EquipmentconfigUpdateDTO): void {
   { name: 'device_Sn', label: 'Device Sn', type: 'text' },
   { name: 'energyCounter', label: 'Energy Counter', type: 'select', options: options.energyCounter },
   { name: 'controller', label: 'Controller', type: 'text' },
-  { name: 'dataLoggerName', label: 'Data Logger', type: 'select', options: options.dataLoggerId },
-  { name: 'statusMasterName', label: 'Status Master', type: 'select', options: options.statusMasterId },
+  { name: 'dataLoggerName', label: 'Data Logger', type: 'select'},
+  { name: 'statusMasterName', label: 'Status Master', type: 'select',  },
   { name: 'status', label: 'Status', type: 'select', options: options.status },
 ];
 
@@ -262,6 +262,7 @@ function onUpdate(data: EquipmentconfigUpdateDTO): void {
           pageName="Equipment Configuration"
           functions={allFunctions}
           labeldata="site:"
+          tablabel="Equipment"
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
             selectedValue: selectedRole,
@@ -282,8 +283,8 @@ function onUpdate(data: EquipmentconfigUpdateDTO): void {
                 onClose={() => setIsOpen(false)}
                 fields={fields}
                 options={options}
-                styles={{}}
-                label="Update Equipment Details"
+               
+                label="Update Equipment Config"
                 buttonLabel="Update"
               />
             </div>

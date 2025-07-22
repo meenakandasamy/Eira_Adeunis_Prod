@@ -28,7 +28,7 @@ import {
 
 interface ftpProps extends BaseProps { }
 export default function FtpConfiguration(props: ftpProps): JSX.Element {
-
+const User=sessionStorage.getItem("userId")
    interface fileType {
     fileTypeId: number;
 fileType?: string;
@@ -159,7 +159,7 @@ function onUpdate(data: FtpUpdateDTO): void {
     // def_Dir: `${data.siteCode}/DEF`,
     fileType: data.fileType,
     fileFrequency: data.fileFrequency,
-    createdBy: 5,
+    createdBy: User,
     siteId: data.siteId,
     siteCode: data.siteCode,
     modeOfTransfer:data.modeOfTransfer,
