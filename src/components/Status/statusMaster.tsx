@@ -1,226 +1,218 @@
-import { useState } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type {   statusUpdateDTO,
-  statusDTO, } from '@/modal/statusDTO';
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row } from '@/types/table'
+import type { statusmasterDTO, statusmasterUpdateDTO } from '@/modal/statusMasterDTO'
+import type { BaseProps } from '@/types/common'
+import { useRouter } from '@tanstack/react-router'
+import type { JSX } from 'react/jsx-runtime'
+import {
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+import { useSearch } from '@tanstack/react-router'
+import {
+  commonQuery,
+  commonServices,
+} from '@/integrations/Services/commonService'
+import {
+ statusServices,
+  AddNewstatus,
+  statusQuery,
+  UpdatestatusById,
+} from '@/integrations/Services/statusmasterService'
 
-import type { BaseProps } from '@/types/common';
-import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
- import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
-import { commonQuery, commonServices } from '@/integrations/Services/commonService';
-import {
-FetchAllstatuss,
-UpdatestatusById,
-AddNewstatus
-} from '@/integrations/Services/statusService';
-import {
-FetchAllCustomerr
-} from '@/integrations/Services/commonService';
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import {
- statusQuery,
-  statusServices
-} from '@/integrations/Services/statusService';
-import { number, string } from 'zod';
+interface derivedstatus {
+  derivedStatusId: number
+  derivedStatusName?: string
+}
 
-interface userProps extends BaseProps { }
-export default function UserConfiguration(props: userProps): JSX.Element {
-   const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
-     const customerId = Number(sessionStorage.getItem("customerId"));
-          const userId = Number(sessionStorage.getItem("userId"));
-    interface customerdata {
-    customerId: number;
-customerName?: string;
+interface StatusOption {
+  value: number
+  label?: string
+}
+
+const defaultValues: statusDTO = {
+
+  statusCode:"",
+  derivedStatusName: '',
+  statusMessage: '',
+  status: 'Active',
+ 
+}
+
+export default function RouteComponent(): JSX.Element {
+  const { statusMasterId } = useSearch({ from: '/user/statusMaster' })
+  const router = useRouter()
+  const isOEM = Number(sessionStorage.getItem('userTypeId')) === 1
+  const customerId = Number(sessionStorage.getItem('customerId'))
+  const userId = Number(sessionStorage.getItem('userId'))
+
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState<Array<StatusOption>>([])
+  const [edit, setEdit] = useState<boolean>(false)
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [derivedstatus, setDriviedstatus] = useState<Array<derivedstatus>>([])
+  const handleSiteNameClick = (row: Row) => {
+    console.log(row.siteId, row?.siteName)
+
+    router.navigate({
+      to: '/user/siteoverview',
+      search: {
+        siteName: row.siteName,
+        siteId: row.siteId, // Pass only what's needed
+      },
+    })
   }
-      interface status {
-    value: number;
-label?: string;
-  }
-
-  const headCells: Array<HeadCell> = [
-    { id: 'statusMasterName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-   
-      { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
-
-  const defaultValues = {
-    statusMasterName:'',
-    customerName:'',
-    status:'Active',
-    statusMasterId:"",
-  };
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  const [isOpen, setIsOpen] = useState(false);
-  
-  
-   const [status, setStatus] = useState<Array<status>>([]);
-  const [edit, setEdit] = useState<boolean>(false);
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
-  const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
-
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: statusQuery. GET_ALL_STATUS,
-      api: FetchAllstatuss,
-      setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-  
-    },
-     {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices. FetchStatusList,
-      setState: setStatus
-      
-    },
-     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api: FetchAllCustomerr,
-      setState: setCustomer,
+      api: statusServices.FetchAllDerivied,
+      setState: setDriviedstatus,
     },
-  
-    
-
-  ]);
-
+    {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
+    },
+   
+  ])
+  const StateCallQuery = [
+    {
+      queryKey: statusQuery.GET_ALL_STATUS,
+      api: statusServices.FetchAllstatuss,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
+      id: statusMasterId,
+    },
+  ]
+  useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdatestatusById,
-   statusQuery.GET_ALL_STATUS,
-  );
-  const postMutation = useMutationFn(
-    AddNewstatus,
-  statusQuery.GET_ALL_STATUS,
-  );
+    statusQuery.GET_ALL_STATUS,
+  )
+  const postMutation = useMutationFn(AddNewstatus, statusQuery.GET_ALL_STATUS)
 
-function onSubmit(data: statusDTO): void {
-  console.log('Form Data:', data);
-
-  const customer = customerdata.find(v => v.customerName === data.customerName);
-     const statusdata = status.find(
-      (v) => v.label === String(data.status),
+  function onSubmit(data: statusmasterDTO): void {
+       const derived = derivedstatus.find(
+      (v) => v.derivedStatusName === data.derivedStatusName,
     )
-const {customerName,statusMasterId,...filter}=data
-  const payload: statusDTO = {
-    ...filter, // Assuming filter is defined
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
-    status: Number(statusdata?.value),
-    createdBy:String(userId),
-  };
+    const statusData = status.find((v) => v.label === String(data.status))
+    const { derivedStatusName, ...rest } = data
 
-  console.log('Payload for submission:', payload);
-
-  postMutation.mutate(
-    { Status: payload },
-    {
-      onSuccess: () => {
-        toast.success('Status added successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add Status: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
+    const payload: statusmasterDTO = {
+      ...rest,
+     derivedStatus:  Number(derived?.derivedStatusId),
+      status: Number(statusData?.value),
+      statusCode:Number(data?.statusCode),
+      statusMasterId:Number(statusMasterId),
+      createdBy: String(userId),
     }
-  );
-}
 
-
-  function onUpdate(data: statusUpdateDTO): void {
-    console.log(data);  
-
- const customer = customerdata.find(v => v.customerName === data.customerName);
-  const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
-console.log(statusdata);
-console.log(customerId);
-
-
-const {customerName,...filter}=data
-  const payload: statusUpdateDTO = {
-    ...filter, 
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
-   status: Number(statusdata?.value),
-    lastUpdatedBy:String(userId)
-    
-  };
-    console.log('Data before validation:', payload);
-
-    putMutation.mutate(
-      { StatusId: data.statusMasterId?.toString() || '', Status: payload },
+    postMutation.mutate(
+      { Statusmaster: payload },
       {
         onSuccess: () => {
-          toast.success('Status updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          toast.success('Status Master added successfully!')
+          handleClose()
         },
         onError: (error: any) => {
-          toast.error(`Failed to update status: ${error.message || error}`);
-          setFormFields(defaultValues);
+          toast.error(`Failed to add Status Master: ${error.message || error}`)
+          setFormFields(defaultValues)
         },
       },
-    );
+    )
   }
-const fields: Array<Field> = [
-  {
-    name: 'statusMasterName',
-    label: 'Status MasterName',
-    type: 'text',
-    placeholder: 'Site Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
-  ...(!isOEM
-    ? [
-        {
-          name: 'customerName',
-          label: 'Customer Name',
-          type: 'select',
-          placeholder: 'Sector Type',
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
+
+  function onUpdate(data: statusmasterUpdateDTO): void {
+    const derived = derivedstatus.find(
+      (v) => v.derivedStatusName === data.derivedStatusName,
+    )
+    const statusData = status.find((v) => v.label === String(data.status))
+    const { derivedStatusName, ...rest } = data
+
+    const payload: statusmasterUpdateDTO = {
+      ...rest,
+      derivedStatus:  Number(derived?.derivedStatusId),
+      status: Number(statusData?.value),
+      lastUpdatedBy: String(userId),
+    }
+
+    putMutation.mutate(
+      { Statusmaster: data.statusMasterId?.toString() || '', Status: payload },
+      {
+        onSuccess: () => {
+          toast.success('Status updated successfully!')
+          handleClose()
         },
-      ]
-    : []),
-  {
-    name: 'status',
-    label: 'Status',
-    type: 'select',
-    placeholder: 'Unit Price',
-    styles: {
+        onError: (error: any) => {
+          toast.error(`Failed to update status: ${error.message || error}`)
+          setFormFields(defaultValues)
+        },
+      },
+    )
+  }
+
+  const fields = [
+    {
+      name: 'statusCode',
+      label: 'Status Code',
+      type: 'text',
+      placeholder: 'Status Name',
+    },
+      {
+      name: 'derivedStatusName',
+      label: 'Derived Status',
+      type: 'select',
+      placeholder: 'Derived Status',
+          styles: {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
         'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-  },
-];
+    },
+    {
+      name: 'statusMessage',
+      label: 'Status Message',
+      type: 'text',
+      placeholder: 'Status Message',
+    },
+{
+      name: 'description',
+      label: 'Description',
+      type: 'text',
+      placeholder: 'Status Message',
+    },
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Select Status',
+          styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+    },
+  ]
 
   const options = {
-   status: status.map((state) => state.label ),
-      customerName: customerdata.map((type) => type.customerName || ''),
-
-
-  };
+    status: status.map((item) => item.label || ''),
+    derivedStatusName: derivedstatus.map((item) => item.derivedStatusName || ''),
+  }
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
@@ -228,72 +220,113 @@ const fields: Array<Field> = [
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
     submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+      'border bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600',
     cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
+      'border bg-red-500 text-white py-1 px-2 rounded hover:bg-red-600',
+  }
 
   const handleOpen = () => {
-    setFormFields(defaultValues); 
-    setEdit(false); 
-    setIsOpen(true);
-  };
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
+
   const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); 
-    setFormFields(defaultValues); 
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
 
-  };
-
-
-  function handleOptionClick(option: string, row: any) {
-     if (option === 'Edit') {
-      console.log(row);
-      
-  const filteredValues: any = {};
-    Object.keys(defaultValues).forEach((key) => {
-      filteredValues[key] = row[key] ?? defaultValues[key]; 
-    });
-
-      setFormFields(filteredValues);
-      setIsOpen(true);
-      setEdit(true);
+  function handleOptionClick(option: string, row: Row) {
+    if (option === 'Edit') {
+      const filteredValues: any = {}
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]
+      })
+      setFormFields(filteredValues)
+      setEdit(true)
+      setIsOpen(true)
     }
   }
 
+  const headCells: Array<HeadCell> = [
+    {
+      id: 'statusMasterName',
+      label: 'Status Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'statusCode',
+      label: 'Status Code',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'derivedStatusName',
+      label: 'Derived Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'statusMessage',
+      label: 'Status Message',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'lastUpdatedDate',
+      label: 'LastUpdatedDate',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+
   const allFunctions = {
     addFn: handleOpen,
-    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
+    optionHandler: (option: string, row: Row) => handleOptionClick(option, row),
+  }
 
   return (
     <div className="m-2.5">
       {isLoading ? (
         <Loader />
       ) : isError ? (
-        toast.error('Failed to load Status!')
+        toast.error('Failed to load status!')
       ) : (
-
-   
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Status Configuartion"
+          pageName="Status Master Configuration"
+          tablabel="Status"
           functions={allFunctions}
-              tablabel="Status"
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-          hide={{
-           
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
+          access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+          hide={{ filter: false, hidden: false, download: false }}
+          onClick={handleSiteNameClick}
+          clickableColumn="statusMasterName"
         />
-    
       )}
+
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal
@@ -311,12 +344,16 @@ const fields: Array<Field> = [
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Status Configuration' : 'Create New Status Configuration'}
+              label={
+                edit
+                  ? 'Update Status Master Configuration'
+                  : 'Create New Status Master Configuration'
+              }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>
         </div>
       )}
     </div>
-  );
+  )
 }
