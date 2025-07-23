@@ -21,19 +21,17 @@ function RouteComponent() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* ----------- HEADER ----------- */}
-      <header className="w-full h-16 bg-gray-800 text-white flex items-center justify-between px-4 shadow-md">
+    <div className="flex flex-col h-screen overflow-hidden">
+      {/* ----------- HEADER (Full Width) ----------- */}
+      <header className="w-full h-16 bg-gray-800  flex items-center justify-between px-4 shadow-md">
         <div className="flex items-center gap-4">
-          {/* Sidebar Toggle Button */}
           <button
             onClick={() => setIsOpen((prev) => !prev)}
-            className=" text-teal-600 p-2 rounded hover:bg-gray-200 transition"
+            className="text-teal-600 p-2 rounded hover:bg-gray-200 transition"
           >
             <Menu size={20} />
           </button>
 
-          {/* Webdyn Logo - Always Visible */}
           <img
             src={`${import.meta.env.BASE_URL}Webdyn.png`}
             alt="Webdyn Logo"
@@ -41,7 +39,6 @@ function RouteComponent() {
           />
         </div>
 
-        {/* Avatar and Adeunis Logo */}
         <div className="flex items-center gap-4">
           <img
             src={`${import.meta.env.BASE_URL}adeunis.jpeg`}
@@ -81,17 +78,17 @@ function RouteComponent() {
         </div>
       </header>
 
-      {/* ----------- SIDEBAR + MAIN CONTENT ----------- */}
-      <div className="flex flex-1 bg-gray-50">
+      {/* ----------- SIDEBAR + CONTENT ----------- */}
+      <div className="flex flex-1 bg-gray-50 overflow-hidden">
+        {/* Sidebar (Fixed Left) */}
         <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
 
-        {/* Main Content */}
-        <div className="flex flex-col flex-1 min-h-screen justify-between">
-          <div className="flex-1 p-6 overflow-y-auto">
+        {/* Content (Scrollable) */}
+        <div className="flex flex-col flex-1 overflow-y-auto">
+          <div className="p-6 flex-1">
             <Outlet />
           </div>
 
-          {/* Footer */}
           <Footer
             companyName="Adeunis"
             version={packageJson.version}
