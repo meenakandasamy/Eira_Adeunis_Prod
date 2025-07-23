@@ -1,12 +1,12 @@
 import { format } from 'date-fns'
 import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { DateRange } from 'react-day-picker'
-import { transformDataForSpecificYield } from '@/utils/common/analyticsHelper'
-import { AnalyticsServices } from '@/integrations/Services/analyticsService'
-import { toast } from 'sonner'
 import type { YAxisConfigItem } from '../chart/ChartWrapper'
 import type { SeriesConfigItem } from '../chart/SeriesDataGenerator'
+import { transformDataForSpecificYield } from '@/utils/common/analyticsHelper'
+import { AnalyticsServices } from '@/integrations/Services/analyticsService'
 
 enum METRIC_TYPE {
   DAILY_GENERATION = 'daily_generation',
@@ -146,7 +146,7 @@ const useParameterComparisonMutation = (
   })
 }
 
-type ParameterMap = Record<string, string[]>
+type ParameterMap = Record<string, Array<string>>
 
 /**
  * Extracts a list of unique input current parameters from the given map of
@@ -157,7 +157,7 @@ type ParameterMap = Record<string, string[]>
  * @param {ParameterMap} data - The map of categories to parameters.
  * @returns {string[]} - The list of unique input current parameters.
  */
-function extractUniqueInputCurrentParams(data: ParameterMap): string[] {
+function extractUniqueInputCurrentParams(data: ParameterMap): Array<string> {
   const result = new Set<string>()
 
   for (const category in data) {
@@ -500,7 +500,7 @@ function generateChartConfigFromEquipParamMap(
   }
 
   // Map: axis label -> set of full param names
-  const axisGroups = new Map<string, string[]>()
+  const axisGroups = new Map<string, Array<string>>()
 
   uniqueParams.forEach((param) => {
     const axisName = getCategoryAxisName(param) || extractBaseName(param)
@@ -511,7 +511,7 @@ function generateChartConfigFromEquipParamMap(
   })
 
   // Build yAxis config and assign index
-  const yAxis: YAxisConfigItem[] = []
+  const yAxis: Array<YAxisConfigItem> = []
   const yAxisIndexMap = new Map<string, number>()
   let yAxisCounter = 0
 
@@ -527,7 +527,7 @@ function generateChartConfigFromEquipParamMap(
   }
 
   // Build series config
-  const seriesConfig: SeriesConfigItem[] = uniqueParams.map((param) => {
+  const seriesConfig: Array<SeriesConfigItem> = uniqueParams.map((param) => {
     const nameWithoutUnit = stripUnit(param)
     const key = nameWithoutUnit
       .replace(/[^a-z0-9]+/gi, '_')
@@ -587,7 +587,7 @@ function generateChartConfigFromInputCurrents(
     return (base + (unit || '')).trim()
   }
 
-  const axisGroups = new Map<string, string[]>()
+  const axisGroups = new Map<string, Array<string>>()
 
   inputCurrentKeys.forEach((param) => {
     const axisName = getCategoryAxisName(param) || extractBaseName(param)
@@ -597,7 +597,7 @@ function generateChartConfigFromInputCurrents(
     axisGroups.get(axisName)!.push(param)
   })
 
-  const yAxis: YAxisConfigItem[] = []
+  const yAxis: Array<YAxisConfigItem> = []
   const yAxisIndexMap = new Map<string, number>()
   let yAxisCounter = 0
 
@@ -612,19 +612,21 @@ function generateChartConfigFromInputCurrents(
     yAxisCounter++
   }
 
-  const seriesConfig: SeriesConfigItem[] = inputCurrentKeys.map((param) => {
-    const key = param
-      .replace(/[^a-z0-9]+/gi, '_')
-      .replace(/_+/g, '_')
-      .replace(/^_|_$/g, '')
+  const seriesConfig: Array<SeriesConfigItem> = inputCurrentKeys.map(
+    (param) => {
+      const key = param
+        .replace(/[^a-z0-9]+/gi, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '')
 
-    return {
-      key,
-      name: param + ' (A)',
-      type: CHART_TYPE.LINE,
-      yAxisIndex: yAxisIndexMap.get(param)!,
-    }
-  })
+      return {
+        key,
+        name: param + ' (A)',
+        type: CHART_TYPE.LINE,
+        yAxisIndex: yAxisIndexMap.get(param)!,
+      }
+    },
+  )
 
   return {
     seriesConfig,

@@ -437,15 +437,22 @@ export const Analytics = () => {
                             </Button>
 
                         </div>
-                        <div className='flex-1 p-4'>
-                            <ChartWrapper
-                                key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(selectedParams)}`}
-                                chartName={selectedMetric}
-                                data={chartData}
-                                chartType={chartType}
-                                rangeType={rangeType}
-                                axisMap={equipParamsMap}
-                                selectedParams={selectedParams} />
+                        <div className='flex-1 p-4 flex'>
+                            {isApplying && chartData.length === 0 ?
+                                <div className='flex items-center justify-center flex-1'>
+                                    <Loader className='animate-spin' size={50} color='#3b82f6' />
+                                </div>
+                                :
+                                <ChartWrapper
+                                    key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(selectedParams)}`}
+                                    chartName={selectedMetric}
+                                    data={chartData}
+                                    chartType={chartType}
+                                    rangeType={rangeType}
+                                    axisMap={equipParamsMap}
+                                    selectedParams={selectedParams}
+                                />
+                            }
                         </div>
                     </div>
                 </CardContent>
