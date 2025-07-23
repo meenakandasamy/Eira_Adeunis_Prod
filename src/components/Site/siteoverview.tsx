@@ -33,7 +33,7 @@ export const Siteoverview = ({ details}: { details: any[]}) => {
  const sitess: Site[] = Sitedata?.map((item) => ({
   siteId: item.siteId,
   siteName: item.siteName,
-  energyGenBasedOn: item.energyGenBasedOn,
+  energyGenBasedOn: item.energyGenBasedOn||0,
   siteFrequency: item.siteFrequency,
   installationCapacity: item.installationCapacity,
   latitude: item.latitude,
@@ -94,11 +94,9 @@ const energyPerformanceMutation = useMutation({
 });
 
 
-
 useEffect(() => {
   if (!selectedSite || !allequipment?.length) return;
 
-  // Filter and map equipment for selection
   const selected = allequipment
     .filter((e: Equipment) =>
       ['String Inverter', 'Central Inverter'].includes(e.equipmentCategory)
@@ -110,6 +108,16 @@ useEffect(() => {
   const fetchChart = async () => {
     const selectedMetric = METRIC_TYPE.ACTIVE_POWER;
     const selectedMetrics = METRIC_TYPE.INVERTER_PERFORMANCE;
+
+    const isBarChartWithCustomMetric =
+      chartType === CHART_TYPE.BAR &&
+      [
+        METRIC_TYPE.DAILY_GENERATION,
+        METRIC_TYPE.SPECIFIC_YIELD,
+        METRIC_TYPE.INVERTER_PERFORMANCE,
+        METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+        METRIC_TYPE.DEEMED_GENERATION,
+      ].includes(selectedMetrics);
 
     const payloadActivePower = createPayloadFromState({
       dateRange,
@@ -133,14 +141,15 @@ useEffect(() => {
 
     if (!payloadActivePower || !payloadInverterPerformance) return;
 
+    // ✅ Apply conditional range override
+    payloadInverterPerformance.range =  'custom';
+
     try {
-      // Fetch both data in parallel
       const [response, energyData] = await Promise.all([
         activePowerMutation.mutateAsync(payloadActivePower),
         energyPerformanceMutation.mutateAsync(payloadInverterPerformance),
       ]);
 
-      // Transform both datasets
       const transformedActivePower = transformData({
         data: response,
         metric: selectedMetric,
@@ -153,16 +162,16 @@ useEffect(() => {
         equipmentList: allequipment,
       });
 
-      // Set states
       setActivePowerData(transformedActivePower);
       setEnergyPerformanceData(transformedEnergy);
     } catch (error) {
-      console.error("Fetching chart data failed:", error);
+      console.error('Fetching chart data failed:', error);
     }
   };
 
   fetchChart();
-}, [dateRange, rangeType, allequipment, selectedSite, sitess]);
+}, [dateRange, rangeType, allequipment, selectedSite, sitess, chartType]);
+
 
   return (
     <div>
@@ -254,11 +263,11 @@ useEffect(() => {
       rangeType={RANGE_TYPE.CUSTOM}
     /> */}
                                     <ChartWrapper
-    chartName={METRIC_TYPE.ACTIVE_POWER}
-    data={activePowerData}
+    chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
+    data={energyPerformanceData}
   
     
-    chartType={chartType}
+    chartType={CHART_TYPE.BAR}
     rangeType={rangeType}
   />
   </Card>

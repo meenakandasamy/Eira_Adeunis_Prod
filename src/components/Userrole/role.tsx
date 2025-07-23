@@ -354,7 +354,7 @@ console.log(filteredData);
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="roles"
+          pageName="Role"
           tablabel="Role"
           labeldata=""
           isdropdown={false}

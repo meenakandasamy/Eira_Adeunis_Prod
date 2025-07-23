@@ -36,12 +36,14 @@ interface StatusOption {
   label?: string
 }
 
-const defaultValues: statusDTO = {
+const defaultValues = {
 
   statusCode:"",
   derivedStatusName: '',
   statusMessage: '',
+  description:'',
   status: 'Active',
+  statusMapingId:"",
  
 }
 
@@ -109,7 +111,7 @@ export default function RouteComponent(): JSX.Element {
       (v) => v.derivedStatusName === data.derivedStatusName,
     )
     const statusData = status.find((v) => v.label === String(data.status))
-    const { derivedStatusName, ...rest } = data
+    const { derivedStatusName, statusMapingId,...rest } = data
 
     const payload: statusmasterDTO = {
       ...rest,
@@ -144,13 +146,14 @@ export default function RouteComponent(): JSX.Element {
 
     const payload: statusmasterUpdateDTO = {
       ...rest,
+           statusMasterId:Number(statusMasterId),
       derivedStatus:  Number(derived?.derivedStatusId),
       status: Number(statusData?.value),
       lastUpdatedBy: String(userId),
     }
 
     putMutation.mutate(
-      { Statusmaster: data.statusMasterId?.toString() || '', Status: payload },
+      { StatusmasterId: data.statusMapingId?.toString() || '', Statusmaster: payload },
       {
         onSuccess: () => {
           toast.success('Status updated successfully!')

@@ -19,7 +19,7 @@ export enum statusQuery {
 enum statusEndpoints {
   getAllstatusmaster = import.meta.env.VITE_STATUS_MASTER_GETALL,
     getAllDrivedstatus = import.meta.env.VITE_STATUS_LIST_GETALL,
-  updatestatus = import.meta.env.VITE_STATUS_CONFIG_UPDATE,
+  updatestatus = import.meta.env.VITE_STATUS_MASTER_UPDATE,
   addstatus = import.meta.env.VITE_STATUS_MASTER_ADD,
     getAllStatusValues = import.meta.env.VITE_GET_ALL_STATUS_LIST,
 
@@ -69,18 +69,18 @@ export const FetchAllStatusValues = async () => {
 };
 
 export const UpdatestatusById = async (data: {
-  StatusId: string
-  StatusMaster: statusmasterUpdateDTOType
+  StatusmasterId: string
+  Statusmaster: statusmasterUpdateDTOType
 }) => {
-  console.log(data)
-
+    console.log(data);
+    
   try {
-    const parsedData = Validator.parse(statusmasterUpdateSchema, data.StatusMaster)
+    const parsedData = Validator.parse(statusmasterUpdateSchema, data.Statusmaster)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
     const response = await baseUrl.put(
-      `${statusEndpoints.updatestatus}/${data.StatusId}`,
+      `${statusEndpoints.updatestatus}/${data.StatusmasterId}`,
       parsedData.data,
     )
     return response.data
