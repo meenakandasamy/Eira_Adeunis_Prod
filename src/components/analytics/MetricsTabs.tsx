@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ITabs } from '../common/ITabs';
 import { ISelect } from '../common/ISelect';
 import { EquipmentSelectList } from './EquipmentList';
@@ -20,6 +20,8 @@ interface MetricsTabsProps {
     setSelectedParams: React.Dispatch<React.SetStateAction<Array<string>>>
     onSiteChange: (siteId: string) => void;
     onMetricChange: (metric: string) => void;
+    isApplying: boolean
+    handleApplyChange: () => void
 }
 
 /**
@@ -45,6 +47,10 @@ interface MetricsTabsProps {
  * - setSelectedEquipments: Function to update the selected equipment.
  * - onSiteChange: Callback function triggered when a site is selected.
  * - onMetricChange: Callback function triggered when a metric is selected.
+ * - isApplying: A boolean indicating whether the "Apply" button is currently active.
+ * - handleApplyChange: A callback function triggered when the "Apply" button is clicked.
+ * 
+ * @returns {JSX.Element} The rendered MetricsTabs component.
  */
 
 export const MetricsTabs: React.FC<MetricsTabsProps> = ({
@@ -60,7 +66,22 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     setSelectedParams,
     onSiteChange,
     onMetricChange,
+    isApplying,
+    handleApplyChange
 }) => {
+    const [activeTab, setActiveTab] = useState<string>('metrics');
+
+    useEffect(() => {
+        if (activeTab === 'analysis') {
+            onMetricChange(METRIC_TYPE.PARAMETER_COMPARISON);
+            setSelectedEquipments([]);
+            setSelectedParams([]);
+        } else if (activeTab === 'metrics') {
+            onMetricChange(METRIC_TYPE.DAILY_GENERATION);
+            setSelectedEquipments([]);
+            setSelectedParams([]);
+        }
+    }, [activeTab]);
 
     const EqupmentListToOption = useMemo(() => {
         return equipmentList
@@ -72,6 +93,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     const allowedMetrics = [
         METRIC_TYPE.INVERTER_PERFORMANCE,
         METRIC_TYPE.ACTIVE_POWER,
+        METRIC_TYPE.STRING_CURRENT
     ];
 
     const grouped = useMemo(() => groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
@@ -155,13 +177,20 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                         onToggleEquipment={handleEquipmentToggle}
                         onToggleAllParams={handleToggleAllParams}
                         onToggleParam={handleToggleParam}
+                        isApplying={isApplying}
+                        handleApplyChange={handleApplyChange}
                     />
                 </div>
             ),
         }
     ];
 
-    return <ITabs defaultValue="metrics" tabs={tabs} />;
+    return <ITabs
+        defaultValue="metrics"
+        value={activeTab}
+        onTabChange={setActiveTab}
+        tabs={tabs}
+    />;
 };
 
 function groupCategories(catgoryAndEquipmap: Record<string, Array<string>>): GroupedCategoryMap {

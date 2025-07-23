@@ -2,7 +2,10 @@ import {
   CHART_TYPE,
   METRIC_TYPE,
   RANGE_TYPE,
+  generateChartConfigFromEquipParamMap,
+  generateChartConfigFromInputCurrents,
 } from '../analytics/AnalyticsConstants'
+import type { EquipParamMap } from '../analytics/AnalyticsConstants'
 import type { YAxisConfigItem } from './ChartWrapper'
 import type { SeriesConfigItem } from './SeriesDataGenerator'
 
@@ -16,11 +19,15 @@ interface ChartConfig {
   xRotate?: number
   stacked?: boolean
   groupByKey?: string
+  useAxisMap?: boolean
+  axisMap?: Record<string, Array<string>>
 }
 
 interface ChartConfigParams {
   chartType: CHART_TYPE
   rangeType?: RANGE_TYPE
+  axisMap?: EquipParamMap
+  data?: Array<Record<string, any>>
 }
 
 // Helper function for x-axis name
@@ -242,6 +249,99 @@ const chartConfigurations: Partial<
     xAxisKey: 'timestamp',
     xAxisName: 'Date',
     title: 'Performance Ratio',
+  }),
+
+  [METRIC_TYPE.PARAMETER_COMPARISON]: ({ axisMap }) => {
+    if (!axisMap)
+      return {
+        seriesConfig: [],
+        yAxis: [],
+        xAxisKey: '',
+        xAxisName: '',
+        title: '',
+      }
+    const chartConfig = generateChartConfigFromEquipParamMap(axisMap)
+
+    return {
+      seriesConfig: chartConfig.seriesConfig,
+      yAxis: chartConfig.yAxis,
+      xAxisKey: 'TimeStamp',
+      xAxisName: 'Time',
+      title: 'Parameter Comparison',
+      showOnlyTimeOnXAxis: true,
+      groupByKey: 'equipmentName',
+      useAxisMap: true,
+      axisMap,
+    }
+  },
+
+  [METRIC_TYPE.STRING_CURRENT]: ({ data }) => {
+    const chartConfig = generateChartConfigFromInputCurrents(data![0])
+
+    return {
+      seriesConfig: chartConfig.seriesConfig,
+      yAxis: chartConfig.yAxis,
+      xAxisKey: 'TimeStamp',
+      title: 'String Current',
+      xAxisName: 'Time',
+      showOnlyTimeOnXAxis: true,
+      groupByKey: 'equipmentName',
+    }
+  },
+
+  [METRIC_TYPE.REVENUE_GENERATION]: ({ data }) => ({
+    seriesConfig: [
+      {
+        key: 'todayEnergy',
+        name: 'Energy Generation (kWh)',
+        type: CHART_TYPE.BAR,
+        yAxisIndex: 0,
+      },
+      {
+        key: 'pvRevenue',
+        name: `PV Revenue (${data![0].currencyUnits})`,
+        type: CHART_TYPE.BAR,
+        yAxisIndex: 1,
+      },
+      {
+        key: 'dgRevenue',
+        name: `DG Revenue (${data![0].currencyUnits})`,
+        type: CHART_TYPE.BAR,
+        yAxisIndex: 1,
+      },
+      {
+        key: 'gridRevenue',
+        name: `Grid Revenue (${data![0].currencyUnits})`,
+        type: CHART_TYPE.BAR,
+        yAxisIndex: 1,
+      },
+      {
+        key: 'pvCost',
+        name: `PV Cost (${data![0].currencyUnits})`,
+        type: CHART_TYPE.LINE,
+        yAxisIndex: 2,
+      },
+      {
+        key: 'dgCost',
+        name: `DG Cost (${data![0].currencyUnits})`,
+        type: CHART_TYPE.LINE,
+        yAxisIndex: 2,
+      },
+      {
+        key: 'gridCost',
+        name: `Grid Cost (${data![0].currencyUnits})`,
+        type: CHART_TYPE.LINE,
+        yAxisIndex: 2,
+      },
+    ],
+    yAxis: [
+      { name: 'Energy Generation (kWh)', index: 0 },
+      { name: `Revenue (${data![0].currencyUnits})`, index: 1 },
+      { name: `Cost (${data![0].currencyUnits})`, index: 2 },
+    ],
+    xAxisKey: 'timestamp',
+    xAxisName: 'Date',
+    title: 'Revenue Generation',
   }),
 }
 

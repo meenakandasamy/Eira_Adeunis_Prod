@@ -68,7 +68,7 @@ export const RightDrawer: React.FC<RightDrawerProps> = ({
         backgroundColor: '#fff',
         boxShadow: '0 0 10px rgba(0,0,0,0.15)',
         transform: animating ? 'translateX(0)' : `translateX(-100%)`,
-        transition: 'transform 0.3s ease-in-out',
+        transition: 'transform 0.4s ease-in-out',
         zIndex: 9999,
         overflowY: 'auto',
         borderLeft: '1px solid #ddd',

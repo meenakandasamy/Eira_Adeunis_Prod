@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FolderClosed, FolderOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FolderClosed, FolderOpen, Loader, SendHorizonal, TriangleAlert } from 'lucide-react';
 import { RightDrawer } from './RightDrawer';
 import type { GroupedCategoryMap } from './AnalyticsConstants';
 import {
@@ -17,6 +17,8 @@ interface Props {
     onToggleEquipment: (equipment: string) => void;
     onToggleParam: (equipment: string, param: string) => void;
     onToggleAllParams: (equipment: string) => void;
+    isApplying: boolean
+    handleApplyChange: () => void
 }
 
 export const GroupedEquipmentAccordion: React.FC<Props> = ({
@@ -26,7 +28,9 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
     selectedParams,
     onToggleEquipment,
     onToggleParam,
-    onToggleAllParams
+    onToggleAllParams,
+    isApplying,
+    handleApplyChange
 }) => {
     const [openItems, setOpenItems] = useState<Array<string>>([]);
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -150,8 +154,6 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                         );
 
                         const handleSelectAll = () => {
-                            console.log(hasEquipmentSelected, 'hasEquipmentSelected');
-
                             if (hasEquipmentSelected) {
                                 onToggleAllParams(category);
                             }
@@ -163,7 +165,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                 value={`cat-${idx}`}
                                 className={`border-b ${!hasEquipmentSelected ? 'opacity-50 pointer-events-none' : ''}`}
                             >
-                                <AccordionTrigger className="flex items-center justify-between p-2 w-full text-left">
+                                <div className="flex items-center justify-between p-2 w-full">
                                     <div className="flex items-center gap-2">
                                         <Checkbox
                                             id={`select-all-${category}`}
@@ -178,12 +180,15 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                             {category}
                                         </label>
                                     </div>
-                                    {selectedCount > 0 && (
-                                        <Badge variant="secondary" className="ml-auto">
-                                            {selectedCount} selected
-                                        </Badge>
-                                    )}
-                                </AccordionTrigger>
+                                    <AccordionTrigger className="flex items-center justify-between p-2 w-full text-left">
+
+                                        {selectedCount > 0 && (
+                                            <Badge variant="secondary" className="ml-auto">
+                                                {selectedCount} selected
+                                            </Badge>
+                                        )}
+                                    </AccordionTrigger>
+                                </div>
 
                                 <AccordionContent className="pl-6 pt-2 space-y-2">
                                     {[...params].sort().map((param) => {
@@ -213,19 +218,34 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                         Total: {calculateTotalSelected()} / 40
                     </span>
                     <button
-                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors
-            ${calculateTotalSelected() > 40
-                                ? 'bg-destructive text-white cursor-not-allowed'
-                                : 'bg-primary text-white hover:bg-primary/90'}
-        `}
-                        disabled={calculateTotalSelected() > 40}
-                        onClick={() => {
-                            // Put your apply logic here
-                            console.log('Apply clicked');
-                        }}
+                        className={`
+                            transition-all duration-300 ease-in-out
+                            ${calculateTotalSelected() > 40
+                                ? "bg-red-600 text-white cursor-not-allowed opacity-100 scale-100"
+                                : "bg-blue-600 text-white hover:bg-blue-700 opacity-100 scale-100"}
+                            gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] rounded-md
+                        `}
+                        disabled={isApplying || calculateTotalSelected() > 40}
+                        onClick={handleApplyChange}
                     >
-                        {calculateTotalSelected() > 40 ? 'Limit Reached' : 'Apply Changes'}
+                        <span className="flex items-center gap-2 justify-center">
+                            {isApplying ? (
+                                <Loader className="h-4 w-4 animate-spin" />
+                            ) : calculateTotalSelected() > 40 ? (
+                                <TriangleAlert className="h-4 w-4" />
+                            ) : (
+                                <SendHorizonal className="h-4 w-4" />
+                            )}
+                            <span>
+                                {isApplying
+                                    ? "Applying..."
+                                    : calculateTotalSelected() > 40
+                                        ? "Limit Reached"
+                                        : "Apply Changes"}
+                            </span>
+                        </span>
                     </button>
+
                 </div>
 
             </RightDrawer>
