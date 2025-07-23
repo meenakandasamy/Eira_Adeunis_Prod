@@ -55,6 +55,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
        { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
        { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
+        { to: '/user/CustomizeAlert', label: 'Customize Alert',   icon: <ShieldCheck size={16} />},
   
   
      

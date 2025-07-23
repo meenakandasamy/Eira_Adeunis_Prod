@@ -47,8 +47,7 @@ export const FetchAllStatusValues = async () => {
 
 export const UpdatestatusById = async (data: {
   StatusId: string
-  StatusId
-  : statusUpdateDTOType
+  Status: statusUpdateDTOType
 }) => {
   console.log(data)
 
@@ -69,6 +68,8 @@ export const UpdatestatusById = async (data: {
 }
 
 export const AddNewstatus = async (data: { Status: statusDTOType }) => {
+  console.log(data)
+
   try {
     const parsedData = Validator.parse(statusSaveSchema, data.Status)
     if (!parsedData.success) {
