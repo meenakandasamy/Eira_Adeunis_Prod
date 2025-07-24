@@ -5,6 +5,7 @@ import { Select } from '@/components/form/Select';
 import { TextArea } from '@/components/form/TextArea';
 import { DatePicker } from '@/components/form/DatePicker';
 import { buttonField } from '@/components/form/ButtonField';
+import {TimePicker} from '@/components/form/Time'
 import { Toaster } from '@/components/form/Toast';
 import { MultiSelect } from '@/components/form/MultiSelect';
 import MultiPdfUploader from '@/components/form/MultiPdfUploader';
@@ -15,6 +16,7 @@ export const { useAppForm } = createFormHook({
     TextArea,
     DatePicker,
     MultiSelect,
+    TimePicker,
     Toaster,
     MultiPdfUploader,
   },

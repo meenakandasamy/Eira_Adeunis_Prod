@@ -17,18 +17,14 @@ import {
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-import {
-  dropdownServices,
-  dropdownQuery,
-} from '@/integrations/Services/dropdownService'
+
 import {
 AddNewCustomizeAlert,
+getParams,
 UpdateCustomizeAlertById,
 CustomizeAlertQuery,
 customerServices
 } from '@/integrations/Services/customizeAlert'
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { commonQuery,commonServices } from '@/integrations/Services/commonService'
 
 
@@ -47,6 +43,12 @@ export default function Customizealert(): JSX.Element {
     displayName?: string
     dataLoggerId?:number
   }
+   interface Parameter {
+     stdUom?: string
+    stdParameterName?: string
+    stdId?:number
+  }
+  
     interface status {
     value: number;
 label?: string;
@@ -130,21 +132,18 @@ label?: string;
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [equipmentdata, setEquipment] = useState<Array<Equipment>>([])
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [parameter, setParameter] = useState<Array<Parameter>>([])
   const [siteId, setSiteId] = useState<number>(0)
-  const [dataLoggerId, setdataLoggerId] = useState<number>(0)
+ 
   
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
      const [status, setStatus] = useState<Array<status>>([]);
-    const [selectedRole, setSelectedRole] = useState(
-    Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
-  )
+  
   console.log(siteIddata)
   useEffect(() => {
     if (Sitedata.length > 0) {
@@ -180,22 +179,6 @@ label?: string;
       setState: setEquipment,
         id: siteId,
     },
-      
-  
-//       {
-//       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-//       api: FetchAllEquipmentdetailss,
-//       setState: (data: Array<Row>) => {
-//     const modified = data.map((item) => ({
-//       ...item,
-//       status: item.status === 1 ? "Active" : "Inactive",
-//     }));
-//     setTableValue(modified);
-//   },
-//       id: siteIddata ?? '',
-//     },
-      
-
   ]
   useQueriesFnWithId(StateCallQuery)
 
@@ -207,10 +190,20 @@ label?: string;
     AddNewCustomizeAlert,
     CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
   )
-    const postdataloggerMutation = useMutationFn(
-    AddNewCustomizeAlert,
-    CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-  )
+ const postdataloggerMutation = useMutationFn<any, Error, { datalogger: number[] }>(
+  getParams,
+  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+  {
+    onSuccess: (data:any) => {
+      console.log('API Response:', data)
+      setParameter(data)
+    },
+    onError: (error:any) => {
+      console.error('API Error:', error.message || error)
+    },
+  }
+)
+
   
 
   function onSubmit(data: EquipmentdetailsDTO): void {
@@ -362,30 +355,36 @@ label?: string;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-      {
-      name: 'displayName',
-      label: 'Equipment',
-      type: 'select',
-      placeholder: 'Equipment Name',
-        onChange: (name: string, value: any) => {
-        const dataLoggerId = equipmentdata.find((site) => site.displayName === value)?.dataLoggerId
-        console.log(dataLoggerId)
+    {
+  name: 'displayName',
+  label: 'Equipment',
+  type: 'select',
+  placeholder: 'Equipment Name',
+  disable: !formFields?.siteName, 
+  onChange: (name: string, value: any) => {
+    const dataLoggerId = equipmentdata.find(
+      (site) => site.displayName === value
+    )?.dataLoggerId;
 
-        if (!dataLoggerId) return
-        setdataLoggerId(dataLoggerId)
-              postdataloggerMutation.mutate(
-      { equipmentDetails: dataLoggerId },
-    
-    )
-        setFormFields((prev:any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+    const data = {
+      dataloggerId: [dataLoggerId],
+    };
+
+    postdataloggerMutation.mutate({ datalogger: data });
+
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value,
+    }));
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+}
+,
      {
       name: 'errorMessage',
       label: 'Error Message',
@@ -401,7 +400,7 @@ label?: string;
      {
       name: 'fromTime',
       label: 'From Time',
-      type: 'text',
+      type: 'time',
       placeholder: 'Equipment Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -414,7 +413,7 @@ label?: string;
      {
       name: 'toTime',
       label: 'To Time',
-      type: 'text',
+      type: 'time',
       placeholder: 'toTime',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -437,21 +436,8 @@ label?: string;
     },
     
      {
-      name: 'Parameter',
+      name: 'parameter',
       label: 'Parameter',
-      type: 'text',
-      placeholder: 'Equipment Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    
-        {
-      name: 'condition',
-      label: 'Condition',
       type: 'select',
       placeholder: 'Equipment Name',
       styles: {
@@ -461,15 +447,97 @@ label?: string;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+     {
+      name: 'logic',
+      label: 'Logic',
+      type: 'select',
+      placeholder: 'logic',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'value',
+      label: 'Value',
+      type: 'text',
+      placeholder: 'Value',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'condition',
+      label: 'Condition',
+      type: 'select',
+       disable :{edit},
+        onChange: (name: string, value: any) => {
+       
+   
+        setFormFields((prev:any) => ({ ...prev, [name]: value }))
+      },
+      placeholder: 'condition',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
   ]
-  console.log(status);
+   const extraFields = ['AND (&&)', 'OR (||)'].includes(formFields.condition)
+    ? [1,].flatMap((i) => [
+        {
+          name: `parameter${i}`,
+          label: `Parameter`,
+          type: 'select',
+          placeholder: `Parameter`,
+         
+        },
+        {
+          name: `logic${i}`,
+          label: `Logic`,
+          type: 'select',
+          placeholder: `Logic`,
+          
+            styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+        },
+        {
+          name: `value${i}`,
+          label: `Value`,
+          type: 'text',
+          placeholder: `Value `,
+           styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+        },
+    
+      ])
+    : [];
+  const allFields = [...fields, ...extraFields];
   
   const options = {
         status: status.map((state) => state.label ),
        displayName: equipmentdata.map((data)=>data.displayName),
     smsEnabled: ['Yes', 'No'],
+     parameter:parameter.map((state) => state.stdParameterName ),
+    parameter1:parameter.map((state) => state.stdParameterName ),
      priority: ['High', 'Medium','Low'],
      logic:["Equal","Greater","Less"],
+    logic1:["Equal","Greater","Less"],
      condition:["AND (&&)","OR (||)","NONE"],
 
     siteName: Sitedata.map((site) => site.siteName),
@@ -562,7 +630,7 @@ console.log(row.status);
                 edit ? onUpdate(data) : onSubmit(data)
               }
               onClose={handleClose}
-              fields={fields}
+              fields={allFields}
               options={options}
               styles={formStyles}
               label={

@@ -148,7 +148,19 @@ export function CustomForm({
                           }}
                           disabled={fieldItem.disabled}
                         />
-                      ) : fieldItem.type === 'productMultiSelect' ? (
+                      ) : fieldItem.type === 'time' ? (
+  <fieldProps.TimePicker
+    label={fieldItem.label}
+    styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+    // value={form.watch(fieldItem.name)}
+    
+    onChange={(name, value) => {
+      fieldItem.onChange?.(name, value, form);
+      form.setFieldValue(name, value);
+    }}
+    disabled={fieldItem.disabled}
+  />
+): fieldItem.type === 'productMultiSelect' ? (
                         <div className="grid grid-cols-2 w-[210%] gap-18 p-4 border border-dashed border-gray-400 rounded-md">
                           <fieldProps.MultiSelect
                             label={fieldItem.label}

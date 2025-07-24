@@ -76,28 +76,44 @@ export const AddNewCustomizeAlert = async (data: { CustomizeAlert: CustomizeAler
     throw error;
   }
 };
-const getparams = async (payload: {
-  dataloggerId: Array<number>
-}): Promise<Array<datalogger> | null> => {
+// const getparams = async (payload: {
+//   dataloggerId: Array<number>
+// }): Promise<Array<datalogger> | null> => {
+//   try {
+//     const response = await baseUrl.post(
+//       `${CustomizeAlertEndpoints.getParameter}`,
+//       payload,
+//     )
+//     return response.data
+//   } catch (error: any) {
+//     throw new Error(
+//       error.response?.data?.message ||
+//         'Failed to fetch params using datalogger id',
+//     )
+//   }
+// }
+export const getParams = async (data: { datalogger: any }) => {
   try {
     const response = await baseUrl.post(
       `${CustomizeAlertEndpoints.getParameter}`,
-      payload,
-    )
-    return response.data
+      data.datalogger
+    );
+    console.log(response);
+    console.log(response.data);
+    
+    
+    return response.data;
   } catch (error: any) {
-    throw new Error(
-      error.response?.data?.message ||
-        'Failed to fetch params using datalogger id',
-    )
+    console.error('Error adding Site:', error.message);
+    throw error;
   }
-}
+};
 
 
 export const customerServices = {
   FetchAllCustomizeAlerts,
   AddNewCustomizeAlert,
   UpdateCustomizeAlertById,
-  getparams
+  getParams
   
 };
