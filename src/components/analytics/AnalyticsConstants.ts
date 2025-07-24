@@ -213,7 +213,7 @@ const createPayloadFromState = ({
 }): AnalyticsPayload | null => {
   try {
     if (!selectedSite || !selectedMetric || !dateRange.from || !dateRange.to) {
-      toast.warning('Invalid input: missing Site, Metric, or Date Range')
+      console.error('Invalid input: missing Site, Metric, or Date Range')
       return null
     }
 
