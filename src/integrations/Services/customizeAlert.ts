@@ -2,7 +2,7 @@ import { baseUrl,Datacollect } from './baseUrl';
 import type {
   CustomizeAlertUpdateDTO,
   CustomizeAlertDTO,
-} from '@/modal/AlertDto';
+} from '@/modal/alertDto';
 import {
   CustomizeAlertSaveSchema,
   CustomizeAlertUpdateSchema,
@@ -22,7 +22,7 @@ interface datalogger{
 enum CustomizeAlertEndpoints {
   getCustomizeAlert = import.meta.env.VITE_CUTOMIZE_ALERT_GETALL,
   updateCustomizeAlert = import.meta.env.VITE_CUTOMIZE_CustomizeAlert_UPDATE,
-  addCustomizeAlert = import.meta.env.VITE_CUTOMIZE_CustomizeAlert_ADD,
+  addCustomizeAlert = import.meta.env.VITE_CUTOMIZE_ALERT_ADD,
   getAllCustomizeAlertType = import.meta.env.VITE_CustomizeAlert_TYPE_LIST,
   getParameter=import.meta.env.VITE_GET_PARAMS_USING_DATALOGGERID
 }
@@ -58,17 +58,17 @@ export const UpdateCustomizeAlertById = async (data: {
 };
 
 
-export const AddNewCustomizeAlert = async (data: { CustomizeAlert: CustomizeAlertDTO}) => {
+export const AddNewCustomizeAlert = async (data: { alert: CustomizeAlertDTO}) => {
   try {
-    const parsedData = Validator.parse(CustomizeAlertSaveSchema, data.CustomizeAlert);
+    const parsedData = Validator.parse(CustomizeAlertSaveSchema, data.alert);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
     console.log(parsedData.data);
     
-    const response = await baseUrl.post(
+    const response = await Datacollect.post(
       `${CustomizeAlertEndpoints.addCustomizeAlert}`,
-      [parsedData.data],
+      parsedData.data,
     );
     return response.data;
   } catch (error: any) {
@@ -76,7 +76,7 @@ export const AddNewCustomizeAlert = async (data: { CustomizeAlert: CustomizeAler
     throw error;
   }
 };
-// const getparams = async (payload: {
+// export const getParams = async (payload: {
 //   dataloggerId: Array<number>
 // }): Promise<Array<datalogger> | null> => {
 //   try {

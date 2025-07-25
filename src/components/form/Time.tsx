@@ -74,8 +74,9 @@ export function TimePicker({
   onChange={handleChange}
   onBlur={handleBlur}
   step={60}
-  min="01:00"
-  max="23:59"
+  pattern="[0-9]{2}:[0-9]{2}"
+  min="06:00"
+  max="19:59"
   className="w-full px-2 py-1 border border-gray-300 rounded"
   autoFocus
 />

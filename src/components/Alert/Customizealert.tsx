@@ -3,9 +3,9 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row } from '@/types/table'
 import type {
-  EquipmentdetailsUpdateDTO,
-  EquipmentdetailsDTO,
-} from '@/modal/equipmentdetailsDTO'
+  CustomizeAlertUpdateDTO,
+  CustomizeAlertDTO,
+} from '@/modal/alertDto'
 import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime'
@@ -128,17 +128,26 @@ label?: string;
   ]
 
   const defaultValues = {
-   
+   siteName:"",
+   smsEnabled:"",
+   parameter:"",
+   logic:"",
+   errorMessage:"",
+   status:"",
+   fromTime:"",
+   toTime:"",
+   priority:"",
+   value:"",
+   condition:""
+
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [equipmentdata, setEquipment] = useState<Array<Equipment>>([])
-  const [parameter, setParameter] = useState<Array<Parameter>>([])
+  const [parameter, setParameter] = useState<any>([])
   const [siteId, setSiteId] = useState<number>(0)
- 
-  
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -190,104 +199,97 @@ label?: string;
     AddNewCustomizeAlert,
     CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
   )
- const postdataloggerMutation = useMutationFn<any, Error, { datalogger: number[] }>(
-  getParams,
+
+ const postdataloggerMutation = useMutationFn(
+   getParams,
   CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-  {
-    onSuccess: (data:any) => {
-      console.log('API Response:', data)
-      setParameter(data)
-    },
-    onError: (error:any) => {
-      console.error('API Error:', error.message || error)
-    },
-  }
-)
+  )
 
   
 
-  function onSubmit(data: EquipmentdetailsDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-      const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = String(data?.isPrimaryEquipment )=== 'yes' ? '1' : '2'
-    const { equipmentType, equipmentCategory, siteName,equipmentId, ...filteredData } = data
-    const payload: EquipmentdetailsDTO = {
-      ...filteredData,
-      equipmentTypeId: Number(equipmentTypee?.equipmentTypeId),
-      equipmentCategoryId: Number(categoryId?.categoryId) ,
-      siteId: Number(siteId?.siteId ),
-      createdBy:  Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: Number(statusdata?.value),
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
-    }
+function onSubmit(data: CustomizeAlertDTO): void {
+  const siteId = Sitedata.find((v) => v.siteName === data.siteName);
+  const statusdata = status.find((v) => v.label === String(data.status));
+  const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName));
 
-    console.log('Data before validation:', payload)
+  // Prepare parameter objects (1st line)
+  const param1 = {
+    parameter: data.parameter,
+    logic: data.logic,
+    value: Number(data.value),
+  };
 
-    postMutation.mutate(
-      { equipmentDetails: payload },
-      {
-        onSuccess: () => {
-          toast.success('Equipment Detail added successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add euipment Details: ${error.message || error}`)
-          setFormFields(defaultValues)
-        },
+  // Prepare parameter objects (2nd line, optional)
+  const param2 =
+    data.parameter1 && data.logic1 && data.value1
+      ? {
+          parameter: data.parameter1,
+          logic: data.logic1,
+          value: Number(data.value1),
+        }
+      : null;
+
+  // Build parameters array
+  const parameters = param2 ? [param1, param2] : [param1];
+
+  // Build condition string
+  const conditions = param2
+    ? `${data.parameter} ${data.condition} ${data.parameter1}`
+    : data.parameter;
+
+    const enable=String(data.smsEnabled) === 'Yes'?true:false
+  const payload: CustomizeAlertDTO = {
+    // ...data,
+    parameters,
+    conditions,
+    siteId: Number(siteId?.siteId),
+    createdBy: Number(sessionStorage.getItem('userId')),
+    equipmentId: Number(equipmentId?.equipmentId),
+    status: Number(statusdata?.value),
+    smsEnabled: enable,
+    fromTime: `${data.fromTime}:00`, // ensure HH:mm:ss format
+    toTime: `${data.toTime}:00`,
+    errorMessage: data.errorMessage,
+    priority: data.priority,
+    creationDate: new Date().toISOString(),
+    userId:Number(sessionStorage.getItem('userId'))
+  };
+
+  console.log(payload);
+
+  postMutation.mutate(
+    { alert: payload },
+    {
+      onSuccess: () => {
+        toast.success('Equipment Detail added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
       },
-    )
-  }
+      onError: (error: any) => {
+        toast.error(`Failed to add equipment Details: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    },
+  );
+}
 
-  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
+
+  function onUpdate(data: CustomizeAlertUpdateDTO): void {
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = String(data?.isPrimaryEquipment) === 'yes' ? '1' : '2'
+
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
  
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-    const payload: EquipmentdetailsUpdateDTO = {
+    const { displayName, siteName, ...filteredData } = data
+    const payload: CustomizeAlertUpdateDTO = {
       ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId ,
-      equipmentCategoryId: categoryId?.categoryId,
+     
       siteId: siteId?.siteId,
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
+     
    status: Number(statusdata?.value),
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+     
     }
     putMutation.mutate(
       {
@@ -355,12 +357,12 @@ label?: string;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
+  {
   name: 'displayName',
   label: 'Equipment',
   type: 'select',
   placeholder: 'Equipment Name',
-  disable: !formFields?.siteName, 
+  disable: !formFields?.siteName,
   onChange: (name: string, value: any) => {
     const dataLoggerId = equipmentdata.find(
       (site) => site.displayName === value
@@ -370,7 +372,16 @@ label?: string;
       dataloggerId: [dataLoggerId],
     };
 
-    postdataloggerMutation.mutate({ datalogger: data });
+    postdataloggerMutation.mutate(
+      { datalogger: data },
+     {
+      onSuccess: (response) => {
+       
+        setParameter(response); // ✅ Set parameter state here
+      },
+     
+    }
+    );
 
     setFormFields((prev: any) => ({
       ...prev,
@@ -564,7 +575,7 @@ label?: string;
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
-    setShowDeleteConfirm(false)
+  
   }
 
  function handleOptionClick(option: string, row: any) {
@@ -575,8 +586,6 @@ label?: string;
     Object.keys(defaultValues).forEach((key) => {
       filteredValues[key] = row[key] ?? defaultValues[key]; 
     });
-console.log(row.status);
-
     const transformedRow = {
       ...filteredValues,
   
