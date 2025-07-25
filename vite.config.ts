@@ -6,6 +6,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
 import rollupNodeResolve from '@rollup/plugin-node-resolve'
 import rollupBabel from '@rollup/plugin-babel'
+import viteCompression from 'vite-plugin-compression2'
 
 export default defineConfig({
   base: '/adeuniseira/',
@@ -17,15 +18,40 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
-  ], 
-  test: {
-    globals: true,
-    environment: 'jsdom',
-  },
+    visualizer({ gzipSize: true, brotliSize: true }),
+    viteCompression({
+      algorithms: ['gzip', 'brotliCompress'],
+    }),
+  ],
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
     },
+  },
+  optimizeDeps: {
+    include: [
+      'lodash-es',
+      'clsx',
+      'crypto-js',
+      'date-fns',
+      'echarts',
+      'echarts-for-react',
+      'highcharts',
+      'highcharts-react-official',
+      'zod',
+      'axios',
+      '@emotion/react',
+      '@emotion/styled',
+      'react-circular-progressbar',
+      'react-day-picker',
+      'maplibre-gl',
+    ],
+    exclude: [
+      '@mui/material',
+      '@mui/icons-material',
+      '@tanstack/react-query-devtools',
+      '@tanstack/react-router-devtools',
+    ],
   },
   build: {
     rollupOptions: {

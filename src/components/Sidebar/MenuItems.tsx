@@ -40,8 +40,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/standardParameter', label: 'Standard Parameter', icon: <SlidersHorizontal size={16} /> },
       { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
       { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
-      //{ to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
-      
+      // { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
+
     ],
   },
   {
@@ -52,11 +52,11 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/customerConfiguration', label: 'Customer Configuration', icon: <Building size={16} /> },
       { to: '/user/siteConfiguration', label: 'Site Configuration', icon: <MapPin size={16} /> },
       { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
-       { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
-       { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
-  
-  
-     
+      { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} /> },
+      { to: '/user/userRole', label: 'User Role', icon: <ShieldCheck size={16} /> },
+
+
+
     ],
   },
   {
