@@ -21,7 +21,7 @@ interface datalogger{
 
 enum CustomizeAlertEndpoints {
   getCustomizeAlert = import.meta.env.VITE_CUTOMIZE_ALERT_GETALL,
-  updateCustomizeAlert = import.meta.env.VITE_CUTOMIZE_CustomizeAlert_UPDATE,
+  updateCustomizeAlert = import.meta.env.VITE_CUTOMIZE_ALERT_UPDATE,
   addCustomizeAlert = import.meta.env.VITE_CUTOMIZE_ALERT_ADD,
   getAllCustomizeAlertType = import.meta.env.VITE_CustomizeAlert_TYPE_LIST,
   getParameter=import.meta.env.VITE_GET_PARAMS_USING_DATALOGGERID
@@ -38,16 +38,16 @@ export const FetchAllCustomizeAlerts = async () => {
   }
 };
 export const UpdateCustomizeAlertById = async (data: {
-  CustomizeAlertId: string;
-  CustomizeAlert: CustomizeAlertUpdateDTO;
+  alertId: string;
+  alert: CustomizeAlertUpdateDTO;
 }) => {
   try {
-    const parsedData = Validator.parse(CustomizeAlertUpdateSchema, data.CustomizeAlert);
+    const parsedData = Validator.parse(CustomizeAlertUpdateSchema, data.alert);
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
-    const response = await baseUrl.put(
-      `${CustomizeAlertEndpoints.updateCustomizeAlert}/${data.CustomizeAlertId}`,
+    const response = await Datacollect.put(
+      `${CustomizeAlertEndpoints.updateCustomizeAlert}/${data.alertId}`,
       parsedData.data,
     );
     return response.data;

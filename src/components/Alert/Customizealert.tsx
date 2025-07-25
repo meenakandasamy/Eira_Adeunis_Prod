@@ -151,6 +151,8 @@ label?: string;
   const [parameter, setParameter] = useState<any>([])
   const [siteId, setSiteId] = useState<number>(0)
   const [datalogger,setdatalogger]=useState<number>(0)
+  console.log(datalogger);
+  
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -164,17 +166,23 @@ label?: string;
     }
   }, [Sitedata])
 useEffect(() => {
-  if (
-    rawAlerts.length > 0 &&
-    Sitedata.length > 0 &&
-    status.length > 0
-  ) {
+  if (rawAlerts.length > 0 && Sitedata.length > 0 && status.length > 0) {
     const modified = rawAlerts.map((item) => {
+      console.log(item);
+
+      // Extract only the logical operator part from the 'conditions' string
+      const conditionMatch = item.conditions.match(/(AND\s*\(&&\)|OR\s*\(\|\|\))/i);
+      const condition = conditionMatch ? conditionMatch[0] : ''; // e.g. "OR (||)"
+
       const siteObj = Sitedata.find((v) => v.siteId === item.siteId);
       const statusObj = status.find((v) => v.value === item.status);
       const equipmentObj = equipmentdata.find((v) => v.equipmentId === item.equipmentId);
 
       const firstParam = item.parameters?.[0] || {};
+      const secondParam = item.parameters?.[1] || {}; // <-- corrected index and variable name
+
+      setSiteId(item.siteId);
+      setdatalogger(Number(equipmentObj?.dataLoggerId));
 
       return {
         ...item,
@@ -182,9 +190,15 @@ useEffect(() => {
         displayName: equipmentObj?.displayName,
         statusLabel: statusObj?.label,
         status: item.status === 1 ? 'Active' : 'Inactive',
-        parameter: firstParam.parameter ,
-        logic: firstParam.logic ,
-        value: firstParam.value , // handles 0 correctly
+        parameter: firstParam.parameter,
+        logic: firstParam.logic,
+        value: firstParam.value,
+   toTime: item.toTime?.substring(0, 5),
+    fromTime: item.fromTime?.substring(0, 5),
+        condition, 
+        parameter1: secondParam.parameter, 
+        logic1: secondParam.logic, 
+        value1: secondParam.value,
       };
     });
 
@@ -313,26 +327,60 @@ function onSubmit(data: CustomizeAlertDTO): void {
 
 
   function onUpdate(data: CustomizeAlertUpdateDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
+console.log(data);
 
-  const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
- 
-    const { displayName, siteName, ...filteredData } = data
-    const payload: CustomizeAlertUpdateDTO = {
-      ...filteredData,
-     
-      siteId: siteId?.siteId,
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-     
-   status: Number(statusdata?.value),
-     
-    }
+   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
+  const statusdata = status.find((v) => v.label === String(data.status));
+  const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName));
+
+  // Prepare parameter objects (1st line)
+  const param1 = {
+    parameter: data.parameter,
+    logic: data.logic,
+    value: Number(data.value),
+  };
+
+  // Prepare parameter objects (2nd line, optional)
+  const param2 =
+    data.parameter1 && data.logic1 && data.value1
+      ? {
+          parameter: data.parameter1,
+          logic: data.logic1,
+          value: Number(data.value1),
+        }
+      : null;
+
+  // Build parameters array
+  const parameters = param2 ? [param1, param2] : [param1];
+
+  // Build condition string
+  const conditions = param2
+    ? `${data.parameter} ${data.condition} ${data.parameter1}`
+    : data.parameter;
+
+    const enable=String(data.smsEnabled) === 'Yes'?true:false
+  const payload: CustomizeAlertUpdateDTO = {
+    // ...data,
+    parameters,
+    conditions,
+    siteId: Number(siteId?.siteId),
+    lastUpdatedBy: Number(sessionStorage.getItem('userId')),
+    equipmentId: Number(equipmentId?.equipmentId),
+    status: Number(statusdata?.value),
+    smsEnabled: enable,
+    fromTime: `${data.fromTime}:00`, // ensure HH:mm:ss format
+    toTime: `${data.toTime}:00`,
+    errorMessage: data.errorMessage,
+    priority: data.priority,
+    creationDate: new Date().toISOString(),
+    userId:Number(sessionStorage.getItem('userId'))
+  };
+
+  console.log(payload);
     putMutation.mutate(
       {
-        EquipmentdetailsId: data.equipmentId?.toString() || '',
-        Equipmentdetails: payload,
+        alertId: data.id?.toString() || '',
+        alert: payload,
         
       },
       {
