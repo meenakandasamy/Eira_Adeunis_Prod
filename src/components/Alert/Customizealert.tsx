@@ -14,6 +14,7 @@ import {
   useQueriesFn,
   useQueriesFnWithId,
 } from '@/utils/common/queryUtils'
+
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -62,7 +63,7 @@ label?: string;
       filterable: true,
     },
     {
-      id: 'display',
+      id: 'displayName',
       label: 'Equipment Name',
       defaultView: true,
       view: true,
@@ -144,14 +145,17 @@ label?: string;
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
+  const [rawAlerts, setRawAlerts] = useState<Array<any>>([]);
   const [edit, setEdit] = useState<boolean>(false)
   const [equipmentdata, setEquipment] = useState<Array<Equipment>>([])
   const [parameter, setParameter] = useState<any>([])
   const [siteId, setSiteId] = useState<number>(0)
+  const [datalogger,setdatalogger]=useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
      const [status, setStatus] = useState<Array<status>>([]);
+  console.log(tableValue);
   
   console.log(siteIddata)
   useEffect(() => {
@@ -159,12 +163,46 @@ label?: string;
       setSiteIddata(Sitedata[0].siteId)
     }
   }, [Sitedata])
+useEffect(() => {
+  if (
+    rawAlerts.length > 0 &&
+    Sitedata.length > 0 &&
+    status.length > 0
+  ) {
+    const modified = rawAlerts.map((item) => {
+      const siteObj = Sitedata.find((v) => v.siteId === item.siteId);
+      const statusObj = status.find((v) => v.value === item.status);
+      const equipmentObj = equipmentdata.find((v) => v.equipmentId === item.equipmentId);
+
+      const firstParam = item.parameters?.[0] || {};
+
+      return {
+        ...item,
+        siteName: siteObj?.siteName,
+        displayName: equipmentObj?.displayName,
+        statusLabel: statusObj?.label,
+        status: item.status === 1 ? 'Active' : 'Inactive',
+        parameter: firstParam.parameter ,
+        logic: firstParam.logic ,
+        value: firstParam.value , // handles 0 correctly
+      };
+    });
+
+    setTableValue(modified);
+  }
+}, [rawAlerts, Sitedata, equipmentdata, status]);
+
+
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey:CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-      api: customerServices.FetchAllCustomizeAlerts,
-      setState: setTableValue,
-    },
+{
+  queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+  api: customerServices.FetchAllCustomizeAlerts,
+  setState: (res: any) => {
+    const data = Array.isArray(res) ? res : [res];
+    setRawAlerts(data);
+  },
+}
+,
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: commonServices. FetchSiteList,
@@ -367,9 +405,11 @@ function onSubmit(data: CustomizeAlertDTO): void {
     const dataLoggerId = equipmentdata.find(
       (site) => site.displayName === value
     )?.dataLoggerId;
-
+    console.log(dataLoggerId);
+    
+setdatalogger(Number(dataLoggerId))
     const data = {
-      dataloggerId: [dataLoggerId],
+      dataloggerId: [datalogger],
     };
 
     postdataloggerMutation.mutate(
@@ -377,7 +417,7 @@ function onSubmit(data: CustomizeAlertDTO): void {
      {
       onSuccess: (response) => {
        
-        setParameter(response); // ✅ Set parameter state here
+        setParameter(response); 
       },
      
     }
@@ -544,8 +584,8 @@ function onSubmit(data: CustomizeAlertDTO): void {
         status: status.map((state) => state.label ),
        displayName: equipmentdata.map((data)=>data.displayName),
     smsEnabled: ['Yes', 'No'],
-     parameter:parameter.map((state) => state.stdParameterName ),
-    parameter1:parameter.map((state) => state.stdParameterName ),
+     parameter:parameter.map((state:any) => state.stdParameterName ),
+    parameter1:parameter.map((state:any) => state.stdParameterName ),
      priority: ['High', 'Medium','Low'],
      logic:["Equal","Greater","Less"],
     logic1:["Equal","Greater","Less"],
@@ -581,17 +621,18 @@ function onSubmit(data: CustomizeAlertDTO): void {
  function handleOptionClick(option: string, row: any) {
   if (option === 'Edit') {
     setSiteId(row.siteId);
+    const siteId = Sitedata.find((v) => v.siteId === row.siteId);
+  const statusdata = status.find((v) => v.value === (row.status));
+  const equipmentId = equipmentdata.find((v) => v.equipmentId === row.equipmentId);
 
-    const filteredValues: any = {};
-    Object.keys(defaultValues).forEach((key) => {
-      filteredValues[key] = row[key] ?? defaultValues[key]; 
-    });
-    const transformedRow = {
-      ...filteredValues,
-  
-    };
-
-    setFormFields(transformedRow);
+setdatalogger(Number(equipmentId?.dataLoggerId))
+const dtats={
+  ...row,
+  siteName:siteId?.siteName,
+  displayName:equipmentId?.displayName,
+  staus:statusdata?.label
+}
+    setFormFields(dtats);
     setIsOpen(true);
     setEdit(true);
   }
