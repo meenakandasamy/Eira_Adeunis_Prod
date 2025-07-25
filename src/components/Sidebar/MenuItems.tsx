@@ -57,6 +57,7 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
        { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
         { to: '/user/CustomizeAlert', label: 'Customize Alert',   icon: <OctagonAlert size={16} />},
+         { to: '/user/report', label: 'Report',   icon: <OctagonAlert size={16} />},
   
   
      
