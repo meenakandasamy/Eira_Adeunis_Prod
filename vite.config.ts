@@ -28,31 +28,6 @@ export default defineConfig({
       '@': resolve(__dirname, './src'),
     },
   },
-  optimizeDeps: {
-    include: [
-      'lodash-es',
-      'clsx',
-      'crypto-js',
-      'date-fns',
-      'echarts',
-      'echarts-for-react',
-      'highcharts',
-      'highcharts-react-official',
-      'zod',
-      'axios',
-      '@emotion/react',
-      '@emotion/styled',
-      'react-circular-progressbar',
-      'react-day-picker',
-      'maplibre-gl',
-    ],
-    exclude: [
-      '@mui/material',
-      '@mui/icons-material',
-      '@tanstack/react-query-devtools',
-      '@tanstack/react-router-devtools',
-    ],
-  },
   build: {
     rollupOptions: {
       plugins: [
