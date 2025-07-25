@@ -29,6 +29,12 @@ export const sidebarItems: Array<SidebarItem> = [
     label: 'Dashboard',
     icon: <LayoutDashboard size={20} />,
   },
+  {
+    type: 'link',
+    to: '/user/alarm',
+    label: 'Alarm',
+    icon: <Bug size={20} />,
+  },
 
   {
     type: 'section',

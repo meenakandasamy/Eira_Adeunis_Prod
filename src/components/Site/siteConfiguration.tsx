@@ -55,8 +55,10 @@ units?: string;
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-    { id: 'siteType', label: 'Site Type', defaultView: true, view: true, filterable: true },
-    { id: 'sectorName', label: 'Sector Type', defaultView: true, view: true, filterable: true },
+    { id: 'customername', label: 'Customer Name ', defaultView: true, view: true, filterable: true },
+   { id: 'alertsemailid', label: 'Alerts Email Id ', defaultView: true, view: true, filterable: true },
+    { id: 'subscriptionalertsemailid', label: 'Subscription Alerts Email Id ', defaultView: true, view: true, filterable: true },
+    { id: 'mobile', label: 'Mobile', defaultView: true, view: true, filterable: true },
     {
       id: 'installationCapacity',
       label: 'Installation Capacity',
@@ -65,13 +67,26 @@ units?: string;
     },
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
+    { id: 'timezone', label: 'Time Zone', defaultView: true, view: true, filterable: true },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    { id: 'postalcode', label: 'Postal Code', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
      { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'multipledatalogger', label: 'Multiple DataLogger', defaultView: true, view: true, filterable: true },
+    { id: 'combinedsites', label: 'Combined Sites', defaultView: true, view: true, filterable: true },
+    { id: 'combinedsensor', label: 'Combined Sensor', defaultView: true, view: true, filterable: true },
+    { id: 'createdon', label: 'Created on', defaultView: true, view: true, filterable: true },
+     { id: 'updatedon', label: 'Updated on', defaultView: true, view: true, filterable: true },
+      { id: 'subscriptionendingdate', label: 'Subscription ending date', defaultView: true, view: true, filterable: true },
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
     const User=sessionStorage.getItem("userId")
     const CutomerId=sessionStorage.getItem("customerId")
   const defaultValues = {
+    siteName:'',
+    customername:'',
     address: '',
     city: '',
     combinedDataLogger: '',
