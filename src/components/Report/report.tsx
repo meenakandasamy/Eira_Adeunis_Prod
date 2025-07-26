@@ -46,7 +46,11 @@ parameterName?: string;
   }
 
   const headCells: Array<HeadCell> = [
-    { id: 'statusMasterName', label: 'Status Name ', defaultView: true, view: true, filterable: true },
+    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
+      { id: 'reportName', label: 'Report Name ', defaultView: true, view: true, filterable: true },
+        { id: 'range', label: 'Time period ', defaultView: true, view: true, filterable: true },
+  { id: 'parameterName', label: 'Parameter Name ', defaultView: true, view: true, filterable: true },
+      { id: 'emailId', label: 'Mail Id ', defaultView: true, view: true, filterable: true },
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -334,7 +338,6 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
             hasUpdateAccess: true,
           }}
            tabsData={tabs}
-  // onTabChange={handletabchange}
           hide={{
            
             filter: false,

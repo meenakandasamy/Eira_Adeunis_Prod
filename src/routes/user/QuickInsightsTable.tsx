@@ -101,6 +101,10 @@ const router = useRouter()
     });
   };
 
+     const tabs:Array<any>=[
+  
+    
+      ]
   return (
     <div className="p-4">
       {/* Header with refresh + analytics buttons */}
@@ -124,6 +128,7 @@ const router = useRouter()
             rows={data}
             labeldata=""
             tablabel="Sites"
+               tabsData={tabs}
             isdropdown={false}
             functions={{
               addFn: () => console.log('Add new site'),

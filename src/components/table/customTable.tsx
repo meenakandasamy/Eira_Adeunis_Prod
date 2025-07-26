@@ -42,7 +42,7 @@ export const CustomTable = ({
     addFn = () => {},
     optionHandler = () => {},
   } = functions;
-console.log(tabsData);
+
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);

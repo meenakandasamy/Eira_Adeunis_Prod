@@ -13,6 +13,7 @@ import { Validator } from '@/Validation/Schema/ValidatorData'
 export enum ReportsQuery {
   GET_ALL_REPORTS = 'getAllReports',
     GET_ALL_PARAMETER = 'getallParameter',
+    GET_ALL_BLOCK="getBlockReports"
 
  
 }
@@ -21,7 +22,8 @@ enum ReportsEndpoints {
     getallParameter = import.meta.env.VITE_PARAMETER_LIST_GETALL,
   updateReports = import.meta.env.VITE_Reports_CONFIG_UPDATE,
   addReports = import.meta.env.VITE_Reports_CONFIG_SAVE,
-    getAllReportsValues = import.meta.env.VITE_GET_ALL_Reports_LIST,
+    getBlockReports = import.meta.env. VITE_REPORT_BLOCK_GETALL,
+   
 
   
 }
@@ -29,6 +31,15 @@ const id = sessionStorage.getItem("userId");
 export const FetchAllReportss = async () => {
   try {
     const response = await Webdyn.get(`${ReportsEndpoints.getAllReports}/${id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Reportss:', error.message)
+    throw error
+  }
+}
+export const FetchBlockReports = async (Id:Number) => {
+  try {
+    const response = await Webdyn.get(`${ReportsEndpoints.getBlockReports}/${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Reportss:', error.message)
@@ -93,5 +104,6 @@ export const Reportsservices = {
 FetchAllParameter,
   AddNewReports,
   UpdateReportsById,
+  FetchBlockReports
 
 }
