@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
+import type { HeadCell, Row,Tab } from '@/types/table'
 import type {
   CustomizeAlertUpdateDTO,
   CustomizeAlertDTO,
@@ -691,7 +691,14 @@ const dtats={
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-
+const tabs:Array<Tab>=[
+     
+    { label: 'Total Alert', value: 'total' },
+    { label: 'Active Alert', value: 'active' },
+    { label: 'Inactive Alert', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -705,7 +712,7 @@ const dtats={
             rows={tableValue}
             pageName="Customize Alert"
             functions={allFunctions}
-            tablabel="Alert"
+              tabsData={tabs}
             access={{
               hasCreateAccess: true,
               hasUpdateAccess: true,

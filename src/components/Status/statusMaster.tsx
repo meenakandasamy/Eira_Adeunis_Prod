@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
+import type { HeadCell, Row ,Tab} from '@/types/table'
 import type { statusmasterDTO, statusmasterUpdateDTO } from '@/modal/statusMasterDTO'
 import type { BaseProps } from '@/types/common'
 import { useRouter } from '@tanstack/react-router'
@@ -309,6 +309,14 @@ export default function RouteComponent(): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: string, row: Row) => handleOptionClick(option, row),
   }
+  const tabs:Array<Tab>=[
+       
+      { label: 'Total StatusMaster', value: 'total' },
+      { label: 'Active StatusMaster', value: 'active' },
+      { label: 'Inactive StatusMaster', value: 'inactive' },
+   
+    
+      ]
 
   return (
     <div className="m-2.5">
@@ -320,8 +328,11 @@ export default function RouteComponent(): JSX.Element {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
+        tabsData={tabs}
           pageName="Status Master Configuration"
-          tablabel="Status"
+          customSelectOptions={{
+           
+          }}
           functions={allFunctions}
           access={{ hasCreateAccess: true, hasUpdateAccess: true }}
           hide={{ filter: false, hidden: false, download: false }}

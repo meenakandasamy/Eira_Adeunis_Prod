@@ -48,4 +48,5 @@ export type TableProps = {
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
+  onTabChange?:(val:string)=>void
 };

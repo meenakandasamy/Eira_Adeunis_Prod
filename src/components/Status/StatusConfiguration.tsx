@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import type {   statusUpdateDTO,
   statusDTO, } from '@/modal/statusDTO';
 import { useRouter } from '@tanstack/react-router'
@@ -257,7 +257,14 @@ const fields: Array<Field> = [
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
-
+ const tabs:Array<Tab>=[
+     
+    { label: 'Total Status', value: 'total' },
+    { label: 'Active Status', value: 'active' },
+    { label: 'Inactive Status', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -278,6 +285,7 @@ const fields: Array<Field> = [
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+             tabsData={tabs}
           hide={{
            
             filter: false,

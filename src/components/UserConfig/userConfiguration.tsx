@@ -336,7 +336,14 @@ const onUpdate = (data: UserUpdateDTO) => {
     addFn: handleOpen,
     optionHandler: handleOptionClick,
   };
-
+  const tabs:Array<Tab>=[
+     
+    { label: 'Total User', value: 'total' },
+    { label: 'Active User', value: 'active' },
+    { label: 'Inactive User', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -348,6 +355,7 @@ const onUpdate = (data: UserUpdateDTO) => {
           <CustomTable
             headcells={headCells}
             rows={tableValue}
+             tabsData={tabs}
             pageName="User Configuration"
             tablabel="User"
             functions={allFunctions}

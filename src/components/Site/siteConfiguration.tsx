@@ -1,7 +1,7 @@
 import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import type {   SiteUpdateDTO,
   SiteDTO, } from '@/modal/siteDTO';
 import { useRouter } from '@tanstack/react-router'
@@ -623,8 +623,14 @@ console.log(countryIdd);
     },
   });
 };
-console.log(tableValue);
-console.log(headCells);
+   const tabs:Array<Tab>=[
+     
+    { label: 'Total Site', value: 'total' },
+    { label: 'Active Site', value: 'active' },
+    { label: 'Inactive Site', value: 'inactive' },
+ 
+  
+    ]
 
 
   return (
@@ -644,6 +650,8 @@ console.log(headCells);
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+          
+           tabsData={tabs}
             labeldata={""} 
           isdropdown={false}
           tablabel="Site"

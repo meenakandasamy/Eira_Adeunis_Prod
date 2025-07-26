@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import type {   statusUpdateDTO,
   statusDTO, } from '@/modal/statusDTO';
 import { useRouter } from '@tanstack/react-router'
@@ -305,7 +305,14 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
-
+ const tabs:Array<Tab>=[
+       
+      { label: 'Site Report', value: 'siteReport' },
+      { label: 'Block Report', value: 'blockReport' },
+  
+   
+    
+      ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -319,13 +326,15 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
           headcells={headCells}
           rows={tableValue}
           isdropdown={false}
-          pageName="Status Configuartion"
+          pageName="Report Configuartion"
           functions={allFunctions}
               tablabel="Status"
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+           tabsData={tabs}
+  // onTabChange={handletabchange}
           hide={{
            
             filter: false,
