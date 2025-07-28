@@ -83,7 +83,7 @@ export function generateSeriesData({
   groupByKey,
   timestampKey,
   useAxisMap = false,
-  axisMap = {},
+  axisMap,
   selectedParams,
 }: {
   data: Array<Record<string, any>>
@@ -91,7 +91,7 @@ export function generateSeriesData({
   groupByKey?: string
   timestampKey?: string
   useAxisMap?: boolean
-  axisMap?: Record<string, Array<string>>
+  axisMap?: Record<string, Array<string>> | null
   selectedParams?: Array<string>
 }): Array<SeriesOption> {
   // Helper: match selectedParams entry with category and key
@@ -153,8 +153,19 @@ export function generateSeriesData({
     const sampleItem = Array.from(timeMap.values())[0]
     const equipmentCategory = sampleItem['equipmentCategory'] ?? ''
 
+    // check if axisMap exists and is not null
+    if (useAxisMap && !axisMap && axisMap !== null) {
+      console.error('axisMap is required when useAxisMap is true')
+      return []
+    }
+
+    // skip if group has no data in axisMap
+    if (useAxisMap && !axisMap?.[group]) {
+      continue
+    }
+
     const allowedKeys = useAxisMap
-      ? axisMap[group].map((label) => label.split(' (')[0])
+      ? axisMap?.[group].map((label) => label.split(' (')[0])
       : null
 
     for (const config of seriesConfig) {
