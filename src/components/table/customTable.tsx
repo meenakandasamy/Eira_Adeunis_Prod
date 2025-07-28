@@ -7,13 +7,10 @@ import { SearchBar } from './SearchBar';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
 import { Pagination } from './Pagination';
+import { CustomTabs } from './CustomTab'; 
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+
 import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -31,7 +28,9 @@ export const CustomTable = ({
   labeldata,
   tablabel,
   isdropdown,
+  tabsData,
   functions = {},
+  onTabChange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -44,10 +43,11 @@ export const CustomTable = ({
     optionHandler = () => {},
   } = functions;
 
+
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedTab, setSelectedTab] = React.useState('total');
+  const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value);
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<Array<Row>>([]);
 
@@ -191,17 +191,18 @@ export const CustomTable = ({
       {/* Conditionally render Tabs in the center or right */}
       {isdropdown && tablabel?.length > 0 && (
         <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-            </TabsList>
-          </Tabs>
+       
+                     <CustomTabs
+                       tabItems={tabsData}
+                       selectedTab={selectedTab}
+                       onTabChange={(val) => {
+                         setSelectedTab(val);
+                         onTabChange(val);
+                       }}
+                     />
+                  
         </div>
       )}
-
-      {/* Right side: Tabs (if not in center), Label, and Select */}
       <div
         style={{
           flex: 1,
@@ -211,15 +212,16 @@ export const CustomTable = ({
           gap: '10px',
         }}
       >
-        {!isdropdown && tablabel?.length > 0 && (
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
+          {tabsData?.length > 0 && (
+                      <CustomTabs
+                        tabItems={tabsData}
+                        selectedTab={selectedTab}
+                        onTabChange={(val) => {
+                          setSelectedTab(val);
+                          onTabChange(val);
+                        }}
+                      />
+                    )}
 
         <Typography>{labeldata}</Typography>
 

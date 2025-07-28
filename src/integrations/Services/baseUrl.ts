@@ -4,6 +4,8 @@ import { env } from '@/env'
 const API_BASE_URL = env.VITE_API_BASE_URL
 const API_BASE_COMMON = env.VITE_API_COMMON
 const API_DATACOLLECTION = env.VITE_DATACOLLECTION_API
+const  API_WEBDYN=env.VITE_WEBDYN_DATALOGGER
+
 
 const baseUrl = axios.create({
   baseURL: API_BASE_URL,
@@ -18,4 +20,8 @@ const Datacollect = axios.create({
 const analyticsBaseUrl = axios.create({
   baseURL: API_DATACOLLECTION,
 })
-export { baseUrl, BaseURLcommon, Datacollect, analyticsBaseUrl }
+const Webdyn = axios.create({
+  baseURL: API_WEBDYN,
+})
+
+export { baseUrl, BaseURLcommon, Datacollect, analyticsBaseUrl,Webdyn }

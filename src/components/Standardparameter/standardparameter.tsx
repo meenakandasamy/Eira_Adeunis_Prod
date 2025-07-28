@@ -1,7 +1,7 @@
 import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import type {   standardparameterDTO,
   standardparameterUpdateDTO, } from '@/modal/standardparameterDTO';
 import { useRouter } from '@tanstack/react-router'
@@ -49,10 +49,16 @@ customerName:"",
     description:"",
     // stdId:""
   };
+   const tabs:Array<Tab>=[
+       
+      { label: 'Total Parameter', value: 'total' },
+      { label: 'Active Parameter', value: 'active' },
+      { label: 'Inactive Parameter', value: 'inactive' },
+   
+    
+      ]
 
   const [formFields, setFormFields] = useState<any>(defaultValues);
-  console.log(formFields);
-  
   const [isOpen, setIsOpen] = useState(false);
     const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
@@ -318,6 +324,7 @@ console.log(headCells);
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+            tabsData={tabs}
             labeldata={""} 
           isdropdown={false}
           tablabel="Site"

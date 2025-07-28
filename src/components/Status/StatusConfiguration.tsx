@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import type {   statusUpdateDTO,
   statusDTO, } from '@/modal/statusDTO';
-
+import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
@@ -29,6 +29,7 @@ import { number, string } from 'zod';
 
 // interface userProps extends BaseProps { }
 export default function Statusconfig(): JSX.Element {
+   const router = useRouter()
    const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
      const customerId = Number(sessionStorage.getItem("customerId"));
           const userId = Number(sessionStorage.getItem("userId"));
@@ -42,7 +43,7 @@ label?: string;
   }
 
   const headCells: Array<HeadCell> = [
-    { id: 'statusMasterName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
+    { id: 'statusMasterName', label: 'Status Name ', defaultView: true, view: true, filterable: true },
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -52,6 +53,7 @@ label?: string;
     customerName:'',
     status:'Active',
     statusMasterId:"",
+    
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
@@ -84,12 +86,7 @@ label?: string;
       api: FetchAllCustomerr,
       setState: setCustomer,
     },
-  
-    
-
   ]);
-
-
   const putMutation = useMutationFn(
     UpdatestatusById,
    statusQuery.GET_ALL_STATUS,
@@ -99,9 +96,8 @@ label?: string;
   statusQuery.GET_ALL_STATUS,
   );
 
-function onSubmit(data: statusDTO): void {
-  console.log('Form Data:', data);
 
+function onSubmit(data: statusDTO): void {
   const customer = customerdata.find(v => v.customerName === data.customerName);
      const statusdata = status.find(
       (v) => v.label === String(data.status),
@@ -113,9 +109,6 @@ const {customerName,statusMasterId,...filter}=data
     status: Number(statusdata?.value),
     createdBy:String(userId),
   };
-
-  console.log('Payload for submission:', payload);
-
   postMutation.mutate(
     { Status: payload },
     {
@@ -134,16 +127,11 @@ const {customerName,statusMasterId,...filter}=data
 
 
   function onUpdate(data: statusUpdateDTO): void {
-    console.log(data);  
 
  const customer = customerdata.find(v => v.customerName === data.customerName);
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
-console.log(statusdata);
-console.log(customerId);
-
-
 const {customerName,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, 
@@ -153,7 +141,7 @@ const {customerName,...filter}=data
     
   };
     putMutation.mutate(
-      { StatusId: data.statusMasterId?.toString() || '', Status: payload },
+      { StatusId: data.statusMasterId || '', Status: payload },
       {
         onSuccess: () => {
           toast.success('Status updated successfully!');
@@ -167,6 +155,16 @@ const {customerName,...filter}=data
       },
     );
   }
+    const handleSiteNameClick = (row: Row) => {
+  
+  router.navigate({
+    to: '/user/statusMaster',
+    search: {
+   
+      statusMasterId: row.statusMasterId // Pass only what's needed
+    },
+  });
+};
 const fields: Array<Field> = [
   {
     name: 'statusMasterName',
@@ -243,7 +241,6 @@ const fields: Array<Field> = [
 
   function handleOptionClick(option: string, row: any) {
      if (option === 'Edit') {
-      console.log(row);
       
   const filteredValues: any = {};
     Object.keys(defaultValues).forEach((key) => {
@@ -260,7 +257,14 @@ const fields: Array<Field> = [
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
-
+ const tabs:Array<Tab>=[
+     
+    { label: 'Total Status', value: 'total' },
+    { label: 'Active Status', value: 'active' },
+    { label: 'Inactive Status', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -273,6 +277,7 @@ const fields: Array<Field> = [
         <CustomTable
           headcells={headCells}
           rows={tableValue}
+          isdropdown={false}
           pageName="Status Configuartion"
           functions={allFunctions}
               tablabel="Status"
@@ -280,12 +285,15 @@ const fields: Array<Field> = [
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+             tabsData={tabs}
           hide={{
            
             filter: false,
             hidden: false,
             download: false,
           }}
+             onClick={handleSiteNameClick}
+          clickableColumn="statusMasterName"
         />
     
     

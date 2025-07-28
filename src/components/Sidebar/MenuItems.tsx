@@ -10,6 +10,7 @@ import {
   MapPin,
   ServerCog,
   ShieldCheck,
+  OctagonAlert,
   SlidersHorizontal,
   ToggleLeft, Users, Wrench
 } from 'lucide-react';
@@ -61,6 +62,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
        { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
        { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
+        { to: '/user/CustomizeAlert', label: 'Customize Alert',   icon: <OctagonAlert size={16} />},
+         { to: '/user/report', label: 'Report',   icon: <OctagonAlert size={16} />},
   
   
      

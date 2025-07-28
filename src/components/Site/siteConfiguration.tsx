@@ -1,12 +1,10 @@
 import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import type {   SiteUpdateDTO,
   SiteDTO, } from '@/modal/siteDTO';
 import { useRouter } from '@tanstack/react-router'
-import type { BaseProps } from '@/types/common';
-import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
@@ -19,24 +17,14 @@ AddNewSite,
 UpdateSiteById
 } from '@/integrations/Services/siteService';
 import { commonQuery, commonServices } from '@/integrations/Services/commonService';
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
  SiteQuery,
   siteServices
 } from '@/integrations/Services/siteService';
-import { createFileRoute } from '@tanstack/react-router'
-// interface siteProps extends BaseProps { }
 export default function SiteConfiguration(): JSX.Element {
     const router = useRouter()
      
-  interface SiteType {
-    siteTypeId: number; 
-siteType?: string;
-  }
-    interface SectorType {
-    sectorTypeId: number;
-sectorName?: string;
-  }
+
    interface Time {
     timezoneId: number;
 timezoneName?: string;
@@ -53,13 +41,23 @@ countryName?: string;
     unitsId: number;
 units?: string;
   }
+     interface status {
+    label?: number;
+value?: string;
+  }
+   interface customer {
+    customerId?: number;
+customerName?: string;
+  }
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
-    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
-    { id: 'alertsEmailId', label: 'Alerts Email Id', defaultView: true, view: true, filterable: true },
-    { id: 'subsEmailId', label: 'Subscription Alerts Email Id', defaultView: true, view: true, filterable: true },
-    { id: 'mobileNumber', label: 'Mobile', defaultView: true, view: true, filterable: true },
-    { id: 'installationCapacity', label: 'Installation Capacity', defaultView: true, view: true, filterable: true },
+    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
+ 
+    {
+      id: 'installationCapacity',
+      label: 'Installation Capacity',
+      defaultView: true,
+      view: true, filterable: true
+    },
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
     { id: 'timezoneName', label: 'Time Zone', defaultView: true, view: true, filterable: true },
@@ -90,15 +88,20 @@ units?: string;
     latitude: '',
     longitude: '',
     multipleController: '',
-    installationCapacity: '',
-    sectorType: '',
-    state: '',
-    siteType: '',
+    installationCapacity:'',
+    state:"",
+    siteName: '',
     timezoneName: '',
     country: '',
     postalCode: '',
-    siteId: '',
-    units: '',
+    siteId:'',
+    units:"",
+    subsEmailId:"",
+    alertsEmailId:"",
+    mobileNumber:"",
+    isAlertEmailActive:false,
+    isSubscriptionEmailActive:false,
+    isMobileAlertActive:false,
     status: 'Active',
     siteReference: '',
     siteCode: '',
@@ -120,7 +123,8 @@ units?: string;
     const [stateDropdown,setStateDropdown]=useState<State[]>([]);
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);
-       const [status, setStatus] = useState<Array<{ label: string; value: string | number }>>([]);
+       const [status, setStatus] = useState<Array<status>>([]);
+       const [customer,setCustomer]= useState<Array<customer>>([]);
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 console.log(formFields);
@@ -148,6 +152,12 @@ console.log(formFields);
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices. FetchStatusList,
       setState: setStatus
+      
+    },
+      {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api: commonServices. FetchAllCustomerr,
+      setState: setCustomer,
       
     },
     {
@@ -224,16 +234,16 @@ function onSubmit(data: SiteDTO): void {
     energyGenBasedOn: energyGenBasedOnValue,
     multipleController: multipleControllerValue,
     siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
+    timezoneId: Number(selectedTimezone?.timezoneId),
     energyCounter: "0",
      status: Number(statusdata?.value),
     customerId:Number(CutomerId),
     createdBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
+    sectorTypeId: selectedSector?.sectorTypeId || 1,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+    siteTypeId: selectedSite?.siteTypeId || 1,
   };
 
   console.log('Payload for submission:', payload);
@@ -330,43 +340,304 @@ function onSubmit(data: SiteDTO): void {
     );
   }
   const fields: Array<Field> = [
-    { name: 'siteName', label: 'Site Name', type: 'text', placeholder: 'Site Name', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'customerName', label: 'Customer Name', type: 'text', placeholder: 'Customer Name', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'alertsEmailId', label: 'Alerts Email Id', type: 'text', placeholder: 'Alerts Email Id', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'subsEmailId', label: 'Subscription Alerts Email Id', type: 'text', placeholder: 'Subscription Alerts Email Id', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'mobileNumber', label: 'Mobile', type: 'text', placeholder: 'Mobile', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'installationCapacity', label: 'Installation Capacity', type: 'text', placeholder: 'Installation Capacity', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'units', label: 'Units', type: 'select', placeholder: 'Units', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'energyGenBasedOn', label: 'Energy Gen Based', type: 'select', placeholder: 'Energy Gen Based', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'latitude', label: 'Latitude', type: 'text', placeholder: 'Latitude', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'longitude', label: 'Longitude', type: 'text', placeholder: 'Longitude', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'timezoneName', label: 'Time Zone', type: 'select', placeholder: 'Time Zone', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'address', label: 'Address', type: 'text', placeholder: 'Address', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'postalCode', label: 'Postal Code', type: 'text', placeholder: 'Postal Code', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'country', label: 'Country', type: 'select', placeholder: 'Country', onChange: (name: string, value: any) => { const countryId = countrytype.find((country) => country.countryName === value, )?.countryId; if (!countryId) return; setCountryId(countryId); setFormFields((prev:any) => ({ ...prev, [name]: value }));}, styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'state', label: 'State', type: 'select', placeholder: 'State', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'city', label: 'City', type: 'text', placeholder: 'City', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'multipleController', label: 'Multiple Datalogger', type: 'select', placeholder: 'Multiple Controller', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'combinedDataLogger', label: 'Combined DataLogger Sites', type: 'select', placeholder: 'Combined DataLogger', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'combinedSites', label: 'Combined Sensor', type: 'text', placeholder: 'Combined Sites', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    // { name: 'siteReference', label: 'Site Reference', type: 'text', placeholder: 'Site Reference', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    // { name: 'siteCode', label: 'Site Code', type: 'text', placeholder: 'Site Code', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
+    {
+      name: 'siteName',
+      label: 'Site Name',
+      type: 'text',
+      placeholder: 'Site Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Site Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'alertsEmailId',
+      label: 'Alert EmailId',
+      type: 'text',
+      placeholder: 'Site Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'isAlertEmailActive',
+      label: 'Alert EmailId',
+      type: 'toggle',
+      placeholder: 'isAlertEmailActive',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+         {
+      name: 'subsEmailId',
+      label: 'Subscription EmailId',
+      type: 'text',
+      placeholder: 'Site Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'isSubscriptionEmailActive',
+      label: 'Subscription EmailId',
+      type: 'toggle',
+      placeholder: 'isAlertEmailActive',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
+             {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'text',
+      placeholder: 'mobileNumber',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'isMobileAlertActive',
+      label: 'Mobile Number',
+      type: 'toggle',
+      placeholder: 'isMobileAlertActive',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
    
-    { name: 'createdDate', label: 'Created On', type: 'text', placeholder: 'Created On', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-    { name: 'lastUpdatedDate', label: 'Updated On', type: 'text', placeholder: 'Updated On', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
-     { name: 'status', label: 'Status', type: 'select', placeholder: 'Status', styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300', }, },
+    
+       {
+      name: 'installationCapacity',
+      label: 'InstallationCapacity',
+      type: 'number',
+      placeholder: 'Description',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+       {
+      name: 'units',
+      label: 'Units',
+      type: 'select',
+      placeholder: 'Description',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+  
+    {
+      name: 'latitude',
+      label: 'Latitude',
+      type: 'text',
+      placeholder: 'Description',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'longitude',
+      label: 'Longitude',
+      type: 'number',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+      {
+      name: 'timezoneName',
+      label: 'Time Zone',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'address',
+      label: 'Address',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+         {
+      name: 'postalCode',
+      label: 'Postal Code',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    
+         {
+      name: 'country',
+      label: 'Country',
+      type: 'select',
+      placeholder: 'Unit Price',
+         onChange: (name: string, value: any) => {
+        const countryId = countrytype.find(
+          (country) => country.countryName === value,
+        )?.countryId;
+        console.log(countryId);
+        
+        if (!countryId) return;
+        setCountryId(countryId);
+        setFormFields((prev:any) => ({ ...prev, [name]: value }));},
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+          {
+      name: 'state',
+      label: 'State',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+             {
+      name: 'city',
+      label: 'City',
+      type: 'text',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+              {
+      name: 'multipleController',
+      label: 'Multi DataLogger',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    
+          {
+      name: 'combinedDataLogger',
+      label: 'Combined Sites',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'combinedSites',
+      label: 'Combined Sensor',
+      type: 'Select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+         {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
   ];
   const options = {
-    energyGenBasedOn: [ 'Inverter', 'Energy Meter' ],
-    status: status.map((state) => state.label ),
-    state: stateDropdown.map((state) => state.stateName || ''),
+    energyGenBasedOn: [
+      'Inverter',
+      'Energy Meter',
+    ],
+    customerName:customer.map((v)=>v.customerName),
+     status: status.map((state) => state.label ),
+    state: stateDropdown.map((state) => state.stateName),
     combinedDataLogger:['yes','No'],
-    multipleController:['yes','No'],
-    units: unitdata.map((unit) => unit.units || ''),
-    sectorType: sectortype.map((vendor) => vendor.sectorName || ''),
-    siteType: sitetype.map((type) => type.siteType || ''),
-    timezoneName: timezone.map((tz) => tz.timezoneName || ''),
-    country: countrytype.map((country) => country.countryName || ''),
+     multipleController:['yes','No'],
+     combinedSites:['yes','No'],
+units: unitdata.map((unit) => unit.units),
+       sectorType: sectortype.map((vendor) => vendor.sectorName),
+       siteType: sitetype.map((type) => type.siteType),
+       timezoneName: timezone.map((tz) => tz.timezoneName),
+       country: countrytype.map((country) => country.countryName),
+       
+
   };
 
   const formStyles = {
@@ -447,8 +718,14 @@ console.log(countryIdd);
     },
   });
 };
-console.log(tableValue);
-console.log(headCells);
+   const tabs:Array<Tab>=[
+     
+    { label: 'Total Site', value: 'total' },
+    { label: 'Active Site', value: 'active' },
+    { label: 'Inactive Site', value: 'inactive' },
+ 
+  
+    ]
 
 
   return (
@@ -468,7 +745,9 @@ console.log(headCells);
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
-          labeldata={""}
+          
+           tabsData={tabs}
+            labeldata={""} 
           isdropdown={false}
           tablabel="Site"
           hide={{

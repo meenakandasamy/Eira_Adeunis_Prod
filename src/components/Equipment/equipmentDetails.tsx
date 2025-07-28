@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
+import type { HeadCell, Row,Tab } from '@/types/table'
 import type {
   EquipmentdetailsUpdateDTO,
   EquipmentdetailsDTO,
@@ -576,6 +576,14 @@ console.log(row.status);
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
 
+  const tabs:Array<Tab>=[
+     
+    { label: 'Total Equipment', value: 'total' },
+    { label: 'Active Equipment', value: 'active' },
+    { label: 'Inactive Equipment', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -594,15 +602,16 @@ console.log(row.status);
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
-             customSelectOptions={{
+               tabsData={tabs}
+               customSelectOptions={{
             options: Sitedata.map((site) => site.siteName), 
             selectedValue: selectedRole,
-            onChange: (value) => handlechangeSite(value),
+            onChange: (value:any) => handlechangeSite(value),
           }}
             isdropdown={true}
             labeldata="Site Name:"
             details={[]}
-            tabsData={[]}
+       
             hide={{
               filter: false,
               hidden: false,
@@ -621,7 +630,7 @@ console.log(row.status);
               }
               onClose={handleClose}
               fields={fields}
-              options={options}swwas
+              options={options}
               styles={formStyles}
               label={
                 edit
