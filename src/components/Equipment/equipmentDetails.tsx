@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row,Tab } from '@/types/table'
+import type { HeadCell, Row } from '@/types/table'
 import type {
   EquipmentdetailsUpdateDTO,
   EquipmentdetailsDTO,
@@ -43,7 +43,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   }
   interface category {
     categoryId: number
-    equipmentCategory?: string
+    equipmentCategory?: string 
   }
   interface EquipmentType {
     equipmentTypeId: number
@@ -147,15 +147,12 @@ label?: string;
   const defaultValues: { [key: string]: any } = {
   siteName: '',
   displayName: '',
-  acUnits: 'kWh',
-  dcUnits: 'kWh',
   equipmentCategory: '',
   equipmentType: '',
   acCapacity: 0,   // Not ''
   dcCapacity: 0,
   installationDate: '',
   warrantyDate: '',
-   equipmentId: '',
   remarks: '',
   serialNo: '',
   status: 1,
@@ -164,8 +161,6 @@ label?: string;
 
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log('Form Fields:', formFields);
-  
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
@@ -277,8 +272,6 @@ const handlechangeSite = (value:any) => {
     equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
     acCapacity: Number(data.acCapacity) || 0,
     dcCapacity: Number(data.dcCapacity) || 0,
-    acUnits: 'kWh',
-  dcUnits: 'kWh',
     remarks: data.remarks || '',
     status: statusItem ? Number(statusItem.value) : (typeof data.status === 'number' ? data.status : 1),
     displayName: data.displayName || '',
@@ -290,7 +283,6 @@ const handlechangeSite = (value:any) => {
       ? new Date(data.warrantyDate).toISOString().split('T')[0]
       : '',
     siteId: site ? Number(site.siteId) : 0,
-    createdBy:  Number(sessionStorage.getItem('userId')),
     equipmentCategoryId: category ? Number(category.categoryId) : 0,
     equipmentTypeId: equipmentTypeObj ? Number(equipmentTypeObj.equipmentTypeId) : 0,
     // createdBy is not in EquipmentdetailsDTO, so do not include it here
@@ -316,8 +308,6 @@ const handlechangeSite = (value:any) => {
 
 
  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
-  console.log('Update Data:', data);
-  
   const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName);
   const categoryIdObj = equipmentcatrgory.find(
     (v) => v.equipmentCategory === data.equipmentCategory,
@@ -333,8 +323,6 @@ const handlechangeSite = (value:any) => {
     ...filteredData,
     equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
     equipmentCategoryId: categoryIdObj ? categoryIdObj.categoryId : 0,
-    acUnits: 'kWh',
-  dcUnits: 'kWh',
     equipmentTypeId: equipmentTypeObj ? equipmentTypeObj.equipmentTypeId : 0,
     siteId: siteIdObj ? siteIdObj.siteId : 0,
     lastUpdatedBy: Number(sessionStorage.getItem('userId')),
@@ -344,15 +332,12 @@ const handlechangeSite = (value:any) => {
     dcCapacity: Number(data.dcCapacity) || 0,
     status: statusdata ? Number(statusdata.value) : (typeof data.status === 'number' ? data.status : 1),
   };
-console.log(data?.equipmentId);
-console.log(data);
-
 
   console.log("UPDATE PAYLOAD ===>", payload);
 
   putMutation.mutate(
     {
-     EquipmentdetailsId: data?.equipmentId,
+      EquipmentdetailsId: data.equipmentId?.toString() || '',
       Equipmentdetails: payload,
     },
     {
@@ -576,14 +561,6 @@ console.log(row.status);
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
 
-  const tabs:Array<Tab>=[
-     
-    { label: 'Total Equipment', value: 'total' },
-    { label: 'Active Equipment', value: 'active' },
-    { label: 'Inactive Equipment', value: 'inactive' },
- 
-  
-    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -602,16 +579,10 @@ console.log(row.status);
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
-               tabsData={tabs}
-               customSelectOptions={{
-            options: Sitedata.map((site) => site.siteName), 
-            selectedValue: selectedRole,
-            onChange: (value:any) => handlechangeSite(value),
-          }}
             isdropdown={true}
             labeldata="Site Name:"
             details={[]}
-       
+            tabsData={[]}
             hide={{
               filter: false,
               hidden: false,
