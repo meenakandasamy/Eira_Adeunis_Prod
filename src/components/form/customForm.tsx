@@ -203,7 +203,23 @@ export function CustomForm({
                           }
                           disabled={fieldItem.disabled}
                         />
-                      ) : fieldItem.type === 'file' ? (
+                      ) : fieldItem.type === 'toggle' ? (
+<fieldProps.ToggleField
+                          label={fieldItem.label}
+                           placeholder={fieldItem.placeholder}
+                        
+                          styles={
+                            fieldItem.disabled
+                              ? disabledStyle
+                              : fieldItem.styles
+                          }
+                           onChange={(name, value) => {
+                            fieldItem.onChange?.(name, value);
+                          }}
+                          disabled={fieldItem.disabled}
+                        />
+
+): fieldItem.type === 'file' ? (
                         <fieldProps.MultiPdfUploader
                           label={fieldItem.label}
                           styles={fieldItem.styles}
