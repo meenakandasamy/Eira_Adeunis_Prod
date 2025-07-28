@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import type {   FtpUpdateDTO,
   FtpDTO, } from '@/modal/FtpDTO';
 
@@ -394,6 +394,10 @@ filepassword:"hs@123"
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
+  const tabs:Array<Tab>=[
+     
+
+    ]
 
   return (
     <div className="m-2.5">
@@ -415,7 +419,7 @@ filepassword:"hs@123"
              labeldata={""} 
           isdropdown={false}
          
-          tablabel=""
+          tabsData={tabs}
           hide={{
            
             filter: false,
