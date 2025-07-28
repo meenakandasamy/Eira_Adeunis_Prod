@@ -1,16 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
-import AlarmConfiguration from '../../components/alarm/Alarm';
-
-
+import { createFileRoute } from '@tanstack/react-router'
+import Alarm from '@/components/alarm/Alarm'
 function RouteComponent() {
-  return (
-    <AlarmConfiguration
-      hasCreateAccess={false}
-      hasUpdateAccess={false}
-    />
-  );
+  return <Alarm hasCreateAccess={true} hasUpdateAccess={true}/>
 }
 
 export const Route = createFileRoute('/user/alarm')({
   component: RouteComponent,
-}); 
+})
