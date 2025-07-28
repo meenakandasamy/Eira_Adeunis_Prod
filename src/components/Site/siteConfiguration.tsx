@@ -60,13 +60,27 @@ customerName?: string;
     },
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'timezoneName', label: 'Time Zone', defaultView: true, view: true, filterable: true },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    { id: 'postalCode', label: 'Postal Code', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
+    { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'multipleController', label: 'Multiple Controller', defaultView: true, view: true, filterable: true },
+    { id: 'combinedSites', label: 'Combined Sites', defaultView: true, view: true, filterable: true },
+    { id: 'combinedDataLogger', label: 'Combined DataLogger', defaultView: true, view: true, filterable: true },
+    { id: 'siteReference', label: 'Site Reference', defaultView: true, view: true, filterable: true },
+    { id: 'siteCode', label: 'Site Code', defaultView: true, view: true, filterable: true },
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    { id: 'createdDate', label: 'Created On', defaultView: true, view: true, filterable: true },
+    { id: 'lastUpdatedDate', label: 'Updated On', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
     const User=sessionStorage.getItem("userId")
     const CutomerId=sessionStorage.getItem("customerId")
-  const defaultValues = {
+  const defaultValues: { [key: string]: any } = {
+    siteName: '',
+    customerName: '',
     address: '',
     city: '',
     combinedDataLogger: '',
@@ -89,7 +103,14 @@ customerName?: string;
     isSubscriptionEmailActive:false,
     isMobileAlertActive:false,
     status: 'Active',
-    
+    siteReference: '',
+    siteCode: '',
+    combinedSites: '',
+    alertsEmailId: '',
+    subsEmailId: '',
+    mobileNumber: '',
+    createdDate: '',
+    lastUpdatedDate: '',
   };
 
   const [formFields, setFormFields] = useState<any>(defaultValues);
@@ -116,6 +137,8 @@ console.log(formFields);
     const modified = data.map((item) => ({
       ...item,
       status: item.status === 1 ? "Active" : "Inactive",
+      createdDate: item.createdDate ? new Date(item.createdDate).toLocaleString() : '',
+      lastUpdatedDate: item.lastUpdatedDate ? new Date(item.lastUpdatedDate).toLocaleString() : '',
     }));
     setTableValue(modified);
   },
@@ -234,7 +257,20 @@ function onSubmit(data: SiteDTO): void {
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Site: ${error.message || error}`);
+        console.log('Full error object:', error);
+        // Try to extract Zod issues if available
+        let errorMsg = `Failed to add Site: ${error.message || error}`;
+        if (error.issues && Array.isArray(error.issues)) {
+          // Show the first issue for brevity, or all if you want
+          const details = error.issues.map((issue: any) => `${issue.path.join('.')}: ${issue.message}`).join(' | ');
+          errorMsg += `\nValidation issues: ${details}`;
+          // Also log all issues for developer
+          console.error('Validation issues:', error.issues);
+        } else {
+          // Log the full error for developer
+          console.error('Site add error:', error);
+        }
+        toast.error(errorMsg);
         setFormFields(defaultValues);
       },
     }
@@ -715,13 +751,13 @@ console.log(countryIdd);
           isdropdown={false}
           tablabel="Site"
           hide={{
-           add:false,
+            add: false,
             filter: false,
             hidden: false,
             download: false,
           }}
-          //      onClick={handleSiteNameClick}
-          // clickableColumn="siteName"
+          details={[]}
+          tabsData={[]}
         />
         
       )}
