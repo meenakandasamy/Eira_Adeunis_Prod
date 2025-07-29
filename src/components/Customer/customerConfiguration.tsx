@@ -49,17 +49,20 @@ countryName?: string;
   const headCells: Array<HeadCell> = [
     { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
     { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
-    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    
     {
       id: 'state',
       label: 'State',
       defaultView: true,
       view: true, filterable: true
     },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
     { id: 'contactPerson', label: 'Contact Person', defaultView: true, view: true, filterable: true },
     { id: 'mobileNumber', label: 'Phone Number', defaultView: true, view: true, filterable: true },
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     
+    { id: 'createdDate', label: 'CreatedOn', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 
