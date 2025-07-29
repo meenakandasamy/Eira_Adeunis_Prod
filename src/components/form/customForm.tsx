@@ -219,6 +219,18 @@ export function CustomForm({
                           disabled={fieldItem.disabled}
                         />
 
+) : fieldItem.type === 'toggletext' ? (
+  <fieldProps.TextFieldWithToggle
+    label={fieldItem.label}
+    styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+   toggleValue={ false}
+
+    onToggleChange={(name, value) => {
+      form.setFieldValue(`${fieldItem.name}Toggle`, value);
+      fieldItem.onChange?.(`${fieldItem.name}Toggle`, value);
+    }}
+    disabled={fieldItem.disabled}
+  />
 ): fieldItem.type === 'file' ? (
                         <fieldProps.MultiPdfUploader
                           label={fieldItem.label}

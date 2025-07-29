@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import { useRouter } from '@tanstack/react-router';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
@@ -173,7 +173,11 @@ export default function Manufacture(): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
+   const tabs:Array<Tab>=[
+     
 
+  
+    ]
   // ------------------ JSX ------------------
   return (
     <div className="m-2.5">
@@ -191,6 +195,7 @@ export default function Manufacture(): JSX.Element {
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+             tabsData={tabs}
           labeldata={''}
           isdropdown={false}
           tablabel="Manufacture"

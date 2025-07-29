@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import type { BaseProps } from '@/types/common';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
@@ -128,7 +128,14 @@ export default function Alarm(props: AlarmProps) {
     { name: 'priority', label: 'Priority', type: 'text' },
     { name: 'dcCapacity', label: 'Capacity', type: 'text' },
   ];
+ const tabs:Array<Tab>=[
 
+    { label: 'Equipment', value: 'total' },
+    { label: 'UserDefine', value: 'active' },
+    { label: 'Predefine', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -143,13 +150,14 @@ export default function Alarm(props: AlarmProps) {
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"
+            tabsData={tabs}
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
             selectedValue: selectedSite,
             onChange: handleChangeSite,
           }}
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-          hide={{ filter: false, hidden: false, download: false }}
+          hide={{filter: false, hidden: false, download: false }}
         />
       )}
 
