@@ -1,5 +1,8 @@
-import React from "react";
+import { useState, useEffect } from 'react'
 import Highcharts from "highcharts";
+import {
+  useMutationFn,
+} from '@/utils/common/queryUtils'
 import HighchartsReact from "highcharts-react-official";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,18 +12,16 @@ import {
   DashboardQuery,
   SiteQuery,
   dashboardService,
-  FetchGlobalSiteDetails
+  FetchGlobalSiteDetails,
+
 } from "@/integrations/Services/dashboardService";
-import {
-  useMutationFn,
-  useQueriesFn,
-  useQueriesFnWithId,
-} from '@/utils/common/queryUtils'
 
 export function SiteStatusCardPage() {
   const userId = sessionStorage.getItem("userId") ?? "3";
+const [globalSiteDetails, setGlobalSiteDetails]  = useState<any>([])
+console.log(globalSiteDetails)
 
-  // ✅ Fetch Dashboard Details
+
   const {
     data,
     isLoading,
@@ -30,7 +31,29 @@ export function SiteStatusCardPage() {
     queryFn: () => dashboardService.FetchDashboardDetailsByUserId(userId),
   });
 
-  // ✅ Fetch Site List for real-time site parameters
+  useEffect(()=>{
+ const today = new Date().toISOString().split("T")[0]; 
+
+  const data = {
+    siteIds: [5, 6],
+    todayDate: today,
+  };
+
+  postMutation.mutate(
+      { data },  {
+      onSuccess: (response) => {
+       console.log("response:",response);
+       
+        setGlobalSiteDetails(response); 
+      },
+     
+    })
+  },[])
+  const postMutation = useMutationFn(
+    FetchGlobalSiteDetails,
+    DashboardQuery.  GET_DASHBOARD_DETAILS,
+  )
+
   const {
     data: siteParamData,
     isLoading: isSiteLoading,
@@ -39,28 +62,11 @@ export function SiteStatusCardPage() {
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
- const globalSitePayload = {
-   siteIds: [5, 6],
-    todayDate: new Date().toISOString().split("T")[0],
-  };
 
-  // Fetch Global Site Details
-  const {
-    data: globalSiteDetails,
-    isLoading: isGlobalLoading,
-    isError: isGlobalError,
-  } = useQuery({
-    queryKey: [DashboardQuery.GET_GLOBAL_SITE_DETAILS, userId],
-    queryFn: () =>
-      dashboardService.FetchGlobalSiteDetails(userId, globalSitePayload),
-    enabled: !!siteParamData,
-  });
-
-  // Show loading / error states
-  if (isLoading || isSiteLoading || isGlobalLoading) return <div>Loading...</div>;
-  if (isError || isSiteError || isGlobalError || !data || !siteParamData || !globalSiteDetails)
+  // ✅ Loading & Error States
+  if (isLoading || isSiteLoading) return <div>Loading...</div>;
+  if (isError || isSiteError || !data || !siteParamData)
     return <div>Error loading data.</div>;
-
 
   // ✅ Site Statistics for Donut
   const SiteStatistics = {
@@ -90,28 +96,6 @@ export function SiteStatusCardPage() {
     revenue: data.revenue ?? "-",
     alerts: data.alerts ?? "-",
   };
-
- const postglobalsitedetails = useMutationFn(
-   FetchGlobalSiteDetails,
-  SiteQuery.VITE_GET_GLOBALSITEDETAILS,
-  )
-
- postglobalsitedetails.mutate(
-  {
-    siteIds: [5, 6],  // ✅ Replace with actual site IDs
-    todayDate: new Date().toISOString().split("T")[0],
-  },
-  {
-    onSuccess: (response) => {
-      // ✅ Save global site details into state (if needed)
-      console.log("✅ Global site response:", response);
-      // Do something with response if needed (e.g., setGlobalDetails(response))
-    },
-    onError: (error) => {
-      console.error("❌ Error fetching global site details:", error);
-    },
-  }
-);
 
   console.log("🧪 Dashboard Details", dashboardDetails);
   console.log("✅ SiteParamData", siteParamData);

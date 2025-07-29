@@ -60,27 +60,13 @@ customerName?: string;
     },
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-    { id: 'timezoneName', label: 'Time Zone', defaultView: true, view: true, filterable: true },
-    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
-    { id: 'postalCode', label: 'Postal Code', defaultView: true, view: true, filterable: true },
-    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
-    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
-    { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-    { id: 'multipleController', label: 'Multiple Controller', defaultView: true, view: true, filterable: true },
-    { id: 'combinedSites', label: 'Combined Sites', defaultView: true, view: true, filterable: true },
-    { id: 'combinedDataLogger', label: 'Combined DataLogger', defaultView: true, view: true, filterable: true },
-    { id: 'siteReference', label: 'Site Reference', defaultView: true, view: true, filterable: true },
-    { id: 'siteCode', label: 'Site Code', defaultView: true, view: true, filterable: true },
+     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'createdDate', label: 'Created On', defaultView: true, view: true, filterable: true },
-    { id: 'lastUpdatedDate', label: 'Updated On', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
     const User=sessionStorage.getItem("userId")
     const CutomerId=sessionStorage.getItem("customerId")
-  const defaultValues: { [key: string]: any } = {
-    siteName: '',
-    customerName: '',
+  const defaultValues = {
     address: '',
     city: '',
     combinedDataLogger: '',
@@ -90,6 +76,7 @@ customerName?: string;
     multipleController: '',
     installationCapacity:'',
     state:"",
+    siteName: '',
     timezoneName: '',
     country: '',
     postalCode: '',
@@ -98,24 +85,20 @@ customerName?: string;
     subsEmailId:"",
     alertsEmailId:"",
     mobileNumber:"",
-    isAlertEmailActive:false,
-    isSubscriptionEmailActive:false,
-    isMobileAlertActive:false,
+    alertsEmailIdToggle:false,
+   subsEmailIdToggle:false,
+    mobileNumberToggle:false,
     status: 'Active',
-    siteReference: '',
-    siteCode: '',
-    combinedSites: '',
-    createdDate: '',
-    lastUpdatedDate: '',
+    
   };
 
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [timezone, setTimezone] = useState<Array<Time>>([]);
-
+  const [sectortype, setSectortype] = useState<Array<SectorType>>([]);
   const [countrytype, setCountrytype] = useState<Array<country>>([]);
-  
+  const [sitetype, setSitetype] = useState<Array<SiteType>>([]);
     const [stateDropdown,setStateDropdown]=useState<State[]>([]);
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);
@@ -133,13 +116,15 @@ console.log(formFields);
     const modified = data.map((item) => ({
       ...item,
       status: item.status === 1 ? "Active" : "Inactive",
-      createdDate: item.createdDate ? new Date(item.createdDate).toLocaleString() : '',
-      lastUpdatedDate: item.lastUpdatedDate ? new Date(item.lastUpdatedDate).toLocaleString() : '',
     }));
     setTableValue(modified);
   },
     },
-   
+    {
+      queryKey: SiteQuery.GET_ALL_SITE_TYPE,
+      api: siteServices.FetchAllSiteType,
+      setState: setSitetype,
+    },
      {
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices. FetchStatusList,
@@ -157,7 +142,11 @@ console.log(formFields);
       api: siteServices.FetchAllTimeZone,
       setState: setTimezone,
     },
-    
+      {
+      queryKey: SiteQuery.GET_ALL_SECTOR_TYPE,
+      api: siteServices.FetchAllSectorType,
+      setState: setSectortype,
+    },
        {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
@@ -192,15 +181,16 @@ console.log(formFields);
 function onSubmit(data: SiteDTO): void {
   console.log('Form Data:', data);
 
- 
+  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
   const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
+  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
 
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
   const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
-  // const statusdata = status.find(
-  //     (v) => v.label === String(data.status),
-  //   )
+  const statusdata = status.find(
+      (v) => v.label === String(data.status),
+    )
     
 
   const {
@@ -209,6 +199,9 @@ function onSubmit(data: SiteDTO): void {
     combinedDataLogger,
     multipleController,
     siteId,
+     alertsEmailIdToggle,
+   subsEmailIdToggle,
+    mobileNumberToggle,
     ...filteredData
   } = data;
 
@@ -223,14 +216,17 @@ function onSubmit(data: SiteDTO): void {
     siteLocationUrl: "https://www.google.com/maps",
     timezoneId: Number(selectedTimezone?.timezoneId),
     energyCounter: "0",
+    isAlertEmailActive:Boolean(data.alertsEmailIdToggle),
+   isSubscriptionEmailActive:Boolean(data.subsEmailIdToggle),
+    isMobileAlertActive:Boolean(data.mobileNumberToggle),
      status: Number(statusdata?.value),
     customerId:Number(CutomerId),
     createdBy: String(User),
-    sectorTypeId:  1,
+    sectorTypeId: selectedSector?.sectorTypeId || 1,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: 1,
+    siteTypeId: selectedSite?.siteTypeId || 1,
   };
 
   console.log('Payload for submission:', payload);
@@ -244,20 +240,7 @@ function onSubmit(data: SiteDTO): void {
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        console.log('Full error object:', error);
-        // Try to extract Zod issues if available
-        let errorMsg = `Failed to add Site: ${error.message || error}`;
-        if (error.issues && Array.isArray(error.issues)) {
-          // Show the first issue for brevity, or all if you want
-          const details = error.issues.map((issue: any) => `${issue.path.join('.')}: ${issue.message}`).join(' | ');
-          errorMsg += `\nValidation issues: ${details}`;
-          // Also log all issues for developer
-          console.error('Validation issues:', error.issues);
-        } else {
-          // Log the full error for developer
-          console.error('Site add error:', error);
-        }
-        toast.error(errorMsg);
+        toast.error(`Failed to add Site: ${error.message || error}`);
         setFormFields(defaultValues);
       },
     }
@@ -266,13 +249,15 @@ function onSubmit(data: SiteDTO): void {
 
 
   function onUpdate(data: SiteUpdateDTO): void {
+    console.log(data);
+    
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
     
+  
   const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
-
-
+ 
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
   const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
@@ -297,6 +282,9 @@ function onSubmit(data: SiteDTO): void {
     siteLocationUrl: "https://www.google.com/maps",
     timezoneId: selectedTimezone?.timezoneId ,
     energyCounter: "0",
+          isAlertEmailActive:data.alertsEmailIdToggle,
+   isSubscriptionEmailActive:data.subsEmailIdToggle,
+    isMobileAlertActive:data.mobileNumberToggle,
    status: Number(statusdata?.value),
     customerId: Number(CutomerId),
     createdBy: String(User),
@@ -305,7 +293,7 @@ function onSubmit(data: SiteDTO): void {
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId:1,
+    siteTypeId: 1 ,
   };
 
     console.log('Data before validation:', payload);
@@ -362,18 +350,7 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    //  {
-    //   name: 'isAlertEmailActive',
-    //   label: 'Alert EmailId',
-    //   type: 'toggle',
-    //   placeholder: 'isAlertEmailActive',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
+ 
          {
       name: 'subsEmailId',
       label: 'Subscription EmailId',
@@ -386,18 +363,7 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    //  {
-    //   name: 'isSubscriptionEmailActive',
-    //   label: 'Subscription EmailId',
-    //   type: 'toggle',
-    //   placeholder: 'isAlertEmailActive',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
+  
 
              {
       name: 'mobileNumber',
@@ -411,18 +377,6 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    //  {
-    //   name: 'isMobileAlertActive',
-    //   label: 'Mobile Number',
-    //   type: 'toggle',
-    //   placeholder: 'isMobileAlertActive',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
    
     
        {
@@ -618,7 +572,8 @@ function onSubmit(data: SiteDTO): void {
      multipleController:['yes','No'],
      combinedSites:['yes','No'],
 units: unitdata.map((unit) => unit.units),
-    
+       sectorType: sectortype.map((vendor) => vendor.sectorName),
+       siteType: sitetype.map((type) => type.siteType),
        timezoneName: timezone.map((tz) => tz.timezoneName),
        country: countrytype.map((country) => country.countryName),
        
@@ -653,7 +608,7 @@ units: unitdata.map((unit) => unit.units),
 function handleOptionClick(option: string, row: any) {
   if (option === 'Edit') {
     console.log(row);
-
+     console.log(row.isAlertEmailActive);
     const defaultKeys = Object.keys(defaultValues);
 
     const datas = defaultKeys.reduce((acc: any, key) => {
@@ -672,9 +627,14 @@ console.log(countryIdd);
         setCountryId(countryIdd);
     const value = {
       ...datas,
+ 
+      
        sectorType: selectedSector?.sectorName || '',
     timezoneName: selectedTimezone?.timezoneName || '',
     siteType: selectedSite?.siteType || '',
+   subsEmailIdToggle:row.isSubscriptionEmailActive,
+      alertsEmailIdToggle:row.isAlertEmailActive,
+      mobileNumberToggle:row.isMobileAlertActive,
       energyGenBasedOn: row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter",
       combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
       multipleController: row.multipleController === true ? 'yes' : 'no',
@@ -692,17 +652,7 @@ console.log(countryIdd);
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
 
-  const handleSiteNameClick = (row: Row) => {
-    console.log(row.siteId,row?.siteName);
-    
-  router.navigate({
-    to: '/user/siteoverview',
-    search: {
-      siteName: row.siteName,
-      siteId: row.siteId // Pass only what's needed
-    },
-  });
-};
+
    const tabs:Array<Tab>=[
      
     { label: 'Total Site', value: 'total' },
@@ -732,17 +682,15 @@ console.log(countryIdd);
           }}
           
            tabsData={tabs}
-            labeldata={""} 
-          isdropdown={false}
+           
           tablabel="Site"
           hide={{
-            add: false,
+           add:false,
             filter: false,
             hidden: false,
             download: false,
           }}
-          details={[]}
-  
+       
         />
         
       )}

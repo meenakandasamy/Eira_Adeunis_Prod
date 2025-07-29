@@ -5,6 +5,7 @@ import { ErrorMessages } from './errorMessage';
 
 interface TextFieldWithToggleProps {
   label: string;
+placeholder?:string;
   toggleValue: boolean;
   onToggleChange: (name: string, value: boolean) => void;
   disabled?: boolean;
@@ -20,6 +21,7 @@ export function TextFieldWithToggle({
   label,
   toggleValue,
   onToggleChange,
+  placeholder,
   disabled = false,
   styles = {},
 }: TextFieldWithToggleProps) {

@@ -1,4 +1,4 @@
-import { baseUrl } from './baseUrl';
+import { baseUrl ,Datacollection} from './baseUrl';
 
 export enum DashboardQuery {
   GET_DASHBOARD_DETAILS = 'getDashboardDetails',
@@ -44,22 +44,21 @@ export const FetchMapSiteListByUserId = async (userId: string | number) => {
   }
 };
 
-// ✅ Global Site Details
-export const FetchGlobalSiteDetails = async (payload: { siteIds: number[]; todayDate: string }) => {
+export const FetchGlobalSiteDetails = async (payload:any) => {
+  console.log(payload);
+  
   try {
-    const response = await baseUrl.post(
-      `${DASHBOARD_BASE_URL}${DashboardEndpoints.getGlobalSiteDetails}`,
-      payload
+    const response = await Datacollection.post(
+      `${DashboardEndpoints.getGlobalSiteDetails}`,
+      payload.data
     );
-    console.log("✅ Global Site Details Response:", response.data);
+  console.log( response.data);
+  
     return response.data;
   } catch (error: any) {
-    console.error("❌ Error fetching global site details:", error.message);
     throw error;
   }
 };
-
-// ✅ Exported Service Object
 export const dashboardService = {
   FetchDashboardDetailsByUserId,
   FetchMapSiteListByUserId,
