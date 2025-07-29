@@ -117,9 +117,9 @@ customerName?: string;
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [timezone, setTimezone] = useState<Array<Time>>([]);
-  const [sectortype, setSectortype] = useState<Array<SectorType>>([]);
+
   const [countrytype, setCountrytype] = useState<Array<country>>([]);
-  const [sitetype, setSitetype] = useState<Array<SiteType>>([]);
+  
     const [stateDropdown,setStateDropdown]=useState<State[]>([]);
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);

@@ -210,8 +210,8 @@ useEffect(() => {
             title="Co2"
             subtitle="Trees Planted"
             icon={<CloudIcon sx={{ fontSize: 40, color: "#13b6ec" }} />}
-            value={item.todayEvents}
-            subvalue={item.co2}
+            value={item.co2}
+            subvalue={item.treePlant}
             backgroundColor="#ccf0ff"
           />
           <StackItems
@@ -224,10 +224,19 @@ useEffect(() => {
             backgroundColor="#f9f2bf"
           />
             <StackItems
+        data="Specific Yiel"
+            title="Specific Yield"
+            subtitle="Irrediation"
+            value={item.specificYield}
+            subvalue={item.performanceRatio}
+            color={ "black"}
+            backgroundColor="#f9f2bf"
+          />
+            {/* <StackItems
                 data="Specific Yield"
               value={(item?.specificYield)?.toFixed(1)}
                 backgroundColor="#f2e0d9"
-              />
+              /> */}
           {/* <StackItems
             data="Specific Yield"
             value={Number(item.specificYield).toFixed(2)}

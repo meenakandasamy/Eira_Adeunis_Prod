@@ -34,6 +34,7 @@ export const StackItems: React.FC<StackItemsProps> = ({
   const [mainValue, unit] = String(value || "").split(" ");
   const [submain, units] = String(subvalue || "").split(" ");
     const progressValue = parseFloat(value) || 0;
+console.log(value);
 
   return (
     <Card
