@@ -252,10 +252,6 @@ useEffect(() => {
     CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
   )
 
- const postdataloggerMutation = useMutationFn(
-   getParams,
-  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-  )
 
   
 

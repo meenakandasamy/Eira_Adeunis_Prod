@@ -7,6 +7,7 @@ export enum DashboardQuery {
 
 export enum SiteQuery {
   GET_SITE_LIST_MAP = 'getSiteListMap',
+  VITE_GET_GLOBALSITEDETAILS = 'getGlobalSiteDetails',
 }
 
 const DASHBOARD_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -44,14 +45,16 @@ export const FetchMapSiteListByUserId = async (userId: string | number) => {
 };
 
 // ✅ Global Site Details
-export const FetchGlobalSiteDetails = async () => {
+export const FetchGlobalSiteDetails = async (payload: { siteIds: number[]; todayDate: string }) => {
   try {
-    const response = await baseUrl.get(
+    const response = await baseUrl.post(
       `${DASHBOARD_BASE_URL}${DashboardEndpoints.getGlobalSiteDetails}`,
+      payload
     );
+    console.log("✅ Global Site Details Response:", response.data);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching global site details:', error.message);
+    console.error("❌ Error fetching global site details:", error.message);
     throw error;
   }
 };
