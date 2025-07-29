@@ -42,15 +42,7 @@ export function ToggleField({
 
 
 <div className={`flex items-center justify-center space-x-10 mt-4 `}>
-  {/* Label on the left, vertically centered */}
-  <div className="flex items-center">
-    <label
-      htmlFor={field.name}
-      className={styles.label || 'font-medium text-gray-700'}
-    >
-      {label}
-    </label>
-  </div>
+
 
   {/* Toggle on the right, vertically centered with error message below */}
   <div className="flex flex-col items-center justify-center">
@@ -61,7 +53,7 @@ export function ToggleField({
       aria-pressed={isOn}
       onClick={() => handleToggle(!isOn)}
       className={`relative inline-flex items-center h-8 w-16 rounded-full transition-colors focus:outline-none ${
-        isOn ? 'bg-green-500' : 'bg-gray-200'
+        isOn ? 'bg-green-500' : 'bg-gray-100'
       } ${styles.toggle || ''}`}
     >
       <span

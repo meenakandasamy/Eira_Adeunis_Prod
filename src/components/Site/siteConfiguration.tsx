@@ -90,7 +90,6 @@ customerName?: string;
     multipleController: '',
     installationCapacity:'',
     state:"",
-    siteName: '',
     timezoneName: '',
     country: '',
     postalCode: '',
@@ -106,9 +105,6 @@ customerName?: string;
     siteReference: '',
     siteCode: '',
     combinedSites: '',
-    alertsEmailId: '',
-    subsEmailId: '',
-    mobileNumber: '',
     createdDate: '',
     lastUpdatedDate: '',
   };
@@ -143,11 +139,7 @@ console.log(formFields);
     setTableValue(modified);
   },
     },
-    {
-      queryKey: SiteQuery.GET_ALL_SITE_TYPE,
-      api: siteServices.FetchAllSiteType,
-      setState: setSitetype,
-    },
+   
      {
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices. FetchStatusList,
@@ -165,11 +157,7 @@ console.log(formFields);
       api: siteServices.FetchAllTimeZone,
       setState: setTimezone,
     },
-      {
-      queryKey: SiteQuery.GET_ALL_SECTOR_TYPE,
-      api: siteServices.FetchAllSectorType,
-      setState: setSectortype,
-    },
+    
        {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
@@ -204,16 +192,15 @@ console.log(formFields);
 function onSubmit(data: SiteDTO): void {
   console.log('Form Data:', data);
 
-  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
+ 
   const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
 
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
   const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
-  const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
+  // const statusdata = status.find(
+  //     (v) => v.label === String(data.status),
+  //   )
     
 
   const {
@@ -239,11 +226,11 @@ function onSubmit(data: SiteDTO): void {
      status: Number(statusdata?.value),
     customerId:Number(CutomerId),
     createdBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId || 1,
+    sectorTypeId:  1,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 1,
+    siteTypeId: 1,
   };
 
   console.log('Payload for submission:', payload);
@@ -283,9 +270,8 @@ function onSubmit(data: SiteDTO): void {
       (v) => v.label === String(data.status),
     )
     
-  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
   const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
+
 
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
@@ -315,11 +301,11 @@ function onSubmit(data: SiteDTO): void {
     customerId: Number(CutomerId),
     createdBy: String(User),
     lastUpdatedBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId,
+    sectorTypeId: 1,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId ,
+    siteTypeId:1,
   };
 
     console.log('Data before validation:', payload);
@@ -367,7 +353,7 @@ function onSubmit(data: SiteDTO): void {
      {
       name: 'alertsEmailId',
       label: 'Alert EmailId',
-      type: 'text',
+      type: 'toggletext',
       placeholder: 'Site Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -376,22 +362,22 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-     {
-      name: 'isAlertEmailActive',
-      label: 'Alert EmailId',
-      type: 'toggle',
-      placeholder: 'isAlertEmailActive',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+    //  {
+    //   name: 'isAlertEmailActive',
+    //   label: 'Alert EmailId',
+    //   type: 'toggle',
+    //   placeholder: 'isAlertEmailActive',
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    //   },
+    // },
          {
       name: 'subsEmailId',
       label: 'Subscription EmailId',
-      type: 'text',
+      type: 'toggletext',
       placeholder: 'Site Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -400,23 +386,23 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-     {
-      name: 'isSubscriptionEmailActive',
-      label: 'Subscription EmailId',
-      type: 'toggle',
-      placeholder: 'isAlertEmailActive',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+    //  {
+    //   name: 'isSubscriptionEmailActive',
+    //   label: 'Subscription EmailId',
+    //   type: 'toggle',
+    //   placeholder: 'isAlertEmailActive',
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    //   },
+    // },
 
              {
       name: 'mobileNumber',
       label: 'Mobile Number',
-      type: 'text',
+      type: 'toggletext',
       placeholder: 'mobileNumber',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -425,18 +411,18 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-     {
-      name: 'isMobileAlertActive',
-      label: 'Mobile Number',
-      type: 'toggle',
-      placeholder: 'isMobileAlertActive',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+    //  {
+    //   name: 'isMobileAlertActive',
+    //   label: 'Mobile Number',
+    //   type: 'toggle',
+    //   placeholder: 'isMobileAlertActive',
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    //   },
+    // },
    
     
        {
@@ -632,8 +618,7 @@ function onSubmit(data: SiteDTO): void {
      multipleController:['yes','No'],
      combinedSites:['yes','No'],
 units: unitdata.map((unit) => unit.units),
-       sectorType: sectortype.map((vendor) => vendor.sectorName),
-       siteType: sitetype.map((type) => type.siteType),
+    
        timezoneName: timezone.map((tz) => tz.timezoneName),
        country: countrytype.map((country) => country.countryName),
        
@@ -757,7 +742,7 @@ console.log(countryIdd);
             download: false,
           }}
           details={[]}
-          tabsData={[]}
+  
         />
         
       )}
