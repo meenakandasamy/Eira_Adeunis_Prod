@@ -1,32 +1,32 @@
 import { useState, useEffect } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row,Tab } from '@/types/table';
+import type { HeadCell, Row, Tab } from '@/types/table';
 import type { BaseProps } from '@/types/common';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
-import { useQueriesFn,useQueriesFnWithIdd,useQueriesFnWithId } from '@/utils/common/queryUtils';
-import { AlarmService,AlarmQuery } from '@/integrations/Services/alarmService';
+import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
+import { AlarmService, AlarmQuery } from '@/integrations/Services/alarmService';
+
 interface AlarmProps extends BaseProps {}
 
-export default function Alarm(props: AlarmProps) {
-     const User=sessionStorage.getItem("userId")
+interface Site {
+  siteId: number;
+  siteName: string;
+}
 
-  interface Site {
-    siteId: number;
-    siteName: string;
-  }
- const [Sitedata, setSitedata] = useState<Array<Site>>([]);
+export default function Alarm(props: AlarmProps) {
+  const userId = sessionStorage.getItem('userId') || '';
+
+  const [siteData, setSiteData] = useState<Site[]>([]);
   const [selectedSite, setSelectedSite] = useState('');
-  const siteId=Sitedata[0]?.siteId
-const [siteIddata, setSiteIddata] = useState<number>(siteId)
+  const [siteIdData, setSiteIdData] = useState<number | null>(null);
+
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
 
-
-
-  const headCells: Array<HeadCell> = [
+  const headCells: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
@@ -35,114 +35,105 @@ const [siteIddata, setSiteIddata] = useState<number>(siteId)
     { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
     { id: 'dcCapacity', label: 'Capacity', view: true, filterable: true },
+    { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
-    const UserDefine: Array<HeadCell> = [
+
+  const userDefinedHeadCells: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
-    { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
-
-   
-  ];
-   const Activealarms: Array<HeadCell> = [
-   { id: "siteName", label: "Site Name" , view: true, filterable: true },
-
-   
   ];
 
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
-    const [activedata, setActivealarms] = useState<Array<Row>>([]);
-    const [uesrDefined, setUesrDefine] = useState<Array<Row>>([]);
- const [tabvalue,setTabvalue]=useState<String>("history")
- const Row =tabvalue==="activedata"?activedata:tabvalue==="history"?tableValue:uesrDefined
- console.log(Row);
- 
- const tablehead =tabvalue==="userdefine"?UserDefine:headCells
- const userId = sessionStorage.getItem('userId')
+  const [tableValue, setTableValue] = useState<Row[]>([]);
+  const [activeData, setActiveAlarms] = useState<Row[]>([]);
+  const [userDefined, setUserDefined] = useState<Row[]>([]);
+  const [tabValue, setTabValue] = useState<string>('history');
+
+  // Choose rows and headCells based on current tab
+  const rows = tabValue === 'activedata' ? activeData : tabValue === 'history' ? tableValue : userDefined;
+  const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells : headCells;
+
+  // When siteData changes, set default selected site and siteIdData
   useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId);
-      setSelectedSite(Sitedata[0].siteName);
+    if (siteData.length > 0) {
+      setSiteIdData(siteData[0].siteId);
+      setSelectedSite(siteData[0].siteName);
     }
-  }, [Sitedata]);
+  }, [siteData]);
 
-
-
-     const StateCallQuery = [
-
-       {
+  const stateCallQuery = [
+    {
       queryKey: AlarmQuery.GET_ALL_SITE_DETAILS,
-      api:AlarmService.FetchAllSiteDetails,
-        setState:setSitedata,
-      id:userId},
+      api: AlarmService.FetchAllSiteDetails,
+      setState: setSiteData,
+      id: userId,
+    },
     {
       queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
       api: AlarmService.FetchErrorListBySiteId,
-        setState: (data: any) => {
-const formattedData = data.map((item: any) => {
-  const siteName = Sitedata?.filter((data) => data.siteId === item?.siteId);
-  return {
-    ...item,
-    siteName: siteName[0]?.siteName,
-  };
-});
-
-  setTableValue(formattedData);
-},
-      id: siteIddata,
-    },  {
+      setState: (data: any) => {
+        const formattedData = data.map((item: any) => {
+          const site = siteData.find((s) => s.siteId === item.siteId);
+          return {
+            ...item,
+            siteName: site?.siteName || '',
+          };
+        });
+        setTableValue(formattedData);
+      },
+      id: siteIdData,
+    },
+    {
       queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
       api: AlarmService.FetchAllActive,
-        setState: (data: any) => {
-const formattedData = data.map((item: any) => {
-  const siteName = Sitedata?.filter((data) => data.siteId === item?.siteId);
-  return {
-    ...item,
-    siteName: siteName[0]?.siteName,
-  };
-});
-
-  setActivealarms(formattedData);
-},
-      id: siteIddata,
-    },
-   
-  ]
- const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
-  const statueinverter = [
-    {
-      queryKey: AlarmQuery.  GET_USEDEFINE_ALERT,
-      api: AlarmService.FetchAllUserDefine,
       setState: (data: any) => {
-      const formattedData = data.map((item: any) => {
-  const siteName = Sitedata?.filter((data) => data.siteId === item?.siteId);
-  return {
-    ...item,
-    siteName: siteName[0]?.siteName,
-  };
-});
-        setUesrDefine(formattedData);
+        const formattedData = data.map((item: any) => {
+          const site = siteData.find((s) => s.siteId === item.siteId);
+          return {
+            ...item,
+            siteName: site?.siteName || '',
+          };
+        });
+        setActiveAlarms(formattedData);
       },
-      args: [siteIddata, User],
+      id: siteIdData,
     },
   ];
-  
-    useQueriesFnWithIdd(statueinverter)
 
-   
- 
+  const { isLoading, isError } = useQueriesFnWithId(stateCallQuery);
+
+  const userDefinedQuery = [
+    {
+      queryKey: AlarmQuery.GET_USEDEFINE_ALERT,
+      api: AlarmService.FetchAllUserDefine,
+      setState: (data: any) => {
+        const formattedData = data.map((item: any) => {
+          const site = siteData.find((s) => s.siteId === item.siteId);
+          return {
+            ...item,
+            siteName: site?.siteName || '',
+          };
+        });
+        setUserDefined(formattedData);
+      },
+      args: [siteIdData, userId],
+    },
+  ];
+
+  useQueriesFnWithIdd(userDefinedQuery);
+
   const handleChangeSite = (value: string) => {
-    const found = Sitedata.find((site) => site.siteName === value);
+    const found = siteData.find((site) => site.siteName === value);
     if (found) {
       setSelectedSite(value);
-      setSiteIddata(found.siteId);
+      setSiteIdData(found.siteId);
     }
   };
 
-  // Table row click
+  // Table row click option handler
   const allFunctions = {
-    optionHandler: (option: any, row: any) => {
+    optionHandler: (option: string, row: Row) => {
       if (option === 'View') {
         setFormFields(row);
         setIsOpen(true);
@@ -160,20 +151,39 @@ const formattedData = data.map((item: any) => {
     { name: 'priority', label: 'Priority', type: 'text' },
     { name: 'dcCapacity', label: 'Capacity', type: 'text' },
   ];
- const tabs:Array<Tab>=[
 
+  const tabs: Tab[] = [
     { label: 'History', value: 'history' },
     { label: 'UserDefine', value: 'userdefine' },
     { label: 'Active', value: 'activedata' },
-    
- 
-  
-    ]
-      const handletabchange=(value:any)=>{
-console.log(value);
-setTabvalue(String(value))
+  ];
 
-  }
+  const handleTabChange = (value: string) => {
+    setTabValue(value);
+  };
+// const putMutation = useMutationFn(
+//     // UpdateCustomizeAlertById,
+//     // CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+//   )
+function handleAcknowledgeChange(updatedRow: Row) {
+//   if (updatedRow?.ackFlag===true){
+//  putMutation.mutate(
+//       {
+//         alertId: data.id?.toString() || '',
+//         alert: payload,
+        
+//       },)
+//   }
+  
+  setActiveAlarms((prevRows) =>
+    prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
+  );
+   setTableValue((prevRows) =>
+    prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
+  );
+}
+
+
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -182,29 +192,29 @@ setTabvalue(String(value))
         toast.error('Failed to load data!')
       ) : (
         <CustomTable
-          headcells={tablehead}
-          rows={Row}
+          headcells={tableHead}
+          rows={rows}
           pageName="Alarms"
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"
-           onTabChange={handletabchange}
-         
-            tabsData={tabs}
+          onTabChange={handleTabChange}
+          tabsData={tabs}
           customSelectOptions={{
-            options: Sitedata.map((x) => x.siteName),
+            options: siteData.map((x) => x.siteName),
             selectedValue: selectedSite,
             onChange: handleChangeSite,
           }}
+          onAcknowledgeChange={handleAcknowledgeChange}
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-          hide={{filter: false, hidden: false, download: false }}
+          hide={{ filter: false, hidden: false, download: false }}
         />
       )}
 
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-            <div className="max-h-[90vh] overflow-auto">
+            <div className="max-h-[90vh] overflow-auto bg-white p-4 rounded">
               <CustomForm
                 initialValues={formFields}
                 submitFunction={() => setIsOpen(false)}

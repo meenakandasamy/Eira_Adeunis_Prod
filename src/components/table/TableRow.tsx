@@ -48,17 +48,17 @@ export const TableRowComponent = ({
             {headcell.id === 'action'
               ? optionPopup(row)
                : headcell.id === 'ackFlag' ? (
-              <Switch
-                checked={!!row[headcell.id]}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  if (checked) {
-                    onAcknowledgeChange?.(row);
-                  }
-                  // Optionally handle switch false here if needed
-                }}
-                color="primary"
-              />
+ <Switch
+  checked={!!row.ackFlag} // force boolean
+  onCheckedChange={(checked: boolean) => {
+    onAcknowledgeChange?.({ ...row, ackFlag: checked });
+  }}
+   style={{
+    backgroundColor: row.ackFlag ? '#4caf50' : '#f44336', 
+    color: 'white',
+    borderRadius: '12px',
+  }}
+/>
             ) :row[headcell.id] == null
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]

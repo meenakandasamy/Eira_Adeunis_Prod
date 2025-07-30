@@ -31,6 +31,7 @@ export const CustomTable = ({
   tabsData,
   functions = {},
    onTabChange = () => {},
+   onAcknowledgeChange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -45,10 +46,7 @@ export const CustomTable = ({
  useEffect(() => {
   setHandledHeadCells(headcells);
 }, [headcells]);
-useEffect(() => {
-  setFilteredRowsByFilter([]); 
-  setCurrentPage(1); 
-}, [rows])
+
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -177,6 +175,10 @@ console.log(filteredRows);
       </DropdownMenu>
     );
   }
+ function handleAcknowledgeChange(row: Row) {
+    console.log(row);
+    onAcknowledgeChange?.(row); 
+  }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -283,18 +285,15 @@ console.log(filteredRows);
               </TableHeader>
               <TableBody>
                 {paginatedRows.map((row, idx) => (
-                  <TableRowComponent
-                    key={idx}
-                    row={row}
-                    headcells={handledHeadCells}
-                    onAcknowledgeChange={(row) => {
-    // Only called when switch turns true
-    console.log("Acknowledged row:", row);
-  }}
-                    optionPopup={optionPopup}
-                    onClick={onClick}
-                    clickableColumn={clickableColumn}
-                  />
+               <TableRowComponent
+  key={idx}
+  row={row}
+onAcknowledgeChange={handleAcknowledgeChange}
+  headcells={handledHeadCells}
+  optionPopup={optionPopup}
+  onClick={onClick}
+  clickableColumn={clickableColumn}
+/>
                 ))}
               </TableBody>
             </Table>

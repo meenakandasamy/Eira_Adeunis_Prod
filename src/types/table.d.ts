@@ -47,6 +47,7 @@ export type TableProps = {
   enblepay?: boolean;
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
+  onAcknowledgeChange?:(val:any)=>void,
   clickableColumn?: string;
-  onTabChange?:(val:string)=>void
+  onTabChange?:(val:Row)=>void
 };
