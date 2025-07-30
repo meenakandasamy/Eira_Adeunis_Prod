@@ -110,13 +110,6 @@ label?: string;
       view: true,
       filterable: true,
     },
-       {
-      id: 'remarks',
-      label: 'Remark',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
     
      {
       id: 'serialNo',
@@ -125,6 +118,14 @@ label?: string;
       view: true,
       filterable: true,
     },
+       {
+      id: 'remarks',
+      label: 'Remark',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    
  
     {
       id: 'status',
@@ -579,6 +580,11 @@ console.log(row.status);
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
+              customSelectOptions={{
+            options: Sitedata.map((site) => site.siteName), 
+            selectedValue: selectedRole,
+            onChange: (value) => handlechangeSite(value),
+          }}
             isdropdown={true}
             labeldata="Site Name:"
             details={[]}
