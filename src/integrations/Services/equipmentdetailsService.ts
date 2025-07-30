@@ -31,7 +31,7 @@ export const FetchAllEquipmentdetailss = async (siteId: string | number) => {
 };
 
 export const FetchAllEquipmentType = async () => {
-  const res = await baseUrl.get(`${EquipmentdetailsEndpoints.getAllEquipmentType}`);
+  const res = await baseUrl.get(`${EquipmentdetailsEndpoints.getAllEquipmentType}`);         
   return res.data;
 };
 

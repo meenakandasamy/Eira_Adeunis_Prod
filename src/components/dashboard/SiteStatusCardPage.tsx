@@ -62,6 +62,7 @@ console.log(globalSiteDetails)
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
+console.log("✅ siteParamData", siteParamData);
 
   // ✅ Loading & Error States
   if (isLoading || isSiteLoading) return <div>Loading...</div>;
@@ -79,23 +80,26 @@ console.log(globalSiteDetails)
   };
 
   // ✅ Get first site for real-time PR, CUF, etc.
-  const siteParam = Array.isArray(siteParamData) ? siteParamData[1] : {};
+const siteParam = siteParamData;
 
   // ✅ Merge Dashboard & Site Param
-  const dashboardDetails = {
+    const dashboardDetails = {
     totalTodayEnergy: data.totalTodayEnergy ?? "-",
     totalActivePower: data.totalActivePower ?? "-",
     co2: data.co2 ?? "-",
-    irradiation: siteParam.irradiation ?? "-",
+    irradiation: globalSiteDetails.todayIrradition ?? "-", 
     sumOfTotalEnergy: data.sumOfTotalEnergy ?? "-",
-    performanceRatio: siteParam.performanceRatio ?? "-", // ✅ PR from site
-    specificYield: siteParam.specificYield ?? "-", // ✅ Specific Yield from site
-    cuf: siteParam.cuf ?? "-", // ✅ CUF from site
-    totalMonthlyEnergy: data.totalMonthlyEnergy ?? "-",
-    totalYearlyEnergy: data.totalYearlyEnergy ?? "-",
-    revenue: data.revenue ?? "-",
+    performanceRatio: globalSiteDetails.todayPR ?? "-", 
+    specificYield: globalSiteDetails.todaySpecificYield ?? "-", 
+    cuf: siteParam?.[0]?.cuf?.replace("%", "").trim() ?? "-",
+    totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-", 
+    totalYearlyEnergy: globalSiteDetails.currentYearGen ?? "-", 
+    revenue: globalSiteDetails.currentMonthRev ?? "-", 
     alerts: data.alerts ?? "-",
+    totalportfoliocapacity: data.portfolioCapacity ?? "-",
   };
+console.log("📌 Portfolio Capacity Rendering", dashboardDetails.totalportfoliocapacity);
+
 
   console.log("🧪 Dashboard Details", dashboardDetails);
   console.log("✅ SiteParamData", siteParamData);
@@ -164,9 +168,22 @@ function SiteStatusCard({
           <EnergyCard value={dashboardDetails.sumOfTotalEnergy} label="Total Generation " bgColor="bg-cyan-100" textColor="text-cyan-800" />
           <EnergyCard value={dashboardDetails.totalTodayEnergy} label="Today Generation" bgColor="bg-sky-200" textColor="text-blue-800" />
           <EnergyCard value={dashboardDetails.totalActivePower} label="Active Power " bgColor="bg-indigo-100" textColor="text-indigo-800" />
-          <EnergyCard value={dashboardDetails.totalYearlyEnergy} label="Year to Date " bgColor="bg-teal-100" textColor="text-teal-800" />
-          <EnergyCard value={dashboardDetails.totalMonthlyEnergy} label="Month to Date " bgColor="bg-orange-100" textColor="text-orange-800" />
-          <EnergyCard value={dashboardDetails.performanceRatio} label="PR (%)" bgColor="bg-pink-100" textColor="text-pink-800" />
+<EnergyCard
+  value={dashboardDetails.totalYearlyEnergy}
+  label="Year to Date"
+  unit="kWh"
+  showFullValue
+  bgColor="bg-teal-100"
+  textColor="text-teal-800"
+/>        
+<EnergyCard
+  value={dashboardDetails.totalMonthlyEnergy}
+  label="Month to Date"
+  unit="kWh"
+  showFullValue
+  bgColor="bg-orange-100"
+  textColor="text-orange-800"
+/>          <EnergyCard value={dashboardDetails.performanceRatio} label="PR (%)" bgColor="bg-pink-100" textColor="text-pink-800" />
           <EnergyCard value={dashboardDetails.cuf} label="CUF (%)" bgColor="bg-purple-100" textColor="text-purple-800" />
           <EnergyCard value={dashboardDetails.specificYield} label="Specific Yield" bgColor="bg-green-100" textColor="text-green-800" />
           <EnergyCard value={dashboardDetails.irradiation} label="Insolation (kWh/m²)" bgColor="bg-yellow-100" textColor="text-yellow-800" />
@@ -196,25 +213,30 @@ function EnergyCard({
   value,
   bgColor,
   textColor,
+  showFullValue = false,
+  unit = "",
 }: {
   label: string;
   value: string | number;
   bgColor: string;
   textColor: string;
+  showFullValue?: boolean;
+  unit?: string;
 }) {
-  // ✅ Format value: max 3 digits like 5.77 or 123
-  const formattedValue =
-    typeof value === "number"
-      ? value >= 100
-        ? value.toFixed(0) // No decimal if ≥ 100
-        : value.toFixed(2) // Two decimals if < 100
-      : value;
+  let displayValue: string = typeof value === "number" ? value.toFixed(2) : value;
+
+  if (!showFullValue && typeof value === "number") {
+    displayValue = value >= 100 ? value.toFixed(0) : value.toFixed(2);
+  }
 
   return (
     <div
       className={`rounded-lg shadow-md p-4 ${bgColor} ${textColor} flex flex-col items-center justify-center`}
     >
-      <div className="text-2xl font-bold">{formattedValue}</div>
+      <div className="text-2xl font-bold">
+        {displayValue}
+        {unit && <span className="text-x1 ml-1">{unit}</span>}
+      </div>
       <div className="text-sm mt-1">{label}</div>
     </div>
   );
