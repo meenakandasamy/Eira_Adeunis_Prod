@@ -181,10 +181,18 @@ function handleAcknowledgeChange(updatedRow: Row) {
     ackDate: formatDateTime(now), 
   };
 
-  putMutation.mutate({
+ putMutation.mutate(
+  {
     errorId: updatedRow?.errorId,
     error: payload,
-  });
+  },
+  {
+  onSuccess: () => {
+    toast.success(`Acknowledge on ${formatDateTime(now)}`);
+  },
+}
+
+);
 
   setActiveAlarms((prevRows) =>
     prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
