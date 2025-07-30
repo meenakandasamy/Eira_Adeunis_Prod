@@ -65,12 +65,10 @@ export const FetchAllUserDefine = async (SiteId: string | number,userId:string|n
   }
 }
 
-export const FetchAllActive = async ( ) => {
-
-    
+export const FetchAllActive = async (siteId:any ) => {
   try {
     const response = await baseUrl.get(
-      `${SiteDetailsEndpoints.getActivealarms}`,
+      `${SiteDetailsEndpoints.getActivealarms}/${siteId}`,
     )
     return response.data
   } catch (error: any) {

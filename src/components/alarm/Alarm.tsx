@@ -78,6 +78,7 @@ export default function Alarm(props: AlarmProps) {
           return {
             ...item,
             siteName: site?.siteName || '',
+               priority:item.priority===1?"Low":item.priority===2?"Medium":'Low'
           };
         });
         setTableValue(formattedData);
@@ -89,10 +90,14 @@ export default function Alarm(props: AlarmProps) {
       api: AlarmService.FetchAllActive,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => {
+
           const site = siteData.find((s) => s.siteId === item.siteId);
           return {
             ...item,
+           
+            
             siteName: site?.siteName || '',
+            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low'
           };
         });
         setActiveAlarms(formattedData);
