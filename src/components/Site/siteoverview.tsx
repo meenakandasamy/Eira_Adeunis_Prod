@@ -122,6 +122,8 @@ useEffect(() => {
     const payloadActivePower = createPayloadFromState({
       dateRange,
       selectedSite,
+        categoryToParamsMap:{},
+         selectedParams:[],
       sites: sitess,
       equipmentList: allequipment,
       selectedEquipments: selected,
@@ -132,7 +134,9 @@ useEffect(() => {
     const payloadInverterPerformance = createPayloadFromState({
       dateRange,
       selectedSite,
+      categoryToParamsMap:{},
       sites: sitess,
+      selectedParams:[],
       equipmentList: allequipment,
       selectedEquipments: selected,
       selectedMetric: selectedMetrics,
@@ -211,7 +215,7 @@ useEffect(() => {
             subtitle="Trees Planted"
             icon={<CloudIcon sx={{ fontSize: 40, color: "#13b6ec" }} />}
             value={item.co2}
-            subvalue={item.treePlant}
+            subvalue={item.treePlant?.toFixed(2)}
             backgroundColor="#ccf0ff"
           />
           <StackItems
@@ -227,10 +231,10 @@ useEffect(() => {
         data="Specific Yiel"
             title="Specific Yield"
             subtitle="Irrediation"
-            value={item.specificYield}
+            value={item.specificYield?.toFixed(2)} 
             subvalue={item.performanceRatio}
             color={ "black"}
-            backgroundColor="#f9f2bf"
+            backgroundColor="#ceede7"
           />
             {/* <StackItems
                 data="Specific Yield"
