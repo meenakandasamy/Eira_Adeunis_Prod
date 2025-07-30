@@ -15,6 +15,9 @@ export enum ANALYTICS_QUERY {
   GET_CO2_DATA = 'getCo2Data',
   GET_DEEMED_GENERATION = 'getDeemedGeneration',
   GET_PERFORAMANCE_RATIO = 'getPerformanceRatio',
+  GET_PARAMETER_COMPARISON_DATA = 'getParameterComparisonData',
+  GET_STRING_CURRENT = 'getStringCurrent',
+  GET_REVENUE_GENERATION = 'getRevenueGeneration',
 
   // Utility Functions
   GET_PARAMS_WITH_LOGGER_ID = 'getParamsWithLoggerId',
@@ -30,6 +33,7 @@ enum analyticsEndpoints {
   getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
   getDeemedGeneration = env.VITE_GET_DEEMED_GENERATION as unknown as number,
   getPerformanceRatio = env.VITE_GET_PERFORMANCE_RATIO as unknown as number,
+  getRevenueGeneration = env.VITE_GET_REVENUE_DATA as unknown as number,
 
   // Utility Functions
   getParamsUsingDataloggerId = env.VITE_GET_PARAMS_USING_DATALOGGERID as unknown as number,
@@ -162,6 +166,20 @@ const fetchPerformanceRatio = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchRevenueGenerationData = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getRevenueGeneration}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch revenue data',
+    )
+  }
+}
+
 // Utility Functions
 const fetchParamsUsingDataloggerId = async (payload: {
   dataloggerId: Array<number>
@@ -171,7 +189,9 @@ const fetchParamsUsingDataloggerId = async (payload: {
       `${analyticsEndpoints.getParamsUsingDataloggerId}`,
       payload,
     )
-    return response.data
+    return response.data.filter(
+      (param: Param) => param.stdParameterName !== 'Dummy',
+    )
   } catch (error: any) {
     throw new Error(
       error.response?.data?.message ||
@@ -190,6 +210,7 @@ export const AnalyticsServices = {
   fetchCo2Data,
   fetchDeemedGeneration,
   fetchPerformanceRatio,
+  fetchRevenueGenerationData,
 
   // Utility Functions
   fetchParamsUsingDataloggerId,

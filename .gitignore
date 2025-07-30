@@ -6,3 +6,4 @@ dist-ssr
 count.txt
 .env
 routeTree.gen.ts
+stats.html

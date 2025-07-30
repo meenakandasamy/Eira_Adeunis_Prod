@@ -48,8 +48,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/manufacture', label: 'Manufacture', icon: <SlidersHorizontal size={16} /> },
       { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
       { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
-      //{ to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
-      
+      // { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
+
     ],
   },
   {

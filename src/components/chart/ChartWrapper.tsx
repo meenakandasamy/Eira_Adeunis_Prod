@@ -3,7 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
-import type { CHART_TYPE, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
+import type { CHART_TYPE, EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
@@ -11,6 +11,8 @@ interface ChartWrapperProps {
     data: Array<Record<string, any>>
     chartType: CHART_TYPE
     rangeType: RANGE_TYPE
+    axisMap: EquipParamMap
+    selectedParams?: Array<string>
 }
 
 export interface YAxisConfigItem {
@@ -27,8 +29,11 @@ export interface YAxisConfigItem {
  * @param data - The data to render in the chart.
  * @param chartType - The type of the chart to render. Can be either 'line' or 'bar'.
  * @param rangeType - The type of the date range selected. Can be either 'daily', 'weekly', 'monthly', or 'yearly'.
+ * @param axisMap - The axis map for the chart.
+ * @param selectedParams - The selected parameters to filter by.
+ * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType }) => {
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams }) => {
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -64,7 +69,12 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         );
     }
 
-    // Generate the final options based on the chart name
+    // Generate the final options generator based on the chart name
+    /**
+     * @type {(chartType: CHART_TYPE, rangeType: RANGE_TYPE, axisMap: EquipParamMap) => EChartsOption}
+     * @description Generates the final options for the chart based on the given chart type, range type, and axis map.
+     * @returns {EChartsOption}
+     */
     const chartBuilder = chartConfigurations[chartName as METRIC_TYPE];
 
     if (!chartBuilder) {
@@ -76,10 +86,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         );
     }
 
-    const config = chartBuilder({ chartType, rangeType });
+    // Generate the final configuration
+    const config = chartBuilder({ chartType, rangeType, axisMap, data });
+
+    // Generate the final options using the final configuration
     renderOptions = generateFinalOptions({
         metric: chartName as METRIC_TYPE,
         data,
+        selectedParams,
         ...config
     });
 

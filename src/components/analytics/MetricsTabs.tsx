@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ITabs } from '../common/ITabs';
 import { ISelect } from '../common/ISelect';
 import { EquipmentSelectList } from './EquipmentList';
@@ -14,10 +14,14 @@ interface MetricsTabsProps {
     selectedMetric: string;
     equipmentList: Array<Equipment>;
     selectedEquipments: Array<string>;
+    selectedParams: Array<string>;
     equipMaps: EquipmentMaps
-    setSelectedEquipments: (equipments: Array<string>) => void;
+    setSelectedEquipments: React.Dispatch<React.SetStateAction<Array<string>>>;
+    setSelectedParams: React.Dispatch<React.SetStateAction<Array<string>>>
     onSiteChange: (siteId: string) => void;
     onMetricChange: (metric: string) => void;
+    isApplying: boolean
+    handleApplyChange: () => void
 }
 
 /**
@@ -43,6 +47,10 @@ interface MetricsTabsProps {
  * - setSelectedEquipments: Function to update the selected equipment.
  * - onSiteChange: Callback function triggered when a site is selected.
  * - onMetricChange: Callback function triggered when a metric is selected.
+ * - isApplying: A boolean indicating whether the "Apply" button is currently active.
+ * - handleApplyChange: A callback function triggered when the "Apply" button is clicked.
+ * 
+ * @returns {JSX.Element} The rendered MetricsTabs component.
  */
 
 export const MetricsTabs: React.FC<MetricsTabsProps> = ({
@@ -50,13 +58,30 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     selectedSite,
     metrics = [],
     selectedMetric,
+    selectedParams,
     equipmentList = [],
     selectedEquipments = [],
     equipMaps,
     setSelectedEquipments,
+    setSelectedParams,
     onSiteChange,
     onMetricChange,
+    isApplying,
+    handleApplyChange
 }) => {
+    const [activeTab, setActiveTab] = useState<string>('metrics');
+
+    useEffect(() => {
+        if (activeTab === 'analysis') {
+            onMetricChange(METRIC_TYPE.PARAMETER_COMPARISON);
+            setSelectedEquipments([]);
+            setSelectedParams([]);
+        } else if (activeTab === 'metrics') {
+            onMetricChange(METRIC_TYPE.DAILY_GENERATION);
+            setSelectedEquipments([]);
+            setSelectedParams([]);
+        }
+    }, [activeTab]);
 
     const EqupmentListToOption = useMemo(() => {
         return equipmentList
@@ -68,17 +93,40 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     const allowedMetrics = [
         METRIC_TYPE.INVERTER_PERFORMANCE,
         METRIC_TYPE.ACTIVE_POWER,
+        METRIC_TYPE.STRING_CURRENT
     ];
 
     const grouped = useMemo(() => groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
-
+    const groupedParams = useMemo(() => groupCategories(equipMaps.categoryToParamsMap), [equipMaps]);
     const handleEquipmentToggle = (equipmentName: string) => {
-        setSelectedEquipments((prevSelected: Array<string>) =>
+        setSelectedEquipments((prevSelected) =>
             prevSelected.includes(equipmentName)
                 ? prevSelected.filter((name) => name !== equipmentName)
                 : [...prevSelected, equipmentName]
         );
     };
+
+    const handleToggleParam = (eq: string, param: string) => {
+        const key = `${eq}|${param}`;
+        setSelectedParams(prev =>
+            prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+        );
+    };
+
+    const handleToggleAllParams = (category: string) => {
+        const params = groupedParams[category];
+
+        const paramKeys = params.map(p => `${category}|${p}`);
+        const allSelected = paramKeys.every(k => selectedParams.includes(k));
+
+        setSelectedParams(prev =>
+            allSelected
+                ? prev.filter(k => !paramKeys.includes(k))
+                : [...prev, ...paramKeys.filter(k => !prev.includes(k))]
+        );
+    };
+
+
 
     const tabs = [
         {
@@ -120,14 +168,29 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
             label: 'Analysis',
             value: 'analysis',
             content: (
-                <div className='flex-1'>
-                    <GroupedEquipmentAccordion groupedMap={grouped} selectedEquipments={selectedEquipments} onToggle={setSelectedEquipments} />
+                <div className="flex relative w-full h-[60dvh] overflow-y-auto">
+                    <GroupedEquipmentAccordion
+                        groupedMap={grouped}
+                        paramsMap={groupedParams}
+                        selectedEquipments={selectedEquipments}
+                        selectedParams={selectedParams}
+                        onToggleEquipment={handleEquipmentToggle}
+                        onToggleAllParams={handleToggleAllParams}
+                        onToggleParam={handleToggleParam}
+                        isApplying={isApplying}
+                        handleApplyChange={handleApplyChange}
+                    />
                 </div>
             ),
-        },
+        }
     ];
 
-    return <ITabs defaultValue="metrics" tabs={tabs} />;
+    return <ITabs
+        defaultValue="metrics"
+        value={activeTab}
+        onTabChange={setActiveTab}
+        tabs={tabs}
+    />;
 };
 
 function groupCategories(catgoryAndEquipmap: Record<string, Array<string>>): GroupedCategoryMap {
