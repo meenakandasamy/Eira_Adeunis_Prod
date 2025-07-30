@@ -7,7 +7,7 @@ import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
-import { AlarmService, AlarmQuery } from '@/integrations/Services/alarmService';
+import { AlarmService, AlarmQuery,UpdateAcknowledge } from '@/integrations/Services/alarmService';
 
 interface AlarmProps extends BaseProps {}
 
@@ -161,27 +161,40 @@ export default function Alarm(props: AlarmProps) {
   const handleTabChange = (value: string) => {
     setTabValue(value);
   };
-// const putMutation = useMutationFn(
-//     // UpdateCustomizeAlertById,
-//     // CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-//   )
+const putMutation = useMutationFn(
+     UpdateAcknowledge,
+     AlarmQuery.GET_ACTIVE_ALARMS,
+  )
 function handleAcknowledgeChange(updatedRow: Row) {
-//   if (updatedRow?.ackFlag===true){
-//  putMutation.mutate(
-//       {
-//         alertId: data.id?.toString() || '',
-//         alert: payload,
-        
-//       },)
-//   }
+  console.log(updatedRow);
   
+  const now = new Date();
+
+  const formatDateTime = (date: Date) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+           `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  };
+
+  const payload = {
+    ackFlag: updatedRow?.ackFlag,
+    ackDate: formatDateTime(now), 
+  };
+
+  putMutation.mutate({
+    errorId: updatedRow?.errorId,
+    error: payload,
+  });
+
   setActiveAlarms((prevRows) =>
     prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
   );
-   setTableValue((prevRows) =>
+
+  setTableValue((prevRows) =>
     prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
   );
 }
+
 
 
   return (

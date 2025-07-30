@@ -13,6 +13,8 @@ const SiteDetailsEndpoints = {
   getAllSiteErrorList: import.meta.env.VITE_GET_ALL_siteList_LIST, 
   getAllUserdefine:import.meta.env.VITE_USER_DEFINE_GETALL,
    getActivealarms:import.meta.env.VITE_ACTIVE_ALARMS_GET,
+     getUpdate:import.meta.env.VITE_ALARMS_ACKNOWLEDGE,
+
 };
 
 // Fetch all Site Details by UserId
@@ -25,7 +27,21 @@ export const FetchAllSiteDetails = async (userId: string | number) => {
     throw error;
   }
 };
-
+export const UpdateAcknowledge  = async (payload:any) => {
+  console.log(payload);
+  
+  try {
+    const response = await baseUrl.put(
+      `${SiteDetailsEndpoints.getUpdate}/${payload.errorId}`,
+      payload.error
+    );
+  console.log( response.data);
+  
+    return response.data;
+  } catch (error: any) {
+    throw error;
+  }
+};
 export const FetchErrorListBySiteId = async (siteId: string | number) => {
   try {
     const response = await baseUrl.get(`${SiteDetailsEndpoints.getAllSiteErrorList}/${siteId}`);
@@ -66,5 +82,6 @@ export const AlarmService = {
   FetchAllSiteDetails,
   FetchErrorListBySiteId,
   FetchAllUserDefine,
-  FetchAllActive
+  FetchAllActive,
+  UpdateAcknowledge
 };
