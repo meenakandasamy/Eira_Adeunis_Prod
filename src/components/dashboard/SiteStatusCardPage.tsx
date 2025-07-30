@@ -91,7 +91,7 @@ const siteParam = siteParamData;
     sumOfTotalEnergy: data.sumOfTotalEnergy ?? "-",
     performanceRatio: globalSiteDetails.todayPR ?? "-", 
     specificYield: globalSiteDetails.todaySpecificYield ?? "-", 
-    cuf: siteParam?.[0]?.cuf?.replace("%", "").trim() ?? "-",
+    cuf: data.totalCuf ?? "-", 
     totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-", 
     totalYearlyEnergy: globalSiteDetails.currentYearGen ?? "-", 
     revenue: globalSiteDetails.currentMonthRev ?? "-", 
