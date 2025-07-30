@@ -97,8 +97,6 @@ console.log(globalSiteDetails)
     alerts: data.alerts ?? "-",
   };
 
-  console.log("🧪 Dashboard Details", dashboardDetails);
-  console.log("✅ SiteParamData", siteParamData);
 
   return (
     <div className="h-full w-full">

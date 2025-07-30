@@ -1,5 +1,5 @@
 
-import * as React from 'react';
+import React ,{ useState, useEffect } from 'react';
 import { EllipsisVertical } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
@@ -19,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Typography } from '@mui/material';
+import { Switch, Typography } from '@mui/material';
 
 export const CustomTable = ({
   headcells,
@@ -30,7 +30,7 @@ export const CustomTable = ({
   isdropdown,
   tabsData,
   functions = {},
-  onTabChange,
+   onTabChange = () => {},
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -42,7 +42,13 @@ export const CustomTable = ({
     addFn = () => {},
     optionHandler = () => {},
   } = functions;
-
+ useEffect(() => {
+  setHandledHeadCells(headcells);
+}, [headcells]);
+useEffect(() => {
+  setFilteredRowsByFilter([]); 
+  setCurrentPage(1); 
+}, [rows])
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -75,23 +81,23 @@ export const CustomTable = ({
     });
   }, [rows, sortConfig]);
 
-  // Apply sorting before filtering
-  const filteredRows = React.useMemo(() => {
-    let tempRows = sortedRows;
+const filteredRows = React.useMemo(() => {
+  let tempRows = sortedRows;
 
-    if (selectedTab === 'active') {
-      tempRows = tempRows.filter((row) => row.status === 'Active');
-    } else if (selectedTab === 'inactive') {
-      tempRows = tempRows.filter((row) => row.status === 'Inactive');
-    }
+  if (selectedTab === 'active') {
+    tempRows = tempRows.filter((row) => row.status === 'Active');
+  } else if (selectedTab === 'inactive') {
+    tempRows = tempRows.filter((row) => row.status === 'Inactive');
+  }
 
-    return tempRows.filter((row) =>
-      headcells.some((headcell) => {
-        const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
-        return cellValue.includes(searchTerm.toLowerCase());
-      }),
-    );
-  }, [sortedRows, selectedTab, searchTerm, headcells]);
+  return tempRows.filter((row) =>
+    headcells.some((headcell) => {
+      const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
+      return cellValue.includes(searchTerm.toLowerCase());
+    }),
+  );
+}, [sortedRows, selectedTab, searchTerm, headcells]);
+console.log(filteredRows);
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
@@ -147,6 +153,7 @@ export const CustomTable = ({
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>
+        
         <DropdownMenuContent align="end" className="w-32 cursor-pointer">
           {editOptions.map((option, index) => {
             const isDelete = option === 'Delete';
@@ -214,7 +221,7 @@ export const CustomTable = ({
       >
           {tabsData?.length > 0 && (
                       <CustomTabs
-                        tabItems={tabsData}
+                     tabItems={tabsData}
                         selectedTab={selectedTab}
                         onTabChange={(val) => {
                           setSelectedTab(val);
@@ -280,6 +287,10 @@ export const CustomTable = ({
                     key={idx}
                     row={row}
                     headcells={handledHeadCells}
+                    onAcknowledgeChange={(row) => {
+    // Only called when switch turns true
+    console.log("Acknowledged row:", row);
+  }}
                     optionPopup={optionPopup}
                     onClick={onClick}
                     clickableColumn={clickableColumn}

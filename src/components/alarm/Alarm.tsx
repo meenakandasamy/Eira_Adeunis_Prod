@@ -6,40 +6,26 @@ import type { BaseProps } from '@/types/common';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
-import { useQueriesFn } from '@/utils/common/queryUtils';
-import { siteDetailsService } from '@/integrations/Services/alarmService';
+import { useQueriesFn,useQueriesFnWithIdd,useQueriesFnWithId } from '@/utils/common/queryUtils';
+import { AlarmService,AlarmQuery } from '@/integrations/Services/alarmService';
 interface AlarmProps extends BaseProps {}
 
 export default function Alarm(props: AlarmProps) {
+     const User=sessionStorage.getItem("userId")
+
   interface Site {
     siteId: number;
     siteName: string;
   }
+ const [Sitedata, setSitedata] = useState<Array<Site>>([]);
+  const [selectedSite, setSelectedSite] = useState('');
+  const siteId=Sitedata[0]?.siteId
+const [siteIddata, setSiteIddata] = useState<number>(siteId)
+  const [formFields, setFormFields] = useState<any>({});
+  const [isOpen, setIsOpen] = useState(false);
 
-  interface AlarmData {
-    siteId: number;
-    equipmentId: number;
-    displayName: string;  // Equipment Name
-    dcCapacity: number;   // Capacity
-    errorCode: number;
-    errorMessage: string;
-    lastOccurence: number; // Event Time (timestamp)
-    eventOccurence: number; // Occurrence
-    priority: number;     // Priority (1,2,3 -> High, Medium, Low)
-  }
 
-  const defaultValues = {
-    siteName: '',
-    displayName: '',
-    errorCode: '',
-    errorMessage: '',
-    lastOccurence: '',
-    eventOccurence: '',
-    priority: '',
-    dcCapacity: '',
-  };
 
-  // Table Columns
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
@@ -50,27 +36,30 @@ export default function Alarm(props: AlarmProps) {
     { id: 'priority', label: 'Priority', view: true, filterable: true },
     { id: 'dcCapacity', label: 'Capacity', view: true, filterable: true },
   ];
+    const UserDefine: Array<HeadCell> = [
+    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
+    { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
+    { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
+    { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
+
+   
+  ];
+   const Activealarms: Array<HeadCell> = [
+   { id: "siteName", label: "Site Name" , view: true, filterable: true },
+
+   
+  ];
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
-  const [Sitedata, setSitedata] = useState<Array<Site>>([]);
-  const [selectedSite, setSelectedSite] = useState('');
-  const [siteIddata, setSiteIddata] = useState<number | null>(null);
-  const [formFields, setFormFields] = useState<any>({});
-  const [isOpen, setIsOpen] = useState(false);
-
-  // Fetch Sites
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: 'GET_ALL_SITE_DETAILS',
-      api: async () => {
-        const userId = sessionStorage.getItem('userId') || 1;
-        return siteDetailsService.FetchAllSiteDetails(userId);
-      },
-      setState: setSitedata,
-    },
-  ]);
-
-  // Auto-select first site
+    const [activedata, setActivealarms] = useState<Array<Row>>([]);
+    const [uesrDefined, setUesrDefine] = useState<Array<Row>>([]);
+ const [tabvalue,setTabvalue]=useState<String>("history")
+ const Row =tabvalue==="activedata"?activedata:tabvalue==="history"?tableValue:uesrDefined
+ console.log(Row);
+ 
+ const tablehead =tabvalue==="userdefine"?UserDefine:headCells
+ const userId = sessionStorage.getItem('userId')
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId);
@@ -78,28 +67,71 @@ export default function Alarm(props: AlarmProps) {
     }
   }, [Sitedata]);
 
-  // Fetch Alarms
-  useEffect(() => {
-    if (siteIddata) fetchAlarms(siteIddata);
-  }, [siteIddata]);
 
-  const fetchAlarms = async (id: number) => {
-    try {
-      const res = await siteDetailsService.FetchErrorListBySiteId(id);
-      const alarms: AlarmData[] = Array.isArray(res) ? res : [res];
-      const tableData = alarms.map((a) => ({
-        ...a,
-        siteName: Sitedata.find((s) => s.siteId === a.siteId)?.siteName || '',
-        lastOccurence: new Date(a.lastOccurence).toLocaleString(),
-        priority: a.priority === 1 ? 'High' : a.priority === 2 ? 'Medium' : 'Low',
-      }));
-      setTableValue(tableData);
-    } catch (err: any) {
-      toast.error('Failed to fetch alarms: ' + err.message);
-    }
+
+     const StateCallQuery = [
+
+       {
+      queryKey: AlarmQuery.GET_ALL_SITE_DETAILS,
+      api:AlarmService.FetchAllSiteDetails,
+        setState:setSitedata,
+      id:userId},
+    {
+      queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
+      api: AlarmService.FetchErrorListBySiteId,
+        setState: (data: any) => {
+const formattedData = data.map((item: any) => {
+  const siteName = Sitedata?.filter((data) => data.siteId === item?.siteId);
+  return {
+    ...item,
+    siteName: siteName[0]?.siteName,
   };
+});
 
-  // Site change handler
+  setTableValue(formattedData);
+},
+      id: siteIddata,
+    },  {
+      queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
+      api: AlarmService.FetchAllActive,
+        setState: (data: any) => {
+const formattedData = data.map((item: any) => {
+  const siteName = Sitedata?.filter((data) => data.siteId === item?.siteId);
+  return {
+    ...item,
+    siteName: siteName[0]?.siteName,
+  };
+});
+
+  setActivealarms(formattedData);
+},
+      id: siteIddata,
+    },
+   
+  ]
+ const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
+  const statueinverter = [
+    {
+      queryKey: AlarmQuery.  GET_USEDEFINE_ALERT,
+      api: AlarmService.FetchAllUserDefine,
+      setState: (data: any) => {
+      const formattedData = data.map((item: any) => {
+  const siteName = Sitedata?.filter((data) => data.siteId === item?.siteId);
+  return {
+    ...item,
+    siteName: siteName[0]?.siteName,
+  };
+});
+        setUesrDefine(formattedData);
+      },
+      args: [siteIddata, User],
+    },
+  ];
+  
+    useQueriesFnWithIdd(statueinverter)
+
+   
+ 
   const handleChangeSite = (value: string) => {
     const found = Sitedata.find((site) => site.siteName === value);
     if (found) {
@@ -130,12 +162,18 @@ export default function Alarm(props: AlarmProps) {
   ];
  const tabs:Array<Tab>=[
 
-    { label: 'Equipment', value: 'total' },
-    { label: 'UserDefine', value: 'active' },
-    { label: 'Predefine', value: 'inactive' },
+    { label: 'History', value: 'history' },
+    { label: 'UserDefine', value: 'userdefine' },
+    { label: 'Active', value: 'activedata' },
+    
  
   
     ]
+      const handletabchange=(value:any)=>{
+console.log(value);
+setTabvalue(String(value))
+
+  }
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -144,12 +182,14 @@ export default function Alarm(props: AlarmProps) {
         toast.error('Failed to load data!')
       ) : (
         <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Alarm Table"
+          headcells={tablehead}
+          rows={Row}
+          pageName="Alarms"
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"
+           onTabChange={handletabchange}
+         
             tabsData={tabs}
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
