@@ -47,6 +47,12 @@ interface DateRangeControllerProps {
     onChange: (range: DateRange) => void
     onRangeTypeChange: (type: RANGE_TYPE) => void
     disabled?: boolean
+    ItemsDisabled?: {
+        disablePrevious: boolean
+        disableNext: boolean
+        disablePreset: boolean
+        disableCustom: boolean
+    }
 }
 
 
@@ -64,10 +70,20 @@ interface DateRangeControllerProps {
  * @param {(range: DateRange) => void} props.onChange - Callback when the date range changes.
  * @param {(type: RANGE_TYPE) => void} props.onRangeTypeChange - Callback when the range type changes.
  * @param {boolean} [props.disabled] - Whether the component is disabled.
+ * @param {{ disablePrevious: boolean, disableNext: boolean, disablePreset: boolean, disableCustom: boolean }} [props.ItemsDisabled] - An object containing the disabled state of each item.
  *
  * @returns {JSX.Element} The rendered DateRangeController component.
  */
-export function DateRangeController({ value, range, onChange, onRangeTypeChange, disabled }: DateRangeControllerProps) {
+export function DateRangeController(props: DateRangeControllerProps) {
+    const {
+        value,
+        range,
+        onChange,
+        onRangeTypeChange,
+        disabled,
+        ItemsDisabled
+    } = props
+
     const [rangeType, setRangeType] = useState<RANGE_TYPE>(range)
 
     const [isPopoverOpen, setIsPopoverOpen] = useState(false)
@@ -204,6 +220,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
                 setStartDate(newStart)
                 setEndDate(newEnd)
                 setCustomRange({ from: newStart, to: newEnd })
+                updateDates(newStart, newEnd, rangeType)
                 return
             }
         }
@@ -228,7 +245,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
     return (
         <TooltipProvider>
             <div className={`flex items-center border rounded-md px-1 bg-background shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
-                <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} />
+                <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} disabled={ItemsDisabled?.disablePrevious} />
 
                 <Divider />
 
@@ -238,7 +255,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
 
                 <Divider />
 
-                <PrevNextButton disabled={isToday(endDate)} direction="next" onClick={() => shiftRange("next")} />
+                <PrevNextButton direction="next" onClick={() => shiftRange("next")} disabled={isToday(endDate) || ItemsDisabled?.disableNext} />
 
                 <Divider />
 
@@ -247,6 +264,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
                     onRangeTypeChange={handleRangeTypeChange}
                     isOpen={isPopoverOpen}
                     onOpenChange={setIsPopoverOpen}
+                    disabled={ItemsDisabled?.disablePreset}
                 />
 
                 <Divider />
@@ -322,6 +340,7 @@ function PrevNextButton({
  * - `onRangeTypeChange`: a function that will be called when the user selects a new range type.
  * - `isOpen`: whether the popover is currently open.
  * - `onOpenChange`: a function that will be called when the popover's open state changes.
+ * - `disabled`: whether the popover is disabled.
  *
  * @returns a Popover component containing a Button with a Settings icon and a Tooltip with
  * the text "Select Range Type". When the Button is clicked, the Popover will appear, displaying
@@ -334,19 +353,21 @@ function SettingsPopover({
     onRangeTypeChange,
     isOpen,
     onOpenChange,
+    disabled
 }: {
     rangeType: RANGE_TYPE
     onRangeTypeChange: (type: RANGE_TYPE) => void
     isOpen: boolean
     onOpenChange: (open: boolean) => void
+    disabled?: boolean
 }) {
     return (
         <Popover open={isOpen} onOpenChange={onOpenChange}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
-                        <PopoverTrigger asChild>
-                            <Button variant="ghost" size="icon" className={`ml-1 ${buttonClass}`} aria-label="Select Range Type">
+                        <PopoverTrigger asChild disabled={disabled}>
+                            <Button variant="ghost" size="icon" className={`ml-1 ${buttonClass}`} aria-label="Select Range Type" disabled={disabled}>
                                 <Settings className="h-5 w-5" />
                             </Button>
                         </PopoverTrigger>
@@ -381,6 +402,7 @@ function SettingsPopover({
  * - `setStartDate`: a function to update the start date of the range.
  * - `setEndDate`: a function to update the end date of the range.
  * - `setRangeType`: a function to set the range type to "custom" when a date range is selected.
+ * - `disabled`: whether the popover is disabled.
  *
  * @returns a Popover component that contains a Button with a Calendar icon and a Tooltip with
  * the text "Pick Custom Date". When the Button is clicked, the Popover appears, displaying
@@ -391,18 +413,20 @@ function CalendarPopover({
     customRange,
     updateDates,
     setRangeType,
+    disabled
 }: {
     customRange: DateRange | undefined
     updateDates: (from: Date, to: Date) => void
     setRangeType: React.Dispatch<React.SetStateAction<RANGE_TYPE>>
+    disabled?: boolean
 }) {
     return (
         <Popover>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
-                        <PopoverTrigger asChild>
-                            <Button variant="ghost" size="icon" className={buttonClass} aria-label="Pick Custom Date">
+                        <PopoverTrigger asChild disabled={disabled}>
+                            <Button variant="ghost" size="icon" className={buttonClass} aria-label="Pick Custom Date" disabled={disabled}>
                                 <CalendarIcon className="h-5 w-5" />
                             </Button>
                         </PopoverTrigger>

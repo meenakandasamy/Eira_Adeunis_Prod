@@ -1,10 +1,11 @@
 import type { BarSeriesOption, LineSeriesOption } from 'echarts'
+import type { CHART_TYPE } from '../analytics/AnalyticsConstants'
 
 export interface SeriesConfigItem {
   key: string
   name: string
   yAxisIndex?: number
-  type?: 'line' | 'bar'
+  type?: CHART_TYPE
   isAreaChart?: boolean
   color?: string
 }
@@ -15,7 +16,7 @@ type SeriesOption = LineSeriesOption | BarSeriesOption
  * Creates a series option for echarts based on the provided parameters.
  *
  * @param {string} name - The name of the series.
- * @param {'line' | 'bar'} type - The type of the series, either 'line' or 'bar'.
+ * @param {'line' | 'bar' | 'bar_race'} type - The type of the series, either 'line' or 'bar'.
  * @param {number} yAxisIndex - The index of the yAxis in the echarts options.
  * @param {any[]} data - An array of data values for the series.
  * @param {boolean} [isAreaChart] - Optional. Indicates if the series should be an area chart.
@@ -119,7 +120,7 @@ export function generateSeriesData({
     return seriesConfig.map((config) =>
       createSeriesOption({
         name: config.name,
-        type: config.type ?? 'line',
+        type: config.type ?? ('line' as any),
         yAxisIndex: config.yAxisIndex ?? 0,
         data: data.map((item) => item[config.key]),
         isAreaChart: config.isAreaChart,
@@ -185,7 +186,7 @@ export function generateSeriesData({
       result.push(
         createSeriesOption({
           name: `${group} - ${config.name}`,
-          type: config.type ?? 'line',
+          type: config.type ?? ('line' as any),
           yAxisIndex: config.yAxisIndex ?? 0,
           data: seriesData,
           isAreaChart: config.isAreaChart,

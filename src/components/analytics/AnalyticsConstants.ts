@@ -31,11 +31,13 @@ enum METRIC_TYPE {
   EXPORT_TOTAL_ENERGY = 'export_total_energy',
   DAILY_GENERATION_TEB = 'daily_generation_teb',
   PARAMETER_COMPARISON = 'parameter_comparison',
+  INVERTER_YIELD_RANKING = 'Inverter_yield_ranking',
 }
 
 enum CHART_TYPE {
   BAR = 'bar',
   LINE = 'line',
+  BAR_RACE = 'bar_race',
 }
 
 enum RANGE_TYPE {
@@ -295,11 +297,17 @@ const createPayloadFromState = ({
     }
 
     // Add equipmentIdAndCapacity if required by metric type
-    const requiresEquipmentCapacity =
-      selectedMetric === METRIC_TYPE.SPECIFIC_YIELD ||
-      selectedMetric === METRIC_TYPE.SPECIFIC_YIELD_HEATMAP ||
-      selectedMetric === METRIC_TYPE.PERFORMANCE_RATIO ||
-      selectedMetric === METRIC_TYPE.SPECIFIC_YIELD_VS_IRRADIATION
+    const capRequiredMetrics = [
+      METRIC_TYPE.SPECIFIC_YIELD,
+      METRIC_TYPE.SPECIFIC_YIELD_HEATMAP,
+      METRIC_TYPE.PERFORMANCE_RATIO,
+      METRIC_TYPE.SPECIFIC_YIELD_VS_IRRADIATION,
+      METRIC_TYPE.INVERTER_YIELD_RANKING,
+    ]
+
+    const requiresEquipmentCapacity = capRequiredMetrics.includes(
+      selectedMetric as METRIC_TYPE,
+    )
 
     if (requiresEquipmentCapacity) {
       const equipmentIdAndCapacity =
@@ -318,12 +326,18 @@ const createPayloadFromState = ({
       METRIC_TYPE.REVENUE_GENERATION,
     ]
 
+    const setRangeToDailyForMetrics = [METRIC_TYPE.INVERTER_YIELD_RANKING]
+
     // Set Custom range for specific metric
     if (
       setRangeToCustomForMetrics.includes(selectedMetric as METRIC_TYPE) &&
       payload.range === RANGE_TYPE.DAILY
     ) {
       payload.range = 'custom'
+    } else if (
+      setRangeToDailyForMetrics.includes(selectedMetric as METRIC_TYPE)
+    ) {
+      payload.range = 'daily'
     }
 
     return payload
@@ -357,6 +371,7 @@ const transformData = ({
     METRIC_TYPE.ACTIVE_POWER,
     METRIC_TYPE.PARAMETER_COMPARISON,
     METRIC_TYPE.STRING_CURRENT,
+    METRIC_TYPE.INVERTER_YIELD_RANKING,
   ]
 
   if (allowDirectEqupMap.includes(metric as METRIC_TYPE)) {

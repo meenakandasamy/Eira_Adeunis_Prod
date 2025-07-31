@@ -8,6 +8,7 @@ export type ToggleItem = {
     label?: string
     tooltip?: string | React.ReactNode
     disabled?: boolean
+    hidden?: boolean
 }
 
 type IToggleGroupProps = {
@@ -68,6 +69,7 @@ export function IToggleGroup({
                         disabled={isDisabled}
                         className={cn(
                             "flex items-center gap-1 px-3 py-2 text-sm transition-colors",
+                            item.hidden && "hidden",
                             isDisabled
                                 ? "opacity-30 pointer-events-none"
                                 : isActive
