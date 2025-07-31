@@ -1,6 +1,8 @@
 import { TableCell, TableRow } from '../ui/table';
 import type { HeadCell, Row } from '@/types/table';
 import { formatDate } from '@/utils/common/DateUtil';
+import { Switch } from '@/components/ui/switch';
+
 
 export const TableRowComponent = ({
   row,
@@ -8,12 +10,14 @@ export const TableRowComponent = ({
   optionPopup,
   onClick,
   clickableColumn,
+  onAcknowledgeChange
 }: {
   row: Row;
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
+    onAcknowledgeChange?: (row: Row) => void; 
 }) => (
   <TableRow>
     {headcells.map(
@@ -43,7 +47,19 @@ export const TableRowComponent = ({
           >
             {headcell.id === 'action'
               ? optionPopup(row)
-              : row[headcell.id] == null
+               : headcell.id === 'ackFlag' ? (
+ <Switch
+  checked={!!row.ackFlag} // force boolean
+  onCheckedChange={(checked: boolean) => {
+    onAcknowledgeChange?.({ ...row, ackFlag: checked });
+  }}
+   style={{
+    backgroundColor: row.ackFlag ? '#4caf50' : '#f44336', 
+    color: 'white',
+    borderRadius: '12px',
+  }}
+/>
+            ) :row[headcell.id] == null
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]
                   ? formatDate(row[headcell.id], 'yyyy-mm-dd')

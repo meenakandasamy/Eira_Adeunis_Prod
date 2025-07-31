@@ -155,8 +155,6 @@ export function CustomForm({
   <fieldProps.TimePicker
     label={fieldItem.label}
     styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
-    // value={form.watch(fieldItem.name)}
-    
     onChange={(name, value) => {
       fieldItem.onChange?.(name, value, form);
       form.setFieldValue(name, value);

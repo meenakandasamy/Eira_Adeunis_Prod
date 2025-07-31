@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
@@ -7,7 +7,7 @@ import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
-import type { AnalyticsPayload, Equipment, Param, Site } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,10 +15,10 @@ import { useQueryFn } from '@/utils/common/queryUtils';
 import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
 import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
+import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 
 
 const metrics = [
-
     { label: 'Daily Generation', value: METRIC_TYPE.DAILY_GENERATION },
     { label: 'Specific Yield', value: METRIC_TYPE.SPECIFIC_YIELD },
     { label: 'Inverter Performance', value: METRIC_TYPE.INVERTER_PERFORMANCE },
@@ -54,6 +54,7 @@ export const Analytics = () => {
     const [selectedSite, setSelectedSite] = useState<string | null>(null);
     const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
     const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
+    const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
     const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE);
     const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY);
 
@@ -95,9 +96,8 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
-    const { maps: equipMaps, loading: isEquipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
-
-    console.log(isEquipMapLoading, equipMaps, 'equipMaps');
+    const { maps: equipMaps } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+    const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
     useEffect(() => {
         if (selectedSite && equipmentList && equipmentList.length > 0) {
@@ -173,7 +173,11 @@ export const Analytics = () => {
         }
     })
 
+    const parameterComparisonMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_PARAMETER_COMPARISON_DATA);
+
     const activePowerMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_ACTIVE_POWER);
+
+    const StringCurrentMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_STRING_CURRENT);
 
     const co2DataMutation = useMutation({
         mutationFn: (payload: AnalyticsPayload) => {
@@ -207,6 +211,17 @@ export const Analytics = () => {
         }
     })
 
+    const revenueGenerationMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchRevenueGenerationData(payload);
+        }
+        ,
+        mutationKey: [ANALYTICS_QUERY.GET_REVENUE_GENERATION],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
 
     // analytics api mapper
     function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, _timeperiod: string) {
@@ -221,12 +236,18 @@ export const Analytics = () => {
                 return dvgPvDataMutation.mutateAsync;
             case METRIC_TYPE.ACTIVE_POWER:
                 return activePowerMutation.mutateAsync;
+            case METRIC_TYPE.PARAMETER_COMPARISON:
+                return parameterComparisonMutation.mutateAsync;
             case METRIC_TYPE.CO2_AVOIDANCE:
                 return co2DataMutation.mutateAsync;
             case METRIC_TYPE.DEEMED_GENERATION:
                 return deemedGenerationMutation.mutateAsync;
             case METRIC_TYPE.PERFORMANCE_RATIO:
                 return performanceRatioMutation.mutateAsync;
+            case METRIC_TYPE.STRING_CURRENT:
+                return StringCurrentMutation.mutateAsync;
+            case METRIC_TYPE.REVENUE_GENERATION:
+                return revenueGenerationMutation.mutateAsync;
         }
     }
 
@@ -241,7 +262,9 @@ export const Analytics = () => {
                 equipmentList,
                 selectedEquipments,
                 selectedMetric,
-                rangeType
+                selectedParams,
+                rangeType,
+                categoryToParamsMap: equipMaps?.categoryToParamsMap as Record<string, Array<string>>
             });
 
             if (!payload) return;
@@ -262,7 +285,8 @@ export const Analytics = () => {
             const skipChange = ![
                 METRIC_TYPE.CO2_AVOIDANCE,
                 METRIC_TYPE.ACTIVE_POWER,
-                METRIC_TYPE.PERFORMANCE_RATIO
+                METRIC_TYPE.PERFORMANCE_RATIO,
+                METRIC_TYPE.REVENUE_GENERATION
             ].includes(selectedMetric as METRIC_TYPE);
 
             if (skipChange) {
@@ -316,17 +340,14 @@ export const Analytics = () => {
                 'String Inverter',
                 'Central Inverter',
             ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName));
+        } else if (metric === METRIC_TYPE.STRING_CURRENT) {
+            setSelectedEquipments(equipmentList.filter((e: Equipment) => [
+                'String Inverter',
+                'Central Inverter',
+            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]);
         }
+        setChartData([]);
     }
-
-    /**
-     * Updates the selected equipments.
-     * 
-     * @param {Array<string>} equipments - The equipments to be selected.
-     */
-    const handleSetSelectedEquipments = useCallback((equipments: Array<string>) => {
-        setSelectedEquipments(equipments);
-    }, []);
 
 
     if (isLoading) {
@@ -338,26 +359,42 @@ export const Analytics = () => {
     const disbaleToggoleFor = [
         METRIC_TYPE.ACTIVE_POWER,
         METRIC_TYPE.CO2_AVOIDANCE,
-        METRIC_TYPE.PERFORMANCE_RATIO
+        METRIC_TYPE.PERFORMANCE_RATIO,
+        METRIC_TYPE.REVENUE_GENERATION
     ]
+
+    const disableToggle = isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE) || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
 
     return (
         <div className="pt-4 flex flex-col md:flex-row gap-2 h-full">
             {/* Left Panel */}
             <Card className="flex-[25%] h-full flex shadow-md border border-muted-foreground/10">
                 <CardContent className="flex-1 flex flex-col p-2">
-                    <div className="flex-1 border rounded-lg p-2 flex flex-col bg-muted/10">
+                    <div className="flex-1 h-[70dvh] border rounded-lg p-2 flex flex-col bg-muted/10">
                         <MetricsTabs
+                            // Site Related props
                             sites={sites}
                             selectedSite={selectedSite as unknown as number}
+                            onSiteChange={handleSiteChange}
+
+                            // Metric Related props
                             metrics={metrics}
                             selectedMetric={selectedMetric as string}
+                            onMetricChange={handleMetricChange}
+
+                            // Equipment Related props
                             equipmentList={equipmentList}
                             selectedEquipments={selectedEquipments}
-                            setSelectedEquipments={handleSetSelectedEquipments}
-                            onSiteChange={handleSiteChange}
-                            onMetricChange={handleMetricChange}
-                            equipMaps={equipMaps || { catgoryAndEquipmap: {}, dataloggerIdToParamsMap: {}, dataloggerIdToequipMap: {} }}
+                            setSelectedEquipments={setSelectedEquipments}
+
+                            // Parameter Related props
+                            selectedParams={selectedParams}
+                            setSelectedParams={setSelectedParams}
+
+                            // Map and Data fetching Related props
+                            equipMaps={equipMaps || { catgoryAndEquipmap: {}, dataloggerIdToParamsMap: {}, dataloggerIdToequipMap: {}, categoryToParamsMap: {} }}
+                            isApplying={isApplying}
+                            handleApplyChange={handleApplyChange}
                         />
                     </div>
                 </CardContent>
@@ -372,16 +409,22 @@ export const Analytics = () => {
                                 items={toggleItems}
                                 value={chartType}
                                 onChange={(val) => handleChatTypeChange(val as CHART_TYPE)}
-                                disabled={isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE)}
+                                disabled={disableToggle}
                             />
 
                             <DateRangeController key={"date-range"} value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} disabled={isApplying} />
 
                             <Button
                                 variant="default"
-                                className="gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] bg-blue-600 hover:bg-blue-700 text-white"
+                                className={`
+                                    transition-all duration-300 ease-in-out
+                                    ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ?
+                                        "opacity-0 scale-95 pointer-events-none bg-white text-black"
+                                        : "opacity-100 scale-100 bg-blue-600 text-white"}
+                                    gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] hover:bg-blue-700
+                                `}
                                 onClick={handleApplyChange as any}
-                                disabled={isApplying}
+                                disabled={isApplying || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON}
                             >
                                 <span className="flex items-center gap-2 justify-center">
                                     {isApplying ? (
@@ -389,14 +432,27 @@ export const Analytics = () => {
                                     ) : (
                                         <SendHorizonal className="h-4 w-4" />
                                     )}
-                                    <span>
-                                        {isApplying ? "Applying..." : "Apply Changes"}
-                                    </span>
+                                    <span>{isApplying ? "Applying..." : "Apply Changes"}</span>
                                 </span>
                             </Button>
+
                         </div>
-                        <div className='flex-1 p-4'>
-                            <ChartWrapper chartName={selectedMetric} data={chartData} chartType={chartType} rangeType={rangeType} />
+                        <div className='flex-1 p-4 flex'>
+                            {isApplying && chartData.length === 0 ?
+                                <div className='flex items-center justify-center flex-1'>
+                                    <Loader className='animate-spin' size={50} color='#3b82f6' />
+                                </div>
+                                :
+                                <ChartWrapper
+                                    key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(selectedParams)}`}
+                                    chartName={selectedMetric}
+                                    data={chartData}
+                                    chartType={chartType}
+                                    rangeType={rangeType}
+                                    axisMap={equipParamsMap}
+                                    selectedParams={selectedParams}
+                                />
+                            }
                         </div>
                     </div>
                 </CardContent>

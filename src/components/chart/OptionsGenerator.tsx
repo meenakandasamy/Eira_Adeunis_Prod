@@ -229,7 +229,10 @@ export interface FinalOptionsProps {
   yAxis?: Array<YAxisConfigItem>
   showOnlyTimeOnXAxis?: boolean
   groupByKey?: string;
-  stacked?: boolean
+  stacked?: boolean;
+  useAxisMap?: boolean
+  axisMap?: Record<string, Array<string>>
+  selectedParams?: Array<string>
 }
 
 /**
@@ -254,6 +257,9 @@ export interface FinalOptionsProps {
  * - `showOnlyTimeOnXAxis`: Optional, defaults to false, whether to show only the time on the x-axis.
  * - `groupByKey`: Optional, defaults to null, the key to group the data by.
  * - `stacked`: Optional, defaults to false, whether to stack the series.
+ * - `useAxisMap`: Optional, defaults to false, whether to use the axis map.
+ * - `axisMap`: Optional, defaults to an empty object, the axis map.
+ * - `selectedParams`: Optional, defaults to an empty array, the selected parameters to filter by.
  *
  * The function returns an `EChartsOption` object.
  */
@@ -269,6 +275,9 @@ export function generateFinalOptions({
   showOnlyTimeOnXAxis = false,
   groupByKey,
   stacked = false,
+  useAxisMap = false,
+  axisMap = {},
+  selectedParams
 }: FinalOptionsProps): EChartsOption {
 
   /**
@@ -316,7 +325,7 @@ export function generateFinalOptions({
   /**
    * Generates an array of series data based on the given data and series config.
    */
-  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey });
+  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey, useAxisMap, axisMap, selectedParams });
 
   /**
    * Generates the final echarts options based on the generated series data.

@@ -101,8 +101,6 @@ const siteParam = siteParamData;
 console.log("📌 Portfolio Capacity Rendering", dashboardDetails.totalportfoliocapacity);
 
 
-  console.log("🧪 Dashboard Details", dashboardDetails);
-  console.log("✅ SiteParamData", siteParamData);
 
   return (
     <div className="h-full w-full">
