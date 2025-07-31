@@ -343,6 +343,31 @@ const chartConfigurations: Partial<
     xAxisName: 'Date',
     title: 'Revenue Generation',
   }),
+
+  [METRIC_TYPE.INVERTER_YIELD_RANKING]: ({
+    chartType,
+    rangeType,
+  }: ChartConfigParams) => {
+    const timeBased =
+      chartType !== CHART_TYPE.LINE || rangeType !== RANGE_TYPE.DAILY
+    return {
+      seriesConfig: [
+        {
+          key: 'specificYield',
+          name: 'Specific Yield',
+          type: CHART_TYPE.BAR,
+          yAxisIndex: 0,
+        },
+      ],
+      yAxis: [{ name: 'Specific Yield', index: 0 }],
+      xAxisKey: timeBased ? 'timeStamp' : 'equipmentName',
+      xAxisName: timeBased ? getXAxisName(chartType) : 'Equipment',
+      xRotate: timeBased ? 0 : 30,
+      title: 'Inverter Yield Ranking',
+      showOnlyTimeOnXAxis: false,
+      groupByKey: 'equipmentName',
+    }
+  },
 }
 
 export { chartConfigurations }

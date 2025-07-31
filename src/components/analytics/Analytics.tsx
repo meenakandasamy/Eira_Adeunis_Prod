@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
+import { BarChart2, BarChartHorizontal, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
@@ -28,6 +28,7 @@ const metrics = [
     { label: 'Deemed Generation', value: METRIC_TYPE.DEEMED_GENERATION },
     { label: 'String Current', value: METRIC_TYPE.STRING_CURRENT },
     { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
+    { label: 'Inverter Yield Ranking', value: METRIC_TYPE.INVERTER_YIELD_RANKING },
     { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
     // { label: 'Specific Yield - Heatmap', value: METRIC_TYPE.SpecificYieldHeatmap },
     // { label: 'Specific Yield vs Irradiation', value: METRIC_TYPE.SpecificYieldVsIrradiation },
@@ -114,12 +115,19 @@ export const Analytics = () => {
             value: CHART_TYPE.LINE,
             icon: <LineChart className="h-5 w-5" />,
             tooltip: "Line Chart view",
+            hidden: selectedMetric === METRIC_TYPE.INVERTER_YIELD_RANKING
         },
         {
             value: CHART_TYPE.BAR,
             icon: <BarChart2 className="h-5 w-5" />,
             tooltip: "Bar Chart view",
         },
+        {
+            value: CHART_TYPE.BAR_RACE,
+            icon: <BarChartHorizontal className="h-5 w-5" />,
+            tooltip: "Pie Chart view",
+            hidden: !(selectedMetric === METRIC_TYPE.INVERTER_YIELD_RANKING)
+        }
     ]
 
     // all mutations to get the chart data
@@ -248,6 +256,8 @@ export const Analytics = () => {
                 return StringCurrentMutation.mutateAsync;
             case METRIC_TYPE.REVENUE_GENERATION:
                 return revenueGenerationMutation.mutateAsync;
+            case METRIC_TYPE.INVERTER_YIELD_RANKING:
+                return specificYieldMutation.mutateAsync;
         }
     }
 
@@ -286,7 +296,8 @@ export const Analytics = () => {
                 METRIC_TYPE.CO2_AVOIDANCE,
                 METRIC_TYPE.ACTIVE_POWER,
                 METRIC_TYPE.PERFORMANCE_RATIO,
-                METRIC_TYPE.REVENUE_GENERATION
+                METRIC_TYPE.REVENUE_GENERATION,
+                METRIC_TYPE.INVERTER_YIELD_RANKING
             ].includes(selectedMetric as METRIC_TYPE);
 
             if (skipChange) {
@@ -345,6 +356,12 @@ export const Analytics = () => {
                 'String Inverter',
                 'Central Inverter',
             ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]);
+        } else if (metric === METRIC_TYPE.INVERTER_YIELD_RANKING) {
+            setChartType(CHART_TYPE.BAR_RACE);
+        }
+
+        if (chartType === CHART_TYPE.BAR_RACE) {
+            setChartType(CHART_TYPE.LINE);
         }
         setChartData([]);
     }
@@ -360,7 +377,7 @@ export const Analytics = () => {
         METRIC_TYPE.ACTIVE_POWER,
         METRIC_TYPE.CO2_AVOIDANCE,
         METRIC_TYPE.PERFORMANCE_RATIO,
-        METRIC_TYPE.REVENUE_GENERATION
+        METRIC_TYPE.REVENUE_GENERATION,
     ]
 
     const disableToggle = isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE) || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
@@ -412,7 +429,20 @@ export const Analytics = () => {
                                 disabled={disableToggle}
                             />
 
-                            <DateRangeController key={"date-range"} value={dateRange} range={rangeType} onChange={setDateRange} onRangeTypeChange={setRangeType} disabled={isApplying} />
+                            <DateRangeController
+                                key={"date-range"}
+                                value={dateRange}
+                                range={rangeType}
+                                onChange={setDateRange}
+                                onRangeTypeChange={setRangeType}
+                                disabled={isApplying}
+                                ItemsDisabled={{
+                                    disablePrevious: false,
+                                    disableNext: false,
+                                    disablePreset: false,
+                                    disableCustom: false
+                                }}
+                            />
 
                             <Button
                                 variant="default"
