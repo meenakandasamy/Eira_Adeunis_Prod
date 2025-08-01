@@ -192,19 +192,18 @@ useEffect(() => {
       key={index}
       className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
     >
-      <SummaryBox label="DC Capacity" value={`${item.installationCapacity?.toFixed(2)}`} />
-      <SummaryBox label="Today Energy" value={`${item.sumOfTodayEnergy} kWh`} />
-      <SummaryBox label="Module Temp" value={`${item.moduleTemperature} MWh`} />
-      <SummaryBox label="Co2" value={`${item.co2} kWp`} />
-      <SummaryBox label="CUF" value={`${item.cuf} kW`} />
-      <SummaryBox label="Specific Yield" value={`${item.specificYield} kWp`} />
-
-      <SummaryBox label="AC Capacity" value={`${item.invertersCapacity} kW`} />
-      <SummaryBox label="Active Power" value={`${item.sumOfActivePower} %`} />
-      <SummaryBox label="Ambient Temp" value={`${item.ambientTemperature}`} />
-      <SummaryBox label="Trees Planted" value={`${item.treePlant} T`} />
+      <SummaryBox label="DC Capacity" value={`${item.installationCapacity} kWp`} />
+      <SummaryBox label="Today Energy" value={`${item.sumOfTodayEnergy} `} />
+      <SummaryBox label="Module Temp" value={`${item.moduleTemperature} °C`} />
+      <SummaryBox label="Co2" value={`${item.co2} `} />
+      <SummaryBox label="CUF" value={`${item.cuf} `} />
+<SummaryBox label="Specific Yield" value={`${Number(item.specificYield).toFixed(2)} `} />
+      <SummaryBox label="AC Capacity" value={`${item.invertersCapacity} `} />
+      <SummaryBox label="Active Power" value={`${item.sumOfActivePower} `} />
+      <SummaryBox label="Ambient Temp" value={`${item.ambientTemperature} °C`} />
+<SummaryBox label="Trees Planted" value={`${Number(item.treePlant).toFixed(2)}`} />
       <SummaryBox label="PR" value={`${item.performanceRatio}`} />
-      <SummaryBox label="Irrediation" value={`${item.performanceRatio} %`} />
+<SummaryBox label="Irrediation" value={`${Number(item.irradiation).toFixed(2)} kWh/m²`} />
     </div>
   ))}
 </div>
