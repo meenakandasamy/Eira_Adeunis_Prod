@@ -98,7 +98,11 @@ export function DateRangeController(props: DateRangeControllerProps) {
             setEndDate(value.to)
             setCustomRange(value)
         }
-    }, [value.from?.getTime(), value.to?.getTime()])
+
+        if (range !== rangeType) {
+            setRangeType(range)
+        }
+    }, [value.from?.getTime(), value.to?.getTime(), range])
 
 
     /**
@@ -159,22 +163,26 @@ export function DateRangeController(props: DateRangeControllerProps) {
         let end = referenceDate
 
         switch (type) {
-            case "daily":
+            case RANGE_TYPE.DAILY:
                 start = end = referenceDate
                 break
-            case "weekly":
+            case RANGE_TYPE.WEEKLY:
                 start = startOfWeek(referenceDate, { weekStartsOn: 1 })
                 end = endOfWeek(referenceDate, { weekStartsOn: 1 })
                 break
-            case "monthly":
+            case RANGE_TYPE.THIS_MONTH:
                 start = startOfMonth(referenceDate)
                 end = endOfMonth(referenceDate)
                 break
-            case "yearly":
+            case RANGE_TYPE.MONTHLY:
                 start = startOfYear(referenceDate)
                 end = endOfYear(referenceDate)
                 break
-            case "custom":
+            case RANGE_TYPE.YEARLY:
+                start = startOfYear(referenceDate)
+                end = endOfYear(referenceDate)
+                break
+            case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
                 end = customRange.to || new Date()
                 break
@@ -201,19 +209,22 @@ export function DateRangeController(props: DateRangeControllerProps) {
         let reference = startDate
 
         switch (rangeType) {
-            case "daily":
+            case RANGE_TYPE.DAILY:
                 reference = addDays(startDate, factor)
                 break
-            case "weekly":
+            case RANGE_TYPE.WEEKLY:
                 reference = addDays(startDate, 7 * factor)
                 break
-            case "monthly":
+            case RANGE_TYPE.THIS_MONTH:
                 reference = addDays(startOfMonth(startDate), 30 * factor)
                 break
-            case "yearly":
+            case RANGE_TYPE.MONTHLY:
                 reference = addDays(startOfYear(startDate), 365 * factor)
                 break
-            case "custom": {
+            case RANGE_TYPE.YEARLY:
+                reference = addDays(startOfYear(startDate), 365 * factor)
+                break
+            case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
                 const newStart = addDays(startDate, factor)
                 const newEnd = new Date(newStart.getTime() + diff)
@@ -361,6 +372,19 @@ function SettingsPopover({
     onOpenChange: (open: boolean) => void
     disabled?: boolean
 }) {
+    /**
+     * Formats a given range type string by capitalizing the first letter of each word and replacing underscores with spaces.
+     *
+     * @param {string} type - The range type string to format.
+     * @returns {string} The formatted range type string with capitalized words.
+     */
+    function formatRangeType(type: string) {
+        return type
+            .split('_')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    }
+
     return (
         <Popover open={isOpen} onOpenChange={onOpenChange}>
             <Tooltip>
@@ -377,14 +401,14 @@ function SettingsPopover({
             </Tooltip>
             <PopoverContent className="w-40 p-2">
                 <div className="flex flex-col gap-1">
-                    {(["daily", "weekly", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
+                    {(["daily", "weekly", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
                         <Button
                             key={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
                             onClick={() => onRangeTypeChange(type)}
                             className="justify-start text-sm"
                         >
-                            {type.charAt(0).toUpperCase() + type.slice(1)}
+                            {formatRangeType(type)}
                         </Button>
                     ))}
                 </div>

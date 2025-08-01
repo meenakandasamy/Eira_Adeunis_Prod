@@ -19,7 +19,7 @@ interface MetricsTabsProps {
     setSelectedEquipments: React.Dispatch<React.SetStateAction<Array<string>>>;
     setSelectedParams: React.Dispatch<React.SetStateAction<Array<string>>>
     onSiteChange: (siteId: string) => void;
-    onMetricChange: (metric: string) => void;
+    onMetricChange: (metric: METRIC_TYPE) => void;
     isApplying: boolean
     handleApplyChange: () => void
 }
@@ -149,7 +149,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                         <ISelect
                             options={metrics}
                             placeholder="Select a metric"
-                            onChange={onMetricChange}
+                            onChange={onMetricChange as (value: string) => void}
                             value={selectedMetric}
                         />
                     </div>

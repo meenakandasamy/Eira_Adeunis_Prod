@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { BarChart2, BarChartHorizontal, LineChart, Loader, SendHorizonal } from 'lucide-react';
+import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
+import { isSameDay } from 'date-fns';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
@@ -56,7 +57,7 @@ export const Analytics = () => {
     const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
     const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
     const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
-    const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE);
+    const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.BAR);
     const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY);
 
     const [chartData, setChartData] = useState<Array<any>>([]);
@@ -112,22 +113,15 @@ export const Analytics = () => {
 
     const toggleItems: Array<ToggleItem> = [
         {
-            value: CHART_TYPE.LINE,
-            icon: <LineChart className="h-5 w-5" />,
-            tooltip: "Line Chart view",
-            hidden: selectedMetric === METRIC_TYPE.INVERTER_YIELD_RANKING
-        },
-        {
             value: CHART_TYPE.BAR,
             icon: <BarChart2 className="h-5 w-5" />,
             tooltip: "Bar Chart view",
         },
         {
-            value: CHART_TYPE.BAR_RACE,
-            icon: <BarChartHorizontal className="h-5 w-5" />,
-            tooltip: "Pie Chart view",
-            hidden: !(selectedMetric === METRIC_TYPE.INVERTER_YIELD_RANKING)
-        }
+            value: CHART_TYPE.LINE,
+            icon: <LineChart className="h-5 w-5" />,
+            tooltip: "Line Chart view",
+        },
     ]
 
     // all mutations to get the chart data
@@ -301,7 +295,28 @@ export const Analytics = () => {
             ].includes(selectedMetric as METRIC_TYPE);
 
             if (skipChange) {
-                payload.range = isBarChartWithCustomMetric ? "custom" : "daily";
+                payload.range = isBarChartWithCustomMetric && payload.range === RANGE_TYPE.DAILY ? RANGE_TYPE.CUSTOM : payload.range;
+            }
+
+            if (selectedMetric === METRIC_TYPE.SPECIFIC_YIELD && chartTypeView === CHART_TYPE.LINE) {
+                payload.range = RANGE_TYPE.DAILY;
+            }
+
+            if (selectedMetric === METRIC_TYPE.DAILY_GENERATION && chartTypeView === CHART_TYPE.LINE) {
+                const today = new Date();
+                const fromDate = new Date(payload.fromDate);
+                const toDate = new Date(payload.toDate);
+                console.log({ fromDate, toDate });
+
+                if (!isSameDay(fromDate, toDate)) {
+                    payload.fromDate = today.toISOString();
+                    payload.toDate = today.toISOString();
+                    setRangeType(RANGE_TYPE.DAILY);
+                    setDateRange({
+                        from: today,
+                        to: today
+                    });
+                }
             }
 
             setIsApplying(true);
@@ -325,6 +340,7 @@ export const Analytics = () => {
     function handleSiteChange(siteId: string) {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
+        setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
     }
 
     /**
@@ -340,13 +356,13 @@ export const Analytics = () => {
     /**
      * Handles the change of metric and resets selected equipments.
      *
-     * @param {string} metric - The selected metric, one of the keys in METRIC_TYPE.
+     * @param {METRIC_TYPE} metric - The selected metric, one of the keys in METRIC_TYPE.
      */
-    function handleMetricChange(metric: string) {
+    function handleMetricChange(metric: METRIC_TYPE) {
         setSelectedMetric(metric);
 
         const getInvertersMetric = [METRIC_TYPE.INVERTER_PERFORMANCE, METRIC_TYPE.ACTIVE_POWER];
-        if (getInvertersMetric.includes(metric as METRIC_TYPE)) {
+        if (getInvertersMetric.includes(metric)) {
             setSelectedEquipments(equipmentList.filter((e: Equipment) => [
                 'String Inverter',
                 'Central Inverter',
@@ -361,7 +377,7 @@ export const Analytics = () => {
         }
 
         if (chartType === CHART_TYPE.BAR_RACE) {
-            setChartType(CHART_TYPE.LINE);
+            setChartType(CHART_TYPE.BAR);
         }
         setChartData([]);
     }
@@ -373,21 +389,33 @@ export const Analytics = () => {
         </div>);
     };
 
-    const disbaleToggoleFor = [
+    const disbaleToggoleForMetrics = [
         METRIC_TYPE.ACTIVE_POWER,
         METRIC_TYPE.CO2_AVOIDANCE,
         METRIC_TYPE.PERFORMANCE_RATIO,
         METRIC_TYPE.REVENUE_GENERATION,
+        METRIC_TYPE.INVERTER_YIELD_RANKING,
+        METRIC_TYPE.STRING_CURRENT,
+        METRIC_TYPE.ACTIVE_POWER
     ]
 
-    const disableToggle = isApplying || disbaleToggoleFor.includes(selectedMetric as METRIC_TYPE) || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
+    const disableToggleForRange = [
+        RANGE_TYPE.THIS_MONTH,
+        RANGE_TYPE.MONTHLY,
+        RANGE_TYPE.YEARLY
+    ]
+
+    const disableToggle = isApplying ||
+        disbaleToggoleForMetrics.includes(selectedMetric as METRIC_TYPE) ||
+        selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ||
+        (disableToggleForRange.includes(rangeType) && selectedMetric === METRIC_TYPE.DAILY_GENERATION);
 
     return (
         <div className="pt-4 flex flex-col md:flex-row gap-2 h-full">
             {/* Left Panel */}
             <Card className="flex-[25%] h-full flex shadow-md border border-muted-foreground/10">
                 <CardContent className="flex-1 flex flex-col p-2">
-                    <div className="flex-1 h-[70dvh] border rounded-lg p-2 flex flex-col bg-muted/10">
+                    <div className={`flex-1 h-[70dvh] border rounded-lg p-2 flex flex-col bg-muted/10 ${isApplying ? 'opacity-60 pointer-events-none' : ''}`}>
                         <MetricsTabs
                             // Site Related props
                             sites={sites}
@@ -439,7 +467,7 @@ export const Analytics = () => {
                                 ItemsDisabled={{
                                     disablePrevious: false,
                                     disableNext: false,
-                                    disablePreset: false,
+                                    disablePreset: CHART_TYPE.LINE === chartType && selectedMetric === METRIC_TYPE.DAILY_GENERATION,
                                     disableCustom: false
                                 }}
                             />
