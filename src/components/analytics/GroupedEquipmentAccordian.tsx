@@ -54,6 +54,11 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
         );
     };
 
+    const triggerApply = () => {
+        calculateTotalSelected() === 0 ? undefined : setDrawerOpen(false);
+        handleApplyChange();
+    }
+
     const orderedParamKeys = useMemo(() => {
         const keys = Object.keys(paramsMap);
         const priority = ['Inverters', 'Meters'];
@@ -226,7 +231,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                             gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] rounded-md
                         `}
                         disabled={isApplying || calculateTotalSelected() > 40}
-                        onClick={handleApplyChange}
+                        onClick={triggerApply}
                     >
                         <span className="flex items-center gap-2 justify-center">
                             {isApplying ? (
