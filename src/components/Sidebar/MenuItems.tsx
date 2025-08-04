@@ -38,7 +38,21 @@ export const sidebarItems: Array<SidebarItem> = [
     label: 'Alarm',
     icon: <Bug size={20} />,
   },
+{
+    type: 'section',
+    label: 'Monitoring',
+    icon: <Wrench size={16} />,
+    items: [
+      { to: '/user/siteoverview', label: 'Site Overview', icon: <ServerCog size={16} /> },
+      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', icon: <Hammer size={16} /> },
+      { to: '/user/standardParameter', label: 'Standard Parameter', icon: <SlidersHorizontal size={16} /> },
+      { to: '/user/manufacture', label: 'Manufacture', icon: <Factory size={16} /> },
+      { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
+      { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
+      // { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
 
+    ],
+  },
   {
     type: 'section',
     label: 'Configuration',

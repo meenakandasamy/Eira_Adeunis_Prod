@@ -35,7 +35,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                 key={idx}
                 variant="ghost"
                 onClick={() => navigate({ to: item.to })}
-                className="w-full flex items-center gap-2 bg-teal-600 text-white hover:bg-teal-700 px-2 py-2"
+className="w-full flex items-center gap-2 bg-[rgb(83,189,189)] text-white hover:bg-[rgb(73,169,169)] px-2 py-2"
               >
                 {item.icon}
                 {isOpen && <span>{item.label}</span>}
@@ -47,7 +47,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
               <div key={idx} className="space-y-1">
                 <button
                   onClick={() => toggleSection(item.label)}
-                  className="flex w-full justify-between items-center px-2 py-2 bg-teal-600 rounded hover:bg-teal-700 transition"
+                  className="flex w-full justify-between items-center px-2 py-2 bg-[rgb(83,189,189)] rounded hover:bg-[rgb(73,169,169)] transition"
                 >
                   <div className="flex items-center gap-2">
                     {item.icon}

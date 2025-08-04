@@ -23,8 +23,11 @@ function RouteComponent() {
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       {/* ----------- HEADER (Full Width) ----------- */}
-      <header className="w-full h-16 bg-gray-800  flex items-center justify-between px-4 shadow-md">
-        <div className="flex items-center gap-4">
+<header
+  className="w-full h-16 flex items-center justify-between px-4 shadow-md"
+  style={{ backgroundColor: "rgb(83, 189, 189)" }}
+>
+          <div className="flex items-center gap-4">
           <button
             onClick={() => setIsOpen((prev) => !prev)}
             className="text-teal-600 p-2 rounded hover:bg-gray-200 transition"
@@ -32,11 +35,12 @@ function RouteComponent() {
             <Menu size={20} />
           </button>
 
-          <img
-            src={`${import.meta.env.BASE_URL}Webdyn.png`}
-            alt="Webdyn Logo"
-            className="h-8"
-          />
+         <img
+  src={`${import.meta.env.BASE_URL}adeunis_white.png`}
+  alt="Logo"
+  className="w-[200px] h-[201px]"
+/>
+
         </div>
 
         <div className="flex items-center gap-4">
