@@ -71,7 +71,7 @@ export default function RouteComponent(): JSX.Element {
       },
     })
   }
-  const { isLoading, isError } = useQueriesFn([
+   useQueriesFn([
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: statusServices.FetchAllDerivied,
@@ -98,7 +98,7 @@ export default function RouteComponent(): JSX.Element {
       id: statusMasterId,
     },
   ]
-  useQueriesFnWithId(StateCallQuery)
+ const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdatestatusById,

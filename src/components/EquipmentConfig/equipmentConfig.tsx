@@ -271,7 +271,7 @@ console.log(statusmaster);
           functions={allFunctions}
        
            tabsData={tabs}
-  // onTabChange={handletabchange}
+ labeldata="Site:"
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
             selectedValue: selectedRole,

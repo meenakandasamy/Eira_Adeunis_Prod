@@ -184,7 +184,8 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
       setSiteIddata(Sitedata[0].siteId)
     }
   }, [Sitedata])
-  const { isLoading, isError } = useQueriesFn([
+
+ useQueriesFn([
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: FetchSiteList,
@@ -245,7 +246,7 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
       
 
   ]
-  useQueriesFnWithId(StateCallQuery)
+    const { isLoading, isError } =useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdateEquipmentdetailsById,

@@ -186,92 +186,75 @@ console.log(filteredRows);
 
   return (
     <div className="w-full">
-      {/* ✅ Conditional header and toolbar */}
       {pageName !== 'Quick Insights' && (
         <>
-       <Card>
-  <CardContent>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      {/* Left side: Page title */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-        <Typography style={{ fontSize: '15px', fontWeight: 'bold' }}>{pageName}</Typography>
-      </div>
+ <Card>
+<CardContent className="flex flex-col md:flex-row md:items-center md:justify-between">
+  <div className="text-base font-semibold flex items-center justify-center md:mr-3">
+    {pageName}
+  </div>
+  <div className="flex flex-col gap-1 mt-9 md:mt-0 items-center sm:items-center md:flex-row md:items-center md:gap-4 w-full md:w-auto">
 
-      {/* Conditionally render Tabs in the center or right */}
-      {isdropdown && tablabel?.length > 0 && (
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-       
-                     <CustomTabs
-                       tabItems={tabsData}
-                       selectedTab={selectedTab}
-                       onTabChange={(val) => {
-                         setSelectedTab(val);
-                         onTabChange(val);
-                       }}
-                     />
-                  
-        </div>
-      )}
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: '10px',
+    {tabsData?.length > 0 && (
+      <CustomTabs
+        tabItems={tabsData}
+        selectedTab={selectedTab}
+        onTabChange={(val) => {
+          setSelectedTab(val);
+          onTabChange(val);
         }}
-      >
-          {tabsData?.length > 0 && (
-                      <CustomTabs
-                     tabItems={tabsData}
-                        selectedTab={selectedTab}
-                        onTabChange={(val) => {
-                          setSelectedTab(val);
-                          onTabChange(val);
-                        }}
-                      />
-                    )}
+      />
+    )}
 
-        <Typography>{labeldata}</Typography>
+    <div className="flex flex-row items-center gap-5 mt-9 md:mt-0 w-full md:w-auto">
+      <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
-        {Array.isArray(customSelectOptions?.options) && (
-          <select
-            value={customSelectOptions.selectedValue}
-            onChange={(e) => customSelectOptions.onChange(e.target.value)}
-            className="border rounded px-2 py-1"
-            style={{ width: '200px' }}
-          >
-            {customSelectOptions.options.map((option, index) => (
-              <option key={index} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+      {Array.isArray(customSelectOptions?.options) && (
+        <select
+          value={customSelectOptions.selectedValue}
+          onChange={(e) => customSelectOptions.onChange(e.target.value)}
+          className="border rounded px-2 py-1 w-full md:w-[250px]"
+        >
+          {customSelectOptions.options.map((option, index) => (
+            <option key={index} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
-  </CardContent>
+  </div>
+</CardContent>
+
+
 </Card>
 
 
-          <div className="py-2">
-            <Card>
-              <CardContent className="flex justify-between">
-                <SearchBar searchTerm={searchTerm} onChange={handleSearch} key={pageName + 'search'} />
-                <ToolbarActions
-                  access={access}
-                  addFn={addFn}
-                  hide={hide}
-                  downloadableRows={downloadableRows}
-                  pageName={pageName}
-                  key={pageName + 'toolbar'}
-                  headCells={headcells}
-                  handleHeadCellsFromActions={handleHeadCellsFromTable}
-                  handleFilter={handleFilterTable}
-                />
-              </CardContent>
-            </Card>
-          </div>
+
+
+        <div className="py-2">
+  <Card>
+    <CardContent className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center">
+      <SearchBar
+        searchTerm={searchTerm}
+        onChange={handleSearch}
+        key={pageName + 'search'}
+      />
+      <ToolbarActions
+        access={access}
+        addFn={addFn}
+        hide={hide}
+        downloadableRows={downloadableRows}
+        pageName={pageName}
+        key={pageName + 'toolbar'}
+        headCells={headcells}
+        handleHeadCellsFromActions={handleHeadCellsFromTable}
+        handleFilter={handleFilterTable}
+      />
+    </CardContent>
+  </Card>
+</div>
+
         </>
       )}
 
