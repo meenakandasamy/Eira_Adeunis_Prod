@@ -145,6 +145,12 @@ function generateOptions({
       containLabel: true,
     },
 
+    dataZoom: [
+      {
+        type: 'inside',
+      },
+    ],
+
     toolbox: {
       feature: {
         dataZoom: { yAxisIndex: 'none', },

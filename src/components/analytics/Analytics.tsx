@@ -306,7 +306,6 @@ export const Analytics = () => {
                 const today = new Date();
                 const fromDate = new Date(payload.fromDate);
                 const toDate = new Date(payload.toDate);
-                console.log({ fromDate, toDate });
 
                 if (!isSameDay(fromDate, toDate)) {
                     payload.fromDate = today.toISOString();
@@ -411,11 +410,11 @@ export const Analytics = () => {
         (disableToggleForRange.includes(rangeType) && selectedMetric === METRIC_TYPE.DAILY_GENERATION);
 
     return (
-        <div className="pt-4 flex flex-col md:flex-row gap-2 h-full">
+        <div className="pt-4 flex flex-col md:flex-row gap-4 h-full w-full overflow-hidden">
             {/* Left Panel */}
-            <Card className="flex-[25%] h-full flex shadow-md border border-muted-foreground/10">
-                <CardContent className="flex-1 flex flex-col p-2">
-                    <div className={`flex-1 h-[70dvh] border rounded-lg p-2 flex flex-col bg-muted/10 ${isApplying ? 'opacity-60 pointer-events-none' : ''}`}>
+            <Card className="w-full md:w-1/4 h-fit md:h-full flex shadow-md border border-muted-foreground/10">
+                <CardContent className="w-full p-2 overflow-y-auto max-h-[80vh] md:max-h-none">
+                    <div className={`border rounded-lg p-2 flex flex-col bg-muted/10 ${isApplying ? 'opacity-60 pointer-events-none' : ''}`}>
                         <MetricsTabs
                             // Site Related props
                             sites={sites}
@@ -446,10 +445,10 @@ export const Analytics = () => {
             </Card>
 
             {/* Right Panel */}
-            <Card className="flex-[80%] h-full flex shadow-md border border-muted-foreground/10">
-                <CardContent className="flex-1 flex flex-col p-2">
-                    <div className="flex-1 border rounded-lg p-2 flex flex-col bg-muted/10">
-                        <div className="flex items-center justify-between">
+            <Card className="w-full md:w-3/4 h-full flex shadow-md border border-muted-foreground/10">
+                <CardContent className="w-full p-2 flex flex-col overflow-hidden">
+                    <div className="border rounded-lg p-2 flex flex-col bg-muted/10 h-full">
+                        <div className="flex flex-col md:flex-row gap-3 md:gap-2 items-start md:items-center justify-between mb-2">
                             <IToggleGroup
                                 items={toggleItems}
                                 value={chartType}
@@ -472,32 +471,35 @@ export const Analytics = () => {
                                 }}
                             />
 
-                            <Button
-                                variant="default"
-                                className={`
-                                    transition-all duration-300 ease-in-out
-                                    ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ?
-                                        "opacity-0 scale-95 pointer-events-none bg-white text-black"
-                                        : "opacity-100 scale-100 bg-blue-600 text-white"}
-                                    gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] hover:bg-blue-700
-                                `}
-                                onClick={handleApplyChange as any}
-                                disabled={isApplying || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON}
-                            >
-                                <span className="flex items-center gap-2 justify-center">
-                                    {isApplying ? (
-                                        <Loader className="h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <SendHorizonal className="h-4 w-4" />
-                                    )}
-                                    <span>{isApplying ? "Applying..." : "Apply Changes"}</span>
-                                </span>
-                            </Button>
+                            <div className="w-full md:w-auto">
+                                <Button
+                                    variant="default"
+                                    className={`
+                                            w-full md:w-auto
+                                            transition-all duration-300 ease-in-out
+                                            ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ?
+                                            "opacity-0 scale-95 pointer-events-none bg-white text-black"
+                                            : "opacity-100 scale-100 bg-blue-600 text-white"}
+                                        gap-2 px-4 py-2 text-sm font-semibold shadow-sm hover:bg-blue-700
+                                        `}
+                                    onClick={handleApplyChange as any}
+                                    disabled={isApplying || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON}
+                                >
+                                    <span className="flex items-center gap-2 justify-center">
+                                        {isApplying ? (
+                                            <Loader className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <SendHorizonal className="h-4 w-4" />
+                                        )}
+                                        <span>{isApplying ? "Applying..." : "Apply Changes"}</span>
+                                    </span>
+                                </Button>
+                            </div>
 
                         </div>
-                        <div className='flex-1 p-4 flex'>
+                        <div className='flex-1 p-2 md:p-4 overflow-auto min-h-[30dvh]'>
                             {isApplying && chartData.length === 0 ?
-                                <div className='flex items-center justify-center flex-1'>
+                                <div className='flex items-center justify-center flex-1 h-full'>
                                     <Loader className='animate-spin' size={50} color='#3b82f6' />
                                 </div>
                                 :

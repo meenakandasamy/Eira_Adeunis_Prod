@@ -35,7 +35,7 @@ import {
 
 
 const buttonClass =
-    "cursor-pointer hover:bg-muted/20 focus-visible:ring-0 focus:outline-none active:bg-muted/30 transition-colors hover:text-muted-foreground"
+    "cursor-pointer hover:bg-muted/20 focus-visible:ring-0 focus:outline-none active:bg-muted/30 transition-colors hover:text-muted-foreground px-2 py-1 text-xs md:text-sm"
 
 const Divider = () => (
     <div className="w-px bg-muted-foreground/20 self-stretch mx-1" />
@@ -260,7 +260,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
 
                 <Divider />
 
-                <span className="text-sm font-medium whitespace-nowrap w-[220px] text-center">
+                <span className="text-xs md:text-sm font-medium  w-[160px] md:w-[220px] text-center">
                     {formatDate(startDate)} - {formatDate(endDate)}
                 </span>
 
@@ -335,7 +335,7 @@ function PrevNextButton({
                     aria-label={tooltipText}
                     disabled={disabled}
                 >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4 md:h-5 md:w-5" />
                 </Button>
             </TooltipTrigger>
             <TooltipContent>{tooltipText}</TooltipContent>
@@ -451,7 +451,7 @@ function CalendarPopover({
                     <div>
                         <PopoverTrigger asChild disabled={disabled}>
                             <Button variant="ghost" size="icon" className={buttonClass} aria-label="Pick Custom Date" disabled={disabled}>
-                                <CalendarIcon className="h-5 w-5" />
+                                <CalendarIcon className="h-4 w-4 md:h-5 md:w-5" />
                             </Button>
                         </PopoverTrigger>
                     </div>

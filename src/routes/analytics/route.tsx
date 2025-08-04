@@ -82,7 +82,7 @@ function RouteComponent() {
       </header>
 
       {/* ----------- SIDEBAR + MAIN CONTENT ----------- */}
-      <div className="flex flex-1 bg-gray-50">
+      <div className="flex flex-1 w-full h-full bg-gray-50 overflow-auto">
         <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
 
         {/* Main Content */}
