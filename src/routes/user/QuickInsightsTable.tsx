@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
+import { dashboardService, SiteQuery,FetchGlobalSiteDetails,DashboardQuery } from '@/integrations/Services/dashboardService';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CustomTable } from '@/components/table/customTable';
 import { Badge } from '@/components/ui/badge';
@@ -25,31 +25,45 @@ export function QuickInsightsTable() {
 
   const headcells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
+    { id: 'totalportfoliocapacity', label: 'Total Portfolio Capacity', defaultView: true, view: true, filterable: true },
+    { id: 'totalenergy', label: 'Total Generation', defaultView: true, view: true, filterable: true },
+     { id: 'sumOfTodayEnergy', label: 'Today Generation', defaultView: true, view: true, filterable: true },
+     { id: 'sumOfActivePower', label: 'Active Power', defaultView: true, view: true, filterable: true },
+     { id: 'totalGenYr', label: 'Total Generation Current Year', defaultView: true, view: true, filterable: true },
+     { id: 'totalGenMonth', label: 'Total Generation Current Month', defaultView: true, view: true, filterable: true },
+     { id: 'inverter', label: 'Inverter', defaultView: true, view: true, filterable: true },
+      { id: 'irradiation', label: 'Irradiation', defaultView: true, view: true, filterable: true },
     { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
-    { id: 'sumOfActivePower', label: 'Active Power', defaultView: true, view: true, filterable: true },
-    { id: 'irradiation', label: 'Irradiation', defaultView: true, view: true, filterable: true },
-    { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
-    { id: 'sumOfTodayEnergy', label: 'Today Energy', defaultView: true, view: true, filterable: true },
     { id: 'cuf', label: 'CUF (%)', defaultView: true, view: true, filterable: true },
-    { id: 'inverter', label: 'Inverter', defaultView: true, view: true, filterable: true },
-    { id: 'ambientTemperature', label: 'Ambient Temp', defaultView: true, view: true, filterable: true },
-    { id: 'moduleTemperature', label: 'Module Temp', defaultView: true, view: true, filterable: true },
+   
+    { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
+    { id: 'insolation', label: 'Insolation', defaultView: true, view: true, filterable: true },
+    { id: 'co2', label: 'Co2 Avoidance', defaultView: true, view: true, filterable: true },
+    
+   
     { id: 'lastUpdatedTimestamp', label: 'Last Updated', defaultView: true, view: true, filterable: true },
   ];
-
   const rows = useMemo(() => {
     if (isLoading) {
       return Array.from({ length: 10 }).map(() => ({
         siteName: <Skeleton className="h-6 w-24" />,
-        performanceRatio: <Skeleton className="h-6 w-16" />,
-        sumOfActivePower: <Skeleton className="h-6 w-16" />,
-        irradiation: <Skeleton className="h-6 w-16" />,
-        specificYield: <Skeleton className="h-6 w-16" />,
+        totalportfoliocapacity: <Skeleton className="h-6 w-16" />,
+        totalenergy: <Skeleton className="h-6 w-16" />,
         sumOfTodayEnergy: <Skeleton className="h-6 w-16" />,
+        sumOfActivePower: <Skeleton className="h-6 w-16" />,
+        totalGenYr: <Skeleton className="h-6 w-16" />,
+        totalGenMonth: <Skeleton className="h-6 w-16" />,
+        
+         inverter: <Skeleton className="h-6 w-16" />,
+        irradiation: <Skeleton className="h-6 w-16" />,
+        performanceRatio: <Skeleton className="h-6 w-16" />,
         cuf: <Skeleton className="h-6 w-16" />,
-        inverter: <Skeleton className="h-6 w-16" />,
-        ambientTemperature: <Skeleton className="h-6 w-16" />,
-        moduleTemperature: <Skeleton className="h-6 w-16" />,
+        specificYield: <Skeleton className="h-6 w-16" />,
+        insolation: <Skeleton className="h-6 w-16" />,
+        co2: <Skeleton className="h-6 w-16" />,
+        
+       
+       
         lastUpdatedTimestamp: <Skeleton className="h-6 w-24" />,
       }));
     }
@@ -77,23 +91,33 @@ export function QuickInsightsTable() {
       return {
         siteId: site.siteId,
         siteName: <span className={statusClass}>{site.siteName}</span>,
-        performanceRatio: site.performanceRatio,
-        sumOfActivePower: site.sumOfActivePower,
-        irradiation: site.irradiation,
-        specificYield: site.specificYield?.toFixed(2),
+        totalportfoliocapacity: site.installationCapacity,
+        totalenergy: site.sumOfTotalEnergy,
         sumOfTodayEnergy: site.sumOfTodayEnergy,
-        cuf: site.cuf,
-        inverter: (
+        sumOfActivePower: site.sumOfActivePower,
+        totalGenYr: site.currentYearGen,
+        totalGenMonth: site.currentMonthGen,
+         inverter: (
           <Badge variant="outline">{`${site.activeInverterCount}/${site.inverterCount}`}</Badge>
         ),
-        ambientTemperature: `${site.ambientTemperature}°C`,
-        moduleTemperature: `${site.moduleTemperature}°C`,
-        lastUpdatedTimestamp: new Date(site.lastUpdatedTimestamp).toLocaleString('en-IN', {
-          hour: '2-digit',
-          minute: '2-digit',
-          day: '2-digit',
-          month: 'short',
-        }),
+        irradiation: site.latestIrradiation,
+        performanceRatio: site.performanceRatio,
+        cuf: site.cuf,
+        specificYield: site.specificYield?.toFixed(2),
+        insolation: site.irradiance,
+        co2: site.co2,
+       
+       
+       lastUpdatedTimestamp: (() => {
+  const date = new Date(site.lastUpdatedTimestamp);
+  const yy = date.getFullYear().toString().slice(-2);
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${yy} - ${mm}-${dd} ${hh}:${min}`;
+})(),
+
       };
     });
   }, [data, isLoading]);

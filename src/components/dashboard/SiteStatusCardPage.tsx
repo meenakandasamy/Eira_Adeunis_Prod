@@ -162,13 +162,13 @@ function SiteStatusCard({
 
         {/* ✅ Energy Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          <EnergyCard value={dashboardDetails.totalportfoliocapacity} label="Total Portfolio Capacity" bgColor="bg-red-100" textColor="text-red-800" />
+          <EnergyCard value={dashboardDetails.totalportfoliocapacity} label="Total Portfolio Capacity" unit="MWp" bgColor="bg-red-100" textColor="text-red-800" />
           <EnergyCard value={dashboardDetails.sumOfTotalEnergy} label="Total Generation " bgColor="bg-cyan-100" textColor="text-cyan-800" />
           <EnergyCard value={dashboardDetails.totalTodayEnergy} label="Today Generation" bgColor="bg-sky-200" textColor="text-blue-800" />
           <EnergyCard value={dashboardDetails.totalActivePower} label="Active Power " bgColor="bg-indigo-100" textColor="text-indigo-800" />
 <EnergyCard
   value={dashboardDetails.totalYearlyEnergy}
-  label="Year to Date"
+  label="Total Generation current year "
   unit="kWh"
   showFullValue
   bgColor="bg-teal-100"
@@ -176,17 +176,17 @@ function SiteStatusCard({
 />        
 <EnergyCard
   value={dashboardDetails.totalMonthlyEnergy}
-  label="Month to Date"
+  label="Total Generation current month"
   unit="kWh"
   showFullValue
   bgColor="bg-orange-100"
   textColor="text-orange-800"
-/>          <EnergyCard value={dashboardDetails.performanceRatio} label="PR (%)" bgColor="bg-pink-100" textColor="text-pink-800" />
-          <EnergyCard value={dashboardDetails.cuf} label="CUF (%)" bgColor="bg-purple-100" textColor="text-purple-800" />
-          <EnergyCard value={dashboardDetails.specificYield} label="Specific Yield" bgColor="bg-green-100" textColor="text-green-800" />
-          <EnergyCard value={dashboardDetails.irradiation} label="Insolation (kWh/m²)" bgColor="bg-yellow-100" textColor="text-yellow-800" />
-          <EnergyCard value={dashboardDetails.co2} label="CO₂ avoided (T)" bgColor="bg-green-100" textColor="text-green-800" />
-          <EnergyCard value={dashboardDetails.revenue} label="Revenue Generation" bgColor="bg-lime-100" textColor="text-lime-800" />
+/>          <EnergyCard value={dashboardDetails.performanceRatio} label="PR" unit="%"bgColor="bg-pink-100" textColor="text-pink-800" />
+          <EnergyCard value={dashboardDetails.cuf} label="CUF" bgColor="bg-purple-100" textColor="text-purple-800" />
+          <EnergyCard value={dashboardDetails.specificYield} label="Specific Yield"  unit="%"bgColor="bg-green-100" textColor="text-green-800" />
+          <EnergyCard value={dashboardDetails.irradiation} label="Insolation" unit="kWh/m²" bgColor="bg-yellow-100" textColor="text-yellow-800" />
+          <EnergyCard value={dashboardDetails.co2} label="CO₂ avoided"  bgColor="bg-green-100" textColor="text-green-800" />
+          <EnergyCard value={dashboardDetails.revenue} label="Revenue Generation" unit="€"bgColor="bg-lime-100" textColor="text-lime-800" />
         </div>
       </CardContent>
     </Card>

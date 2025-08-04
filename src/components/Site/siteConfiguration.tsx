@@ -50,17 +50,24 @@ value?: string;
 customerName?: string;
   }
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
- 
-    {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
-      defaultView: true,
-      view: true, filterable: true
-    },
+    { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
+    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+    { id: 'alertsEmailId', label: 'Alert EmailId', defaultView: true, view: true, filterable: true },
+    { id: 'subsEmailId', label: 'Subscription EmailId', defaultView: true, view: true, filterable: true },
+    { id: 'mobileNumber', label: 'Mobile Number', defaultView: true, view: true, filterable: true },
+    { id: 'installationCapacity', label: 'Installation Capacity', defaultView: true, view: true, filterable: true },
+    { id: 'units', label: 'Units', defaultView: true, view: true, filterable: true },
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'timezoneName', label: 'Time Zone', defaultView: true, view: true, filterable: true },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    { id: 'postalCode', label: 'Postal Code', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
+    { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'multipleController', label: 'Multi DataLogger', defaultView: true, view: true, filterable: true },
+    { id: 'combinedDataLogger', label: 'Combined Sites', defaultView: true, view: true, filterable: true },
+    { id: 'combinedSites', label: 'Combined Sensor', defaultView: true, view: true, filterable: true },
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];

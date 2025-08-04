@@ -1,9 +1,12 @@
 import React from 'react';
 import ReactECharts from 'echarts-for-react';
+import { CHART_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
-import type { CHART_TYPE, EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
+import { generateRaceChartOption } from './RaceChartGenerator';
+import type { RaceChartData } from './RaceChartGenerator';
+import type { EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
@@ -69,6 +72,19 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         );
     }
 
+    if (chartType === CHART_TYPE.BAR_RACE) {
+        const raceOption = generateRaceChartOption(data as Array<RaceChartData>);
+        return (
+            <ReactECharts
+                option={raceOption}
+                style={{ height: '100%', width: '100%' }}
+                opts={{ renderer: 'canvas' }}
+                notMerge={true}
+                lazyUpdate={true}
+            />
+        );
+    }
+
     // Generate the final options generator based on the chart name
     /**
      * @type {(chartType: CHART_TYPE, rangeType: RANGE_TYPE, axisMap: EquipParamMap) => EChartsOption}
@@ -108,5 +124,3 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         />
     );
 };
-
-
