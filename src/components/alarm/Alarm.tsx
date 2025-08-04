@@ -18,7 +18,6 @@ interface Site {
 
 export default function Alarm(props: AlarmProps) {
   const userId = sessionStorage.getItem('userId') || '';
-
   const [siteData, setSiteData] = useState<Site[]>([]);
   const [selectedSite, setSelectedSite] = useState('');
   const [siteIdData, setSiteIdData] = useState<number | null>(null);
@@ -37,6 +36,17 @@ export default function Alarm(props: AlarmProps) {
     { id: 'dcCapacity', label: 'Capacity', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
+    const history: HeadCell[] = [
+    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
+    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
+    { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
+    { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
+    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
+    { id: 'priority', label: 'Priority', view: true, filterable: true },
+    { id: 'dcCapacity', label: 'Capacity', view: true, filterable: true },
+    //{ id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
+  ]
 
   const userDefinedHeadCells: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
@@ -52,7 +62,7 @@ export default function Alarm(props: AlarmProps) {
 
   // Choose rows and headCells based on current tab
   const rows = tabValue === 'activedata' ? activeData : tabValue === 'history' ? tableValue : userDefined;
-  const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells : headCells;
+  const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells :tabValue === 'history'? history:headCells;
 
   // When siteData changes, set default selected site and siteIdData
   useEffect(() => {
