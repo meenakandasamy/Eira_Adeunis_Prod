@@ -10,6 +10,8 @@ import { Pagination } from './Pagination';
 import { CustomTabs } from './CustomTab'; 
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
+import TableCard from "@/components/table/stringTable";
+import {Siteoverview} from "../Site/siteoverview"
 
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -26,6 +28,7 @@ export const CustomTable = ({
   rows,
   pageName,
   labeldata,
+  details,
   tablabel,
   isdropdown,
   tabsData,
@@ -264,7 +267,7 @@ console.log(filteredRows);
         </>
       )}
 
-      {/* ✅ Table Section */}
+     {selectedTab==="overview"?(<div><Siteoverview details={details}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
       <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
           <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
@@ -297,7 +300,7 @@ onAcknowledgeChange={handleAcknowledgeChange}
             />
           </div>
         </CardContent>
-      </Card>
+      </Card>)}
     </div>
   );
 };
