@@ -200,7 +200,11 @@ console.log(headcells,"headcells");
   </Card> */}
    <Card>
   <CardContent className="flex flex-col items-center justify-center md:flex-row md:items-center md:justify-between">
-    <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
+    <div className="text-lg font-semibold flex items-center justify-center gap-10 md:mr-3">
+      <div>
+
+      </div>
+      <div className=' gap-10 '>
      {customSelectOptions?.options?.length > 0 && (
         <select
           value={customSelectOptions.selectedValue}
@@ -215,8 +219,9 @@ console.log(headcells,"headcells");
           ))}
         </select>
       )}
+      </div>
     </div>
-    <div className="flex flex-col items-center justify-center gap-1 mt-9 md:mt-0 md:flex-row md:items-center md:justify-between md:gap-4 w-full md:w-auto">
+    <div className="flex flex-col items-center justify-center gap-10  md:gap-4 md:flex-row md:items-center md:justify-between  w-full md:w-auto">
   
       {tabsData?.length > 0 && (
         <CustomTabs

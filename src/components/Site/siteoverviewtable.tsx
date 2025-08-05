@@ -6,7 +6,7 @@ import type { HeadCell, Row ,Tab} from '@/types/table';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
 import { useQueriesFn ,useQueriesFnWithId,useQueriesFnWithIdd} from '@/utils/common/queryUtils';
-import { SiteCutomtable} from '@/components/table/siteCustomtable';
+import {CustomTable} from '@/components/table/customTable';
 
 import Loader from '@/utils/common/components/loader';
 import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
@@ -253,7 +253,7 @@ setTabvalue(String(value))
         </div>
       ) : (
         <div>
-     <SiteCutomtable
+     <CustomTable
   headcells={table}
   rows={tabledata}
   details={siteDetails}
