@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
 import { Menu } from 'lucide-react';
+import { useSidebar } from '@/hooks/useSidebar';
 
 export const Route = createFileRoute('/user')({
   component: RouteComponent,
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/user')({
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = React.useState(true);
+  const { isOpen, toggleSidebar } = useSidebar();
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
@@ -23,24 +24,32 @@ function RouteComponent() {
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       {/* ----------- HEADER (Full Width) ----------- */}
-<header
-  className="w-full h-16 flex items-center justify-between px-4 shadow-md"
-  style={{ backgroundColor: "rgb(83, 189, 189)" }}
->
-          <div className="flex items-center gap-4">
+      <header
+        className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative"
+        style={{ backgroundColor: "rgb(83, 189, 189)" }}
+      >
+        <div className="flex items-center gap-4">
+          {/* Mobile Menu Button - Only visible on mobile */}
           <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="text-teal-600 p-2 rounded hover:bg-gray-200 transition"
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition lg:hidden"
           >
             <Menu size={20} />
           </button>
 
-         <img
-  src={`${import.meta.env.BASE_URL}adeunis_white.png`}
-  alt="Logo"
-  className="w-[200px] h-[201px]"
-/>
+          {/* Desktop Toggle Button - Only visible on desktop */}
+          <button
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition hidden lg:flex"
+          >
+            <Menu size={20} />
+          </button>
 
+          <img
+            src={`${import.meta.env.BASE_URL}adeunis_white.png`}
+            alt="Logo"
+            className="w-[200px] h-[201px]"
+          />
         </div>
 
         <div className="flex items-center gap-4">
@@ -83,13 +92,13 @@ function RouteComponent() {
       </header>
 
       {/* ----------- SIDEBAR + CONTENT ----------- */}
-      <div className="flex flex-1 bg-gray-50 overflow-hidden">
-        {/* Sidebar (Fixed Left) */}
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+      <div className="flex flex-1 bg-gray-50 overflow-hidden relative">
+        {/* Sidebar */}
+        <Sidebar isOpen={isOpen} setIsOpen={toggleSidebar} />
 
         {/* Content (Scrollable) */}
-        <div className="flex flex-col flex-1 overflow-y-auto">
-          <div className="p-6 flex-1">
+        <div className="flex flex-col flex-1 overflow-y-auto w-full">
+          <div className="p-4 lg:p-6 flex-1">
             <Outlet />
           </div>
 
