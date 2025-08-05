@@ -49,5 +49,10 @@ export type TableProps = {
   onClick?: (row: Row) => void;
   onAcknowledgeChange?:(val:any)=>void,
   clickableColumn?: string;
-  onTabChange?:(val:Row)=>void
+  onTabChange?:(val:Row)=>void;
+  customSelectOptions?: {
+    options: string[];
+    selectedValue: string;
+    onChange: (value: string) => void;
+  };
 };

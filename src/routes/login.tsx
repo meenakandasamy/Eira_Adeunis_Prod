@@ -18,10 +18,8 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const LoginMutation = useMutation({
-    mutationFn: (data: any) => {
-      return loginUser(data.email, data.password);
-    },
-  })
+    mutationFn: (data: any) => loginUser(data.email, data.password),
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,28 +29,25 @@ function LoginPage() {
       const encrypted = PassEncrypt(password);
       const data = await LoginMutation.mutateAsync({ email, password: encrypted });
 
-      console.log('Full login response:', JSON.stringify(data, null, 2));
-
       if (data?.accesstoken) {
         const userData = data;
-        console.log(userData);
-        
         localStorage.setItem('userToken', data.accesstoken);
-         navigate({ to: '/user/home' });
-           sessionStorage.setItem("emailId", userData.emailId);
-      sessionStorage.setItem("customerName", userData.customerName);
-      sessionStorage.setItem("userTypeId", String(userData.userTypeId));
-      sessionStorage.setItem("userName", userData.userName);
-      sessionStorage.setItem("companyName", userData.companyName);
-      sessionStorage.setItem("roleId", String(userData.roleId));
-      sessionStorage.setItem("customerId", String(userData.customerId));
-      sessionStorage.setItem("userId", String(userData.userId));
-      sessionStorage.setItem("subscriptionId", String(userData.subscriptionId));
-      sessionStorage.setItem("userTypeName", userData.userTypeName);
-      sessionStorage.setItem("subscriptionName", userData.subscriptionName);
-      sessionStorage.setItem("firstLogin", String(userData.first_Login));
-      sessionStorage.setItem("companyId", String(userData.companyId));
-      sessionStorage.setItem("jwtToken", userData.accesstoken);
+        navigate({ to: '/user/home' });
+
+        sessionStorage.setItem("emailId", userData.emailId);
+        sessionStorage.setItem("customerName", userData.customerName);
+        sessionStorage.setItem("userTypeId", String(userData.userTypeId));
+        sessionStorage.setItem("userName", userData.userName);
+        sessionStorage.setItem("companyName", userData.companyName);
+        sessionStorage.setItem("roleId", String(userData.roleId));
+        sessionStorage.setItem("customerId", String(userData.customerId));
+        sessionStorage.setItem("userId", String(userData.userId));
+        sessionStorage.setItem("subscriptionId", String(userData.subscriptionId));
+        sessionStorage.setItem("userTypeName", userData.userTypeName);
+        sessionStorage.setItem("subscriptionName", userData.subscriptionName);
+        sessionStorage.setItem("firstLogin", String(userData.first_Login));
+        sessionStorage.setItem("companyId", String(userData.companyId));
+        sessionStorage.setItem("jwtToken", userData.accesstoken);
       } else {
         console.error('Invalid login response: no token found');
       }
@@ -63,89 +58,89 @@ function LoginPage() {
     }
   };
 
+ return (
+  <div className="flex flex-col md:flex-row h-screen">
+    {/* Left Image Section */}
+    <div className="w-full md:w-1/2 h-1/2 md:h-screen">
+      <img
+        src={`${import.meta.env.BASE_URL}image.jpg`}
+        alt="Visual"
+        className="w-full h-full object-cover"
+      />
+    </div>
 
-  return (
-    <div className="flex min-h-screen">
-      {/* Left Image Section */}
-<div className="w-full md:w-1/2 h-screen flex justify-center items-center">
-  <img
-    src={`${import.meta.env.BASE_URL}image.jpg`}
-    alt="Visual"
-    className="w-full h-full "
-  />
-</div>
+    {/* Right Form Section */}
+    <div className="w-full md:w-1/2 flex items-center justify-center bg-white p-6 sm:p-10 h-1/2 md:h-screen overflow-auto">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="flex justify-center mb-6">
+          <img
+            src={`${import.meta.env.BASE_URL}Webdyn.png`}
+            alt="Logo"
+            className="h-12"
+          />
+        </div>
 
+        {/* Title */}
+        <h2 className="text-2xl font-bold text-center mb-4">
+          Login into account
+        </h2>
 
-
-
-      {/* Right Form Section */}
-      <div className="w-full md:w-1/2 flex items-center justify-center bg-white p-8">
-        <div className="w-full max-w-md">
-          {/* Logo */}
-          <div className="flex justify-center mb-6">
-            <img src={`${import.meta.env.BASE_URL}Webdyn.png`} alt="Logo" className="h-12" />
+        {/* Form */}
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <Label htmlFor="email">Email Address</Label>
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              required
+            />
           </div>
 
-          {/* Title */}
-          <h2 className="text-2xl font-bold text-center mb-1">
-            Login into account
-          </h2>
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+            />
+          </div>
 
-          {/* Form */}
-          <form className="space-y-4 mt-4" onSubmit={handleSubmit}>
-            <div>
-              <Label htmlFor="email">Email Address</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                required
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                required
-              />
-            </div>
-
-            {/* Forgot Password & Sign Up Links */}
-            <div className="flex justify-between text-sm mt-1">
-              <button
-                type="button"
-                onClick={() => navigate({ to: '/signup' })}
-                className="text-blue-600 hover:underline"
-              >
-                Don’t have an account? Sign up
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate({ to: '/forgotPassword' })}
-                className="text-blue-600 hover:underline"
-              >
-                Forgot Password?
-              </button>
-            </div>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white"
-              disabled={loading}
+          {/* Links */}
+          <div className="flex flex-col sm:flex-row justify-between text-sm mt-2 gap-2 sm:gap-0">
+            <button
+              type="button"
+              onClick={() => navigate({ to: '/signup' })}
+              className="text-blue-600 hover:underline text-left"
             >
-              {loading ? 'Logging in...' : 'LOGIN'}
-            </Button>
-          </form>
-        </div>
+              Don’t have an account? Sign up
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ to: '/forgotPassword' })}
+              className="text-blue-600 hover:underline text-left"
+            >
+              Forgot Password?
+            </button>
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white"
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'LOGIN'}
+          </Button>
+        </form>
       </div>
     </div>
-  );
+  </div>
+);
+
 }
