@@ -50,7 +50,7 @@ function generateOptions({
 
 
   return {
-    title: { text: title },
+    title: { text: title, textStyle: { fontSize: 16 } },
     tooltip: {
       trigger: 'axis',
       enterable: true,
@@ -75,8 +75,8 @@ function generateOptions({
     legend: {
       type: 'scroll',
       orient: 'horizontal',
-      height: 40,
-      width: 460,
+      bottom: 0,
+      height: 60,
       itemGap: 10,
       pageIconSize: 12,
       pageTextStyle: {
@@ -84,6 +84,7 @@ function generateOptions({
       },
       data: series.map((s) => s.name).filter((n): n is string => !!n),
     },
+
 
     xAxis: {
       type: 'category',
@@ -137,26 +138,17 @@ function generateOptions({
       ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
     })) as Array<SeriesOption>,
 
-    dataZoom: [
-      {
-        type: 'slider',
-        show: true,
-        xAxisIndex: 0,
-        start: 0,
-        end: 100,
-      },
-      {
-        type: 'inside',
-        xAxisIndex: 0,
-        start: 0,
-        end: 100,
-      },
-    ],
-
     grid: {
-      top: 80,
+      // top: 80,
+      bottom: 80,
       containLabel: true,
     },
+
+    dataZoom: [
+      {
+        type: 'inside',
+      },
+    ],
 
     toolbox: {
       feature: {

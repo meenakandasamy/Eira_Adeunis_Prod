@@ -43,6 +43,7 @@ enum CHART_TYPE {
 enum RANGE_TYPE {
   DAILY = 'daily',
   WEEKLY = 'weekly',
+  THIS_MONTH = 'this_month',
   MONTHLY = 'monthly',
   YEARLY = 'yearly',
   CUSTOM = 'custom',
@@ -242,6 +243,7 @@ const createPayloadFromState = ({
     > = {
       daily: 'daily',
       weekly: 'custom',
+      this_month: 'custom',
       monthly: 'yearly',
       yearly: 'yearlyCum',
       custom: 'custom',
