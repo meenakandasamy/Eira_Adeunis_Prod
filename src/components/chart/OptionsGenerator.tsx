@@ -50,7 +50,7 @@ function generateOptions({
 
 
   return {
-    title: { text: title },
+    title: { text: title, textStyle: { fontSize: 16 } },
     tooltip: {
       trigger: 'axis',
       enterable: true,
@@ -75,9 +75,8 @@ function generateOptions({
     legend: {
       type: 'scroll',
       orient: 'horizontal',
-      bottom: 0, // ✅ Move to bottom
+      bottom: 0,
       height: 60,
-      width: '850px',
       itemGap: 10,
       pageIconSize: 12,
       pageTextStyle: {
