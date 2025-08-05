@@ -131,9 +131,6 @@ const data: HeadCell[] = [
             }
           },
         },
- 
- 
-
   ]);
    
   const StateCallQuery = [
@@ -142,6 +139,7 @@ const data: HeadCell[] = [
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
       id: siteIddata,
+       enabled: siteIddata !== null && siteIddata !== undefined,
     },
        {
       queryKey: SiteoverviewQuery.GET_ALL_METER,
@@ -158,6 +156,7 @@ const data: HeadCell[] = [
 },
 
       id: siteIddata,
+       enabled: siteIddata !== null && siteIddata !== undefined,
     },
        
    
@@ -173,8 +172,10 @@ const data: HeadCell[] = [
     .map((equip: any) => equip.equipmentId);
 
   setEquipmentIds(ids);
+  
     },
     id: siteIddata,
+     enabled: siteIddata !== null && siteIddata !== undefined,
   },
        {
     queryKey: SiteoverviewQuery.GET_ALL_STRING,
@@ -195,11 +196,12 @@ console.log(enrichedData);
       setAllstring(enrichedData);
     },
     id: equipmentIds,
+     enabled: siteIddata !== null && siteIddata !== undefined,
   },
    
   ]
-  // Only run site-specific queries when a site is selected
-  useQueriesFnWithId(siteIddata > 0 ? StateCallQuery : [])
+
+  useQueriesFnWithId( StateCallQuery )
 const statueinverter = [
   {
     queryKey: SiteoverviewQuery.GET_ALL_INVERTER,

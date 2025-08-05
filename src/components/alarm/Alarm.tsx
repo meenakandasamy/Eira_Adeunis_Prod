@@ -230,7 +230,7 @@ function handleAcknowledgeChange(updatedRow: Row) {
         <CustomTable
           headcells={tableHead}
           rows={rows}
-          pageName="Alarms"
+          pageName="Alarms Overview"
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"
