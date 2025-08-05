@@ -189,11 +189,11 @@ console.log(filteredRows);
       {pageName !== 'Quick Insights' && (
         <>
  <Card>
-<CardContent className="flex flex-col md:flex-row md:items-center md:justify-between">
-  <div className="text-base font-semibold flex items-center justify-center md:mr-3">
+<CardContent className="flex flex-col items-center justify-center md:flex-row md:items-center md:justify-between">
+  <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
     {pageName}
   </div>
-  <div className="flex flex-col gap-1 mt-9 md:mt-0 items-center sm:items-center md:flex-row md:items-center md:gap-4 w-full md:w-auto">
+  <div className="flex flex-col items-center justify-center gap-1 mt-9 md:mt-0 md:flex-row md:items-center md:justify-between md:gap-4 w-full md:w-auto">
 
     {tabsData?.length > 0 && (
       <CustomTabs
@@ -206,7 +206,7 @@ console.log(filteredRows);
       />
     )}
 
-    <div className="flex flex-row items-center gap-5 mt-9 md:mt-0 w-full md:w-auto">
+    <div className="flex flex-col items-center justify-center gap-5 mt-9 md:mt-0 md:flex-row md:items-center w-full md:w-auto">
       <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
       {Array.isArray(customSelectOptions?.options) && (
