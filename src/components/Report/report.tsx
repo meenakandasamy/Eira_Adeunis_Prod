@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row ,Tab} from '@/types/table';
 import type {   statusUpdateDTO,
   statusDTO, } from '@/modal/statusDTO';
+ import DraggableList from "./../ui/draggableList";
+ import type { DraggableItem } from './../ui/draggableList';
+
 import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 import type { JSX } from 'react/jsx-runtime';
@@ -44,6 +47,7 @@ siteName?: string;
     parameterId: number;
 parameterName?: string;
   }
+ 
 
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
@@ -71,6 +75,23 @@ parameterName?: string;
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const [Parameter,setParameter]=useState<Array<Parameter>>([]);
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
+// Update your state and useEffect for parameters
+const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
+const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
+console.log(availableParameters, "selectedParameters");
+
+useEffect(() => {
+  if (Parameter.length > 0) {
+    const mapped = Parameter.map(param => ({
+      id: param.parameterId.toString(),
+      content: <div>{param.parameterName}</div>,
+      
+    }));
+    setAvailableParameters(mapped);
+    // setSelectedParameters([]); // Reset selected parameters when parameters change
+  }
+}, [Parameter]);
+
 
   const { isLoading, isError } = useQueriesFn([
     {
@@ -370,9 +391,25 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
               label={edit ? 'Update Report' : 'Create New Report'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
+
+     
           </Modal>
         </div>
       )}
+    <DraggableList 
+  items={availableParameters} 
+  //  onChange={(newItems) => {
+  //   console.log("Updated available items:", newItems);
+  //      setSelectedParameters(newItems); 
+  //      availableParameters
+  // }}
+  selectedItems={selectedParameters}
+    onSelectedChange={(newItems) => {
+      setSelectedParameters(newItems);  
+    console.log("Updated available items:", newItems);
+  }}
+  
+/>
     </div>
   );
 }
