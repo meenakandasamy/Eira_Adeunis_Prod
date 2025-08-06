@@ -28,6 +28,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   const closeSidebar = () => {
     setIsOpen(false);
   };
+console.log(isOpen, "isOpen");
 
   return (
     <>
@@ -48,12 +49,13 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
         {/* Mobile Close Button */}
         <div className="flex items-center justify-between p-4 border-b border-gray-700 lg:hidden">
           <h2 className="text-lg font-semibold">Menu</h2>
+          {isOpen && (
           <button
             onClick={closeSidebar}
             className="p-2 rounded-md hover:bg-gray-700 transition-colors"
           >
             <X size={20} />
-          </button>
+          </button>)}
         </div>
     
         {/* Sidebar Items */}

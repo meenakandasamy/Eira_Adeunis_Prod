@@ -211,39 +211,29 @@ useEffect(() => {
 
 
    
-  <div className="flex gap-4 mt-4">
+<div className="flex flex-col sm:flex-row gap-4 mt-4">
   <div className="flex-1">
     <Card className="h-150">
-                                 <ChartWrapper
-    chartName={METRIC_TYPE.ACTIVE_POWER}
-    data={activePowerData}
-  
-    
-    chartType={chartType}
-    rangeType={rangeType}
-  />
+      <ChartWrapper
+        chartName={METRIC_TYPE.ACTIVE_POWER}
+        data={activePowerData}
+        chartType={chartType}
+        rangeType={rangeType}
+      />
     </Card>
   </div>
   <div className="flex-1">
-  <Card className="h-150"> 
-    {/* <ChartWrapper
-      chartName={ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE}
-      data={energyPerformanceData}
-      chartType={CHART_TYPE.BAR}
-      rangeType={RANGE_TYPE.CUSTOM}
-    /> */}
-                                    <ChartWrapper
-    chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
-    data={energyPerformanceData}
-  
-    
-    chartType={CHART_TYPE.BAR}
-    rangeType={rangeType}
-  />
-  </Card>
+    <Card className="h-150">
+      <ChartWrapper
+        chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
+        data={energyPerformanceData}
+        chartType={CHART_TYPE.BAR}
+        rangeType={rangeType}
+      />
+    </Card>
+  </div>
 </div>
 
-</div>
 
     </div>
   );
