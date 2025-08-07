@@ -78,17 +78,16 @@ parameterName?: string;
 // Update your state and useEffect for parameters
 const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
 const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
-console.log(availableParameters, "selectedParameters");
-console.log(selectedParameters, "availableParameters");
+console.log(availableParameters, "availableParameters");
+console.log(selectedParameters, "selectedParameters");
 useEffect(() => {
   if (Parameter.length > 0) {
     const mapped = Parameter.map(param => ({
       id: param.parameterId.toString(),
       content: <div>{param.parameterName}</div>,
-      
     }));
     setAvailableParameters(mapped);
-    // setSelectedParameters([]); // Reset selected parameters when parameters change
+    setSelectedParameters([]); // Reset selected parameters when parameters change
   }
 }, [Parameter]);
 
@@ -389,19 +388,13 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
               options={options}
               styles={formStyles}
                 availableItems={availableParameters}
-  selectedItems={selectedParameters}
-onSelectedChange={(newSelectedItems) => {
-  setSelectedParameters(newSelectedItems);
-  setAvailableParameters(availableParameters.filter(
-    item => !newSelectedItems.some(selected => selected.id === item.id)
-  ));
-}}
-             
-              ondropChange={(newSelectedItems) => {
-  
-  
-  console.log("Updated selected items:", newSelectedItems);
-}}
+              selectedItems={selectedParameters}
+              onSelectedChange={(newSelectedItems) => {
+                setSelectedParameters(newSelectedItems);
+              }}
+              ondropChange={(newAvailableItems) => {
+                setAvailableParameters(newAvailableItems);
+              }}
               label={edit ? 'Update Report' : 'Create New Report'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

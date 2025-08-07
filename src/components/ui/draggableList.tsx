@@ -68,30 +68,37 @@ const DraggableList: React.FC<DraggableListProps> = ({
     setActiveId(event.active.id.toString());
   };
 
-const handleDragEnd = (event: DragEndEvent) => {
-  const { active, over } = event;
-  if (!over) return;
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over) return;
 
-  const activeContainer = active.data.current?.sortable?.containerId;
-  const overContainer = over.data.current?.sortable?.containerId;
- if (activeContainer === "available-list" && overContainer === "available-list") {
-    const itemToMove = items.find(item => item.id === active.id);
-    if (itemToMove) {
-      // Add to selected items
-      onSelectedChange?.([...selectedItems, itemToMove],);
-      // Remove from available items
-      ondropChange(items.filter(item => item.id === active.id));
-    }
-  }
-  else if (activeContainer === "selected-list" && overContainer === "selected-list") {
-    const itemToMove = selectedItems.find(item => item.id === active.id);
-    if (itemToMove) {
-      // Add back to available items
-      ondropChange([...items, itemToMove]);
+    const activeContainer = active.data.current?.sortable?.containerId;
+    const overContainer = over.data.current?.sortable?.containerId;
 
-    }
-  }
-};
+   console.log(activeContainer);
+   console.log(overContainer)
+   
+      if (activeContainer === "available-list" && overContainer === "available-list"|| activeContainer === "available-list" && overContainer === "selected-list") {
+        const itemToMove = items.find(item => item.id === active.id);
+        if (itemToMove) {
+          // Add to selected items
+          onSelectedChange?.([...selectedItems, itemToMove]);
+          // Remove from available items
+          ondropChange(items.filter(item => item.id !== active.id));
+        }
+      } else if (activeContainer === "selected-list" && overContainer === "selected-list"|| activeContainer === "selected-list" && overContainer === "available-list") {
+        const itemToMove = selectedItems.find(item => item.id === active.id);
+        if (itemToMove) {
+          // Add back to available items
+          ondropChange([...items, itemToMove]);
+          // Remove from selected items
+          onSelectedChange?.(selectedItems.filter(item => item.id !== active.id));
+        }
+      }
+  
+    
+    setActiveId(null);
+  };
 
   const activeItem = [...items, ...selectedItems].find(
     (item) => item.id === activeId
