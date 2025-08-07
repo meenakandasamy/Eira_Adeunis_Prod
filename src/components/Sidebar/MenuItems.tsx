@@ -15,6 +15,7 @@ import {
   Factory,
   AlarmClock,
   FileText,
+  Eye ,
   ToggleLeft, Users, Wrench
 } from 'lucide-react';
 
@@ -30,6 +31,7 @@ export const sidebarItems: Array<SidebarItem> = [
   {
   type: 'link',
   label: 'Dashboard',
+   to: '/user/home',
   icon: <LayoutDashboard size={16} />,
  
 },
@@ -37,7 +39,7 @@ export const sidebarItems: Array<SidebarItem> = [
 {
     type: 'section',
     label: 'Monitoring',
-    icon: <Wrench size={16} />,
+    icon: <Eye  size={16} />,
     items: [
       { to: '/user/siteoverview', label: 'Site Overview', icon: <ServerCog size={16} /> },
       
