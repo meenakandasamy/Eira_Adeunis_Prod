@@ -396,7 +396,7 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
           </Modal>
         </div>
       )}
-    <DraggableList 
+    {/* <DraggableList 
   items={availableParameters} 
   //  onChange={(newItems) => {
   //   console.log("Updated available items:", newItems);
@@ -409,7 +409,7 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
     console.log("Updated available items:", newItems);
   }}
   
-/>
+/> */}
     </div>
   );
 }
