@@ -53,32 +53,28 @@ function RouteComponent() {
         </div>
 
         <div className="flex items-center gap-4">
-          <img
+          {/* <img
             src={`${import.meta.env.BASE_URL}adeunis.jpeg`}
             alt="Adeunis Logo"
             className="h-10"
-          />
+          /> */}
 
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <Avatar className="h-8 w-8 cursor-pointer">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-                <AvatarFallback>DK</AvatarFallback>
-              </Avatar>
-            </DropdownMenu.Trigger>
+       <DropdownMenu.Trigger asChild>
+   <img
+  src="/adeuniseira/logout.jpeg"
+  alt="Logout"
+  className="h-8 w-8 rounded-full object-cover cursor-pointer"
+/>
+
+  </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
               <DropdownMenu.Content
                 sideOffset={8}
                 className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
               >
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Admin
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Profile
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="h-px bg-gray-200 my-1" />
+               
                 <DropdownMenu.Item
                   className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
                   onSelect={handleLogout}

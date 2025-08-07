@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { sidebarItems } from './MenuItems';
 import { Button } from '@/components/ui/button';
@@ -19,27 +18,15 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     setOpenSections((prev) => ({ ...prev, [label]: !prev[label] }));
   };
 
-  // Close sidebar on mobile when clicking outside
-  const handleBackdropClick = () => {
-    setIsOpen(false);
-  };
-
   // Close sidebar function
   const closeSidebar = () => {
     setIsOpen(false);
   };
-console.log(isOpen, "isOpen");
 
   return (
     <>
-      {/* Mobile Backdrop */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={handleBackdropClick}
-        />
-      )}
-      
+      {/* Removed Backdrop */}
+
       {/* Sidebar */}
       <aside
         className={`fixed lg:relative top-0 left-0 h-full z-50 bg-gray-800 text-white transition-all duration-300 flex flex-col
@@ -50,14 +37,15 @@ console.log(isOpen, "isOpen");
         <div className="flex items-center justify-between p-4 border-b border-gray-700 lg:hidden">
           <h2 className="text-lg font-semibold">Menu</h2>
           {isOpen && (
-          <button
-            onClick={closeSidebar}
-            className="p-2 rounded-md hover:bg-gray-700 transition-colors"
-          >
-            <X size={20} />
-          </button>)}
+            <button
+              onClick={closeSidebar}
+              className="p-2 rounded-md hover:bg-gray-700 transition-colors"
+            >
+              <X size={20} />
+            </button>
+          )}
         </div>
-    
+
         {/* Sidebar Items */}
         <nav className="flex-1 space-y-2 p-4 lg:p-4">
           {sidebarItems.map((item, idx) => {
@@ -68,7 +56,6 @@ console.log(isOpen, "isOpen");
                   variant="ghost"
                   onClick={() => {
                     navigate({ to: item.to });
-                    // Close sidebar on mobile after navigation
                     if (window.innerWidth < 1024) {
                       closeSidebar();
                     }
@@ -109,7 +96,6 @@ console.log(isOpen, "isOpen");
                           key={subIdx}
                           onClick={() => {
                             navigate({ to: subItem.to });
-                            // Close sidebar on mobile after navigation
                             if (window.innerWidth < 1024) {
                               closeSidebar();
                             }

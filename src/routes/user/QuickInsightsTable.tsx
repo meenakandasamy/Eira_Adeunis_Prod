@@ -1,7 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { dashboardService, SiteQuery,FetchGlobalSiteDetails,DashboardQuery } from '@/integrations/Services/dashboardService';
+import {
+  dashboardService,
+  SiteQuery,
+} from '@/integrations/Services/dashboardService';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CustomTable } from '@/components/table/customTable';
 import { Badge } from '@/components/ui/badge';
@@ -24,25 +27,23 @@ export function QuickInsightsTable() {
   });
 
   const headcells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
-    { id: 'totalportfoliocapacity', label: 'Total Portfolio Capacity', defaultView: true, view: true, filterable: true },
-    { id: 'totalenergy', label: 'Total Generation', defaultView: true, view: true, filterable: true },
-     { id: 'sumOfTodayEnergy', label: 'Today Generation', defaultView: true, view: true, filterable: true },
-     { id: 'sumOfActivePower', label: 'Active Power', defaultView: true, view: true, filterable: true },
-     { id: 'totalGenYr', label: 'Total Generation Current Year', defaultView: true, view: true, filterable: true },
-     { id: 'totalGenMonth', label: 'Total Generation Current Month', defaultView: true, view: true, filterable: true },
-     { id: 'inverter', label: 'Inverter', defaultView: true, view: true, filterable: true },
-      { id: 'irradiation', label: 'Irradiation', defaultView: true, view: true, filterable: true },
+    { id: 'siteName', label: 'Site', defaultView: true, view: true, filterable: true },
+    { id: 'totalportfoliocapacity', label: 'Portfolio Cap', defaultView: true, view: true, filterable: true },
+    { id: 'totalenergy', label: 'Total Gen', defaultView: true, view: true, filterable: true },
+    { id: 'sumOfTodayEnergy', label: 'Today Gen', defaultView: true, view: true, filterable: true },
+    { id: 'sumOfActivePower', label: 'Active Pwr', defaultView: true, view: true, filterable: true },
+    { id: 'totalGenYr', label: 'Year Gen', defaultView: true, view: true, filterable: true },
+    { id: 'totalGenMonth', label: 'Month Gen', defaultView: true, view: true, filterable: true },
+    { id: 'inverter', label: 'Inverters', defaultView: true, view: true, filterable: true },
+    { id: 'irradiation', label: 'Irrad.', defaultView: true, view: true, filterable: true },
     { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
     { id: 'cuf', label: 'CUF (%)', defaultView: true, view: true, filterable: true },
-   
-    { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
+    { id: 'specificYield', label: 'Spec. Yield', defaultView: true, view: true, filterable: true },
     { id: 'insolation', label: 'Insolation', defaultView: true, view: true, filterable: true },
-    { id: 'co2', label: 'Co2 Avoidance', defaultView: true, view: true, filterable: true },
-    
-   
+    { id: 'co2', label: 'CO₂ Avoid', defaultView: true, view: true, filterable: true },
     { id: 'lastUpdatedTimestamp', label: 'Last Updated', defaultView: true, view: true, filterable: true },
   ];
+
   const rows = useMemo(() => {
     if (isLoading) {
       return Array.from({ length: 10 }).map(() => ({
@@ -53,24 +54,19 @@ export function QuickInsightsTable() {
         sumOfActivePower: <Skeleton className="h-6 w-16" />,
         totalGenYr: <Skeleton className="h-6 w-16" />,
         totalGenMonth: <Skeleton className="h-6 w-16" />,
-        
-         inverter: <Skeleton className="h-6 w-16" />,
+        inverter: <Skeleton className="h-6 w-16" />,
         irradiation: <Skeleton className="h-6 w-16" />,
         performanceRatio: <Skeleton className="h-6 w-16" />,
         cuf: <Skeleton className="h-6 w-16" />,
         specificYield: <Skeleton className="h-6 w-16" />,
         insolation: <Skeleton className="h-6 w-16" />,
         co2: <Skeleton className="h-6 w-16" />,
-        
-       
-       
         lastUpdatedTimestamp: <Skeleton className="h-6 w-24" />,
       }));
     }
 
     return data.map((site: any) => {
       let statusClass = '';
-
       switch (site.siteStatus?.toLowerCase()) {
         case 'active':
           statusClass = 'text-green-600 font-semibold';
@@ -97,7 +93,7 @@ export function QuickInsightsTable() {
         sumOfActivePower: site.sumOfActivePower,
         totalGenYr: site.currentYearGen,
         totalGenMonth: site.currentMonthGen,
-         inverter: (
+        inverter: (
           <Badge variant="outline">{`${site.activeInverterCount}/${site.inverterCount}`}</Badge>
         ),
         irradiation: site.latestIrradiation,
@@ -106,18 +102,15 @@ export function QuickInsightsTable() {
         specificYield: site.specificYield?.toFixed(2),
         insolation: site.irradiance,
         co2: site.co2,
-       
-       
-       lastUpdatedTimestamp: (() => {
-  const date = new Date(site.lastUpdatedTimestamp);
-  const yy = date.getFullYear().toString().slice(-2);
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  const hh = String(date.getHours()).padStart(2, '0');
-  const min = String(date.getMinutes()).padStart(2, '0');
-  return `${yy} - ${mm}-${dd} ${hh}:${min}`;
-})(),
-
+        lastUpdatedTimestamp: (() => {
+          const date = new Date(site.lastUpdatedTimestamp);
+          const yy = date.getFullYear().toString().slice(-2);
+          const mm = String(date.getMonth() + 1).padStart(2, '0');
+          const dd = String(date.getDate()).padStart(2, '0');
+          const hh = String(date.getHours()).padStart(2, '0');
+          const min = String(date.getMinutes()).padStart(2, '0');
+          return `${yy}-${mm}-${dd} ${hh}:${min}`;
+        })(),
       };
     });
   }, [data, isLoading]);
@@ -140,7 +133,7 @@ export function QuickInsightsTable() {
   const tabs: Array<any> = [];
 
   return (
-    <div className="p-4">
+    <div className="p-4 w-full">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold">Quick Insights</h2>
@@ -155,22 +148,24 @@ export function QuickInsightsTable() {
       </div>
 
       {/* Table */}
-      <CustomTable
-        key={tableKey}
-        pageName="Quick Insights"
-        headcells={headcells}
-        rows={rows}
-        labeldata=""
-        tablabel="Sites"
-        tabsData={tabs}
-        isdropdown={false}
-        functions={{ addFn: () => console.log('Add new site') }}
-        customSelectOptions={null}
-        access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-        onClick={handleSiteNameClick}
-        clickableColumn="siteName"
-        hide={true}
-      />
+      <div className="overflow-x-hidden">
+        <CustomTable
+          key={tableKey}
+          pageName="Quick Insights"
+          headcells={headcells}
+          rows={rows}
+          labeldata=""
+          tablabel="Sites"
+          tabsData={tabs}
+          isdropdown={false}
+          functions={{ addFn: () => console.log('Add new site') }}
+          customSelectOptions={null}
+          access={{ hasCreateAccess: false, hasUpdateAccess: false }}
+          onClick={handleSiteNameClick}
+          clickableColumn="siteName"
+          hide={true}
+        />
+      </div>
     </div>
   );
 }
