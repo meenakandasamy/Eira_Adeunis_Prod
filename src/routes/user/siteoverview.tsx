@@ -5,8 +5,8 @@ import { z } from 'zod';
 export const Route = createFileRoute('/user/siteoverview')({
   component: RouteComponent,
   validateSearch: z.object({
-    siteName: z.string(),
-   siteId:z.number(),
+    siteName: z.string().optional(),
+    siteId: z.number().optional(),
   }),
 });
 

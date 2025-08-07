@@ -9,7 +9,7 @@ export enum dropdownQuery {
 }
 enum dropdownEndpoints {
   getallstate = import.meta.env.VITE_COUNTRY_BASE_STATE,
-  getallcategory = import.meta.env.VITE_CATEGORY_GETALL,
+  getallcategory = import.meta.env.VITE_CATEGORYLIST_GETALL,
   getSiteDropdownByUserId = env.VITE_GET_SITEDROPDOWN_BY_USERID as unknown as number,
   getEquipmentDropdownByUserId = env.VITE_GET_EQUIPMENT_DROPDOWN_BY_SITEID as unknown as number,
 }

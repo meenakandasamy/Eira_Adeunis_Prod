@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
+import type { HeadCell, Row,Tab } from '@/types/table'
 import type {
   EquipmentdetailsUpdateDTO,
   EquipmentdetailsDTO,
 } from '@/modal/equipmentdetailsDTO'
 import type { BaseProps } from '@/types/common'
-// import type { Field } from '@/types/form';
+import { z } from 'zod'
+import { EquipmentdetailsSaveSchema } from '@/Validation/Schema/Equipmentdetailsshema'
+import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -21,6 +23,7 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
+import { FetchAllUnits } from '@/integrations/Services/siteService'
 import {
   FetchAllEquipmentdetailss,
   AddNewEquipmentdetails,
@@ -40,7 +43,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   }
   interface category {
     categoryId: number
-    equipmentCategory?: string
+    equipmentCategory?: string 
   }
   interface EquipmentType {
     equipmentTypeId: number
@@ -50,17 +53,17 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
     value: number;
 label?: string;
   }
-  const headCells: Array<HeadCell> = [
-    {
-      id: 'displayName',
-      label: 'Equipment Name',
+ const headCells: Array<HeadCell> = [
+     {
+      id: 'siteName',
+      label: 'Site Name',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'siteName',
-      label: 'Site Name',
+      id: 'displayName',
+      label: 'Equipment Name',
       defaultView: true,
       view: true,
       filterable: true,
@@ -72,7 +75,14 @@ label?: string;
       view: true,
       filterable: true,
     },
-    {
+     {
+      id: 'equipmentType',
+      label: 'Equipment Model',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+       {
       id: 'acCapacity',
       label: 'AC Capacity',
       defaultView: true,
@@ -86,6 +96,37 @@ label?: string;
       view: true,
       filterable: true,
     },
+     {
+      id: 'installationDate',
+      label: 'Installation Date',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+     {
+      id: 'warrantyDate',
+      label: 'Warranty Expiry',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    
+     {
+      id: 'serialNo',
+      label: 'Serial No',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+       {
+      id: 'remarks',
+      label: 'Remark',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    
+ 
     {
       id: 'status',
       label: 'Status',
@@ -103,27 +144,22 @@ label?: string;
     },
   ]
 
-  const defaultValues = {
-    siteName: '',
-    displayName: '',
-    equipmentCategory: '',
-    equipmentType: '',
-    acCapacity: '',
-    installationDate: '',
-    warrantyDate: '',
-    serialNo: '',
-    latitude: '',
-    longitude: '',
-    noOfComponents: '',
-    isPrimaryEquipment: '',
-    primaryMapEquip: '',
-    dcCapacity: '',
-    dcUnits: 'kwp',
-    acUnits: 'kW',
-    remarks: '',
-    equipmentId: '',
-    status: 'Active',
-  }
+
+  const defaultValues: { [key: string]: any } = {
+  siteName: '',
+  displayName: '',
+  equipmentCategory: '',
+  equipmentType: '',
+  acCapacity: 0,   // Not ''
+  dcCapacity: 0,
+  installationDate: '',
+  warrantyDate: '',
+  remarks: '',
+  serialNo: '',
+  status: 1,
+};
+
+
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
@@ -134,6 +170,9 @@ label?: string;
   const [siteId, setSiteId] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
+  const [acUnits, setAcUnits] = useState<Array<{ unitId: number; unitName: string }>>([])
+const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string }>>([])
+
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
      const [status, setStatus] = useState<Array<status>>([]);
     const [selectedRole, setSelectedRole] = useState(
@@ -145,7 +184,8 @@ label?: string;
       setSiteIddata(Sitedata[0].siteId)
     }
   }, [Sitedata])
-  const { isLoading, isError } = useQueriesFn([
+
+ useQueriesFn([
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: FetchSiteList,
@@ -171,22 +211,42 @@ label?: string;
       setState: setequipmentcatrgory,
       id: siteId,
     },
+     {
+    queryKey:EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
+    api: FetchAllUnits,
+    setState: setAcUnits
+  },
+  {
+    queryKey:EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
+    api: FetchAllUnits,
+    setState: setDcUnits
+  },
       {
-      queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-      api: FetchAllEquipmentdetailss,
-      setState: (data: Array<Row>) => {
+  queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
+  api: FetchAllEquipmentdetailss,
+  setState: (data: Array<Row>) => {
     const modified = data.map((item) => ({
       ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
+      equipmentType: item.equipmentType || '',
+      installationDate: item.installationDate
+        ? new Date(item.installationDate).toLocaleDateString()
+        : '',
+      warrantyDate: item.warrantyDate
+        ? new Date(item.warrantyDate).toLocaleDateString()
+        : '',
+      remarks: item.remarks || '',
+      serialNo: item.serialNo || '',
+      status: item.status === 1 ? 'Active' : 'Inactive',
+    }))
+    setTableValue(modified)
   },
-      id: siteIddata ?? '',
-    },
+  id: siteIddata ?? '',
+}
+
       
 
   ]
-  useQueriesFnWithId(StateCallQuery)
+    const { isLoading, isError } =useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdateEquipmentdetailsById,
@@ -202,331 +262,248 @@ const handlechangeSite = (value:any) => {
 
     setSiteIddata(Number(SiteId?.siteId))
   }
-  function onSubmit(data: EquipmentdetailsDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-      const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = String(data?.isPrimaryEquipment )=== 'yes' ? '1' : '2'
-    const { equipmentType, equipmentCategory, siteName,equipmentId, ...filteredData } = data
-    const payload: EquipmentdetailsDTO = {
-      ...filteredData,
-      equipmentTypeId: Number(equipmentTypee?.equipmentTypeId),
-      equipmentCategoryId: Number(categoryId?.categoryId) ,
-      siteId: Number(siteId?.siteId ),
-      createdBy:  Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: Number(statusdata?.value),
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+ function onSubmit(data: z.infer<typeof EquipmentdetailsSaveSchema>): void {
+  // Derive related values using optional fields
+  const site = Sitedata.find((v) => v.siteName === data.siteName);
+  const category = equipmentcatrgory.find((v) => v.equipmentCategory === data.equipmentCategory);
+  const equipmentTypeObj = equipmentdata.find((v) => v.equipmentType === data.equipmentType);
+  const statusItem = status.find((v) => v.label === String(data.status));
+
+  // Construct payload with available fields in the schema
+  const payload: Partial<EquipmentdetailsDTO> = {
+    equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
+    acCapacity: Number(data.acCapacity) || 0,
+    dcCapacity: Number(data.dcCapacity) || 0,
+    remarks: data.remarks || '',
+    status: statusItem ? Number(statusItem.value) : (typeof data.status === 'number' ? data.status : 1),
+    displayName: data.displayName || '',
+    serialNo: data.serialNo || '',
+    installationDate: data.installationDate
+      ? new Date(data.installationDate).toISOString().split('T')[0]
+      : '',
+    warrantyDate: data.warrantyDate
+      ? new Date(data.warrantyDate).toISOString().split('T')[0]
+      : '',
+    siteId: site ? Number(site.siteId) : 0,
+    equipmentCategoryId: category ? Number(category.categoryId) : 0,
+    equipmentTypeId: equipmentTypeObj ? Number(equipmentTypeObj.equipmentTypeId) : 0,
+    // createdBy is not in EquipmentdetailsDTO, so do not include it here
+  };
+
+  console.log('Payload:', payload);
+
+  postMutation.mutate(
+    { equipmentDetails: payload },
+    {
+      onSuccess: () => {
+        toast.success('Equipment Detail added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add equipment details: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
     }
+  );
+}
 
-    console.log('Data before validation:', payload)
 
-    postMutation.mutate(
-      { equipmentDetails: payload },
-      {
-        onSuccess: () => {
-          toast.success('Equipment Detail added successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add euipment Details: ${error.message || error}`)
-          setFormFields(defaultValues)
-        },
+ function onUpdate(data: EquipmentdetailsUpdateDTO): void {
+  const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName);
+  const categoryIdObj = equipmentcatrgory.find(
+    (v) => v.equipmentCategory === data.equipmentCategory,
+  );
+  const equipmentTypeObj = equipmentdata.find(
+    (v) => v.equipmentType === data.equipmentType,
+  );
+  const statusdata = status.find((v) => v.label === String(data.status));
+
+  const { equipmentType, equipmentCategory, siteName, ...filteredData } = data;
+
+  const payload: EquipmentdetailsUpdateDTO = {
+    ...filteredData,
+    equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
+    equipmentCategoryId: categoryIdObj ? categoryIdObj.categoryId : 0,
+    equipmentTypeId: equipmentTypeObj ? equipmentTypeObj.equipmentTypeId : 0,
+    siteId: siteIdObj ? siteIdObj.siteId : 0,
+    lastUpdatedBy: Number(sessionStorage.getItem('userId')),
+    warrantyDate: data.warrantyDate ? new Date(data.warrantyDate).toISOString().split('T')[0] : '',
+    installationDate: data.installationDate ? new Date(data.installationDate).toISOString().split('T')[0] : '',
+    acCapacity: Number(data.acCapacity) || 0,
+    dcCapacity: Number(data.dcCapacity) || 0,
+    status: statusdata ? Number(statusdata.value) : (typeof data.status === 'number' ? data.status : 1),
+  };
+
+  console.log("UPDATE PAYLOAD ===>", payload);
+
+  putMutation.mutate(
+    {
+      EquipmentdetailsId: data.equipmentId?.toString() || '',
+      Equipmentdetails: payload,
+    },
+    {
+      onSuccess: () => {
+        toast.success('Equipment Detail updated successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
       },
-    )
-  }
-
-  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = String(data?.isPrimaryEquipment) === 'yes' ? '1' : '2'
-  const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
- 
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-    const payload: EquipmentdetailsUpdateDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId ,
-      equipmentCategoryId: categoryId?.categoryId,
-      siteId: siteId?.siteId,
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-   status: Number(statusdata?.value),
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+      onError: (error: any) => {
+        toast.error(`Failed to update Equipment: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
     }
-    putMutation.mutate(
-      {
-        EquipmentdetailsId: data.equipmentId?.toString() || '',
-        Equipmentdetails: payload,
-        
-      },
-      {
-        onSuccess: () => {
-          toast.success('Equipment Detail updated successfully!')
-          setIsOpen(false)
-          // setSiteIddata(Number(siteId?.siteId ))
-          setFormFields(defaultValues) // Reset form fields
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update Equipment: ${error.message || error}`)
-          setFormFields(defaultValues)
-        },
-      },
-    )
-  }
-  const fields: Array<Field> = [
-    {
-      name: 'siteName',
-      label: 'Site Name',
-      type: 'select',
-      placeholder: 'siteName',
-      onChange: (name: string, value: any) => {
-        const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
-        console.log(siteId)
+  );
+}
 
-        if (!siteId) return
-        setSiteId(siteId)
-        setFormFields((prev:any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
 
-    {
-      name: 'displayName',
-      label: 'Equipment Name',
-      type: 'text',
-      placeholder: 'Equipment Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'equipmentCategory',
-      label: 'Equipment Category',
-      type: 'select',
-      placeholder: 'EquipmentCategory',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-    {
-      name: 'equipmentType',
-      label: 'Equipment Type',
-      type: 'select',
-      placeholder: 'EquipmentType',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'acCapacity',
-      label: 'Ac Capacity',
-      type: 'number',
-      placeholder: 'AcCapacity',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'acUnits',
-      label: 'Ac Units',
-      type: 'select',
-      placeholder: 'AcUnits',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'dcCapacity',
-      label: 'Dc Capacity',
-      type: 'number',
-      placeholder: 'Dc Capacity',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'dcUnits',
-      label: 'Dc Units',
-      type: 'select',
-      placeholder: 'DcUnits',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'installationDate',
-      label: 'InstallationDate',
-      type: 'date',
-      placeholder: 'InstallationDate',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-    {
-      name: 'warrantyDate',
-      label: 'Warranty Date',
-      type: 'date',
-      placeholder: 'WarrantyDate',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+ const fields: Array<Field> = [
+  {
+    name: 'siteName',
+    label: 'Site Name',
+    type: 'select',
+    placeholder: 'siteName',
+    onChange: (name: string, value: any) => {
+      const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
+      console.log(siteId)
 
-    {
-      name: 'serialNo',
-      label: 'Serial Number',
-      type: 'text',
-      placeholder: 'SerialNo',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      if (!siteId) return
+      setSiteId(siteId)
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
     },
-    {
-      name: 'latitude',
-      label: 'Latitude',
-      type: 'text',
-      placeholder: 'Latitude',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'longitude',
-      label: 'Longitude',
-      type: 'text',
-      placeholder: 'Longitude',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'displayName',
+    label: 'Equipment Name',
+    type: 'text',
+    placeholder: 'Equipment Name',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'isPrimaryEquipment',
-      label: 'Primary Equipment',
-      type: 'select',
-      placeholder: 'Primary Equipment',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'equipmentCategory',
+    label: 'Equipment Category',
+    type: 'select',
+    placeholder: 'Equipment Category',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
     },
- 
-    {
-      name: 'noOfComponents',
-      label: 'No Of Components',
-      type: 'number',
-      placeholder: 'NoOfComponents',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'equipmentType',
+    label: 'Equipment Type',
+    type: 'select',
+    placeholder: 'Equipment Type',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'remarks',
-      label: 'Remark',
-      type: 'text',
-      placeholder: 'Remarks',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'acCapacity',
+    label: 'AC Capacity',
+    type: 'number',
+    placeholder: 'AC Capacity',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
+  },
+  {
+    name: 'dcCapacity',
+    label: 'DC Capacity',
+    type: 'number',
+    placeholder: 'DC Capacity',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+  {
+    name: 'installationDate',
+    label: 'Installation Date',
+    type: 'date',
+    placeholder: 'Installation Date',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+  {
+    name: 'warrantyDate',
+    label: 'Warranty Date',
+    type: 'date',
+    placeholder: 'Warranty Date',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+  {
+    name: 'remarks',
+    label: 'Remark',
+    type: 'text',
+    placeholder: 'Remarks',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+  {
+    name: 'serialNo',
+    label: 'Serial Number',
+    type: 'text',
+    placeholder: 'Serial No',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select',
+    placeholder: 'Status',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+]
 
-    {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'address',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-  ]
   console.log(status);
   
   const options = {
-        status: status.map((state) => state.label ),
+        status: status.map((state) => state.label).filter((label): label is string => typeof label === 'string'),
     isPrimaryEquipment: ['Yes', 'No'],
     acUnits: ['kw'],
     dcUnits: ['kwp'],
@@ -572,7 +549,6 @@ console.log(row.status);
 
     const transformedRow = {
       ...filteredValues,
-  
     };
 
     setFormFields(transformedRow);
@@ -586,7 +562,14 @@ console.log(row.status);
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-
+   const tabs:Array<Tab>=[
+     
+    { label: 'Total Equipment', value: 'total' },
+    { label: 'Active Equipment', value: 'active' },
+    { label: 'Inactive Equipment', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -600,16 +583,21 @@ console.log(row.status);
             rows={tableValue}
             pageName="Equipment Details"
             functions={allFunctions}
+               tabsData={tabs}
             tablabel="Equipment"
             access={{
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
-               customSelectOptions={{
+              customSelectOptions={{
             options: Sitedata.map((site) => site.siteName), 
             selectedValue: selectedRole,
             onChange: (value) => handlechangeSite(value),
           }}
+            isdropdown={true}
+            labeldata="Site Name:"
+            details={[]}
+         
             hide={{
               filter: false,
               hidden: false,

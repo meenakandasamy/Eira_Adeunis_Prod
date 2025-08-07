@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO';
 
 import type { BaseProps } from '@/types/common';
@@ -249,6 +249,14 @@ console.log(statusmaster);
     }
   }
 
+   const tabs:Array<Tab>=[
+     
+    { label: 'Total Equipment', value: 'total' },
+    { label: 'Active Equipment', value: 'active' },
+    { label: 'Inactive Equipment', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -261,8 +269,9 @@ console.log(statusmaster);
           rows={tableValue}
           pageName="Equipment Configuration"
           functions={allFunctions}
-          labeldata="site:"
-          tablabel="Equipment"
+       
+           tabsData={tabs}
+ labeldata="Site:"
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
             selectedValue: selectedRole,

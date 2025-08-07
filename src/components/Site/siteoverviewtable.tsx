@@ -6,7 +6,7 @@ import type { HeadCell, Row ,Tab} from '@/types/table';
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
 import { useQueriesFn ,useQueriesFnWithId,useQueriesFnWithIdd} from '@/utils/common/queryUtils';
-import { SiteCutomtable} from '@/components/table/siteCustomtable';
+import {CustomTable} from '@/components/table/customTable';
 
 import Loader from '@/utils/common/components/loader';
 import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
@@ -25,8 +25,8 @@ export default function SitOverview(): JSX.Element {
 const { siteName,siteId } = useSearch({ from: '/user/siteoverview' });
 const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
  
-      const [siteIddata, setSiteIddata] = useState<number>(siteId)
-const [selectedRole, setSelectedRole] = useState<string>(siteName);
+      const [siteIddata, setSiteIddata] = useState<number>(siteId || 0)
+const [selectedRole, setSelectedRole] = useState<string>(siteName || '');
 const [tabvalue,setTabvalue]=useState<String>("overview")
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([]);
    const [celldata, setCelldata] = useState<HeadCell[]>([]);
@@ -91,6 +91,14 @@ const data: HeadCell[] = [
       setCelldata(defaultHeadCells);
     
   }, [tabvalue]);
+
+  // Handle search parameters when they are provided
+  useEffect(() => {
+    if (siteName && siteId) {
+      setSelectedRole(siteName);
+      setSiteIddata(siteId);
+    }
+  }, [siteName, siteId]);
   const table=tabvalue==="inverter"?inverterHeadCells:defaultHeadCells
   console.log(table,"table");
   
@@ -113,11 +121,16 @@ const data: HeadCell[] = [
       {
           queryKey: commonQuery.GET_USER_BASE_SITE,
           api: FetchSiteList,
-          setState: setSitedata,
+          setState: (data: any) => {
+            setSitedata(data);
+            // Set default site if no site is selected
+            if (data && data.length > 0 && !selectedRole) {
+              const defaultSite = data[0];
+              setSelectedRole(defaultSite.siteName);
+              setSiteIddata(defaultSite.siteId);
+            }
+          },
         },
- 
- 
-
   ]);
    
   const StateCallQuery = [
@@ -126,6 +139,7 @@ const data: HeadCell[] = [
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
       id: siteIddata,
+       enabled: siteIddata !== null && siteIddata !== undefined,
     },
        {
       queryKey: SiteoverviewQuery.GET_ALL_METER,
@@ -142,6 +156,7 @@ const data: HeadCell[] = [
 },
 
       id: siteIddata,
+       enabled: siteIddata !== null && siteIddata !== undefined,
     },
        
    
@@ -157,8 +172,10 @@ const data: HeadCell[] = [
     .map((equip: any) => equip.equipmentId);
 
   setEquipmentIds(ids);
+  
     },
     id: siteIddata,
+     enabled: siteIddata !== null && siteIddata !== undefined,
   },
        {
     queryKey: SiteoverviewQuery.GET_ALL_STRING,
@@ -179,10 +196,12 @@ console.log(enrichedData);
       setAllstring(enrichedData);
     },
     id: equipmentIds,
+     enabled: siteIddata !== null && siteIddata !== undefined,
   },
    
   ]
-  useQueriesFnWithId(StateCallQuery)
+
+  useQueriesFnWithId( StateCallQuery )
 const statueinverter = [
   {
     queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
@@ -202,7 +221,8 @@ const statueinverter = [
   },
 ];
 
-  useQueriesFnWithIdd(statueinverter)
+  // Only run inverter queries when a site is selected
+  useQueriesFnWithIdd(siteIddata > 0 ? statueinverter : [])
   const handlechangeSite = (value:string) => {
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
@@ -227,9 +247,13 @@ setTabvalue(String(value))
         <Loader />
       ) : isError ? (
         toast.error('Failed to load products!')
+      ) : Sitedata.length === 0 ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-gray-500">No sites available</p>
+        </div>
       ) : (
         <div>
-     <SiteCutomtable
+     <CustomTable
   headcells={table}
   rows={tabledata}
   details={siteDetails}

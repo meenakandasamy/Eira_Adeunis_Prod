@@ -1,12 +1,10 @@
 import { useState  } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import type {   SiteUpdateDTO,
   SiteDTO, } from '@/modal/siteDTO';
 import { useRouter } from '@tanstack/react-router'
-import type { BaseProps } from '@/types/common';
-// import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
@@ -19,24 +17,14 @@ AddNewSite,
 UpdateSiteById
 } from '@/integrations/Services/siteService';
 import { commonQuery, commonServices } from '@/integrations/Services/commonService';
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
  SiteQuery,
   siteServices
 } from '@/integrations/Services/siteService';
-import { createFileRoute } from '@tanstack/react-router'
-// interface siteProps extends BaseProps { }
 export default function SiteConfiguration(): JSX.Element {
     const router = useRouter()
      
-  interface SiteType {
-    siteTypeId: number; 
-siteType?: string;
-  }
-    interface SectorType {
-    sectorTypeId: number;
-sectorName?: string;
-  }
+
    interface Time {
     timezoneId: number;
 timezoneName?: string;
@@ -53,19 +41,33 @@ countryName?: string;
     unitsId: number;
 units?: string;
   }
+     interface status {
+    label?: number;
+value?: string;
+  }
+   interface customer {
+    customerId?: number;
+customerName?: string;
+  }
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-    { id: 'siteType', label: 'Site Type', defaultView: true, view: true, filterable: true },
-    { id: 'sectorName', label: 'Sector Type', defaultView: true, view: true, filterable: true },
-    {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
-      defaultView: true,
-      view: true, filterable: true
-    },
+    { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
+    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+    { id: 'alertsEmailId', label: 'Alert EmailId', defaultView: true, view: true, filterable: true },
+    { id: 'subsEmailId', label: 'Subscription EmailId', defaultView: true, view: true, filterable: true },
+    { id: 'mobileNumber', label: 'Mobile Number', defaultView: true, view: true, filterable: true },
+    { id: 'installationCapacity', label: 'Installation Capacity', defaultView: true, view: true, filterable: true },
+    { id: 'units', label: 'Units', defaultView: true, view: true, filterable: true },
     { id: 'latitude', label: 'Latitude', defaultView: true, view: true, filterable: true },
     { id: 'longitude', label: 'Longitude', defaultView: true, view: true, filterable: true },
-     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'timezoneName', label: 'Time Zone', defaultView: true, view: true, filterable: true },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    { id: 'postalCode', label: 'Postal Code', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
+    { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
+    { id: 'multipleController', label: 'Multi DataLogger', defaultView: true, view: true, filterable: true },
+    { id: 'combinedDataLogger', label: 'Combined Sites', defaultView: true, view: true, filterable: true },
+    { id: 'combinedSites', label: 'Combined Sensor', defaultView: true, view: true, filterable: true },
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -80,15 +82,19 @@ units?: string;
     longitude: '',
     multipleController: '',
     installationCapacity:'',
-    sectorType:"",
     state:"",
     siteName: '',
-    siteType: '',
     timezoneName: '',
     country: '',
     postalCode: '',
     siteId:'',
     units:"",
+    subsEmailId:"",
+    alertsEmailId:"",
+    mobileNumber:"",
+    alertsEmailIdToggle:false,
+   subsEmailIdToggle:false,
+    mobileNumberToggle:false,
     status: 'Active',
     
   };
@@ -104,6 +110,7 @@ units?: string;
     const [CountryId,setCountryId]=useState<number>(0);
     const [unitdata, setUnits] = useState<Array<units>>([]);
        const [status, setStatus] = useState<Array<status>>([]);
+       const [customer,setCustomer]= useState<Array<customer>>([]);
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 console.log(formFields);
@@ -129,6 +136,12 @@ console.log(formFields);
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices. FetchStatusList,
       setState: setStatus
+      
+    },
+      {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api: commonServices. FetchAllCustomerr,
+      setState: setCustomer,
       
     },
     {
@@ -193,6 +206,9 @@ function onSubmit(data: SiteDTO): void {
     combinedDataLogger,
     multipleController,
     siteId,
+     alertsEmailIdToggle,
+   subsEmailIdToggle,
+    mobileNumberToggle,
     ...filteredData
   } = data;
 
@@ -205,16 +221,19 @@ function onSubmit(data: SiteDTO): void {
     energyGenBasedOn: energyGenBasedOnValue,
     multipleController: multipleControllerValue,
     siteLocationUrl: "https://www.google.com/maps",
-    timezoneId: selectedTimezone?.timezoneId || 0,
+    timezoneId: Number(selectedTimezone?.timezoneId),
     energyCounter: "0",
+    isAlertEmailActive:Boolean(data.alertsEmailIdToggle),
+   isSubscriptionEmailActive:Boolean(data.subsEmailIdToggle),
+    isMobileAlertActive:Boolean(data.mobileNumberToggle),
      status: Number(statusdata?.value),
     customerId:Number(CutomerId),
     createdBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId || 0,
+    sectorTypeId: selectedSector?.sectorTypeId || 1,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId || 0,
+    siteTypeId: selectedSite?.siteTypeId || 1,
   };
 
   console.log('Payload for submission:', payload);
@@ -237,14 +256,15 @@ function onSubmit(data: SiteDTO): void {
 
 
   function onUpdate(data: SiteUpdateDTO): void {
+    console.log(data);
+    
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
     
-  const selectedSector = sectortype.find(v => v.sectorName === data.sectorType);
+  
   const selectedTimezone = timezone.find(v => v.timezoneName === data.timezoneName);
-  const selectedSite = sitetype.find(v => v.siteType === data.siteType);
-
+ 
   const energyGenBasedOnValue = String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue = String(data.combinedDataLogger) === "yes"?true:false;
   const multipleControllerValue = String(data.multipleController) === "yes"?true:false;
@@ -269,15 +289,18 @@ function onSubmit(data: SiteDTO): void {
     siteLocationUrl: "https://www.google.com/maps",
     timezoneId: selectedTimezone?.timezoneId ,
     energyCounter: "0",
+          isAlertEmailActive:data.alertsEmailIdToggle,
+   isSubscriptionEmailActive:data.subsEmailIdToggle,
+    isMobileAlertActive:data.mobileNumberToggle,
    status: Number(statusdata?.value),
     customerId: Number(CutomerId),
     createdBy: String(User),
     lastUpdatedBy: String(User),
-    sectorTypeId: selectedSector?.sectorTypeId,
+    sectorTypeId: 1,
     siteReference: "IN-ANUT-45",
     combinedDataLogger: combinedDataLoggerValue,
     sitedetailadditionalfield: [],
-    siteTypeId: selectedSite?.siteTypeId ,
+    siteTypeId: 1 ,
   };
 
     console.log('Data before validation:', payload);
@@ -310,11 +333,11 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'sectorType',
-      label: 'Site Type',
-  type: 'select',
-      placeholder: 'Sector Type',
+      {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Site Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -322,23 +345,51 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'siteType',
-      label: 'Site Type',
-      type: 'select',
-      placeholder: 'site Type',
+     {
+      name: 'alertsEmailId',
+      label: 'Alert EmailId',
+      type: 'toggletext',
+      placeholder: 'Site Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+ 
+         {
+      name: 'subsEmailId',
+      label: 'Subscription EmailId',
+      type: 'toggletext',
+      placeholder: 'Site Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+  
+
+             {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'toggletext',
+      placeholder: 'mobileNumber',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+   
     
        {
       name: 'installationCapacity',
       label: 'InstallationCapacity',
-      type: 'text',
+      type: 'number',
       placeholder: 'Description',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -359,18 +410,7 @@ function onSubmit(data: SiteDTO): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'energyGenBasedOn',
-      label: 'Energy Gen Based',
-      type: 'select',
-      placeholder: 'Vendor Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+  
     {
       name: 'latitude',
       label: 'Latitude',
@@ -479,7 +519,7 @@ function onSubmit(data: SiteDTO): void {
     },
               {
       name: 'multipleController',
-      label: 'Multi Controller',
+      label: 'Multi DataLogger',
       type: 'select',
       placeholder: 'Unit Price',
       styles: {
@@ -492,7 +532,7 @@ function onSubmit(data: SiteDTO): void {
     
           {
       name: 'combinedDataLogger',
-      label: 'Combined DataLogger',
+      label: 'Combined Sites',
       type: 'select',
       placeholder: 'Unit Price',
       styles: {
@@ -505,7 +545,7 @@ function onSubmit(data: SiteDTO): void {
         {
       name: 'combinedSites',
       label: 'Combined Sensor',
-      type: 'text',
+      type: 'Select',
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -532,11 +572,13 @@ function onSubmit(data: SiteDTO): void {
       'Inverter',
       'Energy Meter',
     ],
+    customerName:customer.map((v)=>v.customerName),
      status: status.map((state) => state.label ),
-    state: stateDropdown.map((state) => state.stateName || ''),
+    state: stateDropdown.map((state) => state.stateName),
     combinedDataLogger:['yes','No'],
      multipleController:['yes','No'],
-units: unitdata.map((unit) => unit.units || ''),
+     combinedSites:['yes','No'],
+units: unitdata.map((unit) => unit.units),
        sectorType: sectortype.map((vendor) => vendor.sectorName),
        siteType: sitetype.map((type) => type.siteType),
        timezoneName: timezone.map((tz) => tz.timezoneName),
@@ -573,7 +615,7 @@ units: unitdata.map((unit) => unit.units || ''),
 function handleOptionClick(option: string, row: any) {
   if (option === 'Edit') {
     console.log(row);
-
+     console.log(row.isAlertEmailActive);
     const defaultKeys = Object.keys(defaultValues);
 
     const datas = defaultKeys.reduce((acc: any, key) => {
@@ -592,9 +634,14 @@ console.log(countryIdd);
         setCountryId(countryIdd);
     const value = {
       ...datas,
+ 
+      
        sectorType: selectedSector?.sectorName || '',
     timezoneName: selectedTimezone?.timezoneName || '',
     siteType: selectedSite?.siteType || '',
+   subsEmailIdToggle:row.isSubscriptionEmailActive,
+      alertsEmailIdToggle:row.isAlertEmailActive,
+      mobileNumberToggle:row.isMobileAlertActive,
       energyGenBasedOn: row.energyGenBasedOn === "1" ? "Inveter" : "Energy Meter",
       combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
       multipleController: row.multipleController === true ? 'yes' : 'no',
@@ -612,19 +659,15 @@ console.log(countryIdd);
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
 
-  const handleSiteNameClick = (row: Row) => {
-    console.log(row.siteId,row?.siteName);
-    
-  router.navigate({
-    to: '/user/siteoverview',
-    search: {
-      siteName: row.siteName,
-      siteId: row.siteId // Pass only what's needed
-    },
-  });
-};
-console.log(tableValue);
-console.log(headCells);
+
+   const tabs:Array<Tab>=[
+     
+    { label: 'Total Site', value: 'total' },
+    { label: 'Active Site', value: 'active' },
+    { label: 'Inactive Site', value: 'inactive' },
+ 
+  
+    ]
 
 
   return (
@@ -644,8 +687,9 @@ console.log(headCells);
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
-            labeldata={""} 
-          isdropdown={false}
+          
+           tabsData={tabs}
+           
           tablabel="Site"
           hide={{
            add:false,
@@ -653,8 +697,7 @@ console.log(headCells);
             hidden: false,
             download: false,
           }}
-          //      onClick={handleSiteNameClick}
-          // clickableColumn="siteName"
+       
         />
         
       )}

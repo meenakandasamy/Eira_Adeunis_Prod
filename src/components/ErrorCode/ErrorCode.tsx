@@ -480,6 +480,14 @@ const payload: ErrorcodeUpdateDTO = {
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   }
+   const tabs:Array<Tab>=[
+         
+        { label: 'Total StatusMaster', value: 'total' },
+        { label: 'Active StatusMaster', value: 'active' },
+        { label: 'Inactive StatusMaster', value: 'inactive' },
+     
+      
+        ]
   return (
     <div className="m-4">
      {isLoading ? (
@@ -492,11 +500,12 @@ const payload: ErrorcodeUpdateDTO = {
           rows={tableValue}
           pageName="Error Code"
           functions={allFunctions}
-          tablabel="Error"
+        
           access={{
             hasCreateAccess:true,
             hasUpdateAccess:true,
           }}
+            tabsData={tabs}
           isdropdown={true}
           labeldata="Equipment Type:"
           customSelectOptions={{

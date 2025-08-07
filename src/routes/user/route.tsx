@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
 import { Menu } from 'lucide-react';
+import { useSidebar } from '@/hooks/useSidebar';
 
 export const Route = createFileRoute('/user')({
   component: RouteComponent,
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/user')({
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = React.useState(true);
+  const { isOpen, toggleSidebar } = useSidebar();
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
@@ -21,54 +22,59 @@ function RouteComponent() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* ----------- HEADER ----------- */}
-      <header className="w-full h-16 bg-gray-800 text-white flex items-center justify-between px-4 shadow-md">
+    <div className="flex flex-col h-screen overflow-hidden">
+      {/* ----------- HEADER (Full Width) ----------- */}
+      <header
+        className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative"
+        style={{ backgroundColor: "rgb(83, 189, 189)" }}
+      >
         <div className="flex items-center gap-4">
-          {/* Sidebar Toggle Button */}
+          {/* Mobile Menu Button - Only visible on mobile */}
           <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            className=" text-teal-600 p-2 rounded hover:bg-gray-200 transition"
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition lg:hidden"
           >
             <Menu size={20} />
           </button>
 
-          {/* Webdyn Logo - Always Visible */}
+          {/* Desktop Toggle Button - Only visible on desktop */}
+          <button
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition hidden lg:flex"
+          >
+            <Menu size={20} />
+          </button>
+
           <img
-            src={`${import.meta.env.BASE_URL}Webdyn.png`}
-            alt="Webdyn Logo"
-            className="h-8"
+            src={`${import.meta.env.BASE_URL}adeunis_white.png`}
+            alt="Logo"
+            className="w-[200px] h-[201px]"
           />
         </div>
 
-        {/* Avatar and Adeunis Logo */}
         <div className="flex items-center gap-4">
-          <img
+          {/* <img
             src={`${import.meta.env.BASE_URL}adeunis.jpeg`}
             alt="Adeunis Logo"
             className="h-10"
-          />
+          /> */}
 
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <Avatar className="h-8 w-8 cursor-pointer">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-                <AvatarFallback>DK</AvatarFallback>
-              </Avatar>
-            </DropdownMenu.Trigger>
+       <DropdownMenu.Trigger asChild>
+   <img
+  src="/adeuniseira/logout.jpeg"
+  alt="Logout"
+  className="h-8 w-8 rounded-full object-cover cursor-pointer"
+/>
+
+  </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
               <DropdownMenu.Content
                 sideOffset={8}
                 className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
               >
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Admin
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Profile
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="h-px bg-gray-200 my-1" />
+               
                 <DropdownMenu.Item
                   className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
                   onSelect={handleLogout}
@@ -81,17 +87,17 @@ function RouteComponent() {
         </div>
       </header>
 
-      {/* ----------- SIDEBAR + MAIN CONTENT ----------- */}
-      <div className="flex flex-1 bg-gray-50">
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+      {/* ----------- SIDEBAR + CONTENT ----------- */}
+      <div className="flex flex-1 bg-gray-50 overflow-hidden relative">
+        {/* Sidebar */}
+        <Sidebar isOpen={isOpen} setIsOpen={toggleSidebar} />
 
-        {/* Main Content */}
-        <div className="flex flex-col flex-1 min-h-screen justify-between">
-          <div className="flex-1 p-6 overflow-y-auto">
+        {/* Content (Scrollable) */}
+        <div className="flex flex-col flex-1 overflow-y-auto w-full">
+          <div className="p-4 lg:p-6 flex-1">
             <Outlet />
           </div>
 
-          {/* Footer */}
           <Footer
             companyName="Adeunis"
             version={packageJson.version}

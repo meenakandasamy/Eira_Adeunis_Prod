@@ -43,6 +43,7 @@ export function CustomForm({
     setFormData(initialValues);
   }, [initialValues]);
 
+
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
     label: 'text-sm font-medium text-gray-500',
@@ -81,12 +82,14 @@ export function CustomForm({
           <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full">
               {fields.map((fieldItem: Field) => (
+                
                 <div key={fieldItem.name}>
                   <form.AppField
                     name={fieldItem.name}
                     validators={validationSchema(fieldItem)}
                   >
                     {(fieldProps) =>
+                    
                       fieldItem.type === 'text' ? (
                         <fieldProps.TextField
                           label={fieldItem.label}
@@ -148,7 +151,17 @@ export function CustomForm({
                           }}
                           disabled={fieldItem.disabled}
                         />
-                      ) : fieldItem.type === 'productMultiSelect' ? (
+                      ) : fieldItem.type === 'time' ? (
+  <fieldProps.TimePicker
+    label={fieldItem.label}
+    styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+    onChange={(name, value) => {
+      fieldItem.onChange?.(name, value, form);
+      form.setFieldValue(name, value);
+    }}
+    disabled={fieldItem.disabled}
+  />
+): fieldItem.type === 'productMultiSelect' ? (
                         <div className="grid grid-cols-2 w-[210%] gap-18 p-4 border border-dashed border-gray-400 rounded-md">
                           <fieldProps.MultiSelect
                             label={fieldItem.label}
@@ -191,7 +204,36 @@ export function CustomForm({
                           }
                           disabled={fieldItem.disabled}
                         />
-                      ) : fieldItem.type === 'file' ? (
+                      ) : fieldItem.type === 'toggle' ? (
+<fieldProps.ToggleField
+                          label={fieldItem.label}
+                           placeholder={fieldItem.placeholder}
+                        
+                          styles={
+                            fieldItem.disabled
+                              ? disabledStyle
+                              : fieldItem.styles
+                          }
+                           onChange={(name, value) => {
+                            fieldItem.onChange?.(name, value);
+                          }}
+                          disabled={fieldItem.disabled}
+                        />
+
+) :fieldItem.type === 'toggletext' ? (
+ <fieldProps.TextFieldWithToggle
+  label={fieldItem.label}
+  styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
+
+  onToggleChange={(name, value) => {
+    form.setFieldValue(`${fieldItem.name}Toggle`, value);
+    fieldItem.onChange?.(`${fieldItem.name}Toggle`, value);
+  }}
+  disabled={fieldItem.disabled}
+/>
+)
+: fieldItem.type === 'file' ? (
                         <fieldProps.MultiPdfUploader
                           label={fieldItem.label}
                           styles={fieldItem.styles}

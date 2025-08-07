@@ -26,9 +26,18 @@ const SitePayloadSchema = z.object({
   sitedetailadditionalfield: z.array(z.any()), 
   siteTypeId: z.number(),
    siteId: z.number().optional(),
-    sectorType: z.string(),
+    sectorType: z.string().optional(),
   timezoneName:z. string(),
-  siteType:z. string(),
+  siteType:z. string().optional(),
+    alertsEmailId: z.string(),
+  subsEmailId: z.string(),
+  mobileNumber: z.string(),
+  alertsEmailIdToggle:z.boolean().optional(),
+  subsEmailIdToggle:z.boolean().optional(),
+  mobileNumberToggle:z.boolean().optional(),
+  isAlertEmailActive: z.boolean(),
+  isSubscriptionEmailActive: z.boolean(),
+  isMobileAlertActive: z.boolean(),
 });
 
 export const SiteSaveSchema = SitePayloadSchema;

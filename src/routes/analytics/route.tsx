@@ -6,6 +6,7 @@ import packageJson from '../../../package.json';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
+import { useSidebar } from '@/hooks/useSidebar';
 
 export const Route = createFileRoute('/analytics')({
   component: RouteComponent,
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/analytics')({
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = React.useState(false);
+  const { isOpen, toggleSidebar } = useSidebar();
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
@@ -21,14 +22,22 @@ function RouteComponent() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col h-screen overflow-hidden">
       {/* ----------- HEADER ----------- */}
-      <header className="w-full h-16 bg-gray-800 text-white flex items-center justify-between px-4 shadow-md">
+      <header className="w-full h-16 bg-gray-800 text-white flex items-center justify-between px-4 shadow-md z-30 relative">
         <div className="flex items-center gap-4">
-          {/* Sidebar Toggle Button */}
+          {/* Mobile Menu Button - Only visible on mobile */}
           <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            className=" text-teal-600 p-2 rounded hover:bg-gray-200 transition"
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
+
+          {/* Desktop Toggle Button - Only visible on desktop */}
+          <button
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition hidden lg:flex"
           >
             <Menu size={20} />
           </button>
@@ -82,12 +91,12 @@ function RouteComponent() {
       </header>
 
       {/* ----------- SIDEBAR + MAIN CONTENT ----------- */}
-      <div className="flex flex-1 w-full h-full bg-gray-50 overflow-auto">
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+      <div className="flex flex-1 bg-gray-50 overflow-hidden relative">
+        <Sidebar isOpen={isOpen} setIsOpen={toggleSidebar} />
 
         {/* Main Content */}
-        <div className="flex flex-col flex-1 justify-between">
-          <div className="flex-1 p-6 overflow-y-auto">
+        <div className="flex flex-col flex-1 justify-between w-full">
+          <div className="flex-1 p-4 lg:p-6 overflow-y-auto">
             <Outlet />
           </div>
 

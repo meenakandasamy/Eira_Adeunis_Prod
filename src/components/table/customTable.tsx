@@ -1,5 +1,5 @@
 
-import * as React from 'react';
+import React ,{ useState, useEffect } from 'react';
 import { EllipsisVertical } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
@@ -7,13 +7,12 @@ import { SearchBar } from './SearchBar';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
 import { Pagination } from './Pagination';
+import { CustomTabs } from './CustomTab'; 
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import TableCard from "@/components/table/stringTable";
+import {Siteoverview} from "../Site/siteoverview"
+
 import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -22,16 +21,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Typography } from '@mui/material';
+import { Switch, Typography } from '@mui/material';
 
 export const CustomTable = ({
   headcells,
   rows,
   pageName,
   labeldata,
+  details,
   tablabel,
   isdropdown,
+  tabsData,
   functions = {},
+   onTabChange = () => {},
+   onAcknowledgeChange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -43,11 +46,15 @@ export const CustomTable = ({
     addFn = () => {},
     optionHandler = () => {},
   } = functions;
+ useEffect(() => {
+  setHandledHeadCells(headcells);
+}, [headcells]);
+
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedTab, setSelectedTab] = React.useState('total');
+  const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value);
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<Array<Row>>([]);
 
@@ -75,23 +82,23 @@ export const CustomTable = ({
     });
   }, [rows, sortConfig]);
 
-  // Apply sorting before filtering
-  const filteredRows = React.useMemo(() => {
-    let tempRows = sortedRows;
+const filteredRows = React.useMemo(() => {
+  let tempRows = sortedRows;
 
-    if (selectedTab === 'active') {
-      tempRows = tempRows.filter((row) => row.status === 'Active');
-    } else if (selectedTab === 'inactive') {
-      tempRows = tempRows.filter((row) => row.status === 'Inactive');
-    }
+  if (selectedTab === 'active') {
+    tempRows = tempRows.filter((row) => row.status === 'Active');
+  } else if (selectedTab === 'inactive') {
+    tempRows = tempRows.filter((row) => row.status === 'Inactive');
+  }
 
-    return tempRows.filter((row) =>
-      headcells.some((headcell) => {
-        const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
-        return cellValue.includes(searchTerm.toLowerCase());
-      }),
-    );
-  }, [sortedRows, selectedTab, searchTerm, headcells]);
+  return tempRows.filter((row) =>
+    headcells.some((headcell) => {
+      const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
+      return cellValue.includes(searchTerm.toLowerCase());
+    }),
+  );
+}, [sortedRows, selectedTab, searchTerm, headcells]);
+console.log(filteredRows);
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
@@ -147,6 +154,7 @@ export const CustomTable = ({
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>
+        
         <DropdownMenuContent align="end" className="w-32 cursor-pointer">
           {editOptions.map((option, index) => {
             const isDelete = option === 'Delete';
@@ -170,6 +178,10 @@ export const CustomTable = ({
       </DropdownMenu>
     );
   }
+ function handleAcknowledgeChange(row: Row) {
+    console.log(row);
+    onAcknowledgeChange?.(row); 
+  }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -177,94 +189,85 @@ export const CustomTable = ({
 
   return (
     <div className="w-full">
-      {/* ✅ Conditional header and toolbar */}
       {pageName !== 'Quick Insights' && (
         <>
-       <Card>
-  <CardContent>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      {/* Left side: Page title */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-        <Typography style={{ fontSize: '15px', fontWeight: 'bold' }}>{pageName}</Typography>
-      </div>
+ <Card>
+<CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
+  {/* pageName */}
+  <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
+    {pageName}
+  </div>
 
-      {/* Conditionally render Tabs in the center or right */}
-      {isdropdown && tablabel?.length > 0 && (
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-      )}
-
-      {/* Right side: Tabs (if not in center), Label, and Select */}
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: '10px',
+  {/* customTabs */}
+  {tabsData?.length > 0 && (
+    <div className="w-full flex justify-center md:w-auto">
+      <CustomTabs
+        tabItems={tabsData}
+        selectedTab={selectedTab}
+        onTabChange={(val) => {
+          setSelectedTab(val);
+          onTabChange(val);
         }}
-      >
-        {!isdropdown && tablabel?.length > 0 && (
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
-
-        <Typography>{labeldata}</Typography>
-
-        {Array.isArray(customSelectOptions?.options) && (
-          <select
-            value={customSelectOptions.selectedValue}
-            onChange={(e) => customSelectOptions.onChange(e.target.value)}
-            className="border rounded px-2 py-1"
-            style={{ width: '200px' }}
-          >
-            {customSelectOptions.options.map((option, index) => (
-              <option key={index} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+      />
     </div>
-  </CardContent>
+  )}
+
+  {/* label + select */}
+  <div className="flex items-center gap-4 w-full md:w-auto">
+  <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
+
+  {Array.isArray(customSelectOptions?.options) && (
+    <select
+      value={customSelectOptions.selectedValue}
+      onChange={(e) => customSelectOptions.onChange(e.target.value)}
+      className="border rounded px-2 py-1 w-full md:w-[250px]"
+    >
+      {customSelectOptions.options.map((option, index) => (
+        <option key={index} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  )}
+</div>
+
+</CardContent>
+
+
+
 </Card>
 
 
-          <div className="py-2">
-            <Card>
-              <CardContent className="flex justify-between">
-                <SearchBar searchTerm={searchTerm} onChange={handleSearch} key={pageName + 'search'} />
-                <ToolbarActions
-                  access={access}
-                  addFn={addFn}
-                  hide={hide}
-                  downloadableRows={downloadableRows}
-                  pageName={pageName}
-                  key={pageName + 'toolbar'}
-                  headCells={headcells}
-                  handleHeadCellsFromActions={handleHeadCellsFromTable}
-                  handleFilter={handleFilterTable}
-                />
-              </CardContent>
-            </Card>
-          </div>
+
+
+        <div className="py-2">
+<Card>
+  <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+    <SearchBar
+      searchTerm={searchTerm}
+      onChange={handleSearch}
+      key={pageName + 'search'}
+    />
+    <ToolbarActions
+      access={access}
+      addFn={addFn}
+      hide={hide}
+      downloadableRows={downloadableRows}
+      pageName={pageName}
+      key={pageName + 'toolbar'}
+      headCells={headcells}
+      handleHeadCellsFromActions={handleHeadCellsFromTable}
+      handleFilter={handleFilterTable}
+    />
+  </CardContent>
+</Card>
+
+</div>
+
         </>
       )}
 
-      {/* ✅ Table Section */}
+     {selectedTab==="overview"?(<div><Siteoverview details={details}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
       <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
           <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
@@ -274,14 +277,15 @@ export const CustomTable = ({
               </TableHeader>
               <TableBody>
                 {paginatedRows.map((row, idx) => (
-                  <TableRowComponent
-                    key={idx}
-                    row={row}
-                    headcells={handledHeadCells}
-                    optionPopup={optionPopup}
-                    onClick={onClick}
-                    clickableColumn={clickableColumn}
-                  />
+               <TableRowComponent
+  key={idx}
+  row={row}
+onAcknowledgeChange={handleAcknowledgeChange}
+  headcells={handledHeadCells}
+  optionPopup={optionPopup}
+  onClick={onClick}
+  clickableColumn={clickableColumn}
+/>
                 ))}
               </TableBody>
             </Table>
@@ -296,7 +300,7 @@ export const CustomTable = ({
             />
           </div>
         </CardContent>
-      </Card>
+      </Card>)}
     </div>
   );
 };

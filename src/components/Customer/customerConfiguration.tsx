@@ -49,17 +49,20 @@ countryName?: string;
   const headCells: Array<HeadCell> = [
     { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
     { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
-    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
+    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    
     {
       id: 'state',
       label: 'State',
       defaultView: true,
       view: true, filterable: true
     },
+    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
     { id: 'contactPerson', label: 'Contact Person', defaultView: true, view: true, filterable: true },
     { id: 'mobileNumber', label: 'Phone Number', defaultView: true, view: true, filterable: true },
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     
+    { id: 'createdDate', label: 'CreatedOn', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 
@@ -400,7 +403,14 @@ const { subscriptionName, ...restData } = data;
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
-
+  const tabs:Array<Tab>=[
+         
+        { label: 'Total Customer', value: 'total' },
+        { label: 'Active Customer', value: 'active' },
+        { label: 'Inactive Customer', value: 'inactive' },
+     
+      
+        ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -418,6 +428,7 @@ const { subscriptionName, ...restData } = data;
     hasCreateAccess: hasCreateAccess,
     hasUpdateAccess: hasUpdateAccess,
   }}
+     tabsData={tabs}
   tablabel="Customer"
   hide={{
     filter: false,
@@ -425,7 +436,7 @@ const { subscriptionName, ...restData } = data;
     download: false,
   }}
   labeldata={""} // ✅ Add this
-  isdropdown={true}     // ✅ Or false, depending on your use case
+  isdropdown={false}     // ✅ Or false, depending on your use case
 />
         
       )}

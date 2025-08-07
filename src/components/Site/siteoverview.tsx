@@ -33,7 +33,7 @@ export const Siteoverview = ({ details}: { details: any[]}) => {
  const sitess: Site[] = Sitedata?.map((item) => ({
   siteId: item.siteId,
   siteName: item.siteName,
-  energyGenBasedOn: item.energyGenBasedOn,
+  energyGenBasedOn: item.energyGenBasedOn||0,
   siteFrequency: item.siteFrequency,
   installationCapacity: item.installationCapacity,
   latitude: item.latitude,
@@ -93,12 +93,16 @@ const energyPerformanceMutation = useMutation({
   },
 });
 
-
+const SummaryBox = ({ label, value }: { label: string; value: string }) => (
+  <div className="text-center">
+    <div className="text-xs text-gray-500">{label}</div>
+    <div className="text-base font-semibold text-gray-800">{value}</div>
+  </div>
+);
 
 useEffect(() => {
   if (!selectedSite || !allequipment?.length) return;
 
-  // Filter and map equipment for selection
   const selected = allequipment
     .filter((e: Equipment) =>
       ['String Inverter', 'Central Inverter'].includes(e.equipmentCategory)
@@ -111,9 +115,21 @@ useEffect(() => {
     const selectedMetric = METRIC_TYPE.ACTIVE_POWER;
     const selectedMetrics = METRIC_TYPE.INVERTER_PERFORMANCE;
 
+    const isBarChartWithCustomMetric =
+      chartType === CHART_TYPE.BAR &&
+      [
+        METRIC_TYPE.DAILY_GENERATION,
+        METRIC_TYPE.SPECIFIC_YIELD,
+        METRIC_TYPE.INVERTER_PERFORMANCE,
+        METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+        METRIC_TYPE.DEEMED_GENERATION,
+      ].includes(selectedMetrics);
+
     const payloadActivePower = createPayloadFromState({
       dateRange,
       selectedSite,
+        categoryToParamsMap:{},
+         selectedParams:[],
       sites: sitess,
       equipmentList: allequipment,
       selectedEquipments: selected,
@@ -124,7 +140,9 @@ useEffect(() => {
     const payloadInverterPerformance = createPayloadFromState({
       dateRange,
       selectedSite,
+      categoryToParamsMap:{},
       sites: sitess,
+      selectedParams:[],
       equipmentList: allequipment,
       selectedEquipments: selected,
       selectedMetric: selectedMetrics,
@@ -133,14 +151,15 @@ useEffect(() => {
 
     if (!payloadActivePower || !payloadInverterPerformance) return;
 
+    // ✅ Apply conditional range override
+    payloadInverterPerformance.range =  'custom';
+
     try {
-      // Fetch both data in parallel
       const [response, energyData] = await Promise.all([
         activePowerMutation.mutateAsync(payloadActivePower),
         energyPerformanceMutation.mutateAsync(payloadInverterPerformance),
       ]);
 
-      // Transform both datasets
       const transformedActivePower = transformData({
         data: response,
         metric: selectedMetric,
@@ -153,118 +172,68 @@ useEffect(() => {
         equipmentList: allequipment,
       });
 
-      // Set states
       setActivePowerData(transformedActivePower);
       setEnergyPerformanceData(transformedEnergy);
     } catch (error) {
-      console.error("Fetching chart data failed:", error);
+      console.error('Fetching chart data failed:', error);
     }
   };
 
   fetchChart();
-}, [dateRange, rangeType, allequipment, selectedSite, sitess]);
+}, [dateRange, rangeType, allequipment, selectedSite, sitess, chartType]);
+
 
   return (
     <div>
-    <div className="flex flex-row gap-4 w-full">
-      {details?.map((item, index) => (
-        <React.Fragment key={index}>
-          <StackItems
-            data="Capacity"
-            title="DC Capacity"
-            subtitle="AC Capacity"
-            icon={<BoltIcon sx={{ fontSize: 40, color: "#00e673" }} />}
-            value={`${item.installationCapacity} kWp`}
-            subvalue={`${item.invertersCapacity} kWp`}
-            backgroundColor="#ccfffc"
-          />
-          <StackItems
-            data="Gen"
-            title="Today Energy"
-            subtitle="Active Power"
-            icon={<TrendingUpIcon sx={{ fontSize: 40, color: "#474aeb" }} />}
-            value={item.sumOfTodayEnergy}
-            subvalue={item.sumOfActivePower}
-            backgroundColor="#ebeafa"
-          />
-          <StackItems
-            data="Tem"
-            title="Module Temp"
-            subtitle="Ambient Temp"
-            icon={<EnergySavingsLeafIcon sx={{ fontSize: 40, color: "#f98c06" }} />}
-            value={item.moduleTemperature}
-            subvalue={item.ambientTemperature}
-            backgroundColor="#fceacf"
-          />
-          <StackItems
-            data="todayEvents"
-            title="Co2"
-            subtitle="Trees Planted"
-            icon={<CloudIcon sx={{ fontSize: 40, color: "#13b6ec" }} />}
-            value={item.todayEvents}
-            subvalue={item.co2}
-            backgroundColor="#ccf0ff"
-          />
-          <StackItems
-            data="Cuf"
-            title="CUF"
-            subtitle="PR"
-            value={item.cuf}
-            subvalue={item.performanceRatio}
-            color={item.performanceRatio > 100 ? "red" : "black"}
-            backgroundColor="#f9f2bf"
-          />
-            <StackItems
-                data="Specific Yield"
-              value={(item?.specificYield)?.toFixed(1)}
-                backgroundColor="#f2e0d9"
-              />
-          {/* <StackItems
-            data="Specific Yield"
-            value={Number(item.specificYield).toFixed(2)}
-            backgroundColor="#f2e0d9"
-          /> */}
-        </React.Fragment>
-      ))}
-    </div>
+ <div className="bg-gray-200	 rounded-xl shadow p-4">
 
-         <div className='flex-1 p-4'>
-       
-                              </div>
+  {details?.map((item, index) => (
+    <div
+      key={index}
+      className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
+    >
+      <SummaryBox label="DC Capacity" value={`${item.installationCapacity} kWp`} />
+      <SummaryBox label="Today Energy" value={`${item.sumOfTodayEnergy} `} />
+      <SummaryBox label="Module Temp" value={`${item.moduleTemperature} °C`} />
+      <SummaryBox label="Co2" value={`${item.co2} `} />
+      <SummaryBox label="CUF" value={`${item.cuf} `} />
+<SummaryBox label="Specific Yield" value={`${Number(item.specificYield).toFixed(2)} `} />
+      <SummaryBox label="AC Capacity" value={`${item.invertersCapacity} `} />
+      <SummaryBox label="Active Power" value={`${item.sumOfActivePower} `} />
+      <SummaryBox label="Ambient Temp" value={`${item.ambientTemperature} °C`} />
+<SummaryBox label="Trees Planted" value={`${Number(item.treePlant).toFixed(2)}`} />
+      <SummaryBox label="PR" value={`${item.performanceRatio}`} />
+<SummaryBox label="Irrediation" value={`${Number(item.irradiation).toFixed(2)} kWh/m²`} />
+    </div>
+  ))}
+</div>
+
+
+
    
-  <div className="flex gap-4 mt-8">
+<div className="flex flex-col sm:flex-row gap-4 mt-4">
   <div className="flex-1">
     <Card className="h-150">
-                                 <ChartWrapper
-    chartName={METRIC_TYPE.ACTIVE_POWER}
-    data={activePowerData}
-  
-    
-    chartType={chartType}
-    rangeType={rangeType}
-  />
+      <ChartWrapper
+        chartName={METRIC_TYPE.ACTIVE_POWER}
+        data={activePowerData}
+        chartType={chartType}
+        rangeType={rangeType}
+      />
     </Card>
   </div>
   <div className="flex-1">
-  <Card className="h-150"> 
-    {/* <ChartWrapper
-      chartName={ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE}
-      data={energyPerformanceData}
-      chartType={CHART_TYPE.BAR}
-      rangeType={RANGE_TYPE.CUSTOM}
-    /> */}
-                                    <ChartWrapper
-    chartName={METRIC_TYPE.ACTIVE_POWER}
-    data={activePowerData}
-  
-    
-    chartType={chartType}
-    rangeType={rangeType}
-  />
-  </Card>
+    <Card className="h-150">
+      <ChartWrapper
+        chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
+        data={energyPerformanceData}
+        chartType={CHART_TYPE.BAR}
+        rangeType={rangeType}
+      />
+    </Card>
+  </div>
 </div>
 
-</div>
 
     </div>
   );

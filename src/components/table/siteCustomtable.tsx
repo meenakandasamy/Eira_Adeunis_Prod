@@ -168,37 +168,48 @@ console.log(headcells,"headcells");
       </Card>
 
       {/* Tabs and Filter */}
-      <div className="py-2">
-        <Card>
-          <CardContent className="flex flex-wrap justify-between items-center gap-4">
-            {customSelectOptions?.options?.length > 0 && (
-              <select
-                value={customSelectOptions.selectedValue}
-                onChange={(e) => customSelectOptions.onChange(e.target.value)}
-                className="border rounded px-2 py-1"
-                style={{ width: '200px' }}
-              >
-                {customSelectOptions.options.map((option, index) => (
-                  <option key={index} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            )}
+  <div className="py-2">
 
-            {tablabel?.length > 0 && (
-              <CustomTabs
-                tabItems={tabsData}
-                selectedTab={selectedTab}
-                onTabChange={(val) => {
-                  setSelectedTab(val);
-                  onTabChange(val);
-                }}
-              />
-            )}
-          </CardContent>
-        </Card>
+   <Card>
+  <CardContent className="flex flex-col items-center justify-center md:flex-row md:items-center md:justify-between">
+    <div className="text-lg font-semibold flex items-center justify-center gap-10 md:mr-3">
+      <div>
+
       </div>
+      <div className=' gap-10 '>
+     {customSelectOptions?.options?.length > 0 && (
+        <select
+          value={customSelectOptions.selectedValue}
+          onChange={(e) => customSelectOptions.onChange(e.target.value)}
+          className="border rounded px-2 py-1"
+          style={{ width: '200px' }}
+        >
+          {customSelectOptions.options.map((option, index) => (
+            <option key={index} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      )}
+      </div>
+    </div>
+    <div className="flex flex-col items-center justify-center gap-10  md:gap-4 md:flex-row md:items-center md:justify-between  w-full md:w-auto">
+  
+      {tabsData?.length > 0 && (
+        <CustomTabs
+          tabItems={tabsData}
+          selectedTab={selectedTab}
+          onTabChange={(val) => {
+            setSelectedTab(val);
+            onTabChange(val);
+          }}
+        />
+      )}
+      </div>
+      </CardContent>
+      </Card>
+</div>
+
 
      {selectedTab==="overview"?(<div><Siteoverview details={details}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
       <Card className="h-[70dvh]">

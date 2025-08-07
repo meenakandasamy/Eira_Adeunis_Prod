@@ -3,18 +3,18 @@ export enum commonQuery {
   GET_USER_BASE_SITE = 'getallsite',
     GET_ALL_CUSTOMER = 'getallCustomer',
         GET_ALL_STATUS = 'getallStatuslist',
+        GET_EQUIPMENT_BY_SITE_ID = 'getEquipmentList',
  
 }
 enum commonEndpoints {
   getallsite = import.meta.env.VITE_SITE_LIST_BASE_USERID,
     getallCustomer = import.meta.env.VITE_CUSTOMER_LIST_BASE_COMPANYID,
-        getallStatuslist = import.meta.env.VITE_GET_ALL_STATUS_LIST
- 
+        getallStatuslist = import.meta.env.VITE_GET_ALL_STATUS_LIST,
+   getEquipmentList= import.meta.env.VITE_EQUIPMENT_DROPDOWN,
 
 }
 
 const Id = sessionStorage.getItem("userId");
-
 export const FetchSiteList = async () => {
   try {
     const response = await baseUrl.get(`${commonEndpoints.getallsite}/${Id}`)
@@ -25,6 +25,15 @@ export const FetchSiteList = async () => {
   }
 }
 
+export const FetchAllEquipmentsBySiteId = async (siteId: string | number) => {
+  try {
+    const response = await baseUrl.get(`${commonEndpoints.getEquipmentList}/${siteId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching equipment list:', error.message);
+    throw error;
+  }
+};
 export const FetchStatusList = async () => {
   try {
     const response = await baseUrl.get(`${commonEndpoints.getallStatuslist}`)
@@ -46,7 +55,8 @@ export const FetchAllCustomerr = async () => {
 export const commonServices = {
 FetchSiteList,
 FetchAllCustomerr,
-FetchStatusList
+FetchStatusList,
+FetchAllEquipmentsBySiteId
 };
 
 

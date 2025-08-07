@@ -3,7 +3,7 @@ import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
 import Modal from '@mui/material/Modal';
 import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row,Tab } from '@/types/table';
 import { CustomTable } from '@/components/table/customTable';;
 import { CustomRole } from '@/components/form/customRole';
 import { toast } from 'sonner';
@@ -343,6 +343,14 @@ console.log(filteredData);
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
+    const tabs:Array<Tab>=[
+       
+      { label: 'Total Role', value: 'total' },
+      { label: 'Active Role', value: 'active' },
+      { label: 'Inactive Role', value: 'inactive' },
+   
+    
+      ]
 
   return (
     <div className="m-2.5">
@@ -354,9 +362,8 @@ console.log(filteredData);
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="roles"
-          tablabel="Role"
-          labeldata=""
+          pageName="Role"
+         tabsData={tabs}
           isdropdown={false}
           functions={allFunctions}
           access={{
