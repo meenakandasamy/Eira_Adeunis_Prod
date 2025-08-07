@@ -28,11 +28,11 @@ export type SidebarItem = {
 
 export const sidebarItems: Array<SidebarItem> = [
   {
-    type: 'link',
-    to: '/user/home',
-    label: 'Dashboard',
-    icon: <LayoutDashboard size={20} />,
-  },
+  type: 'link',
+  label: 'Dashboard',
+  icon: <LayoutDashboard size={16} />,
+ 
+},
  
 {
     type: 'section',
