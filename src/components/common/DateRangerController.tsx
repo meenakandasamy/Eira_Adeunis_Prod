@@ -32,6 +32,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 
 const buttonClass =
@@ -444,6 +445,7 @@ function CalendarPopover({
     setRangeType: React.Dispatch<React.SetStateAction<RANGE_TYPE>>
     disabled?: boolean
 }) {
+    const isMobile = useIsMobile()
     return (
         <Popover>
             <Tooltip>
@@ -475,7 +477,7 @@ function CalendarPopover({
                             setRangeType(RANGE_TYPE.CUSTOM)
                         }
                     }}
-                    numberOfMonths={2}
+                    numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}
                 />
             </PopoverContent>
