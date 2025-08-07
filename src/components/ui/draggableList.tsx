@@ -23,7 +23,7 @@ export interface DraggableItem {
 
 interface DraggableListProps {
   items: DraggableItem[];
-  onChange: (newItems: DraggableItem[]) => void;
+  ondropChange: (newItems: DraggableItem[]) => void;
   selectedItems?: DraggableItem[];
   onSelectedChange?: (newItems: DraggableItem[]) => void;
 }
@@ -57,7 +57,7 @@ const DraggableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
 
 const DraggableList: React.FC<DraggableListProps> = ({
   items,
-  onChange,
+  ondropChange,
   selectedItems = [],
   onSelectedChange,
 }) => {
@@ -68,31 +68,27 @@ const DraggableList: React.FC<DraggableListProps> = ({
     setActiveId(event.active.id.toString());
   };
 
- const handleDragEnd = (event: DragEndEvent) => {
+const handleDragEnd = (event: DragEndEvent) => {
   const { active, over } = event;
   if (!over) return;
 
   const activeContainer = active.data.current?.sortable?.containerId;
   const overContainer = over.data.current?.sortable?.containerId;
-console.log(activeContainer);
-console.log(overContainer,"overContainer");
-
-
-  // Case 1 — Move from available-list to selected-list
-  if (activeContainer === "available-list" && overContainer === "available-list") {
+ if (activeContainer === "available-list" && overContainer === "available-list") {
     const itemToMove = items.find(item => item.id === active.id);
     if (itemToMove) {
-      onSelectedChange?.([...selectedItems, itemToMove]);
-      onChange(items.filter(item => item.id === active.id));
+      // Add to selected items
+      onSelectedChange?.([...selectedItems, itemToMove],);
+      // Remove from available items
+      ondropChange(items.filter(item => item.id === active.id));
     }
   }
-
-  // Case 2 — Move from selected-list back to available-list
-  else if (activeContainer === "selected-list" && overContainer === "available-list") {
+  else if (activeContainer === "selected-list" && overContainer === "selected-list") {
     const itemToMove = selectedItems.find(item => item.id === active.id);
     if (itemToMove) {
-      onChange([...items, itemToMove]);
-      onSelectedChange?.(selectedItems.filter(item => item.id === active.id));
+      // Add back to available items
+      ondropChange([...items, itemToMove]);
+
     }
   }
 };
@@ -109,14 +105,13 @@ console.log(overContainer,"overContainer");
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        {/* Available Parameters */}
         <div
           id="available-list"
           className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
         >
           <h3 className="font-bold mb-4 text-lg">Available Parameters</h3>
           <SortableContext
-            id="available-list"       // ✅ important fix
+            id="available-list"
             items={items.map((i) => i.id)}
             strategy={verticalListSortingStrategy}
           >
@@ -129,15 +124,13 @@ console.log(overContainer,"overContainer");
             </div>
           </SortableContext>
         </div>
-
-        {/* Selected Parameters */}
         <div
           id="selected-list"
           className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
         >
           <h3 className="font-bold mb-4 text-lg">Selected Parameters</h3>
           <SortableContext
-            id="selected-list"        // ✅ important fix
+            id="selected-list"
             items={selectedItems.map((i) => i.id)}
             strategy={verticalListSortingStrategy}
           >

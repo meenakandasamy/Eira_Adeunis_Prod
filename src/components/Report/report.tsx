@@ -79,7 +79,7 @@ parameterName?: string;
 const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
 const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
 console.log(availableParameters, "selectedParameters");
-
+console.log(selectedParameters, "availableParameters");
 useEffect(() => {
   if (Parameter.length > 0) {
     const mapped = Parameter.map(param => ({
@@ -388,6 +388,20 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
               fields={fields}
               options={options}
               styles={formStyles}
+                availableItems={availableParameters}
+  selectedItems={selectedParameters}
+onSelectedChange={(newSelectedItems) => {
+  setSelectedParameters(newSelectedItems);
+  setAvailableParameters(availableParameters.filter(
+    item => !newSelectedItems.some(selected => selected.id === item.id)
+  ));
+}}
+             
+              ondropChange={(newSelectedItems) => {
+  
+  
+  console.log("Updated selected items:", newSelectedItems);
+}}
               label={edit ? 'Update Report' : 'Create New Report'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
@@ -396,20 +410,7 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
           </Modal>
         </div>
       )}
-    {/* <DraggableList 
-  items={availableParameters} 
-  //  onChange={(newItems) => {
-  //   console.log("Updated available items:", newItems);
-  //      setSelectedParameters(newItems); 
-  //      availableParameters
-  // }}
-  selectedItems={selectedParameters}
-    onSelectedChange={(newItems) => {
-      setSelectedParameters(newItems);  
-    console.log("Updated available items:", newItems);
-  }}
-  
-/> */}
+   
     </div>
   );
 }
