@@ -476,6 +476,7 @@ export const Analytics = () => {
                                     variant="default"
                                     className={`
                                             w-full md:w-auto
+                                            flex items-center justify-center
                                             transition-all duration-300 ease-in-out
                                             ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ?
                                             "opacity-0 scale-95 pointer-events-none bg-white text-black"

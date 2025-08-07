@@ -465,7 +465,7 @@ function CalendarPopover({
                 <Calendar
                     autoFocus
                     mode="range"
-                    defaultMonth={startOfMonth(subMonths(new Date(), 1))}
+                    defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
                     selected={customRange}
                     onSelect={(range) => {
