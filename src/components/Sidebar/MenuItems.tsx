@@ -46,7 +46,7 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/analytics', label: 'Site Analytics', icon: <ChartBarBig size={16} /> },
 { to: '/user/alarm', label: 'Alarm', icon: <AlarmClock size={16} /> },
        { to: '/user/report', label: 'Report', icon: <FileText size={16} /> },
-      // { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
+       { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
 
     ],
   },

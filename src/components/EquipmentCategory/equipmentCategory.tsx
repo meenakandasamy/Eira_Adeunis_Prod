@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
+import type { HeadCell, Row,Tab } from '@/types/table'
 import type {
   EquipmentdetailsUpdateDTO,
   EquipmentdetailsDTO,
@@ -365,17 +365,17 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
    
   ]
   const options = {
-    status: ['Active', 'Inactive'],
-    isPrimaryEquipment: ['Yes', 'No'],
-    acUnits: ['kw'],
-    dcUnits: ['kwp'],
-    equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
-    siteName: Sitedata.map((site) => site.siteName),
-    equipmentCategory: equipmentcatrgory.map(
-      (state) => state.equipmentCategory || '',
-    ),
+    // status: ['Active', 'Inactive'],
+    // isPrimaryEquipment: ['Yes', 'No'],
+    // acUnits: ['kw'],
+    // dcUnits: ['kwp'],
+    // equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
+    // siteName: Sitedata.map((site) => site.siteName),
+    // equipmentCategory: equipmentcatrgory.map(
+    //   (state) => state.equipmentCategory || '',
+    // ),
   }
-  console.log(options.siteName)
+  // console.log(options.siteName)
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
@@ -424,7 +424,15 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
     setSiteIddata(SiteId?.siteId)
-  }
+  }   
+  const tabs:Array<Tab>=[
+     
+    { label: 'Total Equipment', value: 'total' },
+    { label: 'Active Equipment', value: 'active' },
+    { label: 'Inactive Equipment', value: 'inactive' },
+ 
+  
+    ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -444,7 +452,8 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
           labeldata="site:"
           isdropdown={true}
           tablabel="Equipment"
-          
+                   tabsData={tabs}
+
           customSelectOptions={{
             options: Sitedata.map((site) => site.siteName), 
             selectedValue: selectedRole,

@@ -18,7 +18,7 @@ export enum categoryQuery {
 
 // ✅ API Endpoints
 enum categoryEndpoints {
-  getAllCategory = import.meta.env.VITE_CATEGORYLIST_GETALL,
+  getAllCategory = import.meta.env.VITE_CATEGORYL_GETALL,
 }
 
 // ✅ Fetch All Categories
