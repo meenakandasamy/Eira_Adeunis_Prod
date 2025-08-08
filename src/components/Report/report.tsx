@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row ,Tab} from '@/types/table';
-import type {   statusUpdateDTO,
-  statusDTO, } from '@/modal/statusDTO';
+import type {   ReportDTO,
+  ReportUpdateDTO, } from '@/modal/reportDto';
+ import DraggableList from "./../ui/draggableList";
+ import type { DraggableItem } from './../ui/draggableList';
+
 import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 import type { JSX } from 'react/jsx-runtime';
@@ -20,9 +23,7 @@ import {
  ReportsQuery,
   Reportsservices
 } from '@/integrations/Services/ReportService';
-import { number, string } from 'zod';
 
-// interface userProps extends BaseProps { }
 export default function Statusconfig(): JSX.Element {
    const router = useRouter()
    const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
@@ -44,6 +45,7 @@ siteName?: string;
     parameterId: number;
 parameterName?: string;
   }
+ 
 
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
@@ -54,24 +56,49 @@ parameterName?: string;
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
+   const [tabvalue,setTabvalue]=useState<String>("siteReport")
 
   const defaultValues = {
-    statusMasterName:'',
-    customerName:'',
+    
     status:'Active',
-    statusMasterId:"",
+    reportType:tabvalue,
+    emailId_CC: "",
+    emailId: "",
+    reportName: '',
+    range:''
+    
+    
+    
+
     
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
+  console.log(formFields?.range, "formFields");
+  
   const [isOpen, setIsOpen] = useState(false);
    const [status, setStatus] = useState<Array<status>>([]);
     const [siteName, setSiteName] = useState<Array<siteName>>([]);
-   
+  
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const [Parameter,setParameter]=useState<Array<Parameter>>([]);
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
+const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
+const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
+console.log(availableParameters, "availableParameters");
+console.log(selectedParameters, "selectedParameters");
+useEffect(() => {
+  if (Parameter.length > 0) {
+    const mapped = Parameter.map(param => ({
+      id: param.parameterId.toString(),
+      content: <div>{param.parameterName}</div>,
+    }));
+    setAvailableParameters(mapped);
+    setSelectedParameters([]);
+  }
+}, [Parameter]);
 
+ const Id = sessionStorage.getItem("userId");
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: ReportsQuery.GET_ALL_REPORTS,
@@ -88,12 +115,7 @@ parameterName?: string;
       api: Reportsservices.FetchAllParameter,
       setState:setParameter
   },
-    {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: commonServices. FetchSiteList,
-      setState: setSiteName
-      
-    },
+   
     
      {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -111,47 +133,80 @@ parameterName?: string;
     AddNewReports,
   ReportsQuery.GET_ALL_REPORTS,
   );
+const StateCallQuery = [
+    
+     {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: commonServices. FetchSiteList,
+      setState: setSiteName,
+        id:Id
+    },]
+ useQueriesFnWithId(StateCallQuery)
+function onSubmit(data: ReportDTO): void {
+  try {
+    // Find site and status with proper null checks
+    const site = siteName.find((v) => v.siteName === String(data.siteName));
+    const statusData = status.find((v) => v.label === String(data.status));
 
-
-function onSubmit(data: statusDTO): void {
-  const customer = customerdata.find(v => v.customerName === data.customerName);
-     const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
-const {customerName,statusMasterId,...filter}=data
-  const payload: statusDTO = {
-    ...filter, // Assuming filter is defined
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
-    status: Number(statusdata?.value),
-    createdBy:String(userId),
-  };
-  postMutation.mutate(
-    { Status: payload },
-    {
-      onSuccess: () => {
-        toast.success('Status added successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add Status: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
+    if (!site) {
+      throw new Error("Site not found");
     }
-  );
+    if (!statusData) {
+      throw new Error("Status not found");
+    }
+
+    // Process email arrays with error handling
+    const processEmailArray = (emailString?: string): string[] => {
+      if (!emailString) return [];
+      return emailString.split(',').map(email => email.trim()).filter(Boolean);
+    };
+
+    // Create payload with proper typing
+    const payload: ReportDTO = {
+      ...data, // Spread all properties from data first
+      emailId: processEmailArray(data.emailId),
+      emailId_CC: processEmailArray(data.emailId_CC),
+      siteId: Number(site.siteId),
+      status: Number(statusData.value),
+      userId: Number(userId),
+      categoryName: "singleSites",
+      parameterIds: selectedParameters.map(item => Number(item.id)),
+    };
+
+    console.log("Submitting payload:", payload);
+
+    postMutation.mutate(
+      { report: payload },
+      {
+        onSuccess: () => {
+          toast.success('Report added successfully!');
+          setIsOpen(false);
+          setFormFields(defaultValues);
+        },
+        onError: (error: Error) => {
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+          toast.error(`Failed to add report: ${errorMessage}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Submission error';
+    toast.error(`Error preparing report: ${errorMessage}`);
+    console.error("Submission error:", error);
+  }
 }
 
-
-  function onUpdate(data: statusUpdateDTO): void {
+  function onUpdate(data: ReportUpdateDTO): void {
 
  const customer = customerdata.find(v => v.customerName === data.customerName);
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
 const {customerName,...filter}=data
-  const payload: statusUpdateDTO = {
+  const payload: ReportUpdateDTO = {
     ...filter, 
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
+
    status: Number(statusdata?.value),
     lastUpdatedBy:String(userId)
     
@@ -171,29 +226,8 @@ const {customerName,...filter}=data
       },
     );
   }
-    const handleSiteNameClick = (row: Row) => {
-  
-  router.navigate({
-    to: '/user/statusMaster',
-    search: {
-   
-      statusMasterId: row.statusMasterId // Pass only what's needed
-    },
-  });
-};
+
 const fields: Array<Field> = [
-  {
-    name: 'siteName',
-    label: 'Site Name',
-    type: 'select',
-    placeholder: 'Site Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
     {
     name: 'reportName',
     label: 'Report Name',
@@ -206,10 +240,9 @@ const fields: Array<Field> = [
         'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
-
-   {
-    name: 'range',
-    label: 'Time period',
+  {
+    name: 'siteName',
+    label: 'Site Name',
     type: 'select',
     placeholder: 'Site Name',
     styles: {
@@ -219,10 +252,35 @@ const fields: Array<Field> = [
         'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
-  
-   {
-    name: 'parameterName',
-    label: 'Time period',
+  {
+    name: 'emailId',
+    label: 'EmailId',
+    type: 'text',
+    placeholder: 'EmailId',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+
+  {
+    name: 'emailId_CC',
+    label: 'CC EmailId',
+    type: 'text',
+    placeholder: 'EmailId',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+
+    {
+    name: 'reportType',
+    label: 'Report Type',
     type: 'text',
     placeholder: 'Site Name',
     styles: {
@@ -232,12 +290,16 @@ const fields: Array<Field> = [
         'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
-  
+
    {
-    name: 'emailId',
-    label: 'EmailId',
-    type: 'text',
-    placeholder: 'EmailId',
+    name: 'range',
+    label: 'Schedule Frequency',
+    type: 'select',
+    placeholder: 'Site Name',
+       onChange: (name: string, value: any) => {
+     
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+    },
     styles: {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
@@ -310,13 +372,16 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
  const tabs:Array<Tab>=[
-       
       { label: 'Site Report', value: 'siteReport' },
       { label: 'Block Report', value: 'blockReport' },
-  
-   
-    
       ]
+
+       const handletabchange=(value:any)=>{
+console.log(value);
+setTabvalue(String(value))
+
+  }
+   const Availabledata=formFields?.range === "DGR" ? availableParameters:[]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -344,8 +409,7 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
             hidden: false,
             download: false,
           }}
-             onClick={handleSiteNameClick}
-          clickableColumn="statusMasterName"
+              onTabChange={handletabchange}
         />
     
     
@@ -367,12 +431,24 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
               fields={fields}
               options={options}
               styles={formStyles}
+               availableItems={Availabledata}
+
+              selectedItems={selectedParameters}
+              onSelectedChange={(newSelectedItems) => {
+                setSelectedParameters(newSelectedItems);
+              }}
+              ondropChange={(newAvailableItems) => {
+                setAvailableParameters(newAvailableItems);
+              }}
               label={edit ? 'Update Report' : 'Create New Report'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
+
+     
           </Modal>
         </div>
       )}
+   
     </div>
   );
 }
