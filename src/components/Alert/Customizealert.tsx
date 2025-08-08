@@ -217,12 +217,7 @@ useEffect(() => {
   },
 }
 ,
-    {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: commonServices. FetchSiteList,
-      setState: setSitedata
-      
-    },
+ 
    
      {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -239,6 +234,12 @@ useEffect(() => {
       api: commonServices.FetchAllEquipmentsBySiteId,
       setState: setEquipment,
         id: siteId,
+    },
+       {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: commonServices. FetchSiteList,
+      setState: setSitedata
+       id: siteId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)

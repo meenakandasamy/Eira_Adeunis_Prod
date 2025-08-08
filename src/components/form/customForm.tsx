@@ -261,6 +261,10 @@ toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
                 
                 </div>
               ))}
+             
+             
+            </div>
+              {availableItems.length > 0 && (
               <div>  <DraggableList
                   items={availableItems}
                   selectedItems={selectedItems}
@@ -271,9 +275,7 @@ toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
                     ondropChange?.(newItems);
                   }}
                 /></div>
-             
-            </div>
-            
+                )}
           </div>
 
           {/* Fixed footer buttons */}
