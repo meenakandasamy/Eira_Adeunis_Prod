@@ -498,7 +498,7 @@ export const Analytics = () => {
                             </div>
 
                         </div>
-                        <div className='flex-1 p-2 md:p-4 overflow-auto min-h-[30dvh]'>
+                        <div className='flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]'>
                             {isApplying && chartData.length === 0 ?
                                 <div className='flex items-center justify-center flex-1 h-full'>
                                     <Loader className='animate-spin' size={50} color='#3b82f6' />
