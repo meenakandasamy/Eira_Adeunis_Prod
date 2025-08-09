@@ -2,12 +2,9 @@ import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row,Tab } from '@/types/table'
-import type {
-  EquipmentdetailsUpdateDTO,
-  EquipmentdetailsDTO,
-} from '@/modal/equipmentdetailsDTO'
+import type { CategoryDTO, CategoryUpdateDTOType } from '@/modal/categoryDTO'
 import type { BaseProps } from '@/types/common'
-// import type { Field } from '@/types/form';
+import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -17,10 +14,7 @@ import {
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-import {
-  dropdownServices,
-  dropdownQuery,
-} from '@/integrations/Services/dropdownService'
+import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService'
 // import {
 //   FetchAllEquipmentdetailss,
 //   AddNewEquipmentdetails,
@@ -28,10 +22,13 @@ import {
 //   FetchAllEquipmentType,
 // } from '@/integrations/Services/equipmentdetailsService'
 // import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
-import { FetchAllCategories } from '@/integrations/Services/CategoryService'
-import { categoryQuery } from '@/integrations/Services/CategoryService'
-import { commonQuery } from '@/integrations/Services/commonService'
-import { FetchSiteList } from '@/integrations/Services/commonService'
+import {
+  FetchAllCategories,
+  categoryQuery,
+  AddNewCategory,
+  UpdateCategoryById,
+  FetchAllSiteDetailsByUserId,
+} from '@/integrations/Services/CategoryService'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentCategory(props: Equipment): JSX.Element {
@@ -43,10 +40,7 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     categoryId: number
     equipmentCategory?: string
   }
-  interface EquipmentType {
-    equipmentTypeId: number
-    equipmentType?: string
-  }
+  const UserId = sessionStorage.getItem('userId')
  const headCells: Array<HeadCell> = [
   {
     id: 'sectorName',
@@ -114,35 +108,19 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
 ];
 
   const defaultValues = {
-    siteName: '',
-    displayName: '',
+    categoryId: '',
+    sectorName: '',
     equipmentCategory: '',
-    equipmentType: '',
-    acCapacity: '',
-    installationDate: '',
-    warrantyDate: '',
-    serialNo: '',
-    latitude: '',
-    longitude: '',
-    noOfComponents: '',
-    isPrimaryEquipment: '',
-    primaryMapEquip: '',
-    dcCapacity: '',
-    dcUnits: 'kwp',
-    acUnits: 'kW',
-    contactPerson: '',
-    remarks: '',
-    equipmentId: '',
+    categoryCode: '',
+    categoryDescription: '',
+    categoryGroup: '',
     status: 'Active',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
-  const [equipmentdata, setEquipmentType] = useState<Array<EquipmentType>>([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [siteId, setSiteId] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -158,18 +136,27 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     }
   }, [Sitedata])
   const { isLoading, isError } = useQueriesFn([
-  {
-    queryKey: categoryQuery.GET_ALL_CATEGORY,
-    api: FetchAllCategories,
-    setState: (data: Array<Row>) => {
-      const modified = data.map((item: any) => ({
-        ...item,
-        status: item.status === 1 ? 'Active' : 'Inactive',
-      }));
-      setTableValue(modified);
+    {
+      queryKey: categoryQuery.GET_ALL_CATEGORY,
+      api: FetchAllCategories,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item: any) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
     },
-  },
-]);
+  ])
+
+  useQueriesFnWithId([
+    {
+      queryKey: 'getAllSiteDetailsByUserId',
+      api: FetchAllSiteDetailsByUserId,
+      setState: setSitedata,
+      id: UserId ?? '',
+    },
+  ])
 
 //   const StateCallQuery = [
 //     {
@@ -189,102 +176,60 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
 //     AddNewEquipmentdetails,
 //     EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
 //   )
+  const putMutation = useMutationFn(
+    UpdateCategoryById,
+    categoryQuery.GET_ALL_CATEGORY,
+  )
+  const postMutation = useMutationFn(
+    AddNewCategory,
+    categoryQuery.GET_ALL_CATEGORY,
+  )
 
-  function onSubmit(data: EquipmentdetailsDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = data?.isPrimaryEquipment === 'yes' ? '1' : '2'
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-
-    const payload: EquipmentdetailsDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      createdBy: 5,
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: data.status === 'Active' ? 1 : 0,
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+  function onSubmit(data: CategoryDTO): void {
+    const { status, ...rest } = data as any
+    const payload: CategoryDTO = {
+      ...(rest as any),
+      status: status === 'Active' ? 1 : 0,
+      createdBy: Number(UserId) || 0,
     }
 
-    console.log('Data before validation:', payload)
-
     postMutation.mutate(
-      { equipmentDetails: payload },
+      { Category: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Details added successfully!')
+          toast.success('Category added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`)
+          toast.error(`Failed to add category: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
     )
   }
 
-  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-
-    
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    console.log(data)
-
-    const PrimaryEquipment = data?.isPrimaryEquipment === 'yes' ? '1' : '2'
-
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-    const payload: EquipmentdetailsUpdateDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: data.status === 'Active' ? 1 : 0,
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+  function onUpdate(data: CategoryUpdateDTOType & { categoryId?: number | string }): void {
+    const { status, categoryId, ...rest } = data as any
+    const payload: CategoryUpdateDTOType = {
+      ...(rest as any),
+      status: status === 'Active' ? 1 : 0,
+      lastUpdatedBy: Number(UserId) || 0,
     }
-    console.log(payload)
 
     putMutation.mutate(
       {
-        EquipmentdetailsId: data.equipmentId?.toString() || '',
-        Equipmentdetails: payload,
+        CategoryId: categoryId ?? '',
+        Category: payload,
       },
       {
         onSuccess: () => {
-          toast.success('Equipment Category updated successfully!')
+          toast.success('Category updated successfully!')
           setIsOpen(false)
-          setFormFields(defaultValues) // Reset form fields
+          setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`)
+          toast.error(`Failed to update category: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -292,31 +237,10 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
   }
   const fields: Array<Field> = [
     {
-      name: 'equipmentcategory',
-      label: 'Equipment Category',
-      type: 'text',
-      placeholder: 'equipmentcategory',
-      onChange: (name: string, value: any) => {
-        const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
-        console.log(siteId)
-
-        if (!siteId) return
-        setSiteId(siteId)
-        setFormFields((prev:any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
-      name: 'sectorname',
+      name: 'sectorName',
       label: 'Sector Name',
       type: 'text',
-      placeholder: 'Inv-02',
+      placeholder: 'Sector Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -325,10 +249,34 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
       },
     },
     {
-      name: 'categorydescription',
+      name: 'equipmentCategory',
+      label: 'Equipment Category',
+      type: 'text',
+      placeholder: 'Equipment Category',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'categoryCode',
+      label: 'Category Code',
+      type: 'text',
+      placeholder: 'Category Code',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'categoryDescription',
       label: 'Category Description',
       type: 'text',
-      placeholder: 'categorydescription',
+      placeholder: 'Category Description',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -336,12 +284,11 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
           'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-   
     {
-      name: 'Status',
-      label: 'Status',
+      name: 'categoryGroup',
+      label: 'Category Group',
       type: 'text',
-      placeholder: 'state',
+      placeholder: 'Category Group',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -349,31 +296,21 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-   
-    //      {
-    //   name: 'primaryMapEquip',
-    //   label: 'Primary Equipment Map',
-    //   type: 'text',
-    //   placeholder: 'address',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
-   
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Status',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
   ]
   const options = {
-    // status: ['Active', 'Inactive'],
-    // isPrimaryEquipment: ['Yes', 'No'],
-    // acUnits: ['kw'],
-    // dcUnits: ['kwp'],
-    // equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
-    // siteName: Sitedata.map((site) => site.siteName),
-    // equipmentCategory: equipmentcatrgory.map(
-    //   (state) => state.equipmentCategory || '',
-    // ),
+    status: ['Active', 'Inactive'],
   }
   // console.log(options.siteName)
 
@@ -478,11 +415,7 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
               fields={fields}
               options={options}
               styles={formStyles}
-              label={
-                edit
-                  ? 'Update Equipment Details'
-                  : 'Create New Equipment Details'
-              }
+          label={edit ? 'Update Equipment Category' : 'Create New Equipment Category'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

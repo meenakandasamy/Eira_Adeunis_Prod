@@ -360,7 +360,7 @@ console.log(data);
     // ...data,
     parameters,
     conditions,
-    siteId: Number(siteId?.siteId),
+    siteId: Number(siteId?.siteId),           
     lastUpdatedBy: Number(sessionStorage.getItem('userId')),
     equipmentId: Number(equipmentId?.equipmentId),
     status: Number(statusdata?.value),
