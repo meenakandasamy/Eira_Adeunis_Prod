@@ -7,7 +7,7 @@ import type {   statusUpdateDTO,
 import { useRouter } from '@tanstack/react-router'
 
 import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
  import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
@@ -61,18 +61,7 @@ label?: string;
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: statusQuery. GET_ALL_STATUS,
-      api: FetchAllstatuss,
-      setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-  
-    },
+ 
      {
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices. FetchStatusList,
@@ -85,6 +74,23 @@ label?: string;
       setState: setCustomer,
     },
   ]);
+  const id = sessionStorage.getItem("companyId");
+    const StateCallQuery = [
+         {
+      queryKey: statusQuery. GET_ALL_STATUS,
+      api: FetchAllstatuss,
+      setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
+  id:id
+  
+    },
+    ]
+    useQueriesFnWithId(StateCallQuery)
   const putMutation = useMutationFn(
     UpdatestatusById,
    statusQuery.GET_ALL_STATUS,

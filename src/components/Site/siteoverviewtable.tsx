@@ -198,7 +198,7 @@ console.log(enrichedData);
    
   ]
 
-  useQueriesFnWithId( StateCallQuery )
+  const { isLoading, isError } =useQueriesFnWithId( StateCallQuery )
 const statueinverter = [
   {
     queryKey: SiteoverviewQuery.GET_ALL_INVERTER,

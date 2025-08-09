@@ -104,7 +104,7 @@ useEffect(() => {
       queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
       api: FetchStatusListByCompanyId,
       setState: setStatusMasterList,
-      // id: siteIddata ?? '',
+     
     },
   ]);
 

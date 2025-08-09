@@ -238,7 +238,7 @@ useEffect(() => {
        {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: commonServices. FetchSiteList,
-      setState: setSitedata
+      setState: setSitedata,
        id: siteId,
     },
   ]

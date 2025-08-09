@@ -10,6 +10,7 @@ import { ChartWrapper } from '../chart/ChartWrapper';
 import type { DateRange } from 'react-day-picker';
 import ReactECharts from "echarts-for-react";
 import { toast } from 'sonner';
+import Loader from '@/utils/common/components/loader';
 import { useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
 import {FetchSiteList} from '@/integrations/Services/commonService'
 import { commonQuery } from '@/integrations/Services/commonService'
