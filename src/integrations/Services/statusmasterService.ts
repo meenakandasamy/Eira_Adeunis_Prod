@@ -26,15 +26,7 @@ enum statusEndpoints {
   
 }
 const id = sessionStorage.getItem("companyId");
-// export const FetchAllstatuss = async () => {
-//   try {
-//     const response = await baseUrl.get(`${statusEndpoints.getAllstatus}/${id}`)
-//     return response.data
-//   } catch (error: any) {
-//     console.error('Error fetching statuss:', error.message)
-//     throw error
-//   }
-// }
+
 export const FetchAllstatuss = async (statusmasterId: string | number) => {
   try {
     const response = await baseUrl.get(

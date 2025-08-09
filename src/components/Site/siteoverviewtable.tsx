@@ -20,8 +20,10 @@ import {
 
 } from '@/integrations/Services/Siteoverview';
 import {FetchSiteList} from '@/integrations/Services/commonService'
+import { id } from 'date-fns/locale';
 
 export default function SitOverview(): JSX.Element {
+    const Id = sessionStorage.getItem("userId");
 const { siteName,siteId } = useSearch({ from: '/user/siteoverview' });
 const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
  
@@ -113,11 +115,8 @@ const data: HeadCell[] = [
   { label: 'Meter', value: 'meter' },
 
   ]
-    const User=sessionStorage.getItem("userId")
 
-
-
-  const { isLoading, isError } = useQueriesFn([
+  const StateCallQuery = [
       {
           queryKey: commonQuery.GET_USER_BASE_SITE,
           api: FetchSiteList,
@@ -130,10 +129,8 @@ const data: HeadCell[] = [
               setSiteIddata(defaultSite.siteId);
             }
           },
+          id:Id
         },
-  ]);
-   
-  const StateCallQuery = [
     {
       queryKey: SiteoverviewQuery.GET_ALL_SITE_DETAILS,
       api: SiteOverviewService.FetchAllSiteDetails,
@@ -201,7 +198,7 @@ console.log(enrichedData);
    
   ]
 
-  useQueriesFnWithId( StateCallQuery )
+  const { isLoading, isError } =useQueriesFnWithId( StateCallQuery )
 const statueinverter = [
   {
     queryKey: SiteoverviewQuery.GET_ALL_INVERTER,

@@ -9,6 +9,8 @@ import type {  Equipment,Site,AnalyticsPayload } from '../analytics/AnalyticsCon
 import { ChartWrapper } from '../chart/ChartWrapper';
 import type { DateRange } from 'react-day-picker';
 import ReactECharts from "echarts-for-react";
+import { toast } from 'sonner';
+import Loader from '@/utils/common/components/loader';
 import { useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
 import {FetchSiteList} from '@/integrations/Services/commonService'
 import { commonQuery } from '@/integrations/Services/commonService'
@@ -22,7 +24,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 } from '@/integrations/Services/Siteoverview';
 export const Siteoverview = ({ details}: { details: any[]}) => {
-  
+     const Id = sessionStorage.getItem("userId");
    const [dateRange, setDateRange] = useState<DateRange>({
           from: new Date(),
           to: new Date(),
@@ -60,17 +62,14 @@ export const Siteoverview = ({ details}: { details: any[]}) => {
 const [activePowerData, setActivePowerData] = useState<any[]>([]);
 const [energyPerformanceData, setEnergyPerformanceData] = useState([]);
    const [allequipment, setAllEquipment] = useState<Array<Equipment>>([]);
-const {  } = useQueriesFn([
+
+  const StateCallQuery = [
       {
           queryKey: commonQuery.GET_USER_BASE_SITE,
           api: FetchSiteList,
           setState: setSitedata,
+          id:Id,
         },
- 
- 
-
-  ]);
-  const StateCallQuery = [
     {
         queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
         api: SiteOverviewService.FetchAllEquipement,
@@ -78,7 +77,7 @@ const {  } = useQueriesFn([
         id: selectedSite,
       },
   ]
-    useQueriesFnWithId(StateCallQuery)
+    const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
   const activePowerMutation = useParameterComparisonMutation(ANALYTICS_QUERY.GET_ACTIVE_POWER);
   console.log(activePowerMutation);
@@ -185,6 +184,12 @@ useEffect(() => {
 
   return (
     <div>
+       {isLoading ? (
+        <Loader />
+      ) : isError ? (
+        toast.error('Failed to load data!')
+      ) : (
+    <div>
  <div className="bg-gray-200	 rounded-xl shadow p-4">
 
   {details?.map((item, index) => (
@@ -235,6 +240,7 @@ useEffect(() => {
 </div>
 
 
+    </div>)}
     </div>
   );
 };

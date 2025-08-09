@@ -20,8 +20,8 @@ export enum ReportsQuery {
 enum ReportsEndpoints {
   getAllReports = import.meta.env.VITE_REPORT_GETALL,
     getallParameter = import.meta.env.VITE_PARAMETER_LIST_GETALL,
-  updateReports = import.meta.env.VITE_Reports_CONFIG_UPDATE,
-  addReports = import.meta.env.VITE_Reports_CONFIG_SAVE,
+  updateReports = import.meta.env.VITE_REPORT_UPDATE,
+  addReports = import.meta.env.VITE_REPORT_SAVE,
     getBlockReports = import.meta.env. VITE_REPORT_BLOCK_GETALL,
    
 
@@ -79,11 +79,11 @@ export const UpdateReportsById = async (data: {
   }
 }
 
-export const AddNewReports = async (data: { Reports: ReportDTOType }) => {
+export const AddNewReports = async (data: { report: ReportDTOType }) => {
   console.log(data)
 
   try {
-    const parsedData = Validator.parse(ReportSaveSchema, data.Reports)
+    const parsedData = Validator.parse(ReportSaveSchema, data.report)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }

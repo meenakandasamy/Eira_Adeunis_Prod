@@ -53,6 +53,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
     value: number;
 label?: string;
   }
+  const Id = sessionStorage.getItem("userId");
  const headCells: Array<HeadCell> = [
      {
       id: 'siteName',
@@ -186,11 +187,7 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
   }, [Sitedata])
 
  useQueriesFn([
-    {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: FetchSiteList,
-      setState: setSitedata,
-    },
+   
   
     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_TYPE_LIST,
@@ -210,6 +207,12 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
       api: dropdownServices.FetchEquipmentcategory,
       setState: setequipmentcatrgory,
       id: siteId,
+    },
+     {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: FetchSiteList,
+      setState: setSitedata,
+      id:Id
     },
      {
     queryKey:EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
