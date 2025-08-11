@@ -17,6 +17,12 @@ export type Row = {
   [key: string]: any;
 };
 
+export type CellRenderer = (args: {
+  row: Row;
+  value: any;
+  headcell: HeadCell;
+}) => React.ReactNode;
+
 type allFns = {
   addFn?: () => void;
   filterFn?: () => void;
@@ -32,9 +38,12 @@ type hide = {
 };
 export type TableProps = {
   headcells: Array<HeadCell>;
+  options: Array<string>;
   details:Array<Row>
   rows: Array<Row>;
   pageName: string;
+   fields: Array<Field>;
+    fieldsdata: Array<Field>;
   labeldata:string;
     selectedTab?: string;
     setSelectedTab?:string
@@ -50,6 +59,20 @@ export type TableProps = {
   onAcknowledgeChange?:(val:any)=>void,
   clickableColumn?: string;
   onTabChange?:(val:Row)=>void;
+  /**
+   * Provide custom renderers keyed by `HeadCell.id` to override how a cell renders.
+   * Example usage:
+   * cellRenderers: {
+   *   status: ({ value }) => <span className={value === 'Active' ? 'text-green-600' : 'text-red-500'}>{value}</span>
+   * }
+   */
+   fields?: Array<{
+    name: string;
+    label: string;
+    type: string;
+    options?: string[];
+  }>;
+  cellRenderers?: Record<string, CellRenderer>;
   customSelectOptions?: {
     options: string[];
     selectedValue: string;

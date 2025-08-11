@@ -18,6 +18,7 @@ export const env = createEnv({
     VITE_DATACOLLECTION_API: z.url(),
     VITE_WEBDYN_DATALOGGER:z.url(),
     VITE_DATASTREAM_DATACOLLECTION:z.url(),
+    VITE_ENERPARC_SERVICE: z.url(),
 
     VITE_ENCRYPT_KEY: z.string().length(32),
     VITE_ENCRYPT_IV: z.string().length(16),
