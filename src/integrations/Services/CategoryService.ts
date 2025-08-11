@@ -1,14 +1,12 @@
 import { baseUrl } from './baseUrl'
-
-// ✅ Zod Validation (Optional if you want schema validation)
-// import {
-//   categorySaveSchema,
-//   categoryUpdateSchema,
-// } from '@/Validation/Schema/CategorySchema'
-// import type {
-//   categoryDTOType,
-//   categoryUpdateDTOType,
-// } from '@/Validation/Schema/CategorySchema'
+import {
+  categorySaveSchema,
+  categoryUpdateSchema,
+} from '@/Validation/Schema/CategorySchema'
+import type {
+  categoryDTOType,
+  categoryUpdateDTOType,
+} from '@/Validation/Schema/CategorySchema'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 
 // ✅ Enum for Queries

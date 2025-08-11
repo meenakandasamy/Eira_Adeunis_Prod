@@ -1,38 +1,29 @@
-// import { z } from 'zod'
+import { z } from 'zod'
 
-// // ✅ Category Save Schema
-// export const categorySaveSchema = z.object({
-//   sectorName: z.string().min(1, 'Sector name is required'),
-//   equipmentCategory: z.string().min(1, 'Equipment category is required'),
-//   categoryCode: z.string().min(1, 'Category code is required'),
-//   categoryDescription: z.string().optional(),
-//   categoryGroup: z.string().optional(),
-//   status: z.enum(['Active', 'Inactive']).default('Active'),
-// })
+// ✅ Payload schema for creating a category
+const categoryCreateSchema = z.object({
+  categoryCode: z.string().optional(), // Can be empty
+  categoryDescription: z.string(),
+  createdBy: z.string(),
+  categoryGroup: z.string().optional(), // Can be empty
+  equipmentCategory: z.string(),
+  status: z.number(),
+  sectorTypeId: z.number(),
+})
 
-// // ✅ Category Update Schema
-// export const categoryUpdateSchema = z.object({
-//   sectorName: z.string().min(1, 'Sector name is required'),
-//   equipmentCategory: z.string().min(1, 'Equipment category is required'),
-//   categoryCode: z.string().min(1, 'Category code is required'),
-//   categoryDescription: z.string().optional(),
-//   categoryGroup: z.string().optional(),
-//   status: z.enum(['Active', 'Inactive']).default('Active'),
-// })
+// ✅ Payload schema for updating a category
+const categoryUpdateSchemaConst = z.object({
+  categoryCode: z.string().optional(), // Can be empty
+  categoryDescription: z.string().optional(),
+  lastUpdatedBy: z.string(),
+  categoryGroup: z.string().optional(), // Can be empty
+  equipmentCategory: z.string().optional(),
+  status: z.number().optional(),
+  sectorTypeId: z.number().optional(),
+})
 
-// // ✅ Type definitions
-// export type categoryDTOType = z.infer<typeof categorySaveSchema>
-// export type categoryUpdateDTOType = z.infer<typeof categoryUpdateSchema>
+export const categorySaveSchema = categoryCreateSchema
+export const categoryUpdateSchema = categoryUpdateSchemaConst
 
-// // ✅ Category interface for API responses
-// export interface Category {
-//   categoryId: number
-//   sectorName: string
-//   equipmentCategory: string
-//   categoryCode: string
-//   categoryDescription?: string
-//   categoryGroup?: string
-//   status: number
-//   createdDate: string
-//   updatedOn?: string
-// }
+export type categoryDTOType = z.infer<typeof categoryCreateSchema>
+export type categoryUpdateDTOType = z.infer<typeof categoryUpdateSchemaConst>

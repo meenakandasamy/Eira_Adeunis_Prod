@@ -261,12 +261,13 @@ setTabvalue(String(value))
   }}
   tabsData={tabs}
   onTabChange={handletabchange}
+  
   customSelectOptions={{
     options: Sitedata.map((x) => x.siteName),
     selectedValue: selectedRole,
     onChange: handlechangeSite,
   }}
-  labeldata=""
+  labeldata="Site:"
   isdropdown={false}
   tablabel="Site"
   hide={{

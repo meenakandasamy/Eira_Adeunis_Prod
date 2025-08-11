@@ -216,19 +216,20 @@ console.log(filteredRows);
   <div className="flex items-center gap-4 w-full md:w-auto">
   <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
-  {Array.isArray(customSelectOptions?.options) && (
-    <select
-      value={customSelectOptions.selectedValue}
-      onChange={(e) => customSelectOptions.onChange(e.target.value)}
-      className="border rounded px-2 py-1 w-full md:w-[250px]"
-    >
-      {customSelectOptions.options.map((option, index) => (
-        <option key={index} value={option}>
-          {option}
-        </option>
-      ))}
-    </select>
-  )}
+ {Array.isArray(customSelectOptions?.options) && (
+  <select
+    value={customSelectOptions.selectedValue}
+    onChange={(e) => customSelectOptions.onChange(e.target.value)}
+    className="border rounded px-2 py-1 w-full sm:w-[200px] md:w-[250px] lg:w-[300px] max-w-full"
+  >
+    {customSelectOptions.options.map((option, index) => (
+      <option key={index} value={option}>
+        {option}
+      </option>
+    ))}
+  </select>
+)}
+
 </div>
 
 </CardContent>

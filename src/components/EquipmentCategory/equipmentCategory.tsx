@@ -1,33 +1,24 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row,Tab } from '@/types/table'
-import type { CategoryDTO, CategoryUpdateDTOType } from '@/modal/categoryDTO'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type { categoryDTO, categoryUpdateDTO } from '@/modal/categoryDTO'
 import type { BaseProps } from '@/types/common'
 import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
   useQueriesFn,
-  useQueriesFnWithId,
 } from '@/utils/common/queryUtils'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService'
-// import {
-//   FetchAllEquipmentdetailss,
-//   AddNewEquipmentdetails,
-//   UpdateEquipmentdetailsById,
-//   FetchAllEquipmentType,
-// } from '@/integrations/Services/equipmentdetailsService'
-// import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import {
   FetchAllCategories,
   categoryQuery,
   AddNewCategory,
   UpdateCategoryById,
-  FetchAllSiteDetailsByUserId,
+  FetchAllSectorTypes,
 } from '@/integrations/Services/CategoryService'
 
 interface Equipment extends BaseProps {}
@@ -36,161 +27,81 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     siteId: number
     siteName: string
   }
-  interface category {
-    categoryId: number
-    equipmentCategory?: string
-  }
+
   const UserId = sessionStorage.getItem('userId')
- const headCells: Array<HeadCell> = [
-  {
-    id: 'sectorName',
-    label: 'Sector Name',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'equipmentCategory',
-    label: 'Equipment Category',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'categoryCode',
-    label: 'Category Code',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'categoryDescription',
-    label: 'Category Description',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'categoryGroup',
-    label: 'CategoryGroup',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'status',
-    label: 'Status',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'createdDate',
-    label: 'Created Date',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'updatedOn',
-    label: 'Updated On',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'action',
-    label: 'Action',
-    defaultView: true,
-    view: true,
-    filterable: false, // usually actions are not filterable
-  },
-];
+
+  const headCells: Array<HeadCell> = [
+    { id: 'sectorName', label: 'Sector Name', defaultView: true, view: true, filterable: true },
+    { id: 'equipmentCategory', label: 'Equipment Category', defaultView: true, view: true, filterable: true },
+    { id: 'categoryDescription', label: 'Category Description', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
+    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: false },
+  ]
 
   const defaultValues = {
     categoryId: '',
-    sectorName: '',
+    sectorTypeId: '',
     equipmentCategory: '',
-    categoryCode: '',
     categoryDescription: '',
-    categoryGroup: '',
     status: 'Active',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [siteIddata, setSiteIddata] = useState<number | null>(null)
-  console.log(siteIddata)
-  const [selectedRole, setSelectedRole] = useState(
-    Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
-  )
-  console.log(selectedRole)
+  const [sectorTypes, setSectorTypes] = useState<Array<{ sectorTypeId: number; sectorName: string }>>([])
+  const [rawCategories, setRawCategories] = useState<Array<Row>>([])
 
-  useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId)
-    }
-  }, [Sitedata])
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: categoryQuery.GET_ALL_CATEGORY,
       api: FetchAllCategories,
       setState: (data: Array<Row>) => {
-        const modified = data.map((item: any) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-        }))
-        setTableValue(modified)
+        setRawCategories(data)
+      },
+    },
+    {
+      queryKey: categoryQuery.GET_ALL_SECTOR_TYPE,
+      api: FetchAllSectorTypes,
+      setState: (data: Array<any>) => {
+        setSectorTypes(data || [])
       },
     },
   ])
 
-  useQueriesFnWithId([
-    {
-      queryKey: 'getAllSiteDetailsByUserId',
-      api: FetchAllSiteDetailsByUserId,
-      setState: setSitedata,
-      id: UserId ?? '',
-    },
-  ])
+  // Update table data when both categories and sector types are loaded
+  useEffect(() => {
+    if (rawCategories.length > 0 && sectorTypes.length > 0) {
+      const modified = rawCategories.map((item: any) => {
+        // Find the sector name for display
+        const sector = sectorTypes.find(s => s.sectorTypeId === item.sectorTypeId)
+        return {
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+          sectorName: sector?.sectorName || 'Unknown Sector',
+        }
+      })
+      setTableValue(modified)
+    }
+  }, [rawCategories, sectorTypes])
 
-//   const StateCallQuery = [
-//     {
-//       queryKey: dropdownQuery.GET_CATEGORY_BASE_CATEGORY,
-//       api: dropdownServices.FetchEquipmentcategory,
-//       setState: setequipmentcatrgory,
-//       id: siteId,
-//     },
-//   ]
-//   useQueriesFnWithId(StateCallQuery)
+  const putMutation = useMutationFn(UpdateCategoryById, categoryQuery.GET_ALL_CATEGORY)
+  const postMutation = useMutationFn(AddNewCategory, categoryQuery.GET_ALL_CATEGORY)
 
-//   const putMutation = useMutationFn(
-//     UpdateEquipmentdetailsById,
-//     EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-//   )
-//   const postMutation = useMutationFn(
-//     AddNewEquipmentdetails,
-//     EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-//   )
-  const putMutation = useMutationFn(
-    UpdateCategoryById,
-    categoryQuery.GET_ALL_CATEGORY,
-  )
-  const postMutation = useMutationFn(
-    AddNewCategory,
-    categoryQuery.GET_ALL_CATEGORY,
-  )
-
-  function onSubmit(data: CategoryDTO): void {
-    const { status, ...rest } = data as any
-    const payload: CategoryDTO = {
+  function onSubmit(data: categoryDTO): void {
+    const { status, sectorTypeId, ...rest } = data as any
+    
+    // Find the sectorTypeId from the sector name
+    const selectedSector = sectorTypes.find(s => s.sectorName === sectorTypeId)
+    
+    const payload: categoryDTO = {
       ...(rest as any),
       status: status === 'Active' ? 1 : 0,
-      createdBy: Number(UserId) || 0,
+      createdBy: String(UserId) || '',
+      sectorTypeId: selectedSector?.sectorTypeId || 0,
+      categoryCode: '', // Set default empty value
+      categoryGroup: '', // Set default empty value
     }
 
     postMutation.mutate(
@@ -209,19 +120,26 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     )
   }
 
-  function onUpdate(data: CategoryUpdateDTOType & { categoryId?: number | string }): void {
-    const { status, categoryId, ...rest } = data as any
-    const payload: CategoryUpdateDTOType = {
+  function onUpdate(data: categoryUpdateDTO & { categoryId?: number | string }): void {
+    const { status, categoryId, sectorTypeId, ...rest } = data as any
+    
+    // Find the sectorTypeId from the sector name
+    const selectedSector = sectorTypes.find(s => s.sectorName === sectorTypeId)
+    
+    // Find the original category data to preserve existing values
+    const originalCategory = rawCategories.find(cat => cat.categoryId === categoryId)
+    
+    const payload: categoryUpdateDTO = {
       ...(rest as any),
       status: status === 'Active' ? 1 : 0,
-      lastUpdatedBy: Number(UserId) || 0,
+      lastUpdatedBy: String(UserId) || '',
+      sectorTypeId: selectedSector?.sectorTypeId || 0,
+      categoryCode: originalCategory?.categoryCode || '', // Preserve existing value or set empty
+      categoryGroup: originalCategory?.categoryGroup || '', // Preserve existing value or set empty
     }
 
     putMutation.mutate(
-      {
-        CategoryId: categoryId ?? '',
-        Category: payload,
-      },
+      { CategoryId: categoryId ?? '', Category: payload },
       {
         onSuccess: () => {
           toast.success('Category updated successfully!')
@@ -235,94 +153,49 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
       },
     )
   }
+
   const fields: Array<Field> = [
-    {
-      name: 'sectorName',
-      label: 'Sector Name',
-      type: 'text',
-      placeholder: 'Sector Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
     {
       name: 'equipmentCategory',
       label: 'Equipment Category',
       type: 'text',
       placeholder: 'Equipment Category',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300' },
     },
     {
-      name: 'categoryCode',
-      label: 'Category Code',
-      type: 'text',
-      placeholder: 'Category Code',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      name: 'sectorTypeId',
+      label: 'Sector Name',
+      type: 'select',
+      placeholder: 'Select Sector Name',
+      styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300' },
     },
     {
       name: 'categoryDescription',
       label: 'Category Description',
       type: 'text',
       placeholder: 'Category Description',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-    {
-      name: 'categoryGroup',
-      label: 'Category Group',
-      type: 'text',
-      placeholder: 'Category Group',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400' },
     },
     {
       name: 'status',
       label: 'Status',
       type: 'select',
       placeholder: 'Status',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      styles: { wrapper: 'flex flex-col gap-1', label: 'text-sm font-medium text-gray-500', input: 'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300' },
     },
   ]
+
   const options = {
     status: ['Active', 'Inactive'],
+    sectorTypeId: sectorTypes.map((s) => s.sectorName),
   }
-  // console.log(options.siteName)
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
-    container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    container: 'flex items-center justify-center min-h-screen p-4 overflow-auto',
     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-    submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-    cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+    submitButton: 'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton: 'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   }
 
   const handleOpen = () => {
@@ -334,16 +207,20 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
-    setShowDeleteConfirm(false)
   }
 
   function handleOptionClick(option: string, row: any) {
     if (option === 'Edit') {
-      setSiteId(row.siteId)
-      setFormFields((prev) => {
+      setFormFields((prev: any) => {
         const filteredValues: any = {}
         Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
+          if (key === 'sectorTypeId') {
+            // Map sectorTypeId to sectorName for the form
+            const sector = sectorTypes.find(s => s.sectorTypeId === row.sectorTypeId)
+            filteredValues[key] = sector?.sectorName || defaultValues[key as keyof typeof defaultValues]
+          } else {
+            filteredValues[key] = row[key] ?? defaultValues[key as keyof typeof defaultValues]
+          }
         })
         return filteredValues
       })
@@ -356,51 +233,32 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-  const handlechangeSite = (value) => {
-    setSelectedRole(value)
-    const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
-    setSiteIddata(SiteId?.siteId)
-  }   
-  const tabs:Array<Tab>=[
-     
+  const tabs: Array<Tab> = [
     { label: 'Total Equipment', value: 'total' },
     { label: 'Active Equipment', value: 'active' },
     { label: 'Inactive Equipment', value: 'inactive' },
- 
-  
-    ]
+  ]
+
   return (
     <div className="m-2.5">
       {isLoading ? (
         <Loader />
       ) : isError ? (
-        toast.error('Failed to load products!')
+        toast.error('Failed to load data!')
       ) : (
         <CustomTable
           headcells={headCells}
           rows={tableValue}
           pageName="Equipment Category"
           functions={allFunctions}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-          labeldata="site:"
+          access={{ hasCreateAccess: true, hasUpdateAccess: true }}
           isdropdown={true}
           tablabel="Equipment"
-                   tabsData={tabs}
-
-          customSelectOptions={{
-            options: Sitedata.map((site) => site.siteName), 
-            selectedValue: selectedRole,
-            onChange: (value) => handlechangeSite(value),
-          }}
-          hide={{
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
+          tabsData={tabs}
+          hide={{ filter: false, hidden: false, download: false }}
+          details={[]}
+          labeldata=""
         />
       )}
       {isOpen && (
@@ -408,15 +266,14 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
           <Modal open={isOpen} onClose={handleClose}>
             <CustomForm
               initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
+              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
               onClose={handleClose}
               fields={fields}
               options={options}
               styles={formStyles}
-          label={edit ? 'Update Equipment Category' : 'Create New Equipment Category'}
+              label={edit ? 'Update Equipment Category' : 'Create New Equipment Category'}
               buttonLabel={edit ? 'Update' : 'Submit'}
+              ondropChange={() => {}}
             />
           </Modal>
         </div>
