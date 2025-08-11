@@ -14,7 +14,7 @@ function Table({
       <div className="h-full overflow-y-auto">
         <table
           data-slot="table"
-          className={cn('w-full caption-bottom text-sm', className)}
+          className={cn('w-full caption-bottom text-sm table-auto', className)}
           {...props}
         />
       </div>
@@ -37,7 +37,7 @@ function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
     <tbody
       data-slot="table-body"
       className={cn(
-        '[&_tr]:h-8 [&_td]:py-1 [&_td]:px-2 [&_tr:last-child]:border-0', // controls height and padding
+        '[&_tr]:h-8 [&_td]:py-1 [&_td]:px-2 [&_tr:last-child]:border-0',
         className,
       )}
       {...props}
@@ -76,9 +76,8 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'sticky top-0 z-10 bg-zinc-100 text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap',
-        '[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
-        'sticky top-0 z-10 bg-zinc-100 text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap',
+        'sticky top-0 z-10 bg-zinc-100 text-foreground px-2 text-left align-middle font-medium',
+        'whitespace-normal break-words', // ✅ allow wrapping
         '[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         className,
       )}
@@ -92,8 +91,8 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot="table-cell"
       className={cn(
-        'py-1 px-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
-        'py-1 px-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        'py-1 px-2 align-middle whitespace-normal break-words', // ✅ allow wrapping
+        '[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         className,
       )}
       {...props}
