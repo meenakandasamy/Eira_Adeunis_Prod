@@ -40,7 +40,10 @@ export type TableProps = {
   headcells: Array<HeadCell>;
   options: Array<string>;
   details:Array<Row>
+   submitFunctionsdata: (value: any) => void;
+    initialValues: Record<string, any>;
   rows: Array<Row>;
+    styles?: Record<string, string>;
   pageName: string;
    fields: Array<Field>;
     fieldsdata: Array<Field>;

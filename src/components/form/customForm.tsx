@@ -9,7 +9,7 @@ import type { DraggableItem } from './../ui/draggableList';
 
 interface CustomFormProps {
   initialValues: Record<string, any>;
-  submitFunction: (value: any) => void;
+  submitFunctionsdata: (value: any) => void;
   onClose: () => void;
   onChange?: (name: string, value: any, form?: any) => void;
   fields: Array<Field>;

@@ -1,326 +1,410 @@
-import { useState,useEffect } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row ,Tab} from '@/types/table';
-import type {DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO';
- import type { DraggableItem } from './../ui/draggableList';
-import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
-import { LoggerTable } from '@/components/table/LoggercustomTable';
- import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
-import { commonQuery, commonServices } from '@/integrations/Services/commonService';
-import { DataloggerQuery, dataloggerService } from '@/integrations/Services/Dataloggerlist';
+import { useState, useEffect } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type { DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO'
+import type { DraggableItem } from './../ui/draggableList'
+import type { JSX } from 'react/jsx-runtime'
+import {
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+  useQueriesFnWithIdd
+} from '@/utils/common/queryUtils'
+import { LoggerTable } from '@/components/table/LoggercustomTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+import {
+  commonQuery,
+  commonServices,
+} from '@/integrations/Services/commonService'
+import {
+  DataloggerQuery,
+  dataloggerService,
+} from '@/integrations/Services/Dataloggerlist'
 
 import {
-UpdateDataloggerById,
-AddNewDatalogger
-} from '@/integrations/Services/Dataloggerlist';
+  UpdateDataloggerById,
+  AddNewDatalogger,
+} from '@/integrations/Services/Dataloggerlist'
 import {
- ReportsQuery,
-  Reportsservices
-} from '@/integrations/Services/ReportService';
+  ReportsQuery,
+  Reportsservices,
+} from '@/integrations/Services/ReportService'
 
 export default function Datalogger(): JSX.Element {
-          const userId = Number(sessionStorage.getItem("userId"));
-    interface customerdata {
-    customerId: number;
-customerName?: string;
+  const userId = Number(sessionStorage.getItem('userId'))
+  interface customerdata {
+    customerId: number
+    customerName?: string
   }
-      interface status {
-    value: number;
-label?: string;
+  interface status {
+    value: number
+    label?: string
   }
-       interface siteName {
-    siteId: number;
-siteName?: string;
+  interface siteName {
+    siteId: number
+    siteName?: string
   }
-      interface dataLogger {
-    dataLoggerId: number;
-dataLoggerName?: string;
+  interface dataLogger {
+    dataLoggerId: number
+    dataLoggerName?: string
   }
- 
+  interface equipment {
+    equipmentMakeId: number
+    equipmentMakeName?: string
+  }
+  interface filepath {
+    loggerFlag: number
+    filePath?: string
+  }
 
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-      { id: 'dataLoggerName', label: 'Data Logger', defaultView: true, view: true, filterable: true },
-     
-      { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
-   const [tabvalue,setTabvalue]=useState<String>("siteReport")
+    {
+      id: 'siteName',
+      label: 'Site Name ',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'dataLoggerName',
+      label: 'Data Logger',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+  const [tabvalue, setTabvalue] = useState<String>('siteReport')
 
   const defaultValues = {
-    
-    status:'Active',
-   siteName: '',
+    status: 'Active',
+    siteName: '',
     dataLoggerName: '',
-    dataLoggerId:''
-  };
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  const [isOpen, setIsOpen] = useState(false);
-   const [status, setStatus] = useState<Array<status>>([]);
-    const [siteName, setSiteName] = useState<Array<siteName>>([]);
-  const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([]);
-  const [datalogger, setDatalogger] = useState<Array<Row>>([]);
-  const [edit, setEdit] = useState<boolean>(false);
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
-  const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
-const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
-const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
+    dataLoggerId: '',
+  }
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [isOpen, setIsOpen] = useState(false)
+  const [status, setStatus] = useState<Array<status>>([])
+  const [siteName, setSiteName] = useState<Array<siteName>>([])
+  const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
+  const [datalogger, setDatalogger] = useState<Array<Row>>([])
+  const [stdParameter, setstdParameter] = useState<Array<Row>>([])
+  const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
+  const [filepath, setfilepath] = useState<Array<filepath>>([])
+  const [edit, setEdit] = useState<boolean>(false)
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [availableParameters, setAvailableParameters] = useState<
+    DraggableItem[]
+  >([])
+  const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>(
+    [],
+  )
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
- useEffect(() => {
+  const [dataLoggerId, setDataLoggerId] = useState<number | null>(null)
+  useEffect(() => {
     if (siteName.length > 0) {
       setSiteIddata(siteName[0].siteId)
     }
   }, [siteName])
-console.log(dataloggerList, 'dataloggerList');
+  console.log(dataloggerList, 'dataloggerList')
 
-
- const Id = sessionStorage.getItem("userId");
+  const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: ReportsQuery.GET_ALL_REPORTS,
       api: Reportsservices.FetchAllReportss,
       setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },},
-   
-   
-    
-     {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices. FetchStatusList,
-      setState: setStatus
-      
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
     },
-   
-  ]);
+
+    {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
+    },
+    {
+      queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
+      api: dataloggerService.FetchAllEquipmentMake,
+      setState: setequipmentMake,
+    },
+  ])
   const putMutation = useMutationFn(
     UpdateDataloggerById,
-   ReportsQuery.GET_ALL_REPORTS,
-  );
+    ReportsQuery.GET_ALL_REPORTS,
+  )
   const postMutation = useMutationFn(
     AddNewDatalogger,
-  ReportsQuery.GET_ALL_REPORTS,
-  );
-const StateCallQuery = [
-    
-     {
+    ReportsQuery.GET_ALL_REPORTS,
+  )
+  const StateCallQuery = [
+    {
       queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: commonServices. FetchSiteList,
+      api: commonServices.FetchSiteList,
       setState: setSiteName,
-        id:Id
+      id: Id,
     },
     {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER_LIST,
-      api: dataloggerService. FetchAlldataloggerlist,
+      api: dataloggerService.FetchAlldataloggerlist,
       setState: setDataloggerList,
-        id:siteIddata
+      id: siteIddata,
     },
-   {
+    {
+      queryKey: DataloggerQuery.GET_ALL_DATALOGGER_LIST,
+      api: dataloggerService.FetchAllgetfilapath,
+      setState: setfilepath,
+      id: dataLoggerId,
+    },
+    {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
-      api: dataloggerService. FetchAllgetAll,
+      api: dataloggerService.FetchAllgetAll,
       setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setDatalogger(modified);
-  },
-        id:siteIddata
-    }]
- useQueriesFnWithId(StateCallQuery)
-function onSubmit(data: DataloggerDTO): void {
-  try {
-
-    const site = siteName.find((v) => v.siteName === String(data.siteName));
-    const statusData = status.find((v) => v.label === String(data.status));
-    const payload: DataloggerDTO = {
-      dataLoggerName: String(data.dataLoggerName),
-      siteId: Number(site?.siteId),
-      status: Number(statusData?.value),
-      createdBy: Number(userId),
-
-    };
-    console.log("Payload for submission:", payload);
-    
-    postMutation.mutate(
-      { datalogger: payload },
-      {
-        onSuccess: () => {
-          toast.success('Report added successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues);
-        },
-        onError: (error: Error) => {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-          toast.error(`Failed to add report: ${errorMessage}`);
-          setFormFields(defaultValues);
-        },
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setDatalogger(modified)
+      },
+      id: siteIddata,
+    },
+  ]
+  useQueriesFnWithId(StateCallQuery)
+  const statueinverter = [
+    {
+          queryKey: DataloggerQuery.GET_STANDARD_PARAMETER,
+      api: dataloggerService.FetchAllgetStandardparameter,
+      setState: setstdParameter,
+      args: [siteIddata, dataLoggerId],
+    },
+  ];
+  
+    // Only run inverter queries when a site is selected
+    useQueriesFnWithIdd( statueinverter )
+  function onSubmit(data: DataloggerDTO): void {
+    try {
+      const site = siteName.find((v) => v.siteName === String(data.siteName))
+      const statusData = status.find((v) => v.label === String(data.status))
+      const payload: DataloggerDTO = {
+        dataLoggerName: String(data.dataLoggerName),
+        siteId: Number(site?.siteId),
+        status: Number(statusData?.value),
+        createdBy: Number(userId),
       }
-    );
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Submission error';
-    toast.error(`Error preparing report: ${errorMessage}`);
-    console.error("Submission error:", error);
+      console.log('Payload for submission:', payload)
+
+      postMutation.mutate(
+        { datalogger: payload },
+        {
+          onSuccess: () => {
+            toast.success('Report added successfully!')
+            setIsOpen(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: Error) => {
+            const errorMessage =
+              error instanceof Error ? error.message : 'Unknown error'
+            toast.error(`Failed to add report: ${errorMessage}`)
+            setFormFields(defaultValues)
+          },
+        },
+      )
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Submission error'
+      toast.error(`Error preparing report: ${errorMessage}`)
+      console.error('Submission error:', error)
+    }
   }
-}
+    function onSubmitdatas(data: DataloggerDTO): void {
+  
+  }
 
   function onUpdate(data: DataloggerUpdateDTO): void {
-
-     const site = siteName.find((v) => v.siteName === String(data.siteName));
-    const statusData = status.find((v) => v.label === String(data.status));
+    const site = siteName.find((v) => v.siteName === String(data.siteName))
+    const statusData = status.find((v) => v.label === String(data.status))
     const payload: DataloggerUpdateDTO = {
       dataLoggerName: String(data.dataLoggerName),
       siteId: Number(site?.siteId),
       status: String(statusData?.value),
       lastUpdatedBy: String(userId),
-
-    };
+    }
     putMutation.mutate(
       { dataLoggerId: data.dataLoggerId || '', dataLogger: payload },
       {
         onSuccess: () => {
-          toast.success('Status updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          toast.success('Status updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {
-          toast.error(`Failed to update status: ${error.message || error}`);
-          setFormFields(defaultValues);
+          toast.error(`Failed to update status: ${error.message || error}`)
+          setFormFields(defaultValues)
         },
       },
-    );
+    )
   }
 
-const fields: Array<Field> = [
- 
-  {
-    name: 'siteName',
-    label: 'Site Name',
-    type: 'select',
-    placeholder: 'Site Name',
-    
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
-  {
-    name: 'dataLoggerName',
-    label: 'Data Logger Name',
-    type: 'text',
-    placeholder: 'datalogger Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
+  const fields: Array<Field> = [
+    {
+      name: 'siteName',
+      label: 'Site Name',
+      type: 'select',
+      placeholder: 'Site Name',
 
- 
-
-  {
-    name: 'status',
-    label: 'Status',
-    type: 'select',
-    placeholder: 'Unit Price',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
-  },
-];
-const field: Array<Field> = [
- 
-  {
-    name: 'siteName',
-    label: 'Site Name',
-    type: 'select',
-    placeholder: 'Site Name',
+    {
+      name: 'dataLoggerName',
+      label: 'Data Logger Name',
+      type: 'text',
+      placeholder: 'datalogger Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+  ]
+  const field: Array<Field> = [
+    {
+      name: 'siteName',
+      label: 'Site Name',
+      type: 'select',
+      placeholder: 'Site Name',
       onChange: (name: string, value: any) => {
-      const siteId = siteName.find((site) => site.siteName === value)?.siteId
-      console.log(siteId)
+        const siteId = siteName.find((site) => site.siteName === value)?.siteId
+        console.log(siteId)
 
-      if (!siteId) return
-      setSiteIddata(siteId)
-      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        if (!siteId) return
+        setSiteIddata(siteId)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
-  {
-    name: 'dataLoggerName',
-    label: 'Data Logger Name',
-    type: 'select',
-    placeholder: 'datalogger Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
-   {
-    name: 'datalogger',
-    label: 'Equipment Make',
-    type: 'text',
-    placeholder: 'datalogger Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
- {
-    name: 'datalogger',
-    label: 'File Path',
-    type: 'text',
-    placeholder: 'datalogger Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
- 
+    {
+      name: 'dataLoggerName',
+      label: 'Data Logger Name',
+      type: 'select',
+      placeholder: 'datalogger Name',
+          onChange: (name: string, value: any) => {
+        const dataLoggerId = dataloggerList.find((data) => data.dataLoggerName === value)?.dataLoggerId
+        console.log(dataLoggerId)
 
-  {
-    name: 'status',
-    label: 'Status',
-    type: 'select',
-    placeholder: 'Unit Price',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+        if (!dataLoggerId) return
+        setDataLoggerId(dataLoggerId)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
-  },
-];
+    {
+      name: 'equipmentMake',
+      label: 'Equipment Make',
+      type: 'select',
+      placeholder: 'datalogger Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'filePath',
+      label: 'File Path',
+      type: 'select',
+      placeholder: 'datalogger Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+   
+
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Unit Price',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'filePath',
+      label: 'GET FILE',
+      type: 'button',
+      placeholder: 'datalogger Name',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+  ]
 
   const options = {
-   status: status.map((state) => state.label ),
-     siteName:siteName.map((v)=>v.siteName),
-
-dataLoggerName: datalogger.map((v) => v.dataLoggerName),
-  };
+    status: status.map((state) => state.label),
+    siteName: siteName.map((v) => v.siteName),
+    equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
+    dataLoggerName: datalogger.map((v) => v.dataLoggerName),
+    filePath: filepath.map((v) => v.filePath),
+  }
 
   const formStyles = {
     label: 'text-sm font-bold text-black mb-1',
@@ -331,50 +415,46 @@ dataLoggerName: datalogger.map((v) => v.dataLoggerName),
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
+  }
 
   const handleOpen = () => {
-    setFormFields(defaultValues); 
-    setEdit(false); 
-    setIsOpen(true);
-  };
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
   const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); 
-    setFormFields(defaultValues); 
-
-  };
-
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
 
   function handleOptionClick(option: string, row: any) {
-     if (option === 'Edit') {
-      
-  const filteredValues: any = {};
-    Object.keys(defaultValues).forEach((key) => {
-      filteredValues[key] = row[key] ?? defaultValues[key]; 
-    });
+    if (option === 'Edit') {
+      const filteredValues: any = {}
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]
+      })
 
-      setFormFields(filteredValues);
-      setIsOpen(true);
-      setEdit(true);
+      setFormFields(filteredValues)
+      setIsOpen(true)
+      setEdit(true)
     }
   }
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
- const tabs:Array<Tab>=[
-      { label: 'Data Logger', value: 'siteReport' },
-      { label: 'Data Logger Master', value: 'blockReport' },
-      ]
-
-       const handletabchange=(value:any)=>{
-console.log(value);
-setTabvalue(String(value))
-
   }
-   const Availabledata=formFields?.range === "DGR" ? availableParameters:[]
+  const tabs: Array<Tab> = [
+    { label: 'Data Logger', value: 'siteReport' },
+    { label: 'Data Logger Master', value: 'blockReport' },
+  ]
+
+  const handletabchange = (value: any) => {
+    console.log(value)
+    setTabvalue(String(value))
+  }
+  const Availabledata = formFields?.range === 'DGR' ? availableParameters : []
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -382,33 +462,32 @@ setTabvalue(String(value))
       ) : isError ? (
         toast.error('Failed to load Status!')
       ) : (
-
-   
         <LoggerTable
           headcells={headCells}
           rows={datalogger}
           isdropdown={false}
-            options={options}
+          options={options}
           pageName="Data Logger"
           functions={allFunctions}
-              tablabel="Status"
-                fields={field}
+          tablabel="Status"
+          fields={field}
+             submitFunctionsdata={(data) =>
+                onSubmitdatas(data)
+              }
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
-           tabsData={tabs}
+          tabsData={tabs}
           hide={{
-           add: false,
+            add: false,
             filter: true,
             hidden: true,
             download: true,
           }}
-              onTabChange={handletabchange}
+          onTabChange={handletabchange}
         />
-    
-    
-    )}
+      )}
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal
@@ -426,24 +505,24 @@ setTabvalue(String(value))
               fields={fields}
               options={options}
               styles={formStyles}
-               availableItems={Availabledata}
-
+              availableItems={Availabledata}
               selectedItems={selectedParameters}
               onSelectedChange={(newSelectedItems) => {
-                setSelectedParameters(newSelectedItems);
+                setSelectedParameters(newSelectedItems)
               }}
               ondropChange={(newAvailableItems) => {
-                setAvailableParameters(newAvailableItems);
+                setAvailableParameters(newAvailableItems)
               }}
-              label={edit ? 'Update New Data Logger Master ' : 'Create New Data Logger Master'}
+              label={
+                edit
+                  ? 'Update New Data Logger Master '
+                  : 'Create New Data Logger Master'
+              }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
-
-     
           </Modal>
         </div>
       )}
-   
     </div>
-  );
+  )
 }

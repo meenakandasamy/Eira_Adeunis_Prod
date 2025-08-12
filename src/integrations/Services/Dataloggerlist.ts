@@ -5,12 +5,15 @@ import {
   DataloggerUpdateSchema,
 } from '@/Validation/Schema/Dataloggerschema'
 import type {DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO';
+import { Import } from 'lucide-react';
 export enum DataloggerQuery {
   GET_ALL_DATALOGGER_LIST = 'getAlldataloggerlist',
   GET_ALL_DATALOGGER = 'getAllgetall',
    GET_ALL_EQUIPMENT_MAKE = 'getEquipmentmake',
+ GET_ALL_FILE_PATH = 'getfilepath',
   CREATE_DATALOGGER_SAVE = 'createdataloggerSave',
   UPDATE_DATALOGGER_UPDATE = 'updatedataloggerSave',
+  GET_STANDARD_PARAMETER = 'getstandardparameter',
 
 }
 
@@ -18,12 +21,14 @@ export enum DataloggerQuery {
 const DataloggerEndpoints = {
   getAlldataloggerlist: import.meta.env.VITE_DATALOGGER_LIST_GET_ALL,
   getAllgetall: import.meta.env.VITE_DATALOGGER_GET_ALL,
-  getEquipmentmake: import.meta.env.VITE_GET_ALL_CATEGORY_LIST,
+  getEquipmentmake: import.meta.env.VITE_EQUIPMENT_MAKE,
   createdataloggerSave: import.meta.env.VITE_DATALOGGER_SAVE,
   updatedataloggerSave: import.meta.env.VITE_DATALOGGER_UPDATE,
+  getfilepath: import.meta.env.VITE_DATALOGGER_FILE_PATH,
+    getstandardparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
 };
 
-// Fetch all Equipment Makes
+
 export const FetchAlldataloggerlist = async (siteId:any) => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getAlldataloggerlist}/${siteId}`);
@@ -33,8 +38,25 @@ export const FetchAlldataloggerlist = async (siteId:any) => {
     throw error;
   }
 };
+export const FetchAllgetfilapath = async (dataLoggerId:any) => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getfilepath}/${dataLoggerId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+export const FetchAllgetStandardparameter= async (siteId:any,dataLoggerId:any) => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getstandardparameter}/${siteId}/${dataLoggerId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
 
-// Fetch all Category List
 export const FetchAllgetAll = async (siteId:any) => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getAllgetall}/${siteId}`);
@@ -45,6 +67,15 @@ export const FetchAllgetAll = async (siteId:any) => {
   }
 };
 
+export const FetchAllEquipmentMake = async () => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getEquipmentmake}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
 export const AddNewDatalogger = async (data: { datalogger: DataloggerDTO }) => {
   console.log(data)
 
@@ -90,4 +121,7 @@ export const dataloggerService = {
   FetchAlldataloggerlist,
   AddNewDatalogger,
   UpdateDataloggerById,
+  FetchAllEquipmentMake,
+  FetchAllgetfilapath,
+  FetchAllgetStandardparameter
 };

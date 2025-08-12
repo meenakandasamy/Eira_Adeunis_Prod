@@ -43,7 +43,7 @@ export const FetchStatusList = async () => {
     throw error
   }
 }
-export const FetchAllCustomerr = async () => {
+export const FetchAllCustomerr = async (Id:string|number) => {
   try {
     const response = await baseUrl.get(`${commonEndpoints.getallCustomer}/${Id}`)
     return response.data

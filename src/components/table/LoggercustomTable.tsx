@@ -22,31 +22,22 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@mui/material';
 
-interface CustomFormProps {
-  initialValues: Record<string, any>;
-  submitFunction: (value: any) => void;
-  onClose: () => void;
-  onChange?: (name: string, value: any, form?: any) => void;
-  fields: Array<Field>;
-  options: Record<string, Array<string | number>>;
-  styles?: Record<string, string>;
-  label?: string;
-  buttonLabel?: string;
-  validators?: Record<string, any>;
 
-}
 
 export const LoggerTable = ({
   headcells,
   rows,
+    styles,
   pageName,
   labeldata,
   details,
   tabsData,
   fields,
   fieldsdata,
+    initialValues,
   options,
   hide ,
+  submitFunctionsdata,
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
@@ -58,20 +49,15 @@ export const LoggerTable = ({
   cellRenderers,
 }: TableProps) => {
 
-  const {
-    initialValues = {},
-    submitFunction = () => {},
-  } = functions;
+
 
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      submitFunction(value);
+      submitFunctionsdata(value);
       // toast.success('Form submitted successfully!');
     },
   });
-console.log(fields);
-console.log(options);
 
 
   const { addFn = () => {}, optionHandler = () => {} } = functions;
@@ -403,7 +389,16 @@ console.log(options);
                             }}
                             placeholder={fieldItem.placeholder || 'Choose File'}
                           />
-                        ) : null
+                        ) :fieldItem.type==="button"?(    <form.AppForm>
+               <form.buttonField
+                  label={ 'Get File'}
+                  className={
+                    styles?.submitButton ||
+                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                  }
+                  buttonType="submit"
+                />
+              </form.AppForm>) :null
                       }
                     </form.AppField>
                   </div>

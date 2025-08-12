@@ -24,7 +24,7 @@ import {
 export default function SiteConfiguration(): JSX.Element {
     const router = useRouter()
      
-
+ const companyId=sessionStorage.getItem("companyId")
    interface Time {
     timezoneId: number;
 timezoneName?: string;
@@ -138,12 +138,7 @@ console.log(formFields);
       setState: setStatus
       
     },
-      {
-      queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api: commonServices. FetchAllCustomerr,
-      setState: setCustomer,
-      
-    },
+    
     {
       queryKey: SiteQuery.GET_ALL_TIME_ZONE,
       api: siteServices.FetchAllTimeZone,
@@ -173,6 +168,12 @@ console.log(formFields);
         setState: setStateDropdown,
         id: CountryId,
       },
+       {
+      queryKey: commonQuery. GET_ALL_CUSTOMER,
+      api:commonServices. FetchAllCustomerr,
+      setState:setCustomer,
+      id:companyId,
+    },
     ];
     useQueriesFnWithId(StateCallQuery);
 
