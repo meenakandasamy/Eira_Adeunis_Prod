@@ -9,7 +9,7 @@ import type { DraggableItem } from './../ui/draggableList';
 
 interface CustomFormProps {
   initialValues: Record<string, any>;
-  submitFunctionsdata: (value: any) => void;
+  submitFunction: (value: any) => void;
   onClose: () => void;
   onChange?: (name: string, value: any, form?: any) => void;
   fields: Array<Field>;
@@ -45,7 +45,7 @@ export function CustomForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
       submitFunction(value);
-      // toast.success('Form submitted successfully!');
+
     },
   });
   const [formData, setFormData] = useState<Record<string, any>>(initialValues);

@@ -58,6 +58,14 @@ export default function Datalogger(): JSX.Element {
     loggerFlag: number
     filePath?: string
   }
+   interface stdParameter {
+    stdId: number
+    stdParameterName?: string
+  }
+   interface parameterName {
+    mapingId: number
+    parameterName?: string
+  }
 
   const headCells: Array<HeadCell> = [
     {
@@ -91,7 +99,16 @@ export default function Datalogger(): JSX.Element {
     },
   ]
   const [tabvalue, setTabvalue] = useState<String>('siteReport')
-
+ const params=[{
+  parameterName: 'R-N phase',
+  mapingId: 1,
+ },{
+   parameterName: 'Y-N phase - V',
+  mapingId: 2,
+ },{
+   parameterName: 'B-N phase - V',
+  mapingId: 3,
+ }]
   const defaultValues = {
     status: 'Active',
     siteName: '',
@@ -104,7 +121,8 @@ export default function Datalogger(): JSX.Element {
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
   const [datalogger, setDatalogger] = useState<Array<Row>>([])
-  const [stdParameter, setstdParameter] = useState<Array<Row>>([])
+  const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
+  const[Parameter,setParameter] = useState<Array<parameterName>>(params)
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -147,6 +165,11 @@ export default function Datalogger(): JSX.Element {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
       api: dataloggerService.FetchAllEquipmentMake,
       setState: setequipmentMake,
+    },
+     {
+      queryKey: DataloggerQuery.GET_ALL_STANDARD_PARAMETER,
+      api: dataloggerService.FetchAllStandard,
+      setState: setstdParameter,
     },
   ])
   const putMutation = useMutationFn(
@@ -192,9 +215,9 @@ export default function Datalogger(): JSX.Element {
   useQueriesFnWithId(StateCallQuery)
   const statueinverter = [
     {
-          queryKey: DataloggerQuery.GET_STANDARD_PARAMETER,
-      api: dataloggerService.FetchAllgetStandardparameter,
-      setState: setstdParameter,
+          queryKey: DataloggerQuery.GET_ALL_PARAMETER,
+      api: dataloggerService.FetchAllparameter,
+      setState: setParameter,
       args: [siteIddata, dataLoggerId],
     },
   ];
@@ -236,40 +259,10 @@ export default function Datalogger(): JSX.Element {
       console.error('Submission error:', error)
     }
   }
-    function onSubmitdata(data: DataloggerDTO): void {
-    try {
-      const site = siteName.find((v) => v.siteName === String(data.siteName))
-      const statusData = status.find((v) => v.label === String(data.status))
-      const payload: DataloggerDTO = {
-        dataLoggerName: String(data.dataLoggerName),
-        siteId: Number(site?.siteId),
-        status: Number(statusData?.value),
-        createdBy: Number(userId),
-      }
-      console.log('Payload for submission:', payload)
-
-      postMutation.mutate(
-        { datalogger: payload },
-        {
-          onSuccess: () => {
-            toast.success('Report added successfully!')
-            setIsOpen(false)
-            setFormFields(defaultValues)
-          },
-          onError: (error: Error) => {
-            const errorMessage =
-              error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add report: ${errorMessage}`)
-            setFormFields(defaultValues)
-          },
-        },
-      )
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
-    }
+    function onSubmitdata(data:any): void {
+      console.log(data);
+      
+    setIsOpen(true)
   }
 
   function onUpdate(data: DataloggerUpdateDTO): void {
@@ -390,18 +383,18 @@ export default function Datalogger(): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'filePath',
-      label: 'File Path',
-      type: 'select',
-      placeholder: 'datalogger Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+    // {
+    //   name: 'filePath',
+    //   label: 'File Path',
+    //   type: 'select',
+    //   placeholder: 'datalogger Name',
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    //   },
+    // },
    
 
     {
@@ -435,7 +428,7 @@ export default function Datalogger(): JSX.Element {
     siteName: siteName.map((v) => v.siteName),
     equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
     dataLoggerName: datalogger.map((v) => v.dataLoggerName),
-    filePath: filepath.map((v) => v.filePath),
+    // filePath: filepath.map((v) => v.filePath),
   }
 
   const formStyles = {
@@ -504,7 +497,7 @@ export default function Datalogger(): JSX.Element {
           tablabel="Status"
           fields={field}
              submitFunctionsdata={(data) =>
-                onSubmitdatas(data)
+                onSubmitdata(data)
               }
           access={{
             hasCreateAccess: true,

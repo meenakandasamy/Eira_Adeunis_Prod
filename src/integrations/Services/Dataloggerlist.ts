@@ -13,7 +13,8 @@ export enum DataloggerQuery {
  GET_ALL_FILE_PATH = 'getfilepath',
   CREATE_DATALOGGER_SAVE = 'createdataloggerSave',
   UPDATE_DATALOGGER_UPDATE = 'updatedataloggerSave',
-  GET_STANDARD_PARAMETER = 'getstandardparameter',
+  GET_ALL_PARAMETER = 'getparameter',
+  GET_ALL_STANDARD_PARAMETER='getstdparameter'
 
 }
 
@@ -25,13 +26,23 @@ const DataloggerEndpoints = {
   createdataloggerSave: import.meta.env.VITE_DATALOGGER_SAVE,
   updatedataloggerSave: import.meta.env.VITE_DATALOGGER_UPDATE,
   getfilepath: import.meta.env.VITE_DATALOGGER_FILE_PATH,
-    getstandardparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
+    getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
+    getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
 };
 
 
 export const FetchAlldataloggerlist = async (siteId:any) => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getAlldataloggerlist}/${siteId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Equipment Make:', error.message);
+    throw error;
+  }
+};
+export const FetchAllStandard = async () => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getstdparameter}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Equipment Make:', error.message);
@@ -47,9 +58,9 @@ export const FetchAllgetfilapath = async (dataLoggerId:any) => {
     throw error;
   }
 };
-export const FetchAllgetStandardparameter= async (siteId:any,dataLoggerId:any) => {
+export const FetchAllparameter= async (siteId:any,dataLoggerId:any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getstandardparameter}/${siteId}/${dataLoggerId}`);
+    const response = await baseUrl.get(`${DataloggerEndpoints.getparameter}/${siteId}/${dataLoggerId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Category List:', error.message);
@@ -123,5 +134,6 @@ export const dataloggerService = {
   UpdateDataloggerById,
   FetchAllEquipmentMake,
   FetchAllgetfilapath,
-  FetchAllgetStandardparameter
+  FetchAllStandard,
+  FetchAllparameter
 };

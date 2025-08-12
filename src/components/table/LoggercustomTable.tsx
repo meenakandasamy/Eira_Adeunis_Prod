@@ -164,7 +164,7 @@ export const LoggerTable = ({
     setCurrentPage(1);
   };
 
-  // Dropdown option popup for each row
+
   function optionPopup(row: Row) {
     return (
       <DropdownMenu>
@@ -203,25 +203,22 @@ export const LoggerTable = ({
     );
   }
 
-  // Acknowledge change handler
+  
   function handleAcknowledgeChange(row: Row) {
     console.log(row);
     onAcknowledgeChange?.(row);
   }
 
-  // Search input handler
+
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
   };
 
-  // A disabled style fallback for fields (add your styles or import)
+
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' };
 
-  // Add validationSchema import or define function if needed for validation of fields
-  // import { validationSchema } from './validations'; 
-  // (You used validationSchema(fieldItem) but it's not imported here)
-
+ 
   return (
     <div className="w-full">
       {pageName !== 'Quick Insights' && (
@@ -391,7 +388,8 @@ export const LoggerTable = ({
                           />
                         ) :fieldItem.type==="button"?(    <form.AppForm>
                <form.buttonField
-                  label={ 'Get File'}
+                 label={ 'Submit'}
+                  // label={ 'Get File'}
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
