@@ -30,10 +30,10 @@ export const Route = createFileRoute('/user/PlantMapCard')({
 
 export function PlantMapCardPage() {
   return (
-    <div className="p-4">
-      <Card className="rounded-lg shadow">
-        <CardContent className="p-0">
-          <div className="h-[800px] w-full">
+    <div className="p-4 h-full">
+      <Card className="rounded-lg shadow h-full">
+        <CardContent className="p-0 h-full">
+          <div className="w-full h-full min-h-[300px]">
             <PlantMap />
           </div>
         </CardContent>
@@ -48,7 +48,7 @@ function PlantMap() {
   const [mapReady, setMapReady] = useState(false);
   const userId = sessionStorage.getItem('userId') ?? '3';
 
-  const { data: blockSiteData, isLoading } = useQuery({
+  const { data: blockSiteData } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
     enabled: mapReady,

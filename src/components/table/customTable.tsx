@@ -220,7 +220,7 @@ console.log(filteredRows);
   <select
     value={customSelectOptions.selectedValue}
     onChange={(e) => customSelectOptions.onChange(e.target.value)}
-    className="border rounded px-2 py-1 w-full sm:w-[200px] md:w-[250px] lg:w-[300px] max-w-full"
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
   >
     {customSelectOptions.options.map((option, index) => (
       <option key={index} value={option}>
