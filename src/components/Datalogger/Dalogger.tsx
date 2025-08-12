@@ -236,8 +236,40 @@ export default function Datalogger(): JSX.Element {
       console.error('Submission error:', error)
     }
   }
-    function onSubmitdatas(data: DataloggerDTO): void {
-  
+    function onSubmitdata(data: DataloggerDTO): void {
+    try {
+      const site = siteName.find((v) => v.siteName === String(data.siteName))
+      const statusData = status.find((v) => v.label === String(data.status))
+      const payload: DataloggerDTO = {
+        dataLoggerName: String(data.dataLoggerName),
+        siteId: Number(site?.siteId),
+        status: Number(statusData?.value),
+        createdBy: Number(userId),
+      }
+      console.log('Payload for submission:', payload)
+
+      postMutation.mutate(
+        { datalogger: payload },
+        {
+          onSuccess: () => {
+            toast.success('Report added successfully!')
+            setIsOpen(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: Error) => {
+            const errorMessage =
+              error instanceof Error ? error.message : 'Unknown error'
+            toast.error(`Failed to add report: ${errorMessage}`)
+            setFormFields(defaultValues)
+          },
+        },
+      )
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Submission error'
+      toast.error(`Error preparing report: ${errorMessage}`)
+      console.error('Submission error:', error)
+    }
   }
 
   function onUpdate(data: DataloggerUpdateDTO): void {
