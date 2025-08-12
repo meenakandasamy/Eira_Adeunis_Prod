@@ -1,5 +1,5 @@
 import { TableCell, TableRow } from '../ui/table';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row, CellRenderer } from '@/types/table';
 import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
 
@@ -10,14 +10,16 @@ export const TableRowComponent = ({
   optionPopup,
   onClick,
   clickableColumn,
-  onAcknowledgeChange
+  onAcknowledgeChange,
+  cellRenderers,
 }: {
   row: Row;
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
-    onAcknowledgeChange?: (row: Row) => void; 
+  onAcknowledgeChange?: (row: Row) => void; 
+  cellRenderers?: Record<string, CellRenderer>;
 }) => (
   <TableRow>
     {headcells.map(
@@ -47,7 +49,15 @@ export const TableRowComponent = ({
           >
             {headcell.id === 'action'
               ? optionPopup(row)
-               : headcell.id === 'ackFlag' ? (
+              : cellRenderers?.[headcell.id]
+              ? (
+                cellRenderers[headcell.id]({
+                  row,
+                  value: row[headcell.id],
+                  headcell,
+                })
+              )
+              : headcell.id === 'ackFlag' ? (
  <Switch
   checked={!!row.ackFlag} // force boolean
   onCheckedChange={(checked: boolean) => {

@@ -6,6 +6,7 @@ const API_BASE_COMMON = env.VITE_API_COMMON
 const API_DATACOLLECTION = env.VITE_DATACOLLECTION_API
 const  API_WEBDYN=env.VITE_WEBDYN_DATALOGGER
 const API_DATASTEAM=env.VITE_DATASTREAM_DATACOLLECTION
+const  API_ENERPARC=env.VITE_ENERPARC_SERVICE
 
 
 const baseUrl = axios.create({
@@ -26,5 +27,8 @@ const analyticsBaseUrl = axios.create({
 const Webdyn = axios.create({
   baseURL: API_WEBDYN,
 })
+const enerparc = axios.create({
+  baseURL: API_ENERPARC,
+})
 
-export { baseUrl, BaseURLcommon, Datacollection,Datacollect, analyticsBaseUrl,Webdyn }
+export { baseUrl, BaseURLcommon, Datacollection,Datacollect, analyticsBaseUrl,Webdyn,enerparc }
