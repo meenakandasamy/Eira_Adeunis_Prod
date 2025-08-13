@@ -383,18 +383,7 @@ export default function Datalogger(): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    // {
-    //   name: 'filePath',
-    //   label: 'File Path',
-    //   type: 'select',
-    //   placeholder: 'datalogger Name',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
+   
    
 
     {

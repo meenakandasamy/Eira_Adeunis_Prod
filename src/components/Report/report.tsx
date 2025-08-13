@@ -84,6 +84,8 @@ parameterName?: string;
   const [Parameter,setParameter]=useState<Array<Parameter>>([]);
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
+console.log(availableParameters, "availableParameters");
+
 const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
 console.log(availableParameters, "availableParameters");
 console.log(selectedParameters, "selectedParameters");
@@ -93,6 +95,8 @@ useEffect(() => {
       id: param.parameterId.toString(),
       content: <div>{param.parameterName}</div>,
     }));
+    console.log(mapped, "mapped");
+    
     setAvailableParameters(mapped);
     setSelectedParameters([]);
   }
