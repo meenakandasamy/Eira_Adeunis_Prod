@@ -170,7 +170,7 @@ function onSubmit(data: ReportDTO): void {
       status: Number(statusData.value),
       userId: Number(userId),
       categoryName: "singleSites",
-      parameterIds: selectedParameters.map(item => Number(item.id)),
+      parameterIds: [1],
     };
 
     console.log("Submitting payload:", payload);
