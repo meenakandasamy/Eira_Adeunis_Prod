@@ -13,6 +13,7 @@ import {
 } from '@/utils/common/queryUtils'
 import { LoggerTable } from '@/components/table/LoggercustomTable'
 import { CustomForm } from '@/components/form/customForm'
+import { Dataloggerform } from '@/components/form/Dataloggerform'
 import Loader from '@/utils/common/components/loader'
 import {
   commonQuery,
@@ -117,6 +118,7 @@ export default function Datalogger(): JSX.Element {
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
+    const [isDatalogger, setIsdatalogger] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
@@ -261,7 +263,7 @@ export default function Datalogger(): JSX.Element {
   }
     function onSubmitdata(data:any): void {
       console.log(data);
-      
+      setIsdatalogger(true)
     setIsOpen(true)
   }
 
@@ -417,6 +419,7 @@ export default function Datalogger(): JSX.Element {
     siteName: siteName.map((v) => v.siteName),
     equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
     dataLoggerName: datalogger.map((v) => v.dataLoggerName),
+        stdParameterName: stdParameter.map((v) => v.stdParameterName),
     // filePath: filepath.map((v) => v.filePath),
   }
 
@@ -435,6 +438,7 @@ export default function Datalogger(): JSX.Element {
     setFormFields(defaultValues)
     setEdit(false)
     setIsOpen(true)
+    setIsdatalogger(false)
   }
   const handleClose = () => {
     setIsOpen(false)
@@ -468,7 +472,55 @@ export default function Datalogger(): JSX.Element {
     console.log(value)
     setTabvalue(String(value))
   }
-  const Availabledata = formFields?.range === 'DGR' ? availableParameters : []
+const parameterFields: Array<Field> = params.flatMap((param) => [
+   {
+    name: `parameterSelect_${param.mapingId}`,
+    label: param.parameterName,
+    type: 'onlylabel',
+   
+  },
+  {
+    name: `parameterSelect_${param.mapingId}`,
+    // label: param.parameterName,
+    type: 'select',
+    placeholder: 'Select Standard Parameter',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+    },
+  },
+  {
+    name: `parameterText_${param.mapingId}`,
+    // label: 'Coefficient',
+    type: 'text',
+    placeholder: 'Enter Coefficient',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+    },
+  },
+]);
+
+// 2️⃣ Combine with your existing static fields
+const combinedFields = [ ...parameterFields];
+
+// 3️⃣ Generate options for dynamic selects
+const dynamicOptions = params.reduce((acc, param) => {
+  acc[`parameterSelect_${param.mapingId}`] = stdParameter.map(
+    (v) => v.stdParameterName
+  );
+  return acc;
+}, {} as Record<string, Array<string>>);
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -509,7 +561,19 @@ export default function Datalogger(): JSX.Element {
             onClose={handleClose}
             aria-labelledby="modal-modal-title"
             aria-describedby="modal-modal-description"
-          >
+          >{isDatalogger?( 
+            <Dataloggerform
+  initialValues={formFields}
+  submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+  onClose={handleClose}
+  fields={combinedFields} // ✅ include parameter fields
+  options={{ ...options, ...dynamicOptions }}
+  styles={formStyles}
+
+  label={edit ? 'Update New Data Logger' : 'Create New Data Logger'}
+  buttonLabel={edit ? 'Update' : 'Submit'}
+/>):(
+            <div>
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) =>
@@ -519,21 +583,14 @@ export default function Datalogger(): JSX.Element {
               fields={fields}
               options={options}
               styles={formStyles}
-              availableItems={Availabledata}
-              selectedItems={selectedParameters}
-              onSelectedChange={(newSelectedItems) => {
-                setSelectedParameters(newSelectedItems)
-              }}
-              ondropChange={(newAvailableItems) => {
-                setAvailableParameters(newAvailableItems)
-              }}
+           
               label={
                 edit
                   ? 'Update New Data Logger Master '
                   : 'Create New Data Logger Master'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+            /></div>)}
           </Modal>
         </div>
       )}

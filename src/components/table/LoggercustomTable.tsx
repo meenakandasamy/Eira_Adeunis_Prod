@@ -55,7 +55,6 @@ export const LoggerTable = ({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
       submitFunctionsdata(value);
-      // toast.success('Form submitted successfully!');
     },
   });
 
@@ -259,7 +258,13 @@ export const LoggerTable = ({
             
             </CardContent>
           </Card>
-
+ <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+        >
           <div className="py-2">
             <Card>
               <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
@@ -386,10 +391,9 @@ export const LoggerTable = ({
                             }}
                             placeholder={fieldItem.placeholder || 'Choose File'}
                           />
-                        ) :fieldItem.type==="button"?(    <form.AppForm>
+                        ) :fieldItem.type==="button"?(    <form.AppForm >
                <form.buttonField
                  label={ 'Submit'}
-                  // label={ 'Get File'}
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
@@ -403,7 +407,7 @@ export const LoggerTable = ({
                 ))}
               </CardContent>
             </Card>
-          </div>
+          </div></form>
         </>
       )}
 
