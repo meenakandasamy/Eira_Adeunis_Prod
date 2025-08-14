@@ -537,9 +537,11 @@ const dynamicOptions = params.reduce((acc, param) => {
           rows={datalogger}
           isdropdown={false}
           options={options}
+          exceldata={combinedFields}
           buttonLabel="Get File"
           pageName="Data Logger"
           functions={allFunctions}
+            downloadlabel="Download"
           tablabel="Status"
           fields={field}
              submitFunctionsdata={(data) =>

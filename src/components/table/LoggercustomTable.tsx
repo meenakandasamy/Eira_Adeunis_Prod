@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@mui/material';
+import { exportToExcel } from '@/lib/downloadExcel';
 
 
 
@@ -33,6 +34,7 @@ export const LoggerTable = ({
   details,
   tabsData,
   fields,
+  exceldata,
   fieldsdata,
     initialValues,
   options,
@@ -152,9 +154,11 @@ export const LoggerTable = ({
   const handleFilterTable = (filteredRow: Array<Row>) => {
     setFilteredRowsByFilter(filteredRow);
     setCurrentPage(1);
+  
   };
 
-  // Pagination navigation
+
+
   const goToPage = (page: number) => {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
@@ -163,6 +167,29 @@ export const LoggerTable = ({
   const handlePageSizeChange = (value: string | number) => {
     setRowsPerPage(Number(value));
     setCurrentPage(1);
+  };
+
+
+ console.log(exceldata, 'exceldata in LoggerTable');
+ console.log(fields, 'fields in LoggerTable');
+ 
+ 
+  const handleDownload = () => {
+    const visibleHeadcells = handledHeadCells.filter(
+      (hc) => hc.view && hc.id !== 'selectAll' && hc.id !== 'action',
+    );
+    const labelById: Record<string, string> = Object.fromEntries(
+      visibleHeadcells.map((hc) => [hc.id, hc.label]),
+    );
+    const sourceRows = exceldata
+    const dataForExport = sourceRows.map((row) => {
+      const out: Record<string, any> = {};
+      visibleHeadcells.forEach((hc) => {
+        out[labelById[hc.id]] = row[hc.id] ?? '';
+      });
+      return out;
+    });
+    exportToExcel(dataForExport, pageName);
   };
 
 
@@ -375,7 +402,7 @@ export const LoggerTable = ({
                         ) : fieldItem.type === 'toggletext' ? (
                           <fieldProps.TextFieldWithToggle
                             label={fieldItem.label}
-                            styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+                            styles={fieldItem.styles}
                             toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
                             onToggleChange={(name, value) => {
                               form.setFieldValue(`${fieldItem.name}Toggle`, value);
@@ -417,8 +444,8 @@ export const LoggerTable = ({
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }
-               
-                  buttonType="submit"
+                   buttonType="button"
+                   onClick={handleDownload}
                 />
                 </form.AppForm>)}
               </CardContent>
