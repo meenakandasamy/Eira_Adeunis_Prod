@@ -6,6 +6,7 @@ import type {   ReportDTO,
   ReportUpdateDTO, } from '@/modal/reportDto';
  import DraggableList from "./../ui/draggableList";
  import type { DraggableItem } from './../ui/draggableList';
+import type { Field } from '@/types/form';
 
 import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
@@ -85,6 +86,7 @@ parameterName?: string;
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
 const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
+const [currentReportId, setCurrentReportId] = useState<string>('');
 console.log(availableParameters, "availableParameters");
 console.log(selectedParameters, "selectedParameters");
 useEffect(() => {
@@ -95,8 +97,35 @@ useEffect(() => {
     }));
     setAvailableParameters(mapped);
     setSelectedParameters([]);
+    
+    // Update table data with parameter names when Parameter data is available
+    if (tableValue.length > 0) {
+      const updatedTableValue = tableValue.map((item) => {
+        let parameterName = item.parameterName || '';
+        
+        if (item.parameterIds && Array.isArray(item.parameterIds)) {
+          const parameterNames = item.parameterIds
+            .map(paramId => {
+              const param = Parameter.find(p => p.parameterId === paramId);
+              return param ? param.parameterName : '';
+            })
+            .filter(name => name !== '')
+            .join(', ');
+          
+          if (parameterNames) {
+            parameterName = parameterNames;
+          }
+        }
+        
+        return {
+          ...item,
+          parameterName: parameterName,
+        };
+      });
+      setTableValue(updatedTableValue);
+    }
   }
-}, [Parameter]);
+}, [Parameter, tableValue.length > 0]);
 
  const Id = sessionStorage.getItem("userId");
   const { isLoading, isError } = useQueriesFn([
@@ -104,10 +133,31 @@ useEffect(() => {
       queryKey: ReportsQuery.GET_ALL_REPORTS,
       api: Reportsservices.FetchAllReportss,
       setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
+    const modified = data.map((item) => {
+      // Map parameter IDs to parameter names for display
+      let parameterName = item.parameterName || '';
+      
+      // If we have parameterIds and Parameter data, map them to names
+      if (item.parameterIds && Array.isArray(item.parameterIds) && Parameter.length > 0) {
+        const parameterNames = item.parameterIds
+          .map(paramId => {
+            const param = Parameter.find(p => p.parameterId === paramId);
+            return param ? param.parameterName : '';
+          })
+          .filter(name => name !== '')
+          .join(', ');
+        
+        if (parameterNames) {
+          parameterName = parameterNames;
+        }
+      }
+      
+      return {
+        ...item,
+        status: item.status === 1 ? "Active" : "Inactive",
+        parameterName: parameterName,
+      };
+    });
     setTableValue(modified);
   },},
      {
@@ -161,8 +211,13 @@ function onSubmit(data: ReportDTO): void {
       return emailString.split(',').map(email => email.trim()).filter(Boolean);
     };
 
-    // Get selected parameter IDs
+    // Get selected parameter IDs - require parameters for all ranges except DGR
     const parameterIds = selectedParameters.map(param => Number(param.id));
+    
+    if (data.range !== "DGR" && parameterIds.length === 0) {
+      toast.error('Please select at least one parameter for this report type');
+      return;
+    }
 
     // Create payload with proper typing
     const payload: ReportDTO = {
@@ -170,11 +225,11 @@ function onSubmit(data: ReportDTO): void {
       range: data.range,
       reportName: data.reportName,
       status: Number(statusData.value),
-      emailId: processEmailArray(data.emailId),
-      emailId_CC: processEmailArray(data.emailId_CC),
+      emailId: processEmailArray(data.emailId as string),
+      emailId_CC: processEmailArray(data.emailId_CC as string),
       siteId: Number(site.siteId),
       categoryName: "singleSites",
-      parameterIds: parameterIds.length > 0 ? parameterIds : [1], // Default to [1] if no parameters selected
+      parameterIds: parameterIds,
     };
 
     console.log("Submitting payload:", payload);
@@ -202,7 +257,7 @@ function onSubmit(data: ReportDTO): void {
   }
 }
 
-function onUpdate(data: ReportUpdateDTO): void {
+function onUpdate(data: ReportUpdateDTO & { reportId?: string }): void {
   try {
     // Find site and status with proper null checks
     const site = siteName.find((v) => v.siteName === String(data.siteName));
@@ -221,8 +276,13 @@ function onUpdate(data: ReportUpdateDTO): void {
       return emailString.split(',').map(email => email.trim()).filter(Boolean);
     };
 
-    // Get selected parameter IDs
+    // Get selected parameter IDs - require parameters for all ranges except DGR
     const parameterIds = selectedParameters.map(param => Number(param.id));
+    
+    if (data.range !== "DGR" && parameterIds.length === 0) {
+      toast.error('Please select at least one parameter for this report type');
+      return;
+    }
 
     // Create payload with proper typing
     const payload: ReportUpdateDTO = {
@@ -230,17 +290,17 @@ function onUpdate(data: ReportUpdateDTO): void {
       range: data.range,
       reportName: data.reportName,
       status: Number(statusData.value),
-      emailId: processEmailArray(data.emailId),
-      emailId_CC: processEmailArray(data.emailId_CC),
+      emailId: processEmailArray(data.emailId as string),
+      emailId_CC: processEmailArray(data.emailId_CC as string),
       siteId: Number(site.siteId),
       categoryName: "singleSites",
-      parameterIds: parameterIds.length > 0 ? parameterIds : [1], // Default to [1] if no parameters selected
+      parameterIds: parameterIds,
     };
 
     console.log("Updating payload:", payload);
 
     putMutation.mutate(
-      { ReportsId: data.reportId || '', Reports: payload },
+      { ReportsId: currentReportId, Reports: payload },
       {
         onSuccess: () => {
           toast.success('Report updated successfully!');
@@ -383,7 +443,8 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
     setIsOpen(false);
     setEdit(false); 
     setFormFields(defaultValues); 
-
+    setCurrentReportId('');
+    setSelectedParameters([]);
   };
 
 
@@ -396,6 +457,30 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
     });
 
       setFormFields(filteredValues);
+      
+      // Store the report ID for update
+      setCurrentReportId(row.reportId || row.id || '');
+      
+      // Populate selected parameters for editing
+      if (row.parameterIds && Array.isArray(row.parameterIds)) {
+        const selectedParams = Parameter.filter(param => 
+          row.parameterIds.includes(param.parameterId)
+        ).map(param => ({
+          id: param.parameterId.toString(),
+          content: <div>{param.parameterName}</div>,
+        }));
+        setSelectedParameters(selectedParams);
+        
+        // Update available parameters (remove selected ones)
+        const availableParams = Parameter.filter(param => 
+          !row.parameterIds.includes(param.parameterId)
+        ).map(param => ({
+          id: param.parameterId.toString(),
+          content: <div>{param.parameterName}</div>,
+        }));
+        setAvailableParameters(availableParams);
+      }
+      
       setIsOpen(true);
       setEdit(true);
     }
@@ -415,7 +500,7 @@ console.log(value);
 setTabvalue(String(value))
 
   }
-   const Availabledata=formFields?.range === "DGR" ? availableParameters:[]
+   const Availabledata = formFields?.range !== "DGR" ? availableParameters : []
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -436,7 +521,7 @@ setTabvalue(String(value))
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
-           tabsData={tabs}
+           tabsData={[]}
           hide={{
            
             filter: false,
