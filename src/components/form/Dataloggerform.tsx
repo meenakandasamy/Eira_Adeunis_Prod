@@ -103,7 +103,7 @@ export function Dataloggerform({
                       validators={validationSchema(fieldItem)}
                     >
                       {(fieldProps) =>
-                        fieldItem.type === 'text' ? (
+                        fieldItem.type === 'number' ? (
                           <fieldProps.BottomtextFields
                             label={fieldItem.label}
                             placeholder={fieldItem.placeholder}
@@ -119,7 +119,7 @@ export function Dataloggerform({
                             disabled={fieldItem.disabled}
                           />
                         ) 
-                        : fieldItem.type === 'number' ? (
+                        : fieldItem.type === 'text' ? (
                           <fieldProps.TextField
                             label={fieldItem.label}
                             placeholder={fieldItem.placeholder}

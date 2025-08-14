@@ -378,6 +378,10 @@ export default function Datalogger(): JSX.Element {
       label: 'Equipment Make',
       type: 'select',
       placeholder: 'datalogger Name',
+      onChange: (name: string, value: any) => {
+       
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -495,9 +499,9 @@ const parameterFields: Array<Field> = params.flatMap((param) => [
     },
   },
   {
-    name: `parameterText_${param.mapingId}`,
+    name: `Coefficient_${param.parameterName}`,
     // label: 'Coefficient',
-    type: 'text',
+    type: 'number',
     placeholder: 'Enter Coefficient',
     styles: {
       wrapper: 'flex flex-col gap-1',
@@ -533,6 +537,7 @@ const dynamicOptions = params.reduce((acc, param) => {
           rows={datalogger}
           isdropdown={false}
           options={options}
+          buttonLabel="Get File"
           pageName="Data Logger"
           functions={allFunctions}
           tablabel="Status"

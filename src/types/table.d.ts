@@ -40,6 +40,8 @@ export type TableProps = {
   headcells: Array<HeadCell>;
   options: Array<string>;
   details:Array<Row>
+    buttonLabel?: string;
+     downloadlabel?: string;
    submitFunctionsdata: (value: any) => void;
     initialValues: Record<string, any>;
   rows: Array<Row>;

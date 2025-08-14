@@ -42,6 +42,8 @@ export const LoggerTable = ({
   onTabChange = () => {},
   onAcknowledgeChange,
   customSelectOptions,
+  buttonLabel,
+  downloadlabel,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
@@ -267,7 +269,7 @@ export const LoggerTable = ({
         >
           <div className="py-2">
             <Card>
-              <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+              <CardContent className="flex flex-col  gap-7 items-center sm:flex-row sm:items-center">
                 {fields?.map((fieldItem: Field) => (
                   <div key={fieldItem.name}>
                     <form.AppField
@@ -393,21 +395,36 @@ export const LoggerTable = ({
                           />
                         ) :fieldItem.type==="button"?(    <form.AppForm >
                <form.buttonField
-                 label={ 'Submit'}
+                 label={ buttonLabel || 'Submit'}
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }
+               
                   buttonType="submit"
                 />
-              </form.AppForm>) :null
+              </form.AppForm>):null
                       }
+                      
                     </form.AppField>
                   </div>
                 ))}
+                {downloadlabel&&(
+               <form.AppForm >
+                    <form.buttonField
+                 label={ downloadlabel|| 'Download'}
+                  className={
+                    styles?.submitButton ||
+                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                  }
+               
+                  buttonType="submit"
+                />
+                </form.AppForm>)}
               </CardContent>
             </Card>
-          </div></form>
+          </div>
+          </form>
         </>
       )}
 
