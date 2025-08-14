@@ -1,4 +1,4 @@
-import { baseUrl,Webdyn } from './baseUrl'
+import { baseUrl,Webdyn,reportUrl } from './baseUrl'
 
 import {
   ReportSaveSchema,
@@ -30,7 +30,7 @@ enum ReportsEndpoints {
 const id = sessionStorage.getItem("userId");
 export const FetchAllReportss = async () => {
   try {
-    const response = await Webdyn.get(`${ReportsEndpoints.getAllReports}/${id}`)
+    const response = await reportUrl.get(`${ReportsEndpoints.getAllReports}/${id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Reportss:', error.message)
@@ -39,7 +39,7 @@ export const FetchAllReportss = async () => {
 }
 export const FetchBlockReports = async (Id:Number) => {
   try {
-    const response = await Webdyn.get(`${ReportsEndpoints.getBlockReports}/${Id}`)
+    const response = await reportUrl.get(`${ReportsEndpoints.getBlockReports}/${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Reportss:', error.message)
@@ -49,7 +49,7 @@ export const FetchBlockReports = async (Id:Number) => {
 
 export const FetchAllParameter = async () => {
   try {
-    const response = await Webdyn.get(`${ReportsEndpoints.getallParameter}`);
+    const response = await reportUrl.get(`${ReportsEndpoints.getallParameter}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Reports values:', error.message);
@@ -68,7 +68,7 @@ export const UpdateReportsById = async (data: {
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
-    const response = await baseUrl.put(
+    const response = await reportUrl.put(
       `${ReportsEndpoints.updateReports}/${data.ReportsId}`,
       parsedData.data,
     )
@@ -87,7 +87,7 @@ export const AddNewReports = async (data: { report: ReportDTOType }) => {
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
-    const response = await baseUrl.post(
+    const response = await reportUrl.post(
       `${ReportsEndpoints.addReports}`,
       parsedData.data,
     )

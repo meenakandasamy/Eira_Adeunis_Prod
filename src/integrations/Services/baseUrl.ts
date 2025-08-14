@@ -7,10 +7,14 @@ const API_DATACOLLECTION = env.VITE_DATACOLLECTION_API
 const  API_WEBDYN=env.VITE_WEBDYN_DATALOGGER
 const API_DATASTEAM=env.VITE_DATASTREAM_DATACOLLECTION
 const  API_ENERPARC=env.VITE_ENERPARC_SERVICE
+const API_REPORT_SERVICE = env.VITE_REPORT_SERVICE
 
 
 const baseUrl = axios.create({
   baseURL: API_BASE_URL,
+})
+const reportUrl = axios.create({
+  baseURL: API_REPORT_SERVICE,
 })
 const Datacollection = axios.create({
   baseURL: API_DATASTEAM,
@@ -31,4 +35,4 @@ const enerparc = axios.create({
   baseURL: API_ENERPARC,
 })
 
-export { baseUrl, BaseURLcommon, Datacollection,Datacollect, analyticsBaseUrl,Webdyn,enerparc }
+export { baseUrl, BaseURLcommon, Datacollection,Datacollect, analyticsBaseUrl,Webdyn,enerparc,reportUrl }

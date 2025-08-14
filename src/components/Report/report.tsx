@@ -161,16 +161,20 @@ function onSubmit(data: ReportDTO): void {
       return emailString.split(',').map(email => email.trim()).filter(Boolean);
     };
 
+    // Get selected parameter IDs
+    const parameterIds = selectedParameters.map(param => Number(param.id));
+
     // Create payload with proper typing
     const payload: ReportDTO = {
-      ...data, // Spread all properties from data first
+      userId: Number(userId),
+      range: data.range,
+      reportName: data.reportName,
+      status: Number(statusData.value),
       emailId: processEmailArray(data.emailId),
       emailId_CC: processEmailArray(data.emailId_CC),
       siteId: Number(site.siteId),
-      status: Number(statusData.value),
-      userId: Number(userId),
       categoryName: "singleSites",
-      parameterIds: [1],
+      parameterIds: parameterIds.length > 0 ? parameterIds : [1], // Default to [1] if no parameters selected
     };
 
     console.log("Submitting payload:", payload);
@@ -182,6 +186,7 @@ function onSubmit(data: ReportDTO): void {
           toast.success('Report added successfully!');
           setIsOpen(false);
           setFormFields(defaultValues);
+          setSelectedParameters([]);
         },
         onError: (error: Error) => {
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -197,35 +202,64 @@ function onSubmit(data: ReportDTO): void {
   }
 }
 
-  function onUpdate(data: ReportUpdateDTO): void {
+function onUpdate(data: ReportUpdateDTO): void {
+  try {
+    // Find site and status with proper null checks
+    const site = siteName.find((v) => v.siteName === String(data.siteName));
+    const statusData = status.find((v) => v.label === String(data.status));
 
- const customer = customerdata.find(v => v.customerName === data.customerName);
-  const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
-const {customerName,...filter}=data
-  const payload: ReportUpdateDTO = {
-    ...filter, 
+    if (!site) {
+      throw new Error("Site not found");
+    }
+    if (!statusData) {
+      throw new Error("Status not found");
+    }
 
-   status: Number(statusdata?.value),
-    lastUpdatedBy:String(userId)
-    
-  };
+    // Process email arrays with error handling
+    const processEmailArray = (emailString?: string): string[] => {
+      if (!emailString) return [];
+      return emailString.split(',').map(email => email.trim()).filter(Boolean);
+    };
+
+    // Get selected parameter IDs
+    const parameterIds = selectedParameters.map(param => Number(param.id));
+
+    // Create payload with proper typing
+    const payload: ReportUpdateDTO = {
+      userId: Number(userId),
+      range: data.range,
+      reportName: data.reportName,
+      status: Number(statusData.value),
+      emailId: processEmailArray(data.emailId),
+      emailId_CC: processEmailArray(data.emailId_CC),
+      siteId: Number(site.siteId),
+      categoryName: "singleSites",
+      parameterIds: parameterIds.length > 0 ? parameterIds : [1], // Default to [1] if no parameters selected
+    };
+
+    console.log("Updating payload:", payload);
+
     putMutation.mutate(
-      { StatusId: data.statusMasterId || '', Status: payload },
+      { ReportsId: data.reportId || '', Reports: payload },
       {
         onSuccess: () => {
-          toast.success('Status updated successfully!');
+          toast.success('Report updated successfully!');
           setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          setFormFields(defaultValues);
+          setSelectedParameters([]);
         },
         onError: (error: any) => {
-          toast.error(`Failed to update status: ${error.message || error}`);
+          toast.error(`Failed to update report: ${error.message || error}`);
           setFormFields(defaultValues);
         },
       },
     );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Update error';
+    toast.error(`Error preparing report update: ${errorMessage}`);
+    console.error("Update error:", error);
   }
+}
 
 const fields: Array<Field> = [
     {
