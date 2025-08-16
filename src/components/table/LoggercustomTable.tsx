@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Typography } from '@mui/material';
+import { exportToExcel } from '@/lib/downloadExcel';
 
 
 
@@ -33,6 +34,7 @@ export const LoggerTable = ({
   details,
   tabsData,
   fields,
+  exceldata,
   fieldsdata,
     initialValues,
   options,
@@ -42,6 +44,8 @@ export const LoggerTable = ({
   onTabChange = () => {},
   onAcknowledgeChange,
   customSelectOptions,
+  buttonLabel,
+  downloadlabel,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
@@ -55,7 +59,6 @@ export const LoggerTable = ({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
       submitFunctionsdata(value);
-      // toast.success('Form submitted successfully!');
     },
   });
 
@@ -151,9 +154,11 @@ export const LoggerTable = ({
   const handleFilterTable = (filteredRow: Array<Row>) => {
     setFilteredRowsByFilter(filteredRow);
     setCurrentPage(1);
+  
   };
 
-  // Pagination navigation
+
+
   const goToPage = (page: number) => {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
@@ -164,7 +169,30 @@ export const LoggerTable = ({
     setCurrentPage(1);
   };
 
-  // Dropdown option popup for each row
+
+ console.log(exceldata, 'exceldata in LoggerTable');
+ console.log(fields, 'fields in LoggerTable');
+ 
+ 
+  const handleDownload = () => {
+    const visibleHeadcells = handledHeadCells.filter(
+      (hc) => hc.view && hc.id !== 'selectAll' && hc.id !== 'action',
+    );
+    const labelById: Record<string, string> = Object.fromEntries(
+      visibleHeadcells.map((hc) => [hc.id, hc.label]),
+    );
+    const sourceRows = exceldata
+    const dataForExport = sourceRows.map((row) => {
+      const out: Record<string, any> = {};
+      visibleHeadcells.forEach((hc) => {
+        out[labelById[hc.id]] = row[hc.id] ?? '';
+      });
+      return out;
+    });
+    exportToExcel(dataForExport, pageName);
+  };
+
+
   function optionPopup(row: Row) {
     return (
       <DropdownMenu>
@@ -203,25 +231,22 @@ export const LoggerTable = ({
     );
   }
 
-  // Acknowledge change handler
+  
   function handleAcknowledgeChange(row: Row) {
     console.log(row);
     onAcknowledgeChange?.(row);
   }
 
-  // Search input handler
+
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
   };
 
-  // A disabled style fallback for fields (add your styles or import)
+
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' };
 
-  // Add validationSchema import or define function if needed for validation of fields
-  // import { validationSchema } from './validations'; 
-  // (You used validationSchema(fieldItem) but it's not imported here)
-
+ 
   return (
     <div className="w-full">
       {pageName !== 'Quick Insights' && (
@@ -262,10 +287,16 @@ export const LoggerTable = ({
             
             </CardContent>
           </Card>
-
+ <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+        >
           <div className="py-2">
             <Card>
-              <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+              <CardContent className="flex flex-col  gap-7 items-center sm:flex-row sm:items-center">
                 {fields?.map((fieldItem: Field) => (
                   <div key={fieldItem.name}>
                     <form.AppField
@@ -371,7 +402,7 @@ export const LoggerTable = ({
                         ) : fieldItem.type === 'toggletext' ? (
                           <fieldProps.TextFieldWithToggle
                             label={fieldItem.label}
-                            styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+                            styles={fieldItem.styles}
                             toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
                             onToggleChange={(name, value) => {
                               form.setFieldValue(`${fieldItem.name}Toggle`, value);
@@ -389,23 +420,38 @@ export const LoggerTable = ({
                             }}
                             placeholder={fieldItem.placeholder || 'Choose File'}
                           />
-                        ) :fieldItem.type==="button"?(    <form.AppForm>
+                        ) :fieldItem.type==="button"?(    <form.AppForm >
                <form.buttonField
-                  label={ 'Get File'}
+                 label={ buttonLabel || 'Submit'}
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }
+               
                   buttonType="submit"
                 />
-              </form.AppForm>) :null
+              </form.AppForm>):null
                       }
+                      
                     </form.AppField>
                   </div>
                 ))}
+                {downloadlabel&&(
+               <form.AppForm >
+                    <form.buttonField
+                 label={ downloadlabel|| 'Download'}
+                  className={
+                    styles?.submitButton ||
+                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                  }
+                   buttonType="button"
+                   onClick={handleDownload}
+                />
+                </form.AppForm>)}
               </CardContent>
             </Card>
           </div>
+          </form>
         </>
       )}
 

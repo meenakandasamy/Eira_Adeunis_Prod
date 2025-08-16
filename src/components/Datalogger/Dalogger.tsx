@@ -13,6 +13,7 @@ import {
 } from '@/utils/common/queryUtils'
 import { LoggerTable } from '@/components/table/LoggercustomTable'
 import { CustomForm } from '@/components/form/customForm'
+import { Dataloggerform } from '@/components/form/Dataloggerform'
 import Loader from '@/utils/common/components/loader'
 import {
   commonQuery,
@@ -58,6 +59,14 @@ export default function Datalogger(): JSX.Element {
     loggerFlag: number
     filePath?: string
   }
+   interface stdParameter {
+    stdId: number
+    stdParameterName?: string
+  }
+   interface parameterName {
+    mapingId: number
+    parameterName?: string
+  }
 
   const headCells: Array<HeadCell> = [
     {
@@ -91,7 +100,16 @@ export default function Datalogger(): JSX.Element {
     },
   ]
   const [tabvalue, setTabvalue] = useState<String>('siteReport')
-
+ const params=[{
+  parameterName: 'R-N phase',
+  mapingId: 1,
+ },{
+   parameterName: 'Y-N phase - V',
+  mapingId: 2,
+ },{
+   parameterName: 'B-N phase - V',
+  mapingId: 3,
+ }]
   const defaultValues = {
     status: 'Active',
     siteName: '',
@@ -100,11 +118,13 @@ export default function Datalogger(): JSX.Element {
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
+    const [isDatalogger, setIsdatalogger] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
   const [datalogger, setDatalogger] = useState<Array<Row>>([])
-  const [stdParameter, setstdParameter] = useState<Array<Row>>([])
+  const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
+  const[Parameter,setParameter] = useState<Array<parameterName>>(params)
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -147,6 +167,11 @@ export default function Datalogger(): JSX.Element {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
       api: dataloggerService.FetchAllEquipmentMake,
       setState: setequipmentMake,
+    },
+     {
+      queryKey: DataloggerQuery.GET_ALL_STANDARD_PARAMETER,
+      api: dataloggerService.FetchAllStandard,
+      setState: setstdParameter,
     },
   ])
   const putMutation = useMutationFn(
@@ -192,9 +217,9 @@ export default function Datalogger(): JSX.Element {
   useQueriesFnWithId(StateCallQuery)
   const statueinverter = [
     {
-          queryKey: DataloggerQuery.GET_STANDARD_PARAMETER,
-      api: dataloggerService.FetchAllgetStandardparameter,
-      setState: setstdParameter,
+          queryKey: DataloggerQuery.GET_ALL_PARAMETER,
+      api: dataloggerService.FetchAllparameter,
+      setState: setParameter,
       args: [siteIddata, dataLoggerId],
     },
   ];
@@ -236,40 +261,10 @@ export default function Datalogger(): JSX.Element {
       console.error('Submission error:', error)
     }
   }
-    function onSubmitdata(data: DataloggerDTO): void {
-    try {
-      const site = siteName.find((v) => v.siteName === String(data.siteName))
-      const statusData = status.find((v) => v.label === String(data.status))
-      const payload: DataloggerDTO = {
-        dataLoggerName: String(data.dataLoggerName),
-        siteId: Number(site?.siteId),
-        status: Number(statusData?.value),
-        createdBy: Number(userId),
-      }
-      console.log('Payload for submission:', payload)
-
-      postMutation.mutate(
-        { datalogger: payload },
-        {
-          onSuccess: () => {
-            toast.success('Report added successfully!')
-            setIsOpen(false)
-            setFormFields(defaultValues)
-          },
-          onError: (error: Error) => {
-            const errorMessage =
-              error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add report: ${errorMessage}`)
-            setFormFields(defaultValues)
-          },
-        },
-      )
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
-    }
+    function onSubmitdata(data:any): void {
+      console.log(data);
+      setIsdatalogger(true)
+    setIsOpen(true)
   }
 
   function onUpdate(data: DataloggerUpdateDTO): void {
@@ -383,6 +378,10 @@ export default function Datalogger(): JSX.Element {
       label: 'Equipment Make',
       type: 'select',
       placeholder: 'datalogger Name',
+      onChange: (name: string, value: any) => {
+       
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -390,18 +389,7 @@ export default function Datalogger(): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'filePath',
-      label: 'File Path',
-      type: 'select',
-      placeholder: 'datalogger Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+   
    
 
     {
@@ -435,7 +423,8 @@ export default function Datalogger(): JSX.Element {
     siteName: siteName.map((v) => v.siteName),
     equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
     dataLoggerName: datalogger.map((v) => v.dataLoggerName),
-    filePath: filepath.map((v) => v.filePath),
+        stdParameterName: stdParameter.map((v) => v.stdParameterName),
+    // filePath: filepath.map((v) => v.filePath),
   }
 
   const formStyles = {
@@ -453,6 +442,7 @@ export default function Datalogger(): JSX.Element {
     setFormFields(defaultValues)
     setEdit(false)
     setIsOpen(true)
+    setIsdatalogger(false)
   }
   const handleClose = () => {
     setIsOpen(false)
@@ -486,7 +476,55 @@ export default function Datalogger(): JSX.Element {
     console.log(value)
     setTabvalue(String(value))
   }
-  const Availabledata = formFields?.range === 'DGR' ? availableParameters : []
+const parameterFields: Array<Field> = params.flatMap((param) => [
+   {
+    name: `parameterSelect_${param.mapingId}`,
+    label: param.parameterName,
+    type: 'onlylabel',
+   
+  },
+  {
+    name: `parameterSelect_${param.mapingId}`,
+    // label: param.parameterName,
+    type: 'select',
+    placeholder: 'Select Standard Parameter',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+    },
+  },
+  {
+    name: `Coefficient_${param.parameterName}`,
+    // label: 'Coefficient',
+    type: 'number',
+    placeholder: 'Enter Coefficient',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+    },
+  },
+]);
+
+// 2️⃣ Combine with your existing static fields
+const combinedFields = [ ...parameterFields];
+
+// 3️⃣ Generate options for dynamic selects
+const dynamicOptions = params.reduce((acc, param) => {
+  acc[`parameterSelect_${param.mapingId}`] = stdParameter.map(
+    (v) => v.stdParameterName
+  );
+  return acc;
+}, {} as Record<string, Array<string>>);
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -499,12 +537,15 @@ export default function Datalogger(): JSX.Element {
           rows={datalogger}
           isdropdown={false}
           options={options}
+          exceldata={combinedFields}
+          buttonLabel="Get File"
           pageName="Data Logger"
           functions={allFunctions}
+            downloadlabel="Download"
           tablabel="Status"
           fields={field}
              submitFunctionsdata={(data) =>
-                onSubmitdatas(data)
+                onSubmitdata(data)
               }
           access={{
             hasCreateAccess: true,
@@ -527,7 +568,19 @@ export default function Datalogger(): JSX.Element {
             onClose={handleClose}
             aria-labelledby="modal-modal-title"
             aria-describedby="modal-modal-description"
-          >
+          >{isDatalogger?( 
+            <Dataloggerform
+  initialValues={formFields}
+  submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+  onClose={handleClose}
+  fields={combinedFields} // ✅ include parameter fields
+  options={{ ...options, ...dynamicOptions }}
+  styles={formStyles}
+
+  label={edit ? 'Update New Data Logger' : 'Create New Data Logger'}
+  buttonLabel={edit ? 'Update' : 'Submit'}
+/>):(
+            <div>
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) =>
@@ -537,21 +590,14 @@ export default function Datalogger(): JSX.Element {
               fields={fields}
               options={options}
               styles={formStyles}
-              availableItems={Availabledata}
-              selectedItems={selectedParameters}
-              onSelectedChange={(newSelectedItems) => {
-                setSelectedParameters(newSelectedItems)
-              }}
-              ondropChange={(newAvailableItems) => {
-                setAvailableParameters(newAvailableItems)
-              }}
+           
               label={
                 edit
                   ? 'Update New Data Logger Master '
                   : 'Create New Data Logger Master'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+            /></div>)}
           </Modal>
         </div>
       )}

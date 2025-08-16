@@ -28,6 +28,11 @@ type allFns = {
   filterFn?: () => void;
   downloadFn?: () => void;
   optionHandler?: (option: any, row: any) => void;
+  /**
+   * Optional options map used by controls like MultiSelect.
+   * Keyed by field name to an array of values/objects.
+   */
+  options?: Record<string, Array<string | number | { label: string; value: string | number }>>;
 };
 
 type hide = {
@@ -38,14 +43,17 @@ type hide = {
 };
 export type TableProps = {
   headcells: Array<HeadCell>;
-  options: Array<string>;
+  options: Record<string, any[]>;
   details:Array<Row>
+    buttonLabel?: string;
+     downloadlabel?: string;
    submitFunctionsdata: (value: any) => void;
     initialValues: Record<string, any>;
   rows: Array<Row>;
     styles?: Record<string, string>;
   pageName: string;
    fields: Array<Field>;
+    exceldata: Array<Field>;
     fieldsdata: Array<Field>;
   labeldata:string;
     selectedTab?: string;

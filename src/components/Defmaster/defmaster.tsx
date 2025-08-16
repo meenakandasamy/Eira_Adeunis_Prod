@@ -386,6 +386,8 @@ export default function defmaster(): JSX.Element {
           pageName="Parameter"
           functions={allFunctions}
           tablabel="Status"
+             buttonLabel="Get File"
+             downloadlabel="Download"
           fields={field}
              submitFunctionsdata={(data) =>
                 onSubmitdatas(data)
