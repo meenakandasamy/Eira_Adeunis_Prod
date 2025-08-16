@@ -32,9 +32,10 @@ export const Route = createFileRoute('/user/PlantMapCard')({
 export function PlantMapCardPage() {
   return (
     <div className="p-4 h-full">
-      <Card className="rounded-lg shadow h-full">
-        <CardContent className="p-0 h-full">
-          <div className="w-full h-full min-h-[300px]">
+      <Card className="rounded-lg shadow h-full flex flex-col">
+        <CardContent className="p-0 h-full flex flex-col">
+          {/* Map fills entire card dynamically */}
+          <div className="w-full h-full flex-1">
             <PlantMap />
           </div>
         </CardContent>
@@ -59,10 +60,23 @@ function PlantMap() {
     // Create map
     leafletMapRef.current = L.map(mapRef.current).setView([23.5, 78.0], 5);
 
-    // Add tile layer (MapTiler or OSM)
-    L.tileLayer(`https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`, {
-      attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>',
-    }).addTo(leafletMapRef.current);
+    // Add tile layer
+    L.tileLayer(
+      `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
+      { attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>' }
+    ).addTo(leafletMapRef.current);
+
+    // Handle resize (important for dynamic sizing)
+    const handleResize = () => {
+      leafletMapRef.current?.invalidateSize();
+    };
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      leafletMapRef.current?.remove();
+      leafletMapRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -70,14 +84,14 @@ function PlantMap() {
 
     const map = leafletMapRef.current;
 
-    // Remove existing layers if any
+    // Clear old markers
     map.eachLayer(layer => {
       if ((layer as any).options && (layer as any).options.pane === 'markerPane') {
         map.removeLayer(layer);
       }
     });
 
-    // Create cluster group
+    // Marker cluster group
     const markers = (L as any).markerClusterGroup();
 
     blockSiteData.forEach((site: any, index: number) => {
@@ -97,10 +111,18 @@ function PlantMap() {
     });
 
     map.addLayer(markers);
-    map.fitBounds(markers.getBounds(), { padding: [50, 50] });
+    if (markers.getLayers().length > 0) {
+      map.fitBounds(markers.getBounds(), { padding: [50, 50] });
+    }
   }, [blockSiteData]);
 
-  return <div ref={mapRef} className="w-full h-full rounded-lg shadow border" />;
+  return (
+    <div
+      ref={mapRef}
+      className="w-full h-full flex-1 rounded-lg shadow border"
+      style={{ minHeight: '900px' }} // ✅ ensures desktop gets proper height
+    />
+  );
 }
 
 export default PlantMap;
