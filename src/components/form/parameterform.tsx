@@ -26,7 +26,7 @@ interface CustomFormProps {
 
 }
 
-export function   ({
+export function  Parameterform ({
   initialValues,
   submitFunction,
   // onChange,
