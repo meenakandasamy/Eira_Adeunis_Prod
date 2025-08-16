@@ -241,29 +241,31 @@ console.log(filteredRows);
 
 
 
-        <div className="py-2">
-<Card>
-  <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
-    <SearchBar
-      searchTerm={searchTerm}
-      onChange={handleSearch}
-      key={pageName + 'search'}
-    />
-    <ToolbarActions
-      access={access}
-      addFn={addFn}
-      hide={hide}
-      downloadableRows={downloadableRows}
-      pageName={pageName}
-      key={pageName + 'toolbar'}
-      headCells={headcells}
-      handleHeadCellsFromActions={handleHeadCellsFromTable}
-      handleFilter={handleFilterTable}
-    />
-  </CardContent>
-</Card>
-
+      <div className="py-2">
+  {pageName !== 'Site Overview' && pageName !== 'Alarms Overview' && (
+    <Card>
+      <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+        <SearchBar
+          searchTerm={searchTerm}
+          onChange={handleSearch}
+          key={pageName + 'search'}
+        />
+        <ToolbarActions
+          access={access}
+          addFn={addFn}
+          hide={hide}
+          downloadableRows={downloadableRows}
+          pageName={pageName}
+          key={pageName + 'toolbar'}
+          headCells={headcells}
+          handleHeadCellsFromActions={handleHeadCellsFromTable}
+          handleFilter={handleFilterTable}
+        />
+      </CardContent>
+    </Card>
+  )}
 </div>
+
 
         </>
       )}
