@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
 import { Siteoverview } from "../Site/siteoverview";
 import { Card, CardContent } from '@/components/ui/card';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +62,7 @@ export const LoggerTable = ({
       submitFunctionsdata(value);
     },
   });
+console.log(exceldata,"exceldata");
 
 
   const { addFn = () => {}, optionHandler = () => {} } = functions;
@@ -138,6 +140,7 @@ export const LoggerTable = ({
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   );
+console.log(downloadableRows);
 
   // Pagination calculations
   const totalPages = Math.ceil(
@@ -174,23 +177,7 @@ export const LoggerTable = ({
  console.log(fields, 'fields in LoggerTable');
  
  
-  const handleDownload = () => {
-    const visibleHeadcells = handledHeadCells.filter(
-      (hc) => hc.view && hc.id !== 'selectAll' && hc.id !== 'action',
-    );
-    const labelById: Record<string, string> = Object.fromEntries(
-      visibleHeadcells.map((hc) => [hc.id, hc.label]),
-    );
-    const sourceRows = exceldata
-    const dataForExport = sourceRows.map((row) => {
-      const out: Record<string, any> = {};
-      visibleHeadcells.forEach((hc) => {
-        out[labelById[hc.id]] = row[hc.id] ?? '';
-      });
-      return out;
-    });
-    exportToExcel(dataForExport, pageName);
-  };
+ 
 
 
   function optionPopup(row: Row) {
@@ -445,7 +432,7 @@ export const LoggerTable = ({
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }
                    buttonType="button"
-                   onClick={handleDownload}
+                       onClick={() => exportToExcel(exceldata, pageName)}
                 />
                 </form.AppForm>)}
               </CardContent>

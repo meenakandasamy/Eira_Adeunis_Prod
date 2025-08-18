@@ -116,6 +116,7 @@ console.log(filteredRows);
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   );
+console.log(downloadableRows);
 
   const totalPages = Math.ceil(
     filteredRowsByFilter.length > 0

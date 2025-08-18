@@ -518,6 +518,15 @@ const parameterFields: Array<Field> = params.flatMap((param) => [
 // 2️⃣ Combine with your existing static fields
 const combinedFields = [ ...parameterFields];
 
+const transformed = combinedFields
+  .filter(field => field.type === "onlylabel")
+  .map(field => ({
+    ParameterName: field.label || "",
+    "Standard Parameter": "",
+    Coefficient: ""
+  }));
+
+console.log(transformed);
 // 3️⃣ Generate options for dynamic selects
 const dynamicOptions = params.reduce((acc, param) => {
   acc[`parameterSelect_${param.mapingId}`] = stdParameter.map(
@@ -537,7 +546,7 @@ const dynamicOptions = params.reduce((acc, param) => {
           rows={datalogger}
           isdropdown={false}
           options={options}
-          exceldata={combinedFields}
+          exceldata={transformed}
           buttonLabel="Get File"
           pageName="Data Logger"
           functions={allFunctions}
