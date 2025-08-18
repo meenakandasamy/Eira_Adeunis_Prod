@@ -8,10 +8,11 @@ export type HeadCell = {
   filterable?: boolean;
   sortable?: number;
 };
-export type Tab ={
+
+export type Tab = {
   label: string;
-    value: string;
-}
+  value: string;
+};
 
 export type Row = {
   [key: string]: any;
@@ -36,32 +37,34 @@ type hide = {
   hidden?: boolean;
   download?: boolean;
 };
+
 export type TableProps = {
   headcells: Array<HeadCell>;
   options: Array<string>;
-  details:Array<Row>
-   submitFunctionsdata: (value: any) => void;
-    initialValues: Record<string, any>;
+  details: Array<Row>;
+  submitFunctionsdata: (value: any) => void;
+  initialValues: Record<string, any>;
   rows: Array<Row>;
-    styles?: Record<string, string>;
+  styles?: Record<string, string>;
   pageName: string;
-   fields: Array<Field>;
-    fieldsdata: Array<Field>;
-  labeldata:string;
-    selectedTab?: string;
-    setSelectedTab?:string
-  tabsData:Array<Tab>;
-  isdropdown:boolean;
-  tablabel:String
+  fields: Array<Field>;
+  fieldsdata: Array<Field>;
+  labeldata: string;
+  selectedTab?: string;
+  setSelectedTab?: string;
+  tabsData: Array<Tab>;
+  isdropdown: boolean;
+  tablabel: string;
   functions?: allFns;
   access: { hasCreateAccess: boolean; hasUpdateAccess: boolean };
   hide?: hide;
   enblepay?: boolean;
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
-  onAcknowledgeChange?:(val:any)=>void,
+  onAcknowledgeChange?: (val: any) => void;
   clickableColumn?: string;
-  onTabChange?:(val:Row)=>void;
+  onTabChange?: (val: Row) => void;
+
   /**
    * Provide custom renderers keyed by `HeadCell.id` to override how a cell renders.
    * Example usage:
@@ -69,16 +72,24 @@ export type TableProps = {
    *   status: ({ value }) => <span className={value === 'Active' ? 'text-green-600' : 'text-red-500'}>{value}</span>
    * }
    */
-   fields?: Array<{
+  fields?: Array<{
     name: string;
     label: string;
     type: string;
     options?: string[];
   }>;
+
   cellRenderers?: Record<string, CellRenderer>;
+
   customSelectOptions?: {
     options: string[];
     selectedValue: string;
     onChange: (value: string) => void;
+    /**
+     * Responsive behavior props
+     */
+    mobileFullWidth?: boolean; // if true => takes 100% width on small screens
+    dropdownMaxHeight?: number; // restrict dropdown height for small screens
+    textSize?: { base: string; sm?: string; lg?: string }; // responsive font sizes
   };
 };

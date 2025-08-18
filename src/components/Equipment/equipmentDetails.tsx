@@ -598,7 +598,7 @@ console.log(row.status);
             onChange: (value) => handlechangeSite(value),
           }}
             isdropdown={true}
-            labeldata="Site Name:"
+            labeldata="Site:"
             details={[]}
          
             hide={{
