@@ -21,6 +21,7 @@ interface OptionsGeneratorProps {
   yAxisNames?: Array<string>
   title?: string
   stacked?: boolean
+  isMobile?: boolean
 }
 
 /**
@@ -34,6 +35,7 @@ interface OptionsGeneratorProps {
  * - `yAxisNames`: Optional. An array of names for the y-axes.
  * - `title`: Optional. The title of the chart.
  * - `stacked`: Optional. Whether to stack the series.
+ * - `isMobile`: Optional. Whether the chart is being rendered on a mobile device.
  *
  * The function returns an echarts options object.
  */
@@ -45,9 +47,16 @@ function generateOptions({
   xAxisName = '',
   yAxisNames = [],
   title = '',
-  stacked = false
+  stacked = false,
+  isMobile = false
 }: OptionsGeneratorProps): EChartsOption {
 
+  const legendPosition = isMobile
+    ? { orient: 'horizontal' as const, bottom: 10, left: 'center' }
+    : { orient: 'vertical' as const, left: '83%', top: 60 }
+
+  const gridRight = isMobile ? 20 : '25%'
+  const gridBottom = isMobile ? 80 : 80
 
   return {
     title: { text: title, textStyle: { fontSize: 16 } },
@@ -74,17 +83,12 @@ function generateOptions({
 
     legend: {
       type: 'scroll',
-      orient: 'horizontal',
-      bottom: 0,
-      height: 60,
       itemGap: 10,
       pageIconSize: 12,
-      pageTextStyle: {
-        color: '#999',
-      },
+      pageTextStyle: { color: '#999' },
       data: series.map((s) => s.name).filter((n): n is string => !!n),
+      ...legendPosition,
     },
-
 
     xAxis: {
       type: 'category',
@@ -139,10 +143,12 @@ function generateOptions({
     })) as Array<SeriesOption>,
 
     grid: {
-      // top: 80,
-      bottom: 80,
+      left: 40,
+      right: gridRight,
+      bottom: gridBottom,
       containLabel: true,
     },
+
 
     dataZoom: [
       {
@@ -225,6 +231,7 @@ export interface FinalOptionsProps {
   useAxisMap?: boolean
   axisMap?: Record<string, Array<string>>
   selectedParams?: Array<string>
+  isMobile?: boolean
 }
 
 /**
@@ -252,6 +259,7 @@ export interface FinalOptionsProps {
  * - `useAxisMap`: Optional, defaults to false, whether to use the axis map.
  * - `axisMap`: Optional, defaults to an empty object, the axis map.
  * - `selectedParams`: Optional, defaults to an empty array, the selected parameters to filter by.
+ * - `isMobile`: Optional, defaults to false, whether the chart is being rendered on a mobile device.
  *
  * The function returns an `EChartsOption` object.
  */
@@ -269,7 +277,8 @@ export function generateFinalOptions({
   stacked = false,
   useAxisMap = false,
   axisMap = {},
-  selectedParams
+  selectedParams,
+  isMobile = false
 }: FinalOptionsProps): EChartsOption {
 
   /**
@@ -330,6 +339,7 @@ export function generateFinalOptions({
     xAxisName,
     xRotate,
     yAxisNames: yAxis.map((y) => y.name),
-    stacked
+    stacked,
+    isMobile
   })
 }

@@ -17,6 +17,7 @@ import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdow
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
 import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
+import { useIsMobile } from '@/hooks/useIsMobile';
 
 
 const metrics = [
@@ -68,6 +69,8 @@ export const Analytics = () => {
     })
 
     const [isApplying, setIsApplying] = useState(false);
+
+    const isMobile = useIsMobile();
 
     const hasMounted = useRef(false);
 
@@ -512,6 +515,7 @@ export const Analytics = () => {
                                     rangeType={rangeType}
                                     axisMap={equipParamsMap}
                                     selectedParams={selectedParams}
+                                    isMobile={isMobile}
                                 />
                             }
                         </div>
