@@ -8,13 +8,13 @@ function Table({
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto border rounded supports-[overflow:clip]:overflow-x-clip"
+      className="relative w-full overflow-x-auto border rounded"
       style={{ height }}
     >
       <div className="h-full overflow-y-auto">
         <table
           data-slot="table"
-          className={cn('w-full caption-bottom text-sm table-fixed md:table-auto', className)}
+          className={cn('w-full caption-bottom text-sm table-auto', className)}
           {...props}
         />
       </div>
@@ -77,8 +77,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
       data-slot="table-head"
       className={cn(
         'sticky top-0 z-10 bg-zinc-100 text-foreground px-2 text-left align-middle font-medium',
-        'whitespace-normal break-words',
-        'min-w-[120px] max-w-[300px] md:max-w-none',
+        'whitespace-normal break-words', // ✅ allow wrapping
         '[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         className,
       )}
@@ -92,8 +91,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot="table-cell"
       className={cn(
-        'py-1 px-2 align-middle whitespace-normal break-words',
-        'min-w-[120px] max-w-[300px] md:max-w-none',
+        'py-1 px-2 align-middle whitespace-normal break-words', // ✅ allow wrapping
         '[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         className,
       )}

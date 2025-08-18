@@ -192,15 +192,15 @@ console.log(filteredRows);
       {pageName !== 'Quick Insights' && (
         <>
  <Card>
-<CardContent className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
+<CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
   {/* pageName */}
-  <div className="text-lg font-semibold flex items-center justify-center md:mr-3 shrink min-w-0">
+  <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
     {pageName}
   </div>
 
   {/* customTabs */}
   {tabsData?.length > 0 && (
-    <div className="w-full flex justify-center md:w-auto shrink min-w-0">
+    <div className="w-full flex justify-center md:w-auto">
       <CustomTabs
         tabItems={tabsData}
         selectedTab={selectedTab}
@@ -213,10 +213,10 @@ console.log(filteredRows);
   )}
 
   {/* label + select */}
-  <div className="flex items-center gap-3 w-full md:w-auto shrink min-w-0">
+  <div className="flex items-center gap-4 w-full md:w-auto">
   <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
- {Array.isArray(customSelectOptions?.options) && (
+  {Array.isArray(customSelectOptions?.options) && (
   <select
     value={customSelectOptions.selectedValue}
     onChange={(e) => customSelectOptions.onChange(e.target.value)}
@@ -271,7 +271,7 @@ console.log(filteredRows);
      {selectedTab==="overview"?(<div><Siteoverview details={details}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
       <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
-          <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'w-full overflow-auto'}>
+          <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
             <Table key={pageName}>
               <TableHeader>
                 <TableHeaderRow headcells={handledHeadCells} sortConfig={sortConfig} onSort={handleSort} />
