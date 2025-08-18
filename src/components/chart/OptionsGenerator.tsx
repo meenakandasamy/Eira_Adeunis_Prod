@@ -11,6 +11,15 @@ import type {
   SeriesOption,
 } from 'echarts'
 
+function getResponsiveTitleFontSize(): number {
+  if (typeof window === 'undefined') return 16 // default for SSR or unknown env
+
+  const width = window.innerWidth;
+
+  if (width < 480) return 12;       // Small mobile devices
+  if (width < 768) return 14;       // Tablets or large phones
+  return 16;                        // Desktop
+}
 
 interface OptionsGeneratorProps {
   metric: METRIC_TYPE
@@ -59,7 +68,7 @@ function generateOptions({
   const gridBottom = isMobile ? 80 : 80
 
   return {
-    title: { text: title, textStyle: { fontSize: 16 } },
+    title: { text: title, textStyle: { fontSize: getResponsiveTitleFontSize() } },
     tooltip: {
       trigger: 'axis',
       enterable: true,
