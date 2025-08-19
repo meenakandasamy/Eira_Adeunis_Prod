@@ -27,6 +27,7 @@ type allFns = {
   addFn?: () => void;
   filterFn?: () => void;
   downloadFn?: () => void;
+  ExcelUpload?: () => void;
   optionHandler?: (option: any, row: any) => void;
   /**
    * Optional options map used by controls like MultiSelect.

@@ -5,6 +5,8 @@ import type { HeadCell, Row, Tab } from '@/types/table'
 import type { DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO'
 import type { DraggableItem } from './../ui/draggableList'
 import type { JSX } from 'react/jsx-runtime'
+
+import * as XLSX from 'xlsx';
 import {
   useMutationFn,
   useQueriesFn,
@@ -117,8 +119,12 @@ export default function Datalogger(): JSX.Element {
     dataLoggerId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields, 'formFields');
+  
+  const [excelData, setExcelData] = useState<any[]>([]);
   const [isOpen, setIsOpen] = useState(false)
     const [isDatalogger, setIsdatalogger] = useState(false)
+    const [excelIsdata, setExcelIsdata] = useState<boolean>(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
@@ -128,6 +134,7 @@ export default function Datalogger(): JSX.Element {
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
+  const [exceldata, setExceldata] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [availableParameters, setAvailableParameters] = useState<
     DraggableItem[]
@@ -227,6 +234,8 @@ export default function Datalogger(): JSX.Element {
     // Only run inverter queries when a site is selected
     useQueriesFnWithIdd( statueinverter )
   function onSubmit(data: DataloggerDTO): void {
+    console.log(data,"data")
+
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
@@ -261,7 +270,45 @@ export default function Datalogger(): JSX.Element {
       console.error('Submission error:', error)
     }
   }
-    function onSubmitdata(data:any): void {
+   
+   function onSubmitExceldata(data: DataloggerDTO): void {
+    console.log(data,"data")
+
+    try {
+      const site = siteName.find((v) => v.siteName === String(data.siteName))
+      const statusData = status.find((v) => v.label === String(data.status))
+      const payload: DataloggerDTO = {
+        dataLoggerName: String(data.dataLoggerName),
+        // siteId: Number(site?.siteId),
+        // status: Number(statusData?.value),
+        // createdBy: Number(userId),
+      }
+      console.log('Payload for submission:', payload)
+
+      postMutation.mutate(
+        { datalogger: payload },
+        {
+          onSuccess: () => {
+            toast.success('Report added successfully!')
+            setIsOpen(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: Error) => {
+            const errorMessage =
+              error instanceof Error ? error.message : 'Unknown error'
+            toast.error(`Failed to add report: ${errorMessage}`)
+            setFormFields(defaultValues)
+          },
+        },
+      )
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Submission error'
+      toast.error(`Error preparing report: ${errorMessage}`)
+      console.error('Submission error:', error)
+    }
+  }
+        function onSubmitdata(data: DataloggerUpdateDTO): void {
       console.log(data);
       setIsdatalogger(true)
     setIsOpen(true)
@@ -442,8 +489,59 @@ export default function Datalogger(): JSX.Element {
     setFormFields(defaultValues)
     setEdit(false)
     setIsOpen(true)
+    setExcelIsdata(false)
     setIsdatalogger(false)
   }
+
+
+const handleExcelUpload = () => {
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = ".xlsx, .xls";
+
+  fileInput.onchange = (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e: any) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+      console.log("Excel Data:", jsonData);
+      setIsOpen(true);
+
+      // --- START: MODIFIED LOGIC ---
+      const newFormFields = {};
+      jsonData.forEach((item:any) => {
+        const parameterName = item["ParameterName"];
+        const stdParameter = item["Standard Parameter"];
+        const coefficient = item["Coefficient"];
+        
+        // Map the Excel data to the form field names
+        if (parameterName) {
+          newFormFields[`parameterSelect_${parameterName}`] = parameterName;
+          newFormFields[`stdParameter_${parameterName}`] = stdParameter;
+          newFormFields[`Coefficient_${parameterName}`] = coefficient;
+        }
+      });
+      setFormFields(newFormFields);
+      // --- END: MODIFIED LOGIC ---
+    };
+
+    reader.readAsArrayBuffer(file);
+  };
+
+  fileInput.click();
+  setExcelIsdata(true);
+};
+
+
   const handleClose = () => {
     setIsOpen(false)
     setEdit(false)
@@ -460,11 +558,13 @@ export default function Datalogger(): JSX.Element {
       setFormFields(filteredValues)
       setIsOpen(true)
       setEdit(true)
+      setExcelIsdata(false)
     }
   }
 
   const allFunctions = {
     addFn: handleOpen,
+    ExcelUpload:handleExcelUpload,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = [
@@ -478,13 +578,15 @@ export default function Datalogger(): JSX.Element {
   }
 const parameterFields: Array<Field> = params.flatMap((param) => [
    {
-    name: `parameterSelect_${param.mapingId}`,
+    name: `parameterSelect_${param.parameterName}`,
     label: param.parameterName,
     type: 'onlylabel',
-   
+     onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
+    },
   },
   {
-    name: `parameterSelect_${param.mapingId}`,
+    name: `stdParameter_${param.parameterName}`,
     // label: param.parameterName,
     type: 'select',
     placeholder: 'Select Standard Parameter',
@@ -527,9 +629,16 @@ const transformed = combinedFields
   }));
 
 console.log(transformed);
-// 3️⃣ Generate options for dynamic selects
+const transformedArray = params.map((param) => ({
+  parameter: param,
+  stdParameter: formFields[`stdParameter_${param}`] || "",
+  Coefficient: formFields[`Coefficient_${param}`] || ""
+}));
+console.log(transformedArray, 'transformedArray');
+
+
 const dynamicOptions = params.reduce((acc, param) => {
-  acc[`parameterSelect_${param.mapingId}`] = stdParameter.map(
+  acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
     (v) => v.stdParameterName
   );
   return acc;
@@ -550,7 +659,7 @@ const dynamicOptions = params.reduce((acc, param) => {
           buttonLabel="Get File"
           pageName="Data Logger"
           functions={allFunctions}
-            downloadlabel="Download"
+            downloadlabel="Template"
           tablabel="Status"
           fields={field}
              submitFunctionsdata={(data) =>
@@ -593,8 +702,8 @@ const dynamicOptions = params.reduce((acc, param) => {
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
+                edit ? onUpdate(data) :excelIsdata?onSubmitExceldata: onSubmit(data)
+              }k
               onClose={handleClose}
               fields={fields}
               options={options}

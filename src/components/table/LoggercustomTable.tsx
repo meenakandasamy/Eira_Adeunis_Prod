@@ -21,8 +21,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Typography } from '@mui/material';
-import { exportToExcel } from '@/lib/downloadExcel';
+// removed unused imports
+import { toast } from 'sonner';
+import ExcelJS from 'exceljs';
 
 
 
@@ -31,12 +32,12 @@ export const LoggerTable = ({
   rows,
     styles,
   pageName,
-  labeldata,
+  labeldata: _labeldata,
   details,
   tabsData,
   fields,
   exceldata,
-  fieldsdata,
+  fieldsdata: _fieldsdata,
     initialValues,
   options,
   hide ,
@@ -44,9 +45,9 @@ export const LoggerTable = ({
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
-  customSelectOptions,
+  customSelectOptions: _customSelectOptions,
   buttonLabel,
-  downloadlabel,
+  downloadlabel: _downloadlabel,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
@@ -65,7 +66,7 @@ export const LoggerTable = ({
 console.log(exceldata,"exceldata");
 
 
-  const { addFn = () => {}, optionHandler = () => {} } = functions;
+  const { addFn = () => {}, optionHandler = () => {} ,ExcelUpload =() =>{}} = functions;
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
     setHandledHeadCells(modifiedHeadcells);
   };
@@ -73,7 +74,7 @@ console.log(exceldata,"exceldata");
   const [handledHeadCells, setHandledHeadCells] = useState<Array<HeadCell>>(headcells);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, _setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState(tabsData?.[0]?.value || '');
   const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
 
@@ -225,11 +226,47 @@ console.log(downloadableRows);
   }
 
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-    setCurrentPage(1);
-  };
+  // removed unused handleSearch
 
+  const handleUpload = async (file: File) => {
+    console.log(file, 'File uploaded:', file.name);
+    
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(arrayBuffer);
+      const worksheet = workbook.worksheets[0];
+      if (!worksheet) {
+        toast.error('No worksheet found in the uploaded file');
+        return;
+      }
+
+      // Read headers
+      const headerRow = worksheet.getRow(1);
+      const headers: string[] = [];
+      headerRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        headers[colNumber - 1] = String(cell.value ?? `col_${colNumber}`);
+      });
+
+      // Parse rows
+      const parsedRows: Array<Record<string, any>> = [];
+      worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const rowData: Record<string, any> = {};
+        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+          const key = headers[colNumber - 1] ?? `col_${colNumber}`;
+          rowData[key] = (cell.value as any) ?? null;
+        });
+        parsedRows.push(rowData);
+      });
+
+      console.log('Excel upload parsed rows:', parsedRows);
+      toast.success(`Parsed ${parsedRows.length} row(s) from ${file.name}`);
+    } catch (err) {
+      console.error('Failed to parse Excel file:', err);
+      toast.error('Failed to parse Excel file');
+    }
+  };
 
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' };
 
@@ -260,7 +297,8 @@ console.log(downloadableRows);
                   />
                 </div>
               )}
-<div>  <ToolbarActions
+<div> 
+   <ToolbarActions
       access={access}
       addFn={addFn}
       hide={hide}
@@ -268,9 +306,13 @@ console.log(downloadableRows);
       pageName={pageName}
       key={pageName + 'toolbar'}
       headCells={headcells}
+      downloadexceltemplate={exceldata}
       handleHeadCellsFromActions={handleHeadCellsFromTable}
       handleFilter={handleFilterTable}
-    /></div>
+      ExcelUpload={ExcelUpload}
+      onUploadFile={handleUpload}
+    />
+    </div>
             
             </CardContent>
           </Card>
@@ -300,6 +342,7 @@ console.log(downloadableRows);
                             placeholder={fieldItem.placeholder}
                             // styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                             onChange={(name, value) => {
+                              // name is not used directly here
                               fieldItem.onChange?.(name, value);
                               form.setFieldValue(name, value);
                             }}
@@ -353,7 +396,7 @@ console.log(downloadableRows);
                           <div className="grid grid-cols-2 w-[210%] gap-18 p-4 border border-dashed border-gray-400 rounded-md">
                             <fieldProps.MultiSelect
                               label={fieldItem.label}
-                              options={functions.options?.[fieldItem.name] || []}
+                              options={(functions.options?.[fieldItem.name] || []) as Array<string | number>}
                               styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                               selected={fieldItem.value! as Array<string | number>}
                               onChange={(value) => {
@@ -367,7 +410,7 @@ console.log(downloadableRows);
                         ) : fieldItem.type === 'multiSelect' ? (
                           <fieldProps.MultiSelect
                             label={fieldItem.label}
-                            options={functions.options?.[fieldItem.name] || []}
+                            options={(functions.options?.[fieldItem.name] || []) as Array<string | number>}
                             styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                             selected={fieldItem.value! as Array<string | number>}
                             onChange={(value) => {
@@ -391,7 +434,7 @@ console.log(downloadableRows);
                             label={fieldItem.label}
                             styles={fieldItem.styles}
                             toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
-                            onToggleChange={(name, value) => {
+                            onToggleChange={(_name, value) => {
                               form.setFieldValue(`${fieldItem.name}Toggle`, value);
                               fieldItem.onChange?.(`${fieldItem.name}Toggle`, value);
                             }}
@@ -423,18 +466,27 @@ console.log(downloadableRows);
                     </form.AppField>
                   </div>
                 ))}
-                {downloadlabel&&(
-               <form.AppForm >
-                    <form.buttonField
-                 label={ downloadlabel|| 'Download'}
-                  className={
-                    styles?.submitButton ||
-                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
-                  }
-                   buttonType="button"
-                       onClick={() => exportToExcel(exceldata, pageName)}
-                />
-                </form.AppForm>)}
+                {/* {downloadlabel && (
+                  <DownloadUploadDialog
+                    trigger={
+                      <form.AppForm>
+                        <form.buttonField
+                          label={downloadlabel || 'Download'}
+                          className={
+                            styles?.submitButton ||
+                            'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                          }
+                          buttonType="button"
+                        />
+                      </form.AppForm>
+                    }
+                    onDownload={() => exportToExcel(exceldata, pageName)}
+                    onUpload={handleUpload}
+                    downloadLabel="Download Excel"
+                    uploadLabel="Upload Files"
+                    dialogTitle={`${pageName} - Download & Upload`}
+                  />
+                )} */}
               </CardContent>
             </Card>
           </div>

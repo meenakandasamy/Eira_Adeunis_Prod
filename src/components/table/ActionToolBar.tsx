@@ -4,26 +4,40 @@ import { HandleTableFilter } from './HandleTableFilter';
 import type { HeadCell, Row } from '@/types/table';
 import { exportToExcel } from '@/lib/downloadExcel';
 import CustomTooltip from '@/utils/common/components/CustomTooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
+import { Upload } from 'lucide-react';
 export const ToolbarActions = ({
   access,
   addFn,
   hide,
   downloadableRows,
+   downloadexceltemplate,
   pageName,
   headCells,
   handleHeadCellsFromActions,
   handleFilter,
+   ExcelUpload,
+
 }: {
   access: any;
   addFn: () => void;
   hide?: any;
   downloadableRows: Array<Row>;
+  downloadexceltemplate?:any;
   pageName: string;
   headCells: Array<HeadCell>;
   handleHeadCellsFromActions: (modifiedHeadcells: Array<HeadCell>) => void;
   handleFilter: (value: Array<Row> | []) => void;
+  ExcelUpload: () => void;
+
 }) => (
+  
   <div className="flex items-center gap-4">
     {!hide?.add && (
       <CustomTooltip
@@ -83,5 +97,28 @@ export const ToolbarActions = ({
         }
       />
     )}
+
+  {!hide?.uploadDownload && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="p-1">
+              <CustomTooltip content="More">
+                <Upload color="blue" className="h-4 w-4 cursor-pointer hover:text-blue-500" />
+              </CustomTooltip>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => exportToExcel(downloadexceltemplate, pageName)}>
+              <Download className="mr-2 h-4 w-4" /> Download Template
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() =>  ExcelUpload()}>
+      
+          <Upload className="mr-2 h-4 w-4"  /> Upload
+       
+    
+      </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
   </div>
 );

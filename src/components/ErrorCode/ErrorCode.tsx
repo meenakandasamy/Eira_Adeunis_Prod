@@ -61,6 +61,7 @@ export default function ErrorCode(): JSX.Element {
   errorId:""
 };
   const [formFields, setFormFields] = useState<any>(defaultValues);
+    const [datalogger, setDataloggerFields] = useState<any>([]);
     const [isOpen, setIsOpen] = useState(false)
  const [tableValue, setTableValue] = useState<Array<Row>>([])
    const [equipmentTypeIdd, setEquipmentType] = useState<Array<Equipment>>([])
