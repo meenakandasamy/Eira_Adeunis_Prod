@@ -600,7 +600,7 @@ console.log(row.status);
             isdropdown={true}
             labeldata="Site:"
             details={[]}
-         
+        
             hide={{
               filter: false,
               hidden: false,
