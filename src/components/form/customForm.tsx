@@ -9,7 +9,7 @@ import type { DraggableItem } from './../ui/draggableList';
 
 interface CustomFormProps {
   initialValues: Record<string, any>;
-  submitFunctionsdata: (value: any) => void;
+  submitFunction: (value: any) => void;
   onClose: () => void;
   onChange?: (name: string, value: any, form?: any) => void;
   fields: Array<Field>;
@@ -22,8 +22,7 @@ interface CustomFormProps {
   availableItems?: DraggableItem[];
   selectedItems?: DraggableItem[];
   onSelectedChange?: (items: DraggableItem[]) => void;
-  ondropChange: (newItems: DraggableItem[]) => void;
-
+  ondropChange?: (newItems: DraggableItem[]) => void;
 }
 
 export function CustomForm({
@@ -36,7 +35,7 @@ export function CustomForm({
   styles,
   label,
   buttonLabel,
-    availableItems = [],
+  availableItems = [],
   selectedItems = [],
   onSelectedChange,
   ondropChange,
