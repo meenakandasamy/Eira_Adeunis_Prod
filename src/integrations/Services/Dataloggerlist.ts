@@ -3,8 +3,9 @@ import { Validator } from '@/Validation/Schema/ValidatorData'
 import {
   DataloggerSaveSchema,
   DataloggerUpdateSchema,
+  ParameterMappingSaveSchema
 } from '@/Validation/Schema/Dataloggerschema'
-import type {DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO';
+import type {DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO } from '@/modal/DataloggerDTO';
 import { Import } from 'lucide-react';
 export enum DataloggerQuery {
   GET_ALL_DATALOGGER_LIST = 'getAlldataloggerlist',
@@ -28,6 +29,7 @@ const DataloggerEndpoints = {
   getfilepath: import.meta.env.VITE_DATALOGGER_FILE_PATH,
     getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
     getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
+    adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
 };
 
 
@@ -97,6 +99,24 @@ export const AddNewDatalogger = async (data: { datalogger: DataloggerDTO }) => {
     }
     const response = await baseUrl.post(
       `${DataloggerEndpoints.createdataloggerSave}`,
+      parsedData.data,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error adding Reports:', error.message)
+    throw error
+  }
+}
+export const AddNewDataloggerMapping = async (data: { datalogger: ParameterMappingDTO }) => {
+  console.log(data,"data");
+  
+  try {
+    const parsedData = Validator.parse(ParameterMappingSaveSchema, data.datalogger)
+    if (!parsedData.success) {
+      throw new Error(parsedData.error)
+    }
+    const response = await baseUrl.post(
+      `${DataloggerEndpoints.adddataloggerMapping}`,
       parsedData.data,
     )
     return response.data

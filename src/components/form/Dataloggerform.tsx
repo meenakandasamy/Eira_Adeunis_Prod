@@ -9,7 +9,7 @@ import type { DraggableItem } from './../ui/draggableList';
 
 interface CustomFormProps {
   initialValues: Record<string, any>;
-  submitFunction: (value: any) => void;
+  submitFunctionvalue: (value: any) => void;
   onClose: () => void;
   onChange?: (name: string, value: any, form?: any) => void;
   fields: Array<Field>;
@@ -26,7 +26,7 @@ interface CustomFormProps {
 
 export function Dataloggerform({
   initialValues,
-  submitFunction,
+  submitFunctionvalue,
   onClose,
   fields,
   options,
@@ -41,7 +41,7 @@ export function Dataloggerform({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      submitFunction(value);
+      submitFunctionvalue(value);
     },
   });
 

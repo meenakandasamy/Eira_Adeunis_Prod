@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
-import type { DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO'
+import type { DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO} from '@/modal/DataloggerDTO'
 import type { DraggableItem } from './../ui/draggableList'
 import type { JSX } from 'react/jsx-runtime'
 
@@ -29,6 +29,7 @@ import {
 import {
   UpdateDataloggerById,
   AddNewDatalogger,
+  AddNewDataloggerMapping,
 } from '@/integrations/Services/Dataloggerlist'
 import {
   ReportsQuery,
@@ -64,6 +65,7 @@ export default function Datalogger(): JSX.Element {
    interface stdParameter {
     stdId: number
     stdParameterName?: string
+    stdUom?: string
   }
    interface parameterName {
     mapingId: number
@@ -120,6 +122,7 @@ export default function Datalogger(): JSX.Element {
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   console.log(formFields, 'formFields');
+  const [excelFileName, setExcelFileName] = useState<any>("");
   
   const [excelData, setExcelData] = useState<any[]>([]);
   const [isOpen, setIsOpen] = useState(false)
@@ -149,7 +152,7 @@ export default function Datalogger(): JSX.Element {
       setSiteIddata(siteName[0].siteId)
     }
   }, [siteName])
-  console.log(dataloggerList, 'dataloggerList')
+console.log(siteIddata, 'siteIddata');
 
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
@@ -187,6 +190,10 @@ export default function Datalogger(): JSX.Element {
   )
   const postMutation = useMutationFn(
     AddNewDatalogger,
+    ReportsQuery.GET_ALL_REPORTS,
+  )
+   const postParameterMutation = useMutationFn(
+    AddNewDataloggerMapping,
     ReportsQuery.GET_ALL_REPORTS,
   )
   const StateCallQuery = [
@@ -271,43 +278,62 @@ export default function Datalogger(): JSX.Element {
     }
   }
    
-   function onSubmitExceldata(data: DataloggerDTO): void {
-    console.log(data,"data")
+ 
+  function onSubmitExceldata(data: ParameterMappingDTO): void {
+    console.log(data);
+    
+  try {
+    const payload = Object.keys(data)
+      .filter((key) => key.startsWith("stdParameter_"))
+      .map((key,index) => {
+        // Extract the parameter name from the key
+        const parameter = key.replace("stdParameter_", "").trim()
 
-    try {
-      const site = siteName.find((v) => v.siteName === String(data.siteName))
-      const statusData = status.find((v) => v.label === String(data.status))
-      const payload: DataloggerDTO = {
-        dataLoggerName: String(data.dataLoggerName),
-        // siteId: Number(site?.siteId),
-        // status: Number(statusData?.value),
-        // createdBy: Number(userId),
-      }
-      console.log('Payload for submission:', payload)
+        // Split the value into stdParameter and uom
+        const [stdParameterRaw, uomRaw] = data[key].split(",").map((v: string) => v.trim())
 
-      postMutation.mutate(
-        { datalogger: payload },
-        {
-          onSuccess: () => {
-            toast.success('Report added successfully!')
-            setIsOpen(false)
-            setFormFields(defaultValues)
-          },
-          onError: (error: Error) => {
-            const errorMessage =
-              error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add report: ${errorMessage}`)
-            setFormFields(defaultValues)
-          },
+        const coeffKey = key.replace("stdParameter", "Coefficient")
+        const coEfficient = Number(data[coeffKey]) || 1
+  const statusData = status.find((v) => v.label === String(formFields.status))
+   const stdparameter = stdParameter.find((v) => v.stdParameterName === String(stdParameterRaw))
+        return {
+          parameterName:parameter,
+          stdParamsId: stdparameter?.stdId,
+          uom: String(uomRaw.replace(/[()]/g, "")), 
+          coEfficient,
+          filePath:String(excelFileName),
+          createdBy: Number(userId),
+          sequence:index+1,
+          siteId: Number(siteIddata),
+          dataLoggerId:Number (dataLoggerId) ,
+          status: Number(statusData?.value),
+        }
+      })
+
+    console.log("Payload for submission:", payload)
+
+    postParameterMutation.mutate(
+      { datalogger: payload },
+      {
+        onSuccess: () => {
+          toast.success("Report added successfully!")
+          setIsOpen(false)
+          setFormFields(defaultValues)
         },
-      )
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
-    }
+        onError: (error: Error) => {
+          const errorMessage = error instanceof Error ? error.message : "Unknown error"
+          toast.error(`Failed to add report: ${errorMessage}`)
+          setFormFields(defaultValues)
+        },
+      },
+    )
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Submission error"
+    toast.error(`Error preparing report: ${errorMessage}`)
+    console.error("Submission error:", error)
   }
+}
+
         function onSubmitdata(data: DataloggerUpdateDTO): void {
       console.log(data);
       setIsdatalogger(true)
@@ -470,7 +496,7 @@ export default function Datalogger(): JSX.Element {
     siteName: siteName.map((v) => v.siteName),
     equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
     dataLoggerName: datalogger.map((v) => v.dataLoggerName),
-        stdParameterName: stdParameter.map((v) => v.stdParameterName),
+        stdParameterName: stdParameter.map((v) => v.stdUom),
     // filePath: filepath.map((v) => v.filePath),
   }
 
@@ -502,6 +528,7 @@ const handleExcelUpload = () => {
   fileInput.onchange = (event: any) => {
     const file = event.target.files[0];
     if (!file) return;
+   setExcelFileName(file.name);
 
     const reader = new FileReader();
 
@@ -510,20 +537,15 @@ const handleExcelUpload = () => {
       const workbook = XLSX.read(data, { type: "array" });
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
-
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-
-      console.log("Excel Data:", jsonData);
       setIsOpen(true);
 
-      // --- START: MODIFIED LOGIC ---
       const newFormFields = {};
       jsonData.forEach((item:any) => {
         const parameterName = item["ParameterName"];
         const stdParameter = item["Standard Parameter"];
         const coefficient = item["Coefficient"];
-        
-        // Map the Excel data to the form field names
+
         if (parameterName) {
           newFormFields[`parameterSelect_${parameterName}`] = parameterName;
           newFormFields[`stdParameter_${parameterName}`] = stdParameter;
@@ -538,6 +560,7 @@ const handleExcelUpload = () => {
   };
 
   fileInput.click();
+     setIsdatalogger(true)
   setExcelIsdata(true);
 };
 
@@ -639,7 +662,7 @@ console.log(transformedArray, 'transformedArray');
 
 const dynamicOptions = params.reduce((acc, param) => {
   acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
-    (v) => v.stdParameterName
+    (v) => v.stdParameterName+ `, (${v.stdUom})`
   );
   return acc;
 }, {} as Record<string, Array<string>>);
@@ -689,7 +712,7 @@ const dynamicOptions = params.reduce((acc, param) => {
           >{isDatalogger?( 
             <Dataloggerform
   initialValues={formFields}
-  submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+  submitFunctionvalue={(data) => (edit ? onUpdate(data) : onSubmitExceldata(data))}
   onClose={handleClose}
   fields={combinedFields} // ✅ include parameter fields
   options={{ ...options, ...dynamicOptions }}
@@ -702,7 +725,7 @@ const dynamicOptions = params.reduce((acc, param) => {
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) =>
-                edit ? onUpdate(data) :excelIsdata?onSubmitExceldata: onSubmit(data)
+                edit ? onUpdate(data) : onSubmit(data)
               }k
               onClose={handleClose}
               fields={fields}
