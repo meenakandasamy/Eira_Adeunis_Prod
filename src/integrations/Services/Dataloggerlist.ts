@@ -3,9 +3,11 @@ import { Validator } from '@/Validation/Schema/ValidatorData'
 import {
   DataloggerSaveSchema,
   DataloggerUpdateSchema,
-  ParameterMappingSaveSchema
+  ParameterMappingSaveSchema,
+  ParameterMappingUpdateSchema,
+  
 } from '@/Validation/Schema/Dataloggerschema'
-import type {DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO } from '@/modal/DataloggerDTO';
+import type {DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO ,ParameterMappingUpdateDTO} from '@/modal/DataloggerDTO';
 import { Import } from 'lucide-react';
 export enum DataloggerQuery {
   GET_ALL_DATALOGGER_LIST = 'getAlldataloggerlist',
@@ -30,6 +32,7 @@ const DataloggerEndpoints = {
     getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
     getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
     adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
+    UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE
 };
 
 
@@ -147,6 +150,27 @@ export const UpdateDataloggerById = async (data: {
   }
 }
 
+export const UpdateDataloggerMapppingById = async (data: {
+
+  dataLogger: ParameterMappingUpdateDTO
+}) => {
+  console.log(data)
+
+  try {
+    const parsedData = Validator.parse(ParameterMappingUpdateSchema, data.dataLogger)
+    if (!parsedData.success) {
+      throw new Error(parsedData.error)
+    }
+    const response = await baseUrl.put(
+      `${DataloggerEndpoints.UpdateParameterMapping}`,
+      parsedData.data,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error updating Reports:', error.message)
+    throw error
+  }
+}
 export const dataloggerService = {
   FetchAllgetAll,
   FetchAlldataloggerlist,

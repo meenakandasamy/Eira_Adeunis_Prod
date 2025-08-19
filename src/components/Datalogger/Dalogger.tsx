@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
-import type { DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO} from '@/modal/DataloggerDTO'
+import type { DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO,ParameterMappingUpdateDTO} from '@/modal/DataloggerDTO'
 import type { DraggableItem } from './../ui/draggableList'
 import type { JSX } from 'react/jsx-runtime'
 
@@ -30,6 +30,7 @@ import {
   UpdateDataloggerById,
   AddNewDatalogger,
   AddNewDataloggerMapping,
+  UpdateDataloggerMapppingById
 } from '@/integrations/Services/Dataloggerlist'
 import {
   ReportsQuery,
@@ -103,7 +104,41 @@ export default function Datalogger(): JSX.Element {
       filterable: true,
     },
   ]
-  const [tabvalue, setTabvalue] = useState<String>('siteReport')
+    const headparameter: Array<HeadCell> = [
+    {
+      id: 'siteName',
+      label: 'Site Name ',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'dataLoggerName',
+      label: 'Data Logger',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
+    {
+      id: 'filePath',
+      label: 'File Path',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+
+  const [tabvalue, setTabvalue] = useState<String>('dataloggermaster')
+
+  
  const params=[{
   parameterName: 'R-N phase',
   mapingId: 1,
@@ -121,30 +156,22 @@ export default function Datalogger(): JSX.Element {
     dataLoggerId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields, 'formFields');
-  const [excelFileName, setExcelFileName] = useState<any>("");
+  console.log(formFields);
   
-  const [excelData, setExcelData] = useState<any[]>([]);
+  const [excelFileName, setExcelFileName] = useState<any>("");
   const [isOpen, setIsOpen] = useState(false)
     const [isDatalogger, setIsdatalogger] = useState(false)
-    const [excelIsdata, setExcelIsdata] = useState<boolean>(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
   const [datalogger, setDatalogger] = useState<Array<Row>>([])
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
-  const[Parameter,setParameter] = useState<Array<parameterName>>(params)
+  const[ParameterMapping,setParameterMapping] = useState<Array<Row>>([])
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
-  const [exceldata, setExceldata] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const [availableParameters, setAvailableParameters] = useState<
-    DraggableItem[]
-  >([])
-  const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>(
-    [],
-  )
+ 
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [dataLoggerId, setDataLoggerId] = useState<number | null>(null)
   useEffect(() => {
@@ -152,7 +179,31 @@ export default function Datalogger(): JSX.Element {
       setSiteIddata(siteName[0].siteId)
     }
   }, [siteName])
-console.log(siteIddata, 'siteIddata');
+  const grouped = Object.values(
+  ParameterMapping.reduce((acc, item) => {
+    // create a unique key based on siteId, dataLoggerId, and filePath
+    const key = `${item.siteId}_${item.dataLoggerId}_${item.filePath}`;
+
+    if (!acc[key]) {
+      acc[key] = {
+        siteName: item.siteName,
+        dataLoggerName: item.dataLoggerName,
+        filePath: item.filePath,
+        parameters: [],
+      };
+    }
+
+    acc[key].parameters.push(item);
+
+    return acc;
+  }, {})
+);
+
+console.log(grouped);
+
+ const headcelldata=tabvalue==="datalogger"?headparameter:headCells
+ const rowdata=tabvalue==="datalogger"?grouped:datalogger
+console.log(ParameterMapping,"ParameterMapping");
 
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
@@ -192,6 +243,11 @@ console.log(siteIddata, 'siteIddata');
     AddNewDatalogger,
     ReportsQuery.GET_ALL_REPORTS,
   )
+    const putParameterMutation = useMutationFn(
+    UpdateDataloggerMapppingById,
+    ReportsQuery.GET_ALL_REPORTS,
+  )
+  
    const postParameterMutation = useMutationFn(
     AddNewDataloggerMapping,
     ReportsQuery.GET_ALL_REPORTS,
@@ -233,7 +289,7 @@ console.log(siteIddata, 'siteIddata');
     {
           queryKey: DataloggerQuery.GET_ALL_PARAMETER,
       api: dataloggerService.FetchAllparameter,
-      setState: setParameter,
+      setState: setParameterMapping,
       args: [siteIddata, dataLoggerId],
     },
   ];
@@ -286,10 +342,7 @@ console.log(siteIddata, 'siteIddata');
     const payload = Object.keys(data)
       .filter((key) => key.startsWith("stdParameter_"))
       .map((key,index) => {
-        // Extract the parameter name from the key
         const parameter = key.replace("stdParameter_", "").trim()
-
-        // Split the value into stdParameter and uom
         const [stdParameterRaw, uomRaw] = data[key].split(",").map((v: string) => v.trim())
 
         const coeffKey = key.replace("stdParameter", "Coefficient")
@@ -333,6 +386,64 @@ console.log(siteIddata, 'siteIddata');
     console.error("Submission error:", error)
   }
 }
+function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
+  try {
+    const payload = Object.keys(data)
+      .filter((key) => key.startsWith("stdParameter_"))
+      .map((key, index) => {
+        const parameter = key.replace("stdParameter_", "").trim();
+        const [stdParameterRaw, uomRaw] = data[key].split(",").map((v: string) => v.trim());
+
+        // coefficient
+        const coeffKey = key.replace("stdParameter", "Coefficient");
+        const coEfficient = Number(data[coeffKey]) || 1;
+
+        // mapingId
+        const mappingKey = key.replace("stdParameter", "mapingId");
+        const mapingId = Number(data[mappingKey]) || null;
+
+        const statusData = status.find((v) => v.label === String(formFields.status));
+        const stdparameter = stdParameter.find((v) => v.stdParameterName === String(stdParameterRaw));
+
+        return {
+          parameterName: parameter,
+          stdParamsId: stdparameter?.stdId,
+          uom: String(uomRaw.replace(/[()]/g, "")),
+          coEfficient,
+          filePath: String(excelFileName),
+          lastUpdatedBy: Number(userId),
+          sequence: index + 1,
+          mapingId, // ✅ now fetched dynamically per row
+          siteId: Number(siteIddata),
+          dataLoggerId: Number(dataLoggerId),
+          status: Number(statusData?.value),
+        };
+      });
+
+    console.log("Payload for submission:", payload);
+
+    putParameterMutation.mutate(
+      { dataLogger: payload },
+      {
+        onSuccess: () => {
+          toast.success("Data Logger updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+        },
+        onError: (error: Error) => {
+          const errorMessage = error instanceof Error ? error.message : "Unknown error";
+          toast.error(`Failed to update Datalogger: ${errorMessage}`);
+          setFormFields(defaultValues);
+        },
+      },
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Submission error";
+    toast.error(`Error preparing report: ${errorMessage}`);
+    console.error("Submission error:", error);
+  }
+}
+
 
         function onSubmitdata(data: DataloggerUpdateDTO): void {
       console.log(data);
@@ -384,6 +495,10 @@ console.log(siteIddata, 'siteIddata');
       label: 'Data Logger Name',
       type: 'text',
       placeholder: 'datalogger Name',
+         onChange: (name: string, value: any) => {
+     
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -434,7 +549,8 @@ console.log(siteIddata, 'siteIddata');
           onChange: (name: string, value: any) => {
         const dataLoggerId = dataloggerList.find((data) => data.dataLoggerName === value)?.dataLoggerId
         console.log(dataLoggerId)
-
+      const data="datalogger"
+      setTabvalue(String(data))
         if (!dataLoggerId) return
         setDataLoggerId(dataLoggerId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
@@ -515,7 +631,6 @@ console.log(siteIddata, 'siteIddata');
     setFormFields(defaultValues)
     setEdit(false)
     setIsOpen(true)
-    setExcelIsdata(false)
     setIsdatalogger(false)
   }
 
@@ -561,7 +676,7 @@ const handleExcelUpload = () => {
 
   fileInput.click();
      setIsdatalogger(true)
-  setExcelIsdata(true);
+
 };
 
 
@@ -572,7 +687,9 @@ const handleExcelUpload = () => {
   }
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
+    console.log(row?.parameters);
+    
+    if (option === 'Edit'&&tabvalue==="dataloggermaster") {
       const filteredValues: any = {}
       Object.keys(defaultValues).forEach((key) => {
         filteredValues[key] = row[key] ?? defaultValues[key]
@@ -581,8 +698,29 @@ const handleExcelUpload = () => {
       setFormFields(filteredValues)
       setIsOpen(true)
       setEdit(true)
-      setExcelIsdata(false)
+   
     }
+if (option === 'Edit' && tabvalue === "datalogger") {
+  setIsdatalogger(true);
+
+  const formValues: any = {};
+  
+  // Loop through parameters and map them into your dynamic field keys
+  row.parameters.forEach((param: any) => {
+    formValues[`parameterSelect_${param.parameterName}`] = param.parameterName; // label only
+    formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName}, (${param.uom})`; // selected std param + uom
+    formValues[`Coefficient_${param.parameterName}`] = param.coEfficient;
+     formValues[`mapingId_${param.parameterName}`] = param.mapingId; // coefficient // coefficient
+  });
+
+  console.log(formValues);
+
+  setFormFields(formValues);  // ✅ prefill the form
+  setIsOpen(true);
+  setEdit(true);
+}
+
+
   }
 
   const allFunctions = {
@@ -591,8 +729,8 @@ const handleExcelUpload = () => {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = [
-    { label: 'Data Logger', value: 'siteReport' },
-    { label: 'Data Logger Master', value: 'blockReport' },
+    { label: 'Data Logger Master ', value: 'dataloggermaster' },
+    { label: 'Data Logger', value: 'datalogger' },
   ]
 
   const handletabchange = (value: any) => {
@@ -674,8 +812,8 @@ const dynamicOptions = params.reduce((acc, param) => {
         toast.error('Failed to load Status!')
       ) : (
         <LoggerTable
-          headcells={headCells}
-          rows={datalogger}
+          headcells={headcelldata}
+          rows={rowdata}
           isdropdown={false}
           options={options}
           exceldata={transformed}
@@ -692,6 +830,7 @@ const dynamicOptions = params.reduce((acc, param) => {
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+          selectedTab={String(tabvalue)}
           tabsData={tabs}
           hide={{
             add: false,
@@ -712,7 +851,7 @@ const dynamicOptions = params.reduce((acc, param) => {
           >{isDatalogger?( 
             <Dataloggerform
   initialValues={formFields}
-  submitFunctionvalue={(data) => (edit ? onUpdate(data) : onSubmitExceldata(data))}
+  submitFunctionvalue={(data) => (edit ? onUpdateExceldata(data) : onSubmitExceldata(data))}
   onClose={handleClose}
   fields={combinedFields} // ✅ include parameter fields
   options={{ ...options, ...dynamicOptions }}

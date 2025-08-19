@@ -41,6 +41,7 @@ export const LoggerTable = ({
     initialValues,
   options,
   hide ,
+  selectedTab,
   submitFunctionsdata,
   functions = {},
   onTabChange = () => {},
@@ -75,7 +76,6 @@ console.log(exceldata,"exceldata");
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchTerm, _setSearchTerm] = useState('');
-  const [selectedTab, setSelectedTab] = useState(tabsData?.[0]?.value || '');
   const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
 
   // Sync handledHeadCells when headcells prop changes
@@ -290,7 +290,7 @@ console.log(downloadableRows);
                     selectedTab={selectedTab}
                     onTabChange={(val) => {
                       if (val) {
-                        setSelectedTab(val);
+                        // setSelectedTab(val);
                         onTabChange(val as unknown as any);
                       }
                     }}

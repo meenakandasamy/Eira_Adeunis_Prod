@@ -28,8 +28,23 @@ const DataloggerParameterMappingSchema = z.object({
   status: z.number(),
   siteName: z.string().optional(),
   filePath: z.string(),
+
   dataLoggerId: z.number(),
   createdBy: z.number(),
+  siteId: z.number(),
+  coEfficient: z.number(),
+})
+const UpdateParameterMappingSchema = z.object({
+  parameterName: z.string().nullable(),
+  stdParamsId: z.number(),
+  uom: z.string(),
+  sequence: z.number(),
+  status: z.number(),
+  siteName: z.string().optional(),
+  filePath: z.string().optional(),
+  mapingId:z.number().optional(),
+  dataLoggerId: z.number(),
+  lastUpdatedBy: z.number(),
   siteId: z.number(),
   coEfficient: z.number(),
 })
@@ -42,6 +57,7 @@ export const DataloggerMappingSave = z.object({
 })
 
 export const ParameterMappingSaveSchema=ParameterMappingSchema
+export const ParameterMappingUpdateSchema = z.array(UpdateParameterMappingSchema.partial());
 // export const ParameterMappingUpdateSchema=ParameterMappingSchema.partial()
 export const DataloggerSaveSchema = DataloggerPayloadSchema
 export const DataloggerUpdateSchema = DataloggerPayload.partial()
@@ -50,4 +66,4 @@ export const DataloggerUpdateSchema = DataloggerPayload.partial()
 export type DataloggerDTOType = z.infer<typeof DataloggerSaveSchema>
 export type DataloggerUpdateDTOType = z.infer<typeof DataloggerPayload>
 export type MappingParameterSaveDTOType = z.infer<typeof ParameterMappingSaveSchema>
-// export type MappingParameterUpdateDTOType = z.infer<typeof ParameterMappingUpdateSchema>
+export type MappingParameterUpdateDTOType = z.infer<typeof ParameterMappingUpdateSchema>
