@@ -337,7 +337,7 @@ export default function defmaster(): JSX.Element {
   const field: Array<Field> = [
     {
       name: 'defMasterName',
-      label: 'Equipment Master',
+      label: 'Master Logger',
       type: 'select',
       placeholder: 'Equipment Master',
       styles: {
@@ -660,6 +660,7 @@ function onUpdateExceldata(data: any): void {
     console.error("Submission error:", error);
   }
 }
+const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&formFields?.siteName
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -675,6 +676,7 @@ function onUpdateExceldata(data: any): void {
           pageName="Parameter"
           functions={allFunctions}
           tablabel="Status"
+          disabled={disabledata}
           buttonLabel="Get File"
           downloadlabel="Download"
           fields={field}

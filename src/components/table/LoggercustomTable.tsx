@@ -48,6 +48,7 @@ export const LoggerTable = ({
   onAcknowledgeChange,
   customSelectOptions: _customSelectOptions,
   buttonLabel,
+  disabled,
   downloadlabel: _downloadlabel,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
@@ -453,6 +454,7 @@ console.log(downloadableRows);
                         ) :fieldItem.type==="button"?(    <form.AppForm >
                <form.buttonField
                  label={ buttonLabel || 'Submit'}
+            disabled={disabled} 
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'

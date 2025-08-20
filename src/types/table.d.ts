@@ -47,7 +47,7 @@ export type TableProps = {
   options: Record<string, any[]>;
   details:Array<Row>
     buttonLabel?: string;
-   
+   disabled?:boolean;
      downloadlabel?: string;
    submitFunctionsdata: (value: any) => void;
     initialValues: Record<string, any>;
