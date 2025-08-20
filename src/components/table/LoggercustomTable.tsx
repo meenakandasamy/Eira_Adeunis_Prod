@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
 import { Siteoverview } from "../Site/siteoverview";
 import { Card, CardContent } from '@/components/ui/card';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +21,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Typography } from '@mui/material';
+// removed unused imports
+import { toast } from 'sonner';
+import ExcelJS from 'exceljs';
 
 
 
@@ -29,19 +32,23 @@ export const LoggerTable = ({
   rows,
     styles,
   pageName,
-  labeldata,
+  labeldata: _labeldata,
   details,
   tabsData,
   fields,
-  fieldsdata,
+  exceldata,
+  fieldsdata: _fieldsdata,
     initialValues,
   options,
   hide ,
+  selectedTab,
   submitFunctionsdata,
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
-  customSelectOptions,
+  customSelectOptions: _customSelectOptions,
+  buttonLabel,
+  downloadlabel: _downloadlabel,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
@@ -55,12 +62,12 @@ export const LoggerTable = ({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
       submitFunctionsdata(value);
-      // toast.success('Form submitted successfully!');
     },
   });
+console.log(exceldata,"exceldata");
 
 
-  const { addFn = () => {}, optionHandler = () => {} } = functions;
+  const { addFn = () => {}, optionHandler = () => {} ,ExcelUpload =() =>{}} = functions;
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
     setHandledHeadCells(modifiedHeadcells);
   };
@@ -68,8 +75,7 @@ export const LoggerTable = ({
   const [handledHeadCells, setHandledHeadCells] = useState<Array<HeadCell>>(headcells);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTab, setSelectedTab] = useState(tabsData?.[0]?.value || '');
+  const [searchTerm, _setSearchTerm] = useState('');
   const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
 
   // Sync handledHeadCells when headcells prop changes
@@ -135,6 +141,7 @@ export const LoggerTable = ({
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   );
+console.log(downloadableRows);
 
   // Pagination calculations
   const totalPages = Math.ceil(
@@ -151,9 +158,11 @@ export const LoggerTable = ({
   const handleFilterTable = (filteredRow: Array<Row>) => {
     setFilteredRowsByFilter(filteredRow);
     setCurrentPage(1);
+  
   };
 
-  // Pagination navigation
+
+
   const goToPage = (page: number) => {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
@@ -164,7 +173,14 @@ export const LoggerTable = ({
     setCurrentPage(1);
   };
 
-  // Dropdown option popup for each row
+
+ console.log(exceldata, 'exceldata in LoggerTable');
+ console.log(fields, 'fields in LoggerTable');
+ 
+ 
+ 
+
+
   function optionPopup(row: Row) {
     return (
       <DropdownMenu>
@@ -203,25 +219,58 @@ export const LoggerTable = ({
     );
   }
 
-  // Acknowledge change handler
+  
   function handleAcknowledgeChange(row: Row) {
     console.log(row);
     onAcknowledgeChange?.(row);
   }
 
-  // Search input handler
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-    setCurrentPage(1);
+
+  // removed unused handleSearch
+
+  const handleUpload = async (file: File) => {
+    console.log(file, 'File uploaded:', file.name);
+    
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(arrayBuffer);
+      const worksheet = workbook.worksheets[0];
+      if (!worksheet) {
+        toast.error('No worksheet found in the uploaded file');
+        return;
+      }
+
+      // Read headers
+      const headerRow = worksheet.getRow(1);
+      const headers: string[] = [];
+      headerRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        headers[colNumber - 1] = String(cell.value ?? `col_${colNumber}`);
+      });
+
+      // Parse rows
+      const parsedRows: Array<Record<string, any>> = [];
+      worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const rowData: Record<string, any> = {};
+        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+          const key = headers[colNumber - 1] ?? `col_${colNumber}`;
+          rowData[key] = (cell.value as any) ?? null;
+        });
+        parsedRows.push(rowData);
+      });
+
+      console.log('Excel upload parsed rows:', parsedRows);
+      toast.success(`Parsed ${parsedRows.length} row(s) from ${file.name}`);
+    } catch (err) {
+      console.error('Failed to parse Excel file:', err);
+      toast.error('Failed to parse Excel file');
+    }
   };
 
-  // A disabled style fallback for fields (add your styles or import)
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' };
 
-  // Add validationSchema import or define function if needed for validation of fields
-  // import { validationSchema } from './validations'; 
-  // (You used validationSchema(fieldItem) but it's not imported here)
-
+ 
   return (
     <div className="w-full">
       {pageName !== 'Quick Insights' && (
@@ -241,14 +290,15 @@ export const LoggerTable = ({
                     selectedTab={selectedTab}
                     onTabChange={(val) => {
                       if (val) {
-                        setSelectedTab(val);
+                        // setSelectedTab(val);
                         onTabChange(val as unknown as any);
                       }
                     }}
                   />
                 </div>
               )}
-<div>  <ToolbarActions
+<div> 
+   <ToolbarActions
       access={access}
       addFn={addFn}
       hide={hide}
@@ -256,16 +306,26 @@ export const LoggerTable = ({
       pageName={pageName}
       key={pageName + 'toolbar'}
       headCells={headcells}
+      downloadexceltemplate={exceldata}
       handleHeadCellsFromActions={handleHeadCellsFromTable}
       handleFilter={handleFilterTable}
-    /></div>
+      ExcelUpload={ExcelUpload}
+      onUploadFile={handleUpload}
+    />
+    </div>
             
             </CardContent>
           </Card>
-
+ <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+        >
           <div className="py-2">
             <Card>
-              <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+              <CardContent className="flex flex-col  gap-7 items-center sm:flex-row sm:items-center">
                 {fields?.map((fieldItem: Field) => (
                   <div key={fieldItem.name}>
                     <form.AppField
@@ -282,6 +342,7 @@ export const LoggerTable = ({
                             placeholder={fieldItem.placeholder}
                             // styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                             onChange={(name, value) => {
+                              // name is not used directly here
                               fieldItem.onChange?.(name, value);
                               form.setFieldValue(name, value);
                             }}
@@ -335,7 +396,7 @@ export const LoggerTable = ({
                           <div className="grid grid-cols-2 w-[210%] gap-18 p-4 border border-dashed border-gray-400 rounded-md">
                             <fieldProps.MultiSelect
                               label={fieldItem.label}
-                              options={functions.options?.[fieldItem.name] || []}
+                              options={(functions.options?.[fieldItem.name] || []) as Array<string | number>}
                               styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                               selected={fieldItem.value! as Array<string | number>}
                               onChange={(value) => {
@@ -349,7 +410,7 @@ export const LoggerTable = ({
                         ) : fieldItem.type === 'multiSelect' ? (
                           <fieldProps.MultiSelect
                             label={fieldItem.label}
-                            options={functions.options?.[fieldItem.name] || []}
+                            options={(functions.options?.[fieldItem.name] || []) as Array<string | number>}
                             styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                             selected={fieldItem.value! as Array<string | number>}
                             onChange={(value) => {
@@ -371,9 +432,9 @@ export const LoggerTable = ({
                         ) : fieldItem.type === 'toggletext' ? (
                           <fieldProps.TextFieldWithToggle
                             label={fieldItem.label}
-                            styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+                            styles={fieldItem.styles}
                             toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
-                            onToggleChange={(name, value) => {
+                            onToggleChange={(_name, value) => {
                               form.setFieldValue(`${fieldItem.name}Toggle`, value);
                               fieldItem.onChange?.(`${fieldItem.name}Toggle`, value);
                             }}
@@ -389,23 +450,47 @@ export const LoggerTable = ({
                             }}
                             placeholder={fieldItem.placeholder || 'Choose File'}
                           />
-                        ) :fieldItem.type==="button"?(    <form.AppForm>
+                        ) :fieldItem.type==="button"?(    <form.AppForm >
                <form.buttonField
-                  label={ 'Get File'}
+                 label={ buttonLabel || 'Submit'}
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }
+               
                   buttonType="submit"
                 />
-              </form.AppForm>) :null
+              </form.AppForm>):null
                       }
+                      
                     </form.AppField>
                   </div>
                 ))}
+                {/* {downloadlabel && (
+                  <DownloadUploadDialog
+                    trigger={
+                      <form.AppForm>
+                        <form.buttonField
+                          label={downloadlabel || 'Download'}
+                          className={
+                            styles?.submitButton ||
+                            'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                          }
+                          buttonType="button"
+                        />
+                      </form.AppForm>
+                    }
+                    onDownload={() => exportToExcel(exceldata, pageName)}
+                    onUpload={handleUpload}
+                    downloadLabel="Download Excel"
+                    uploadLabel="Upload Files"
+                    dialogTitle={`${pageName} - Download & Upload`}
+                  />
+                )} */}
               </CardContent>
             </Card>
           </div>
+          </form>
         </>
       )}
 

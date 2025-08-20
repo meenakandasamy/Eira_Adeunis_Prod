@@ -3,8 +3,11 @@ import { Validator } from '@/Validation/Schema/ValidatorData'
 import {
   DataloggerSaveSchema,
   DataloggerUpdateSchema,
+  ParameterMappingSaveSchema,
+  ParameterMappingUpdateSchema,
+  
 } from '@/Validation/Schema/Dataloggerschema'
-import type {DataloggerDTO, DataloggerUpdateDTO } from '@/modal/DataloggerDTO';
+import type {DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO ,ParameterMappingUpdateDTO} from '@/modal/DataloggerDTO';
 import { Import } from 'lucide-react';
 export enum DataloggerQuery {
   GET_ALL_DATALOGGER_LIST = 'getAlldataloggerlist',
@@ -13,7 +16,8 @@ export enum DataloggerQuery {
  GET_ALL_FILE_PATH = 'getfilepath',
   CREATE_DATALOGGER_SAVE = 'createdataloggerSave',
   UPDATE_DATALOGGER_UPDATE = 'updatedataloggerSave',
-  GET_STANDARD_PARAMETER = 'getstandardparameter',
+  GET_ALL_PARAMETER = 'getparameter',
+  GET_ALL_STANDARD_PARAMETER='getstdparameter'
 
 }
 
@@ -25,13 +29,25 @@ const DataloggerEndpoints = {
   createdataloggerSave: import.meta.env.VITE_DATALOGGER_SAVE,
   updatedataloggerSave: import.meta.env.VITE_DATALOGGER_UPDATE,
   getfilepath: import.meta.env.VITE_DATALOGGER_FILE_PATH,
-    getstandardparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
+    getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
+    getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
+    adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
+    UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE
 };
 
 
 export const FetchAlldataloggerlist = async (siteId:any) => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getAlldataloggerlist}/${siteId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Equipment Make:', error.message);
+    throw error;
+  }
+};
+export const FetchAllStandard = async () => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getstdparameter}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Equipment Make:', error.message);
@@ -47,9 +63,9 @@ export const FetchAllgetfilapath = async (dataLoggerId:any) => {
     throw error;
   }
 };
-export const FetchAllgetStandardparameter= async (siteId:any,dataLoggerId:any) => {
+export const FetchAllparameter= async (siteId:any,dataLoggerId:any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getstandardparameter}/${siteId}/${dataLoggerId}`);
+    const response = await baseUrl.get(`${DataloggerEndpoints.getparameter}/${siteId}/${dataLoggerId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Category List:', error.message);
@@ -94,6 +110,24 @@ export const AddNewDatalogger = async (data: { datalogger: DataloggerDTO }) => {
     throw error
   }
 }
+export const AddNewDataloggerMapping = async (data: { datalogger: ParameterMappingDTO }) => {
+  console.log(data,"data");
+  
+  try {
+    const parsedData = Validator.parse(ParameterMappingSaveSchema, data.datalogger)
+    if (!parsedData.success) {
+      throw new Error(parsedData.error)
+    }
+    const response = await baseUrl.post(
+      `${DataloggerEndpoints.adddataloggerMapping}`,
+      parsedData.data,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error adding Reports:', error.message)
+    throw error
+  }
+}
 export const UpdateDataloggerById = async (data: {
   dataLoggerId: string
   dataLogger: DataloggerUpdateDTO
@@ -116,6 +150,27 @@ export const UpdateDataloggerById = async (data: {
   }
 }
 
+export const UpdateDataloggerMapppingById = async (data: {
+
+  dataLogger: ParameterMappingUpdateDTO
+}) => {
+  console.log(data)
+
+  try {
+    const parsedData = Validator.parse(ParameterMappingUpdateSchema, data.dataLogger)
+    if (!parsedData.success) {
+      throw new Error(parsedData.error)
+    }
+    const response = await baseUrl.put(
+      `${DataloggerEndpoints.UpdateParameterMapping}`,
+      parsedData.data,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error updating Reports:', error.message)
+    throw error
+  }
+}
 export const dataloggerService = {
   FetchAllgetAll,
   FetchAlldataloggerlist,
@@ -123,5 +178,6 @@ export const dataloggerService = {
   UpdateDataloggerById,
   FetchAllEquipmentMake,
   FetchAllgetfilapath,
-  FetchAllgetStandardparameter
+  FetchAllStandard,
+  FetchAllparameter
 };
