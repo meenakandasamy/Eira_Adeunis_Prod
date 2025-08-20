@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { string, z } from 'zod'
 
 const DefmasterPayloadSchema = z.object({
   defMasterName: z.string(),
@@ -11,8 +11,33 @@ const DefmasterPayloadSchema = z.object({
 })
 
 
+const DataloggerParameterMappingSchema = z.object({
+  createdBy:z.number().optional(),
+    defMasterId: z.number(),
+  coEfficient: z.number(),
+  parameterName: z.string().nullable(),
+  stdParamsId: z.number(),
+  uom: z.string(),
+  sequence: z.number(),
+  status: z.number(),
+  filePath: z.string().optional(),
+
+
+  defMapingId:z.number().optional(),
+  lastUpdatedBy: z.number().optional(),
+})
+
+// Schema for the full payload array
+const ParameterMappingSchema = z.array(DataloggerParameterMappingSchema)
+
+export const ParameterMappingSaveSchema=ParameterMappingSchema
+
+export const ParameterMappingUpdateSchema = z.array(DataloggerParameterMappingSchema.partial());
 export const DefmasterSaveSchema = DefmasterPayloadSchema
 export const DefmasterUpdateSchema = DefmasterPayloadSchema.partial()
 
 export type DefmasterDTOType = z.infer<typeof DefmasterSaveSchema>
 export type DefmasterUpdateDTOType = z.infer<typeof DefmasterPayloadSchema>
+export type MappingParameterSaveDTOType = z.infer<typeof ParameterMappingSaveSchema>
+export type MappingParameterUpdateDTOType = z.infer<typeof ParameterMappingUpdateSchema>
+

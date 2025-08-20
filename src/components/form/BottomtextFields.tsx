@@ -50,7 +50,7 @@ export function BottomtextFields({
         disabled={disabled}
         onBlur={field.handleBlur}
         onChange={handleChange}
-     className={ 'w-full px-3 py-2 border-b border-gray-300 focus:outline-none focus:border-blue-500'}
+     className={ 'w-full px-3 py-2 border-0 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500'}
         
       />
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
