@@ -145,8 +145,8 @@ function SiteStatusCard({
           <EnergyCard value={dashboardDetails.sumOfTotalEnergy} label="Total Generation" bgColor="bg-cyan-100" textColor="text-cyan-800" />
           <EnergyCard value={dashboardDetails.totalTodayEnergy} label="Today Generation" bgColor="bg-sky-200" textColor="text-blue-800" />
           <EnergyCard value={dashboardDetails.totalActivePower} label="Active Power" bgColor="bg-indigo-100" textColor="text-indigo-800" />
-          <EnergyCard value={dashboardDetails.totalYearlyEnergy} label="Total Generation current year" unit="kWh" showFullValue bgColor="bg-teal-100" textColor="text-teal-800" />
-          <EnergyCard value={dashboardDetails.totalMonthlyEnergy} label="Total Generation current month" unit="kWh" showFullValue bgColor="bg-orange-100" textColor="text-orange-800" />
+          <EnergyCard value={dashboardDetails.totalYearlyEnergy} label="Total Generation current year"  showFullValue bgColor="bg-teal-100" textColor="text-teal-800" />
+          <EnergyCard value={dashboardDetails.totalMonthlyEnergy} label="Total Generation current month" showFullValue bgColor="bg-orange-100" textColor="text-orange-800" />
           <EnergyCard value={dashboardDetails.performanceRatio} label="PR" unit="%" bgColor="bg-pink-100" textColor="text-pink-800" />
           <EnergyCard value={dashboardDetails.cuf} label="CUF" bgColor="bg-purple-100" textColor="text-purple-800" />
           <EnergyCard value={dashboardDetails.specificYield} label="Specific Yield" unit="%" bgColor="bg-green-100" textColor="text-green-800" />
