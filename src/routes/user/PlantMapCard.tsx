@@ -9,18 +9,20 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
 import { Card, CardContent } from '@/components/ui/card';
 
-const colorList = [
-  '#FF4D4D', '#4DA6FF', '#A64DFF', '#4DFF88', '#FFD24D',
-  '#FF4DB8', '#4DFFF2', '#B84DFF', '#FF944D', '#4D6BFF',
-];
+// ✅ Status-based colors
+const statusColors: Record<string, string> = {
+  active: '#4CAF50',   // green
+  offline: '#9E9E9E',  // grey
+  warning: '#FFC107',  // yellow
+  down: '#F44336',     // red
+  default: '#2196F3',  // blue (fallback)
+};
 
-const getColorByIndex = (index: number) => colorList[index % colorList.length];
-
-const getColoredPinSVG = (color: string) => `
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="40" viewBox="0 0 24 48">
-    <circle cx="12" cy="12" r="10" fill="${color}" />
-    <circle cx="12" cy="12" r="4" fill="white" />
-    <rect x="11" y="20" width="2" height="24" fill="#333" rx="1"/>
+// ✅ Location-pin SVG generator
+const getPinSVG = (color: string) => `
+  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="48" viewBox="0 0 24 24">
+    <path fill="${color}" d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/>
+    <circle cx="12" cy="9" r="3" fill="white"/>
   </svg>
 `;
 
@@ -57,31 +59,28 @@ function PlantMap() {
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
-    // ✅ Create map with single-world settings
+    // ✅ Create map
     leafletMapRef.current = L.map(mapRef.current, {
       worldCopyJump: false,
       maxBounds: [
-        [-90, -180], // Southwest
-        [90, 180],   // Northeast
+        [-90, -180],
+        [90, 180],
       ],
-      maxBoundsViscosity: 1.0, // Prevents dragging outside
-      minZoom: 2,              // Prevent zooming too far out
-      zoomSnap: 0.25,          // Smooth zoom
+      maxBoundsViscosity: 1.0,
+      minZoom: 2,
+      zoomSnap: 0.25,
     }).setView([23.5, 78.0], 5);
 
-    // ✅ Add tile layer without repeating tiles
+    // ✅ Add base layer
     L.tileLayer(
       `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
       {
         attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>',
-        noWrap: true, // ✅ prevents repeating world
+        noWrap: true,
       }
     ).addTo(leafletMapRef.current);
 
-    // Handle resize
-    const handleResize = () => {
-      leafletMapRef.current?.invalidateSize();
-    };
+    const handleResize = () => leafletMapRef.current?.invalidateSize();
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -93,27 +92,28 @@ function PlantMap() {
 
   useEffect(() => {
     if (!leafletMapRef.current || !blockSiteData) return;
-
     const map = leafletMapRef.current;
 
     // Clear old markers
     map.eachLayer(layer => {
-      if ((layer as any).options && (layer as any).options.pane === 'markerPane') {
+      if ((layer as any).options?.pane === 'markerPane') {
         map.removeLayer(layer);
       }
     });
 
-    // Marker cluster group
     const markers = (L as any).markerClusterGroup();
 
-    blockSiteData.forEach((site: any, index: number) => {
+    blockSiteData.forEach((site: any) => {
       if (!site.latitude || !site.longitude) return;
 
+      const color =
+        statusColors[site.siteStatus?.toLowerCase()] ?? statusColors.default;
+
       const icon = L.divIcon({
-        html: getColoredPinSVG(getColorByIndex(index)),
+        html: getPinSVG(color),
         className: '',
-        iconSize: [24, 40],
-        iconAnchor: [12, 40],
+        iconSize: [32, 48],
+        iconAnchor: [16, 48],
       });
 
       const marker = L.marker([site.latitude, site.longitude], { icon })
