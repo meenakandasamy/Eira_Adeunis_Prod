@@ -605,6 +605,7 @@ console.log(row.status);
               filter: false,
               hidden: false,
               download: false,
+              uploadDownload:true
             }}
           />
      

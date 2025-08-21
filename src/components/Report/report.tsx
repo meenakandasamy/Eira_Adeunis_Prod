@@ -531,6 +531,7 @@ setTabvalue(String(value))
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
               onTabChange={handletabchange}
         />

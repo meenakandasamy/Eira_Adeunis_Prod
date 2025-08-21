@@ -375,6 +375,7 @@ console.log(filteredData);
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
         />
       )}

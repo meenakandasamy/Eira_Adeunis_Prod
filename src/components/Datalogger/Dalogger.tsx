@@ -845,6 +845,7 @@ export default function Datalogger(): JSX.Element {
             filter: true,
             hidden: true,
             download: true,
+            uploadDownload:false
           }}
           onTabChange={handletabchange}
         />

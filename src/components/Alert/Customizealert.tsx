@@ -719,6 +719,7 @@ const tabs:Array<Tab>=[
               filter: false,
               hidden: false,
               download: false,
+              uploadDownload:true
             }}
           />
      

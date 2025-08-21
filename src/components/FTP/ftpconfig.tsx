@@ -421,10 +421,11 @@ filepassword:"hs@123"
          
           tabsData={tabs}
           hide={{
-           
+           add:true,
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
         />
         

@@ -339,6 +339,7 @@ console.log(headCells);
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
                onClick={handleSiteNameClick}
           clickableColumn="siteName"

@@ -280,7 +280,7 @@ console.log(statusmaster);
             onChange: handlechangeSite,
           }}
           access={{ hasCreateAccess: false, hasUpdateAccess: true }}
-          hide={{ filter: false, hidden: false, download: false }}
+          hide={{ add:true,filter: false, hidden: false, download: false,uploadDownload:true }}
         />
       )}
 

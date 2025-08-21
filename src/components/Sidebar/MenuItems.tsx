@@ -16,7 +16,7 @@ import {
   AlarmClock,
   FileText,
   Eye ,
-  ToggleLeft, Users, Wrench
+  ToggleLeft, Users, Wrench,Upload,File
 } from 'lucide-react';
 
 export type SidebarItem = {
@@ -79,8 +79,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
       { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
       { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
-         { to: '/user/datalogger', label: 'Data Logger', icon: <ToggleLeft size={16} /> },
-              { to: '/user/defmaster', label: 'Def_Master', icon: <ToggleLeft size={16} /> },
+         { to: '/user/datalogger', label: 'Data Logger', icon: <Upload size={16} /> },
+              { to: '/user/defmaster', label: 'Def_Master', icon: <File size={16} /> },
 
     ],
   },

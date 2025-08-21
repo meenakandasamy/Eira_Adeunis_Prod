@@ -275,6 +275,7 @@ setTabvalue(String(value))
     filter: false,
     hidden: false,
     download: false,
+    uploadDownload:true
   }}
   // onClick={handlesiteNameClick} // Uncomment if needed
   clickableColumn="siteName"

@@ -691,6 +691,7 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
             filter: true,
             hidden: true,
             download: true,
+            uploadDownload:false
           }}
           onTabChange={handletabchange}
         />

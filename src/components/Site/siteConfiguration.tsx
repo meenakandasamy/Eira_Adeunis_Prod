@@ -697,6 +697,7 @@ console.log(countryIdd);
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
        
         />

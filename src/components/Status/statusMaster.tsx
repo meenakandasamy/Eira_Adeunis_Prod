@@ -335,7 +335,7 @@ export default function RouteComponent(): JSX.Element {
           }}
           functions={allFunctions}
           access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-          hide={{ filter: false, hidden: false, download: false }}
+          hide={{ filter: false, hidden: false, download: false,uploadDownload:true }}
           // onClick={handleSiteNameClick}
           // clickableColumn="statusMasterName"
         />

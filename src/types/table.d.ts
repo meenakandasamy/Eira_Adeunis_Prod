@@ -41,6 +41,7 @@ type hide = {
   filter?: boolean;
   hidden?: boolean;
   download?: boolean;
+  uploadDownload?:boolean
 };
 export type TableProps = {
   headcells: Array<HeadCell>;
