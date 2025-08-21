@@ -360,7 +360,7 @@ const onUpdate = (data: UserUpdateDTO) => {
             tablabel="User"
             functions={allFunctions}
             access={{ hasCreateAccess:true, hasUpdateAccess:true }}
-            hide={{ filter: false, hidden: false, download: false }}
+            hide={{ filter: false, hidden: false, download: false,uploadDownload:true }}
           />
         
       )}

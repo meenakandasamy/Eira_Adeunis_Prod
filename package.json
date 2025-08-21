@@ -65,6 +65,7 @@
     "file-saver": "^2.0.5",
     "highcharts": "^12.3.0",
     "highcharts-react-official": "^3.2.2",
+    "leaflet.markercluster": "^1.5.3",
     "lodash-es": "^4.17.21",
     "lucide-react": "^0.537.0",
     "maplibre-gl": "^5.6.2",
@@ -78,7 +79,8 @@
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.11",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^4.0.15"
+    "xlsx": "^0.18.5",
+    "zod": "^4.0.5"
   },
   "devDependencies": {
     "@tanstack/eslint-config": "^0.3.0",

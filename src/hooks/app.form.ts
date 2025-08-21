@@ -10,19 +10,25 @@ import { Toaster } from '@/components/form/Toast';
 import {ToggleField} from '@/components/form/Togglebutton'
 import {TextFieldWithToggle} from '@/components/form/Texttoggle'
 import { MultiSelect } from '@/components/form/MultiSelect';
+import { BottomtextFields } from '@/components/form/BottomtextFields';
 import MultiPdfUploader from '@/components/form/MultiPdfUploader';
+import {Bottomselect }from '@/components/form/Bottomselect';
+import{onlylabel} from '@/components/form/onlylabel';
 export const { useAppForm } = createFormHook({
   fieldComponents: {
     TextField,
     Select,
     TextArea,
+    onlylabel,
     DatePicker,
+    Bottomselect,
     MultiSelect,
     TimePicker,
     TextFieldWithToggle,
     Toaster,
     MultiPdfUploader,
     ToggleField,
+    BottomtextFields
   },
   formComponents: {
     buttonField,

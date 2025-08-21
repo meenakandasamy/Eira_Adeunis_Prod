@@ -15,7 +15,8 @@ import {
   Factory,
   AlarmClock,
   FileText,
-  ToggleLeft, Users, Wrench
+  Eye ,
+  ToggleLeft, Users, Wrench,Upload,File
 } from 'lucide-react';
 
 export type SidebarItem = {
@@ -30,6 +31,7 @@ export const sidebarItems: Array<SidebarItem> = [
   {
   type: 'link',
   label: 'Dashboard',
+   to: '/user/home',
   icon: <LayoutDashboard size={16} />,
  
 },
@@ -37,14 +39,14 @@ export const sidebarItems: Array<SidebarItem> = [
 {
     type: 'section',
     label: 'Monitoring',
-    icon: <Wrench size={16} />,
+    icon: <Eye  size={16} />,
     items: [
-      { to: '/user/siteoverview', label: 'Site Overview', icon: <ServerCog size={16} /> },
+      { to: '/user/siteoverview', label: 'Site summary', icon: <ServerCog size={16} /> },
       
-       { to: '/user/analytics', label: 'Site Analytics', icon: <ChartBarBig size={16} /> },
-{ to: '/user/alarm', label: 'Alarm', icon: <AlarmClock size={16} /> },
+       { to: '/user/analytics', label: 'Site Analysis', icon: <ChartBarBig size={16} /> },
+{ to: '/user/alarm', label: 'Alarms', icon: <AlarmClock size={16} /> },
        { to: '/user/report', label: 'Report', icon: <FileText size={16} /> },
-      // { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
+       { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
 
     ],
   },
@@ -58,7 +60,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
        { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
        { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
-        { to: '/user/CustomizeAlert', label: 'Customize Alert',   icon: <OctagonAlert size={16} />},
+        { to: '/user/CustomizeAlert', label: 'Customized Alarms Configuration',   icon: <OctagonAlert size={16} />},
         
   
   
@@ -76,7 +78,9 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/manufacture', label: 'Manufacture', icon: <Factory size={16} /> },
       { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
       { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
-      // { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
+      { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
+         { to: '/user/datalogger', label: 'Data Logger', icon: <Upload size={16} /> },
+              { to: '/user/defmaster', label: 'Def_Master', icon: <File size={16} /> },
 
     ],
   },

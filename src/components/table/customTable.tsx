@@ -116,6 +116,7 @@ console.log(filteredRows);
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   );
+console.log(downloadableRows);
 
   const totalPages = Math.ceil(
     filteredRowsByFilter.length > 0
@@ -217,18 +218,19 @@ console.log(filteredRows);
   <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
   {Array.isArray(customSelectOptions?.options) && (
-    <select
-      value={customSelectOptions.selectedValue}
-      onChange={(e) => customSelectOptions.onChange(e.target.value)}
-      className="border rounded px-2 py-1 w-full md:w-[250px]"
-    >
-      {customSelectOptions.options.map((option, index) => (
-        <option key={index} value={option}>
-          {option}
-        </option>
-      ))}
-    </select>
-  )}
+  <select
+    value={customSelectOptions.selectedValue}
+    onChange={(e) => customSelectOptions.onChange(e.target.value)}
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+  >
+    {customSelectOptions.options.map((option, index) => (
+      <option key={index} value={option}>
+        {option}
+      </option>
+    ))}
+  </select>
+)}
+
 </div>
 
 </CardContent>
@@ -240,29 +242,31 @@ console.log(filteredRows);
 
 
 
-        <div className="py-2">
-<Card>
-  <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
-    <SearchBar
-      searchTerm={searchTerm}
-      onChange={handleSearch}
-      key={pageName + 'search'}
-    />
-    <ToolbarActions
-      access={access}
-      addFn={addFn}
-      hide={hide}
-      downloadableRows={downloadableRows}
-      pageName={pageName}
-      key={pageName + 'toolbar'}
-      headCells={headcells}
-      handleHeadCellsFromActions={handleHeadCellsFromTable}
-      handleFilter={handleFilterTable}
-    />
-  </CardContent>
-</Card>
-
+      <div className="py-2">
+  {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
+    <Card>
+      <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+        <SearchBar
+          searchTerm={searchTerm}
+          onChange={handleSearch}
+          key={pageName + 'search'}
+        />
+        <ToolbarActions
+          access={access}
+          addFn={addFn}
+          hide={hide}
+          downloadableRows={downloadableRows}
+          pageName={pageName}
+          key={pageName + 'toolbar'}
+          headCells={headcells}
+          handleHeadCellsFromActions={handleHeadCellsFromTable}
+          handleFilter={handleFilterTable}
+        />
+      </CardContent>
+    </Card>
+  )}
 </div>
+
 
         </>
       )}

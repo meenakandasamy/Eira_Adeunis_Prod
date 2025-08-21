@@ -81,11 +81,11 @@ label?: string;
       setState: setStatus
       
     },
-     {
-      queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api: FetchAllCustomerr,
-      setState: setCustomer,
-    },
+    //  {
+    //   queryKey: commonQuery.GET_ALL_CUSTOMER,
+    //   api: FetchAllCustomerr,
+    //   setState: setCustomer,
+    // },
   ]);
   const putMutation = useMutationFn(
     UpdatestatusById,
@@ -291,6 +291,7 @@ const fields: Array<Field> = [
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
              onClick={handleSiteNameClick}
           clickableColumn="statusMasterName"

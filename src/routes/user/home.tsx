@@ -17,11 +17,12 @@ function HomePage() {
           </div>
         </div>
 
-        <div className="w-full h-full">
-          <div className="h-full bg-white rounded-xl shadow p-1 min-h-[300px]">
-            <PlantMapCardPage />
-          </div>
-        </div>
+      <div className="w-full h-full">
+  <div className="bg-white rounded-xl shadow p-1 h-full min-h-[300px]">
+    <PlantMapCardPage />
+  </div>
+</div>
+
       </div>
 
       <div className="w-full bg-white rounded-xl shadow p-4 overflow-auto">

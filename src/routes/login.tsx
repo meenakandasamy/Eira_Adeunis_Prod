@@ -130,13 +130,14 @@ function LoginPage() {
             </button>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white"
-            disabled={loading}
-          >
-            {loading ? 'Logging in...' : 'LOGIN'}
-          </Button>
+         <Button
+  type="submit"
+  className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white justify-center"
+  disabled={loading}
+>
+  {loading ? 'Logging in...' : 'LOGIN'}
+</Button>
+
         </form>
       </div>
     </div>

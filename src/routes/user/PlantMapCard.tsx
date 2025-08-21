@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
-import React, { useEffect, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import ReactDOMServer from 'react-dom/server';
+import React, { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster/dist/leaflet.markercluster.js';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
 import { Card, CardContent } from '@/components/ui/card';
-
-const MAPTILER_API_KEY = 'ENa7J9xQprmlxh64Flmt';
 
 const colorList = [
   '#FF4D4D', '#4DA6FF', '#A64DFF', '#4DFF88', '#FFD24D',
@@ -24,16 +24,18 @@ const getColoredPinSVG = (color: string) => `
   </svg>
 `;
 
+// Main route
 export const Route = createFileRoute('/user/PlantMapCard')({
   component: PlantMapCardPage,
 });
 
 export function PlantMapCardPage() {
   return (
-    <div className="p-4">
-      <Card className="rounded-lg shadow">
-        <CardContent className="p-0">
-          <div className="h-[800px] w-full">
+    <div className="p-4 h-full">
+      <Card className="rounded-lg shadow h-full flex flex-col">
+        <CardContent className="p-0 h-full flex flex-col">
+          {/* Map fills entire card dynamically */}
+          <div className="w-full h-full flex-1">
             <PlantMap />
           </div>
         </CardContent>
@@ -44,79 +46,95 @@ export function PlantMapCardPage() {
 
 function PlantMap() {
   const mapRef = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
-  const [mapReady, setMapReady] = useState(false);
+  const leafletMapRef = useRef<L.Map | null>(null);
   const userId = sessionStorage.getItem('userId') ?? '3';
 
-  const { data: blockSiteData, isLoading } = useQuery({
+  const { data: blockSiteData } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
-    enabled: mapReady,
   });
 
   useEffect(() => {
-    if (!mapRef.current || map.current) return;
+    if (!mapRef.current || leafletMapRef.current) return;
 
-    requestAnimationFrame(() => {
-      map.current = new maplibregl.Map({
-        container: mapRef.current!,
-        style: `https://api.maptiler.com/maps/landscape/style.json?key=${MAPTILER_API_KEY}`,
-        center: [78.0, 23.5],
-        zoom: 5,
-        minZoom: 4,
-        maxZoom: 18,
-      });
+    // ✅ Create map with single-world settings
+    leafletMapRef.current = L.map(mapRef.current, {
+      worldCopyJump: false,
+      maxBounds: [
+        [-90, -180], // Southwest
+        [90, 180],   // Northeast
+      ],
+      maxBoundsViscosity: 1.0, // Prevents dragging outside
+      minZoom: 2,              // Prevent zooming too far out
+      zoomSnap: 0.25,          // Smooth zoom
+    }).setView([23.5, 78.0], 5);
 
-      map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
-      (map.current as any).markers = [];
-      setMapReady(true);
-    });
+    // ✅ Add tile layer without repeating tiles
+    L.tileLayer(
+      `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
+      {
+        attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>',
+        noWrap: true, // ✅ prevents repeating world
+      }
+    ).addTo(leafletMapRef.current);
 
-    return () => map.current?.remove();
+    // Handle resize
+    const handleResize = () => {
+      leafletMapRef.current?.invalidateSize();
+    };
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      leafletMapRef.current?.remove();
+      leafletMapRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
-    if (!map.current || !blockSiteData || !Array.isArray(blockSiteData)) return;
+    if (!leafletMapRef.current || !blockSiteData) return;
 
-    const currentMap = map.current as any;
-    currentMap.markers.forEach((m: any) => m.remove());
-    currentMap.markers = [];
+    const map = leafletMapRef.current;
 
-    const bounds = new maplibregl.LngLatBounds();
-
-    blockSiteData.forEach((site: any, index: number) => {
-      const lat = parseFloat(site.latitude);
-      const lng = parseFloat(site.longitude);
-      if (isNaN(lat) || isNaN(lng)) return;
-
-      const color = getColorByIndex(index);
-
-      const popupContent = ReactDOMServer.renderToString(
-        <div className="text-sm p-2 rounded-md bg-white shadow-md max-w-xs">
-          <p className="font-semibold text-gray-700">{site.siteName}</p>
-        </div>
-      );
-
-      const markerElement = document.createElement('div');
-      markerElement.style.transform = 'translate(-50%, -100%)';
-      markerElement.style.cursor = 'pointer';
-      markerElement.style.width = '24px';
-      markerElement.style.height = '40px';
-      markerElement.innerHTML = getColoredPinSVG(color);
-
-      const marker = new maplibregl.Marker({ element: markerElement })
-        .setLngLat([lng, lat])
-        .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(popupContent))
-        .addTo(map.current!);
-
-      currentMap.markers.push(marker);
-      bounds.extend([lng, lat]);
+    // Clear old markers
+    map.eachLayer(layer => {
+      if ((layer as any).options && (layer as any).options.pane === 'markerPane') {
+        map.removeLayer(layer);
+      }
     });
 
-    if (!bounds.isEmpty()) {
-      map.current!.fitBounds(bounds, { padding: 50, duration: 1000 });
+    // Marker cluster group
+    const markers = (L as any).markerClusterGroup();
+
+    blockSiteData.forEach((site: any, index: number) => {
+      if (!site.latitude || !site.longitude) return;
+
+      const icon = L.divIcon({
+        html: getColoredPinSVG(getColorByIndex(index)),
+        className: '',
+        iconSize: [24, 40],
+        iconAnchor: [12, 40],
+      });
+
+      const marker = L.marker([site.latitude, site.longitude], { icon })
+        .bindPopup(`<div class="p-2 font-semibold">${site.siteName}</div>`);
+
+      markers.addLayer(marker);
+    });
+
+    map.addLayer(markers);
+    if (markers.getLayers().length > 0) {
+      map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
   }, [blockSiteData]);
 
-  return <div ref={mapRef} className="w-full h-full rounded-lg shadow border" />;
+  return (
+    <div
+      ref={mapRef}
+      className="w-full h-full flex-1 rounded-lg shadow border"
+      style={{ minHeight: '900px' }}
+    />
+  );
 }
+
+export default PlantMap;

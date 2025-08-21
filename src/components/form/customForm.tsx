@@ -4,6 +4,8 @@ import MultiSelectWithContainer from './MultiSelectContainer';
 import { ProductsViewer } from './productsViewer';
 import type { Field } from '@/types/form';
 import { useAppForm } from '@/hooks/app.form';
+import DraggableList from "./../ui/draggableList";
+import type { DraggableItem } from './../ui/draggableList';
 
 interface CustomFormProps {
   initialValues: Record<string, any>;
@@ -16,6 +18,11 @@ interface CustomFormProps {
   label?: string;
   buttonLabel?: string;
   validators?: Record<string, any>;
+  // Add draggable list props
+  availableItems?: DraggableItem[];
+  selectedItems?: DraggableItem[];
+  onSelectedChange?: (items: DraggableItem[]) => void;
+  ondropChange?: (newItems: DraggableItem[]) => void;
 }
 
 export function CustomForm({
@@ -28,12 +35,16 @@ export function CustomForm({
   styles,
   label,
   buttonLabel,
+  availableItems = [],
+  selectedItems = [],
+  onSelectedChange,
+  ondropChange,
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
       submitFunction(value);
-      // toast.success('Form submitted successfully!');
+
     },
   });
   const [formData, setFormData] = useState<Record<string, any>>(initialValues);
@@ -246,9 +257,24 @@ toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
                       ) : null
                     }
                   </form.AppField>
+                
                 </div>
               ))}
+             
+             
             </div>
+              {availableItems.length > 0 && (
+              <div>  <DraggableList
+                  items={availableItems}
+                  selectedItems={selectedItems}
+                  onSelectedChange={(newItems) => {
+                    onSelectedChange?.(newItems);
+                  }}
+                  ondropChange={(newItems) => {
+                    ondropChange?.(newItems);
+                  }}
+                /></div>
+                )}
           </div>
 
           {/* Fixed footer buttons */}

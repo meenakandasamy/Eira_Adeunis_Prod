@@ -64,6 +64,9 @@ customerName:"",
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
     const [status, setStatus] = useState<Array<status>>([]);
     const [Customer,setCustomer]=useState<customer[]>([]);
+    
+   const User=sessionStorage.getItem("userId")
+  const companyId=sessionStorage.getItem("companyId")
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: standardparameterQuery. GET_ALL_STANDARDPARAMETER,
@@ -81,16 +84,19 @@ customerName:"",
       api:commonServices. FetchStatusList,
       setState: setStatus
     },
-      {
-      queryKey: commonQuery. GET_ALL_CUSTOMER,
-      api:commonServices. FetchAllCustomerr,
-      setState:setCustomer,
-    },
+     
 
 
   ]);
-   const User=sessionStorage.getItem("userId")
-console.log(User);
+    const StateCallQuery = [
+    {
+      queryKey: commonQuery. GET_ALL_CUSTOMER,
+      api:commonServices. FetchAllCustomerr,
+      setState:setCustomer,
+      id:companyId,
+    },]
+    useQueriesFnWithId(StateCallQuery)
+
 
   const putMutation = useMutationFn(
     UpdatestandardparameterById,
@@ -333,6 +339,7 @@ console.log(headCells);
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
                onClick={handleSiteNameClick}
           clickableColumn="siteName"

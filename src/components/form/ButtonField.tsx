@@ -5,11 +5,13 @@ export function buttonField({
   className,
   buttonType,
   onClick,
+    disabled,
 }: {
   label: string;
   className: string;
   buttonType?: 'submit' | 'button' | 'reset';
   onClick?: () => void;
+   disabled?: boolean;
 }) {
   const form = useFormContext();
   return (
@@ -17,7 +19,7 @@ export function buttonField({
       {(isSubmitting) => (
         <button
           type={buttonType ?? 'submit'}
-          disabled={isSubmitting}
+          disabled={isSubmitting||disabled}
           className={className}
           onClick={onClick}
         >

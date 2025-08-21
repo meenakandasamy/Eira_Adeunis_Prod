@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useFieldContext } from '@/hooks/app.form-context';
-import { useStore } from '@tanstack/react-form';
-import { ErrorMessages } from './errorMessage';
-import { Clock } from 'lucide-react';
-import { Popover, PopoverTrigger, PopoverContent } from '@radix-ui/react-popover';
+import React, { useState, useEffect } from "react";
+import { useFieldContext } from "@/hooks/app.form-context";
+import { useStore } from "@tanstack/react-form";
+import { ErrorMessages } from "./errorMessage";
 
 interface TimeFieldProps {
   label: string;
@@ -20,7 +18,7 @@ interface TimeFieldProps {
 
 export function TimePicker({
   label,
-  placeholder = 'Select time',
+  placeholder = "Select time",
   styles = {},
   value,
   disabled = false,
@@ -29,60 +27,67 @@ export function TimePicker({
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
 
-  // Use controlled local state to reflect input value immediately
-  const [localValue, setLocalValue] = useState<string>(value ?? field.state.value ?? '');
+  const [localValue, setLocalValue] = useState<string>(
+    value ?? field.state.value ?? ""
+  );
 
-  // Sync external prop changes to local state
+  // Sync external prop changes
   useEffect(() => {
     if (value !== undefined && value !== localValue) {
       setLocalValue(value);
     }
   }, [value]);
 
-  // Also sync field state value to local if external value is undefined
   useEffect(() => {
     if (value === undefined && field.state.value !== localValue) {
-      setLocalValue(field.state.value ?? '');
+      setLocalValue(field.state.value ?? "");
     }
   }, [field.state.value]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const timeValue = e.target.value;
-    setLocalValue(timeValue); // Update local value immediately for UI responsiveness
+    setLocalValue(timeValue);
+    field.setValue(timeValue);
+    onChange?.(field.name, timeValue);
   };
 
-  const handleBlur = () => {
-    field.setValue(localValue); // Commit the value to form state on blur
-    onChange?.(field.name, localValue);
-    field.handleBlur();
-  };
+  // Generate times from 06:00 → 19:59 (every minute)
+  const options: string[] = [];
+  for (let h = 6; h <= 19; h++) {
+    for (let m = 0; m < 60; m++) {
+      const hh = String(h).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      options.push(`${hh}:${mm}`);
+    }
+  }
 
   return (
-    <div className={styles.wrapper || 'mb-4'}>
+    <div className={styles.wrapper || "mb-4"}>
       <label
         htmlFor={field.name}
-        className={styles.label || 'block mb-1 font-medium text-gray-700'}
+        className={styles.label || "block mb-1 font-medium text-gray-700"}
       >
         {label}
       </label>
-      <Popover>
-        <PopoverTrigger asChild>
- <input
-  id={field.name}
-  type="time"
-  value={localValue}
-  onChange={handleChange}
-  onBlur={handleBlur}
-  step={60}
-  pattern="[0-9]{2}:[0-9]{2}"
-  min="06:00"
-  max="19:59"
-  className="w-full px-2 py-1 border border-gray-300 rounded"
-  autoFocus
-/>
-        </PopoverTrigger>
-     
-      </Popover>
+
+      <select
+        id={field.name}
+        value={localValue}
+        onChange={handleChange}
+        disabled={disabled}
+        className={
+          styles.input ||
+          "w-full px-2 py-1 border border-gray-300 rounded bg-white"
+        }
+      >
+        <option value="">{placeholder}</option>
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
     </div>
   );

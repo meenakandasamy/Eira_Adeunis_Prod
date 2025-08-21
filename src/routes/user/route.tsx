@@ -69,20 +69,20 @@ function RouteComponent() {
 
   </DropdownMenu.Trigger>
 
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content
-                sideOffset={8}
-                className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
-              >
-               
-                <DropdownMenu.Item
-                  className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
-                  onSelect={handleLogout}
-                >
-                  Sign Out
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
+           <DropdownMenu.Portal>
+  <DropdownMenu.Content
+    sideOffset={8}
+    className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-[9999]"
+  >
+    <DropdownMenu.Item
+      className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
+      onSelect={handleLogout}
+    >
+      Sign Out
+    </DropdownMenu.Item>
+  </DropdownMenu.Content>
+</DropdownMenu.Portal>
+
           </DropdownMenu.Root>
         </div>
       </header>

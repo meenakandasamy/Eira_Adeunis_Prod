@@ -98,27 +98,29 @@ useEffect(() => {
   const putMutation = useMutationFn(UpdateEquipmentConfig, EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID);
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: FetchSiteList,
-      setState: setSitedata,
-    },
+  
       
       {
       queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
       api: FetchStatusListByCompanyId,
       setState: setStatusMasterList,
-      // id: siteIddata ?? '',
+     
     },
   ]);
 
-  
+    const Id = sessionStorage.getItem("userId");
 const StateCallQuery = [
       {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
       api: FetchAllEquipmentsBySiteId,
       setState: setEquipmentsideid,
       id: siteIddata ?? '',
+    },
+      {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: FetchSiteList,
+      setState: setSitedata,
+      id:Id
     },
         {
       queryKey: EquipmentConfigQuery. GET_DATALOGGER_LIST_BY_SITE_ID,
@@ -278,7 +280,7 @@ console.log(statusmaster);
             onChange: handlechangeSite,
           }}
           access={{ hasCreateAccess: false, hasUpdateAccess: true }}
-          hide={{ filter: false, hidden: false, download: false }}
+          hide={{ add:true,filter: false, hidden: false, download: false,uploadDownload:true }}
         />
       )}
 

@@ -61,6 +61,7 @@ export default function ErrorCode(): JSX.Element {
   errorId:""
 };
   const [formFields, setFormFields] = useState<any>(defaultValues);
+    const [datalogger, setDataloggerFields] = useState<any>([]);
     const [isOpen, setIsOpen] = useState(false)
  const [tableValue, setTableValue] = useState<Array<Row>>([])
    const [equipmentTypeIdd, setEquipmentType] = useState<Array<Equipment>>([])
@@ -507,7 +508,7 @@ const payload: ErrorcodeUpdateDTO = {
           }}
             tabsData={tabs}
           isdropdown={true}
-          labeldata="Equipment Type:"
+          labeldata="Equipment:"
           customSelectOptions={{
             options: equipmentTypeIdd.map(
               (equipmentType) => equipmentType.equipmentType,
@@ -518,6 +519,7 @@ const payload: ErrorcodeUpdateDTO = {
             filter: false,
             hidden: false,
             download: false,
+            uploadDownload:true
           }}
         />
       )}

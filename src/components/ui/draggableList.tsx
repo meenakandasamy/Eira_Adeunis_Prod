@@ -23,7 +23,7 @@ export interface DraggableItem {
 
 interface DraggableListProps {
   items: DraggableItem[];
-  onChange: (newItems: DraggableItem[]) => void;
+  ondropChange: (newItems: DraggableItem[]) => void;
   selectedItems?: DraggableItem[];
   onSelectedChange?: (newItems: DraggableItem[]) => void;
 }
@@ -57,7 +57,7 @@ const DraggableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
 
 const DraggableList: React.FC<DraggableListProps> = ({
   items,
-  onChange,
+  ondropChange,
   selectedItems = [],
   onSelectedChange,
 }) => {
@@ -68,97 +68,98 @@ const DraggableList: React.FC<DraggableListProps> = ({
     setActiveId(event.active.id.toString());
   };
 
- const handleDragEnd = (event: DragEndEvent) => {
-  const { active, over } = event;
-  if (!over) return;
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over) return;
 
-  const activeContainer = active.data.current?.sortable?.containerId;
-  const overContainer = over.data.current?.sortable?.containerId;
-console.log(activeContainer);
-console.log(overContainer,"overContainer");
+    const activeContainer = active.data.current?.sortable?.containerId;
+    const overContainer = over.data.current?.sortable?.containerId;
 
-
-  // Case 1 — Move from available-list to selected-list
-  if (activeContainer === "available-list" && overContainer === "available-list") {
-    const itemToMove = items.find(item => item.id === active.id);
-    if (itemToMove) {
-      onSelectedChange?.([...selectedItems, itemToMove]);
-      onChange(items.filter(item => item.id === active.id));
-    }
-  }
-
-  // Case 2 — Move from selected-list back to available-list
-  else if (activeContainer === "selected-list" && overContainer === "available-list") {
-    const itemToMove = selectedItems.find(item => item.id === active.id);
-    if (itemToMove) {
-      onChange([...items, itemToMove]);
-      onSelectedChange?.(selectedItems.filter(item => item.id === active.id));
-    }
-  }
-};
+   console.log(activeContainer);
+   console.log(overContainer)
+   
+      if (activeContainer === "available-list" && overContainer === "available-list"|| activeContainer === "available-list" && overContainer === "selected-list") {
+        const itemToMove = items.find(item => item.id === active.id);
+        if (itemToMove) {
+          // Add to selected items
+          onSelectedChange?.([...selectedItems, itemToMove]);
+          // Remove from available items
+          ondropChange(items.filter(item => item.id !== active.id));
+        }
+      } else if (activeContainer === "selected-list" && overContainer === "selected-list"|| activeContainer === "selected-list" && overContainer === "available-list") {
+        const itemToMove = selectedItems.find(item => item.id === active.id);
+        if (itemToMove) {
+          // Add back to available items
+          ondropChange([...items, itemToMove]);
+          // Remove from selected items
+          onSelectedChange?.(selectedItems.filter(item => item.id !== active.id));
+        }
+      }
+  
+    
+    setActiveId(null);
+  };
 
   const activeItem = [...items, ...selectedItems].find(
     (item) => item.id === activeId
   );
 
   return (
-    <div className="flex gap-8">
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-      >
-        {/* Available Parameters */}
-        <div
-          id="available-list"
-          className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
+    <div className="flex justify-center items-center min-h-screen p-4">
+      <div className="flex flex-col md:flex-row gap-8 w-full max-w-4xl">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
         >
-          <h3 className="font-bold mb-4 text-lg">Available Parameters</h3>
-          <SortableContext
-            id="available-list"       // ✅ important fix
-            items={items.map((i) => i.id)}
-            strategy={verticalListSortingStrategy}
+          <div
+            id="available-list"
+            className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
           >
-            <div className="space-y-2">
-              {items.map((item) => (
-                <DraggableRow key={item.id} id={item.id}>
-                  {item.content}
-                </DraggableRow>
-              ))}
-            </div>
-          </SortableContext>
-        </div>
-
-        {/* Selected Parameters */}
-        <div
-          id="selected-list"
-          className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
-        >
-          <h3 className="font-bold mb-4 text-lg">Selected Parameters</h3>
-          <SortableContext
-            id="selected-list"        // ✅ important fix
-            items={selectedItems.map((i) => i.id)}
-            strategy={verticalListSortingStrategy}
+            <h3 className="font-bold mb-4 text-lg">Available Parameters</h3>
+            <SortableContext
+              id="available-list"
+              items={items.map((i) => i.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-2">
+                {items.map((item) => (
+                  <DraggableRow key={item.id} id={item.id}>
+                    {item.content}
+                  </DraggableRow>
+                ))}
+              </div>
+            </SortableContext>
+          </div>
+          <div
+            id="selected-list"
+            className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
           >
-            <div className="space-y-2">
-              {selectedItems.map((item) => (
-                <DraggableRow key={item.id} id={item.id}>
-                  {item.content}
-                </DraggableRow>
-              ))}
-            </div>
-          </SortableContext>
-        </div>
-
-        <DragOverlay>
-          {activeItem ? (
-            <div className="p-3 border rounded bg-white shadow-lg flex justify-between items-center w-64">
-              <div>{activeItem.content}</div>
-            </div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+            <h3 className="font-bold mb-4 text-lg">Selected Parameters</h3>
+            <SortableContext
+              id="selected-list"
+              items={selectedItems.map((i) => i.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-2">
+                {selectedItems.map((item) => (
+                  <DraggableRow key={item.id} id={item.id}>
+                    {item.content}
+                  </DraggableRow>
+                ))}
+              </div>
+            </SortableContext>
+          </div>
+          <DragOverlay>
+            {activeItem ? (
+              <div className="p-3 border rounded bg-white shadow-lg flex justify-between items-center w-64">
+                <div>{activeItem.content}</div>
+              </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
+      </div>
     </div>
   );
 };

@@ -230,7 +230,7 @@ function handleAcknowledgeChange(updatedRow: Row) {
         <CustomTable
           headcells={tableHead}
           rows={rows}
-          pageName="Alarms Overview"
+          pageName="Alarms"
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"
@@ -243,7 +243,7 @@ function handleAcknowledgeChange(updatedRow: Row) {
           }}
           onAcknowledgeChange={handleAcknowledgeChange}
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-          hide={{ filter: false, hidden: false, download: false }}
+          hide={{ filter: false, hidden: false, download: false ,uploadDownload:true}}
         />
       )}
 

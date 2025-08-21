@@ -104,7 +104,7 @@ export const getParams = async (data: { datalogger: any }) => {
     
     return response.data;
   } catch (error: any) {
-    console.error('Error adding Site:', error.message);
+    console.erropr('Error adding Site:', error.message);
     throw error;
   }
 };

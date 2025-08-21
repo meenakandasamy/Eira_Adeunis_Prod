@@ -14,8 +14,8 @@ enum commonEndpoints {
 
 }
 
-const Id = sessionStorage.getItem("userId");
-export const FetchSiteList = async () => {
+
+export const FetchSiteList = async (Id:any) => {
   try {
     const response = await baseUrl.get(`${commonEndpoints.getallsite}/${Id}`)
     return response.data
@@ -43,7 +43,7 @@ export const FetchStatusList = async () => {
     throw error
   }
 }
-export const FetchAllCustomerr = async () => {
+export const FetchAllCustomerr = async (Id:string|number) => {
   try {
     const response = await baseUrl.get(`${commonEndpoints.getallCustomer}/${Id}`)
     return response.data
