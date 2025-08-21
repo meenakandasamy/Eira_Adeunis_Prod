@@ -41,8 +41,8 @@ enum CHART_TYPE {
 }
 
 enum RANGE_TYPE {
-  DAILY = 'daily',
-  WEEKLY = 'weekly',
+  DAILY = 'today',
+  WEEKLY = 'this_week',
   THIS_MONTH = 'this_month',
   MONTHLY = 'monthly',
   YEARLY = 'yearly',
@@ -179,6 +179,18 @@ function extractUniqueInputCurrentParams(data: ParameterMap): Array<string> {
   return Array.from(result).sort()
 }
 
+export const rangeMap: Record<
+  RANGE_TYPE,
+  'daily' | 'custom' | 'yearly' | 'yearlyCum'
+> = {
+  today: 'daily',
+  this_week: 'custom',
+  this_month: 'custom',
+  monthly: 'yearly',
+  yearly: 'yearlyCum',
+  custom: 'custom',
+}
+
 /**
  * Creates an AnalyticsPayload object from the given state.
  *
@@ -235,18 +247,6 @@ const createPayloadFromState = ({
     if (!selectedSiteData) {
       toast.warning(`No site data found for selected site: ${selectedSite}`)
       return null
-    }
-
-    const rangeMap: Record<
-      RANGE_TYPE,
-      'daily' | 'custom' | 'yearly' | 'yearlyCum'
-    > = {
-      daily: 'daily',
-      weekly: 'custom',
-      this_month: 'custom',
-      monthly: 'yearly',
-      yearly: 'yearlyCum',
-      custom: 'custom',
     }
 
     // Determine equipment IDs
@@ -333,7 +333,7 @@ const createPayloadFromState = ({
     // Set Custom range for specific metric
     if (
       setRangeToCustomForMetrics.includes(selectedMetric as METRIC_TYPE) &&
-      payload.range === RANGE_TYPE.DAILY
+      payload.range === rangeMap[RANGE_TYPE.DAILY]
     ) {
       payload.range = 'custom'
     } else if (

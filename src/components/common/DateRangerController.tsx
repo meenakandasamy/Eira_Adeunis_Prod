@@ -32,6 +32,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 
 const buttonClass =
@@ -401,7 +402,7 @@ function SettingsPopover({
             </Tooltip>
             <PopoverContent className="w-40 p-2">
                 <div className="flex flex-col gap-1">
-                    {(["daily", "weekly", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
+                    {(["today", "this_week", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
                         <Button
                             key={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
@@ -444,6 +445,7 @@ function CalendarPopover({
     setRangeType: React.Dispatch<React.SetStateAction<RANGE_TYPE>>
     disabled?: boolean
 }) {
+    const isMobile = useIsMobile()
     return (
         <Popover>
             <Tooltip>
@@ -463,7 +465,7 @@ function CalendarPopover({
                 <Calendar
                     autoFocus
                     mode="range"
-                    defaultMonth={startOfMonth(subMonths(new Date(), 1))}
+                    defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
                     selected={customRange}
                     onSelect={(range) => {
@@ -475,7 +477,7 @@ function CalendarPopover({
                             setRangeType(RANGE_TYPE.CUSTOM)
                         }
                     }}
-                    numberOfMonths={2}
+                    numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}
                 />
             </PopoverContent>

@@ -7,7 +7,7 @@ import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
-import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, rangeMap, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
 import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
@@ -17,6 +17,7 @@ import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdow
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
 import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
+import { useIsMobile } from '@/hooks/useIsMobile';
 
 
 const metrics = [
@@ -68,6 +69,8 @@ export const Analytics = () => {
     })
 
     const [isApplying, setIsApplying] = useState(false);
+
+    const isMobile = useIsMobile();
 
     const hasMounted = useRef(false);
 
@@ -295,19 +298,17 @@ export const Analytics = () => {
             ].includes(selectedMetric as METRIC_TYPE);
 
             if (skipChange) {
-                payload.range = isBarChartWithCustomMetric && payload.range === RANGE_TYPE.DAILY ? RANGE_TYPE.CUSTOM : payload.range;
+                payload.range = isBarChartWithCustomMetric && payload.range === rangeMap[RANGE_TYPE.DAILY] ? RANGE_TYPE.CUSTOM : payload.range;
             }
 
             if (selectedMetric === METRIC_TYPE.SPECIFIC_YIELD && chartTypeView === CHART_TYPE.LINE) {
-                payload.range = RANGE_TYPE.DAILY;
+                payload.range = rangeType[RANGE_TYPE.DAILY as any] as "daily" | "custom" | "yearly" | "yearlyCum";
             }
 
             if (selectedMetric === METRIC_TYPE.DAILY_GENERATION && chartTypeView === CHART_TYPE.LINE) {
                 const today = new Date();
-                const fromDate = new Date(payload.fromDate);
-                const toDate = new Date(payload.toDate);
 
-                if (!isSameDay(fromDate, toDate)) {
+                if (rangeType !== RANGE_TYPE.DAILY && rangeType !== RANGE_TYPE.WEEKLY) {
                     payload.fromDate = today.toISOString();
                     payload.toDate = today.toISOString();
                     setRangeType(RANGE_TYPE.DAILY);
@@ -476,6 +477,7 @@ export const Analytics = () => {
                                     variant="default"
                                     className={`
                                             w-full md:w-auto
+                                            flex items-center justify-center
                                             transition-all duration-300 ease-in-out
                                             ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ?
                                             "opacity-0 scale-95 pointer-events-none bg-white text-black"
@@ -497,7 +499,7 @@ export const Analytics = () => {
                             </div>
 
                         </div>
-                        <div className='flex-1 p-2 md:p-4 overflow-auto min-h-[30dvh]'>
+                        <div className='flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]'>
                             {isApplying && chartData.length === 0 ?
                                 <div className='flex items-center justify-center flex-1 h-full'>
                                     <Loader className='animate-spin' size={50} color='#3b82f6' />
@@ -511,6 +513,7 @@ export const Analytics = () => {
                                     rangeType={rangeType}
                                     axisMap={equipParamsMap}
                                     selectedParams={selectedParams}
+                                    isMobile={isMobile}
                                 />
                             }
                         </div>

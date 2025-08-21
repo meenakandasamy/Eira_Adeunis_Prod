@@ -10,6 +10,17 @@ export interface RaceChartData {
     specificYield: number;
 }
 
+function getResponsiveTitleFontSize(): number {
+    if (typeof window === 'undefined') return 16 // default for SSR or unknown env
+
+    const width = window.innerWidth;
+
+    if (width < 480) return 12;       // Small mobile devices
+    if (width < 768) return 14;       // Tablets or large phones
+    return 16;                        // Desktop
+}
+
+
 /**
  * Generates a bar chart race option for ECharts with built-in Excel export.
  */
@@ -57,7 +68,7 @@ export function generateRaceChartOption(data?: Array<RaceChartData>): EChartsOpt
                 loop: false,
                 data: timestamps,
             },
-            title: { text: 'Inverter yield ranking' },
+            title: { text: 'Inverter yield ranking', textStyle: { fontSize: getResponsiveTitleFontSize() }, },
             grid: {
                 top: 80,
                 containLabel: true,
@@ -103,7 +114,19 @@ export function generateRaceChartOption(data?: Array<RaceChartData>): EChartsOpt
                 .sort((a, b) => b.specificYield - a.specificYield);
 
             return {
-                title: { text: `Inverter yield ranking - ${ts}` },
+                title: { text: `Inverter yield ranking`, subtext: `${ts}`, textStyle: { fontSize: getResponsiveTitleFontSize() }, subtextStyle: { fontSize: getResponsiveTitleFontSize() }, },
+                grid: {
+                    top: 80,
+                    containLabel: true,
+                },
+                xAxis: {
+                    name: 'Specific Yield',
+                    type: 'value',
+                    max: 'dataMax',
+                    axisLabel: { formatter: '{value}' },
+                    nameLocation: 'middle',
+                    nameGap: 35,
+                },
                 yAxis: {
                     data: frameData.map(d => d.equipmentName),
                 },

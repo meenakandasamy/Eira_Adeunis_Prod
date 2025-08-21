@@ -16,6 +16,7 @@ interface ChartWrapperProps {
     rangeType: RANGE_TYPE
     axisMap: EquipParamMap
     selectedParams?: Array<string>
+    isMobile?: boolean
 }
 
 export interface YAxisConfigItem {
@@ -36,7 +37,7 @@ export interface YAxisConfigItem {
  * @param selectedParams - The selected parameters to filter by.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams }) => {
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile }) => {
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -110,6 +111,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         metric: chartName as METRIC_TYPE,
         data,
         selectedParams,
+        isMobile,
         ...config
     });
 
