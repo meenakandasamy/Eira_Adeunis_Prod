@@ -243,7 +243,7 @@ console.log(downloadableRows);
 
 
       <div className="py-2">
-  {pageName !== 'Site Overview' && pageName !== 'Alarms Overview' && (
+  {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
     <Card>
       <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
         <SearchBar
