@@ -88,6 +88,13 @@ export function Dataloggerform({
           }}
         >
           <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
+
+              <div className="grid grid-cols-3 gap-4 md:gap-6 w-full mb-7 font-semibold text-gray-700">
+    <div>Parameter Name</div>
+    <div>Standard Parameter</div>
+    <div>Coefficient</div>
+  </div>
+
             <div className="grid grid-cols-3 gap-4 md:gap-6 w-full">
               {fields.map((fieldItem: Field, index: number) => (
           
