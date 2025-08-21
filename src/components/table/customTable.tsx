@@ -217,7 +217,7 @@ console.log(downloadableRows);
   <div className="flex items-center gap-4 w-full md:w-auto">
   <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
- {Array.isArray(customSelectOptions?.options) && (
+  {Array.isArray(customSelectOptions?.options) && (
   <select
     value={customSelectOptions.selectedValue}
     onChange={(e) => customSelectOptions.onChange(e.target.value)}

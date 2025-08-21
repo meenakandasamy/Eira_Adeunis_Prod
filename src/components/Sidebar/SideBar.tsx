@@ -25,8 +25,6 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
 
   return (
     <>
-      {/* Removed Backdrop */}
-
       {/* Sidebar */}
       <aside
         className={`fixed lg:relative top-0 left-0 h-full z-50 bg-gray-800 text-white transition-all duration-300 flex flex-col
@@ -46,8 +44,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           )}
         </div>
 
-        {/* Sidebar Items */}
-        <nav className="flex-1 space-y-2 p-4 lg:p-4">
+        {/* Sidebar Items (Scrollable) */}
+        <nav className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
           {sidebarItems.map((item, idx) => {
             if (item.type === 'link') {
               return (
@@ -81,9 +79,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     {isOpen && (
                       <ChevronDown
                         size={16}
-                        className={`transition-transform ${
-                          isOpenSection ? 'rotate-180' : 'rotate-0'
-                        }`}
+                        className={`transition-transform ${isOpenSection ? 'rotate-180' : 'rotate-0'}`}
                       />
                     )}
                   </button>

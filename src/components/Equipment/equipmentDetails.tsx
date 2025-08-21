@@ -19,10 +19,7 @@ import {
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-import {
-  dropdownServices,
-  dropdownQuery,
-} from '@/integrations/Services/dropdownService'
+ 
 import { FetchAllUnits } from '@/integrations/Services/siteService'
 import {
   FetchAllEquipmentdetailss,
@@ -34,6 +31,7 @@ import {
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { commonQuery,commonServices } from '@/integrations/Services/commonService'
 import { FetchSiteList } from '@/integrations/Services/commonService'
+import { FetchAllCategories, categoryQuery } from '@/integrations/Services/CategoryService'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentConfiguration(props: Equipment): JSX.Element {
@@ -147,6 +145,7 @@ label?: string;
 
 
   const defaultValues: { [key: string]: any } = {
+  equipmentId: undefined,
   siteName: '',
   displayName: '',
   equipmentCategory: '',
@@ -186,29 +185,28 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
     }
   }, [Sitedata])
 
+ 
+
  useQueriesFn([
-   
-  
     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_TYPE_LIST,
       api: FetchAllEquipmentType,
       setState: setEquipmentType,
     },
-     {
+    {
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices. FetchStatusList,
       setState: setStatus
-      
+    },
+    {
+      queryKey: categoryQuery.GET_ALL_CATEGORY,
+      api: FetchAllCategories,
+      setState: setequipmentcatrgory,
+      id: siteId,
     },
   ])
   const StateCallQuery = [
     {
-      queryKey: dropdownQuery.GET_CATEGORY_BASE_CATEGORY,
-      api: dropdownServices.FetchEquipmentcategory,
-      setState: setequipmentcatrgory,
-      id: siteId,
-    },
-     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: FetchSiteList,
       setState: setSitedata,
@@ -552,6 +550,7 @@ console.log(row.status);
 
     const transformedRow = {
       ...filteredValues,
+      equipmentId: row.equipmentId ?? row.id ?? row.EquipmentId ?? filteredValues.equipmentId,
     };
 
     setFormFields(transformedRow);
@@ -598,9 +597,9 @@ console.log(row.status);
             onChange: (value) => handlechangeSite(value),
           }}
             isdropdown={true}
-            labeldata="Site Name:"
+            labeldata="Site:"
             details={[]}
-         
+        
             hide={{
               filter: false,
               hidden: false,

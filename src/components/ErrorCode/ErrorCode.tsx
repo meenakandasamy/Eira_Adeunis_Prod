@@ -508,7 +508,7 @@ const payload: ErrorcodeUpdateDTO = {
           }}
             tabsData={tabs}
           isdropdown={true}
-          labeldata="Equipment Type:"
+          labeldata="Equipment:"
           customSelectOptions={{
             options: equipmentTypeIdd.map(
               (equipmentType) => equipmentType.equipmentType,

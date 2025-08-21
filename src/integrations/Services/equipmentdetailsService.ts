@@ -42,7 +42,20 @@ export const FetchAllUnits = async () => {
 
 export const AddNewEquipmentdetails = async (data: { equipmentDetails: EquipmentdetailsDTO }) => {
   console.log(data, 'equipmentDetaqmqmqmils');
-  const parsedData = Validator.parse(EquipmentdetailsSaveSchema, data.equipmentDetails);
+  // Provide required defaults for validation if UI didn't supply them
+  const normalized: EquipmentdetailsDTO = {
+    ...data.equipmentDetails,
+    acUnits: (data.equipmentDetails as any)?.acUnits || 'kw',
+    dcUnits: (data.equipmentDetails as any)?.dcUnits || 'kwp',
+    createdBy:
+      (data.equipmentDetails as any)?.createdBy ??
+      (Number(sessionStorage.getItem('userId')) || 0),
+    remarks: (data.equipmentDetails as any)?.remarks ?? '',
+    serialNo: (data.equipmentDetails as any)?.serialNo ?? '',
+    displayName: (data.equipmentDetails as any)?.displayName ?? '',
+  } as any;
+
+  const parsedData = Validator.parse(EquipmentdetailsSaveSchema, normalized);
   if (!parsedData.success) throw new Error(JSON.stringify(parsedData.error));
 
   const response = await baseUrl.post(
@@ -59,16 +72,25 @@ export const UpdateEquipmentdetailsById = async (data: {
   console.log('🟡 Final payload before validation:', data.Equipmentdetails)
 
   try {
-    const parsedData = Validator.parse(EquipmentdetailsUpdateSchema, data.Equipmentdetails)
+    // Best-effort defaults
+    const normalized: EquipmentdetailsUpdateDTO = {
+      ...data.Equipmentdetails,
+      acUnits: (data.Equipmentdetails as any)?.acUnits || 'kw',
+      dcUnits: (data.Equipmentdetails as any)?.dcUnits || 'kwp',
+    } as any;
+
+    const parsedData = Validator.parse(EquipmentdetailsUpdateSchema, normalized)
 
     if (!parsedData.success) {
       console.error('❌ Equipment Validation Error:', parsedData.error)
       throw new Error('Validation failed')
     }
 
+    const id = data.EquipmentdetailsId || (parsedData.data as any)?.equipmentId?.toString() || ''
+
     const response = await baseUrl.put(
-      `${EquipmentdetailsEndpoints.updateEquipmentdetails}/${data.EquipmentdetailsId}`,
-      parsedData.data,
+      `${EquipmentdetailsEndpoints.updateEquipmentdetails}/${id}`,
+      parsedData.data as any,
     )
 
     return response.data

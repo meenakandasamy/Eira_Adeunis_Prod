@@ -239,7 +239,7 @@ useEffect(() => {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: commonServices. FetchSiteList,
       setState: setSitedata,
-       id: siteId,
+       id: Number(sessionStorage.getItem('userId')),
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -251,6 +251,11 @@ useEffect(() => {
   const postMutation = useMutationFn(
     AddNewCustomizeAlert,
     CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+  )
+
+  const postdataloggerMutation = useMutationFn(
+    getParams,
+    CustomizeAlertQuery.GET_ALL_PARAMETER,
   )
 
 
@@ -454,7 +459,7 @@ console.log(data);
     
 setdatalogger(Number(dataLoggerId))
     const data = {
-      dataloggerId: [datalogger],
+      dataloggerId: [Number(dataLoggerId)],
     };
 
     postdataloggerMutation.mutate(
@@ -707,7 +712,7 @@ const tabs:Array<Tab>=[
           <CustomTable
             headcells={headCells}
             rows={tableValue}
-            pageName="Customize Alert"
+            pageName="Customized Alarms Configuration"
             functions={allFunctions}
               tabsData={tabs}
             access={{

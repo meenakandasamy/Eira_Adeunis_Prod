@@ -41,10 +41,10 @@ export const sidebarItems: Array<SidebarItem> = [
     label: 'Monitoring',
     icon: <Eye  size={16} />,
     items: [
-      { to: '/user/siteoverview', label: 'Site Overview', icon: <ServerCog size={16} /> },
+      { to: '/user/siteoverview', label: 'Site summary', icon: <ServerCog size={16} /> },
       
-       { to: '/user/analytics', label: 'Site Analytics', icon: <ChartBarBig size={16} /> },
-{ to: '/user/alarm', label: 'Alarm', icon: <AlarmClock size={16} /> },
+       { to: '/user/analytics', label: 'Site Analysis', icon: <ChartBarBig size={16} /> },
+{ to: '/user/alarm', label: 'Alarms', icon: <AlarmClock size={16} /> },
        { to: '/user/report', label: 'Report', icon: <FileText size={16} /> },
        { to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
 
@@ -60,7 +60,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
        { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
        { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
-        { to: '/user/CustomizeAlert', label: 'Customize Alert',   icon: <OctagonAlert size={16} />},
+        { to: '/user/CustomizeAlert', label: 'Customized Alarms Configuration',   icon: <OctagonAlert size={16} />},
         
   
   

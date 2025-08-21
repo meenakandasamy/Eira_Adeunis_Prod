@@ -254,7 +254,7 @@ setTabvalue(String(value))
   headcells={table}
   rows={tabledata}
   details={siteDetails}
-  pageName="Site Overview"
+  pageName="Site Summary"
   access={{
     hasCreateAccess: true,
     hasUpdateAccess: true,
