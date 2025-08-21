@@ -17,16 +17,16 @@ export enum categoryQuery {
 
 // ✅ API Endpoints
 enum categoryEndpoints {
-  getAllCategory = import.meta.env.VITE_CATEGORY_GETALL,
+  getAllCategory = import.meta.env.VITE_CATEGORYL_GETALL,
   getAllSectorType = import.meta.env.VITE_SECTORTYPE_GETALL,
   addCategory = import.meta.env.VITE_CATEGORY_SAVE,
   updateCategory = import.meta.env.VITE_CATEGORY_UPDATE,
 }
 
 // ✅ Fetch All Categories
-export const FetchAllCategories = async (siteId: string | number) => {
+export const FetchAllCategories = async () => {
   try {
-    const response = await baseUrl.get(`${categoryEndpoints.getAllCategory}/${siteId}`)
+    const response = await baseUrl.get(`${categoryEndpoints.getAllCategory}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching categories:', error.message)

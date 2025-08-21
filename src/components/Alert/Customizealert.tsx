@@ -712,7 +712,7 @@ const tabs:Array<Tab>=[
           <CustomTable
             headcells={headCells}
             rows={tableValue}
-            pageName="Customize Alert"
+            pageName="Customized Alarms Configuration"
             functions={allFunctions}
               tabsData={tabs}
             access={{
