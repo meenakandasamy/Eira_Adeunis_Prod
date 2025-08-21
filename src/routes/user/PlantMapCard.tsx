@@ -57,16 +57,28 @@ function PlantMap() {
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
-    // Create map
-    leafletMapRef.current = L.map(mapRef.current).setView([23.5, 78.0], 5);
+    // ✅ Create map with single-world settings
+    leafletMapRef.current = L.map(mapRef.current, {
+      worldCopyJump: false,
+      maxBounds: [
+        [-90, -180], // Southwest
+        [90, 180],   // Northeast
+      ],
+      maxBoundsViscosity: 1.0, // Prevents dragging outside
+      minZoom: 2,              // Prevent zooming too far out
+      zoomSnap: 0.25,          // Smooth zoom
+    }).setView([23.5, 78.0], 5);
 
-    // Add tile layer
+    // ✅ Add tile layer without repeating tiles
     L.tileLayer(
       `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
-      { attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>' }
+      {
+        attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>',
+        noWrap: true, // ✅ prevents repeating world
+      }
     ).addTo(leafletMapRef.current);
 
-    // Handle resize (important for dynamic sizing)
+    // Handle resize
     const handleResize = () => {
       leafletMapRef.current?.invalidateSize();
     };
@@ -120,7 +132,7 @@ function PlantMap() {
     <div
       ref={mapRef}
       className="w-full h-full flex-1 rounded-lg shadow border"
-      style={{ minHeight: '900px' }} // ✅ ensures desktop gets proper height
+      style={{ minHeight: '900px' }}
     />
   );
 }
