@@ -7,7 +7,7 @@ import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
-import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, rangeMap, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
 import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
@@ -298,19 +298,17 @@ export const Analytics = () => {
             ].includes(selectedMetric as METRIC_TYPE);
 
             if (skipChange) {
-                payload.range = isBarChartWithCustomMetric && payload.range === RANGE_TYPE.DAILY ? RANGE_TYPE.CUSTOM : payload.range;
+                payload.range = isBarChartWithCustomMetric && payload.range === rangeMap[RANGE_TYPE.DAILY] ? RANGE_TYPE.CUSTOM : payload.range;
             }
 
             if (selectedMetric === METRIC_TYPE.SPECIFIC_YIELD && chartTypeView === CHART_TYPE.LINE) {
-                payload.range = RANGE_TYPE.DAILY;
+                payload.range = rangeType[RANGE_TYPE.DAILY as any] as "daily" | "custom" | "yearly" | "yearlyCum";
             }
 
             if (selectedMetric === METRIC_TYPE.DAILY_GENERATION && chartTypeView === CHART_TYPE.LINE) {
                 const today = new Date();
-                const fromDate = new Date(payload.fromDate);
-                const toDate = new Date(payload.toDate);
 
-                if (!isSameDay(fromDate, toDate)) {
+                if (rangeType !== RANGE_TYPE.DAILY && rangeType !== RANGE_TYPE.WEEKLY) {
                     payload.fromDate = today.toISOString();
                     payload.toDate = today.toISOString();
                     setRangeType(RANGE_TYPE.DAILY);

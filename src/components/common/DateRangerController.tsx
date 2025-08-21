@@ -402,7 +402,7 @@ function SettingsPopover({
             </Tooltip>
             <PopoverContent className="w-40 p-2">
                 <div className="flex flex-col gap-1">
-                    {(["daily", "weekly", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
+                    {(["today", "this_week", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
                         <Button
                             key={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
