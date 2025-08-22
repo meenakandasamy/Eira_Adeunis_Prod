@@ -62,9 +62,9 @@ function generateOptions({
 
   const legendPosition = isMobile
     ? { orient: 'horizontal' as const, bottom: 10, left: 'center' }
-    : { orient: 'vertical' as const, left: '83%', top: 60 }
+    : { orient: 'vertical' as const, left: '78%', top: 60 }
 
-  const gridRight = isMobile ? 20 : '25%'
+  const gridRight = isMobile ? 20 : '30%'
   const gridBottom = isMobile ? 80 : 80
 
   return {
