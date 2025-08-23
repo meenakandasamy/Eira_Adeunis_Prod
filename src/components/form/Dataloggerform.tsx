@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { validationSchema } from './validations';
-import MultiSelectWithContainer from './MultiSelectContainer';
 import { ProductsViewer } from './productsViewer';
 import type { Field } from '@/types/form';
 import { useAppForm } from '@/hooks/app.form';
@@ -17,6 +16,7 @@ interface CustomFormProps {
   styles?: Record<string, string>;
   label?: string;
   buttonLabel?: string;
+  disabled?:boolean
   validators?: Record<string, any>;
   availableItems?: DraggableItem[];
   selectedItems?: DraggableItem[];
@@ -33,6 +33,7 @@ export function Dataloggerform({
   styles,
   label,
   buttonLabel,
+  disabled,
   availableItems = [],
   selectedItems = [],
   onSelectedChange,
@@ -44,6 +45,7 @@ export function Dataloggerform({
       submitFunctionvalue(value);
     },
   });
+console.log(disabled);
 
   const [formData, setFormData] = useState<Record<string, any>>(initialValues);
 
@@ -99,11 +101,7 @@ export function Dataloggerform({
               {fields.map((fieldItem: Field, index: number) => (
           
                 <div>
-                  {/* <div className="flex items-center font-semibold">
-                    {index + 1}
-                  </div> */}
-
-                  {/* Columns 2-4 - Field Input */}
+                
                   <div className="col-span-3">
                     <form.AppField
                       name={fieldItem.name}
@@ -330,9 +328,11 @@ export function Dataloggerform({
                 />
               </form.AppForm>
               <form.AppForm>
-                <form.buttonField
+                <form.ParameterButton
                   label={buttonLabel || 'Submit'}
+                   disabled={disabled}
                   className={
+                   
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
+import { buttonField } from '@/components/form/ButtonField';
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type {
   DataloggerDTO,
@@ -19,6 +20,7 @@ import {
   useQueriesFnWithIdd,
 } from '@/utils/common/queryUtils'
 import { LoggerTable } from '@/components/table/LoggercustomTable'
+import {CustomTable} from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
 import Loader from '@/utils/common/components/loader'
@@ -41,6 +43,7 @@ import {
   ReportsQuery,
   Reportsservices,
 } from '@/integrations/Services/ReportService'
+import { Typography } from '@mui/material'
 
 export default function Datalogger(): JSX.Element {
   const userId = Number(sessionStorage.getItem('userId'))
@@ -96,6 +99,37 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+    const makeheadCells: Array<HeadCell> = [
+    {
+      id: 'defMasterName',
+      label: 'Master Name ',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'defFilePath',
+      label: 'File Path',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
+    {
+      id: 'defMappingCount',
+      label: 'Parameters Counts',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'check',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -161,6 +195,9 @@ export default function Datalogger(): JSX.Element {
 
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
+  const [ismakepop,setIsmakepop]=useState(false)
+  console.log(ismakepop);
+  
   const [isDatalogger, setIsdatalogger] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
@@ -168,6 +205,7 @@ export default function Datalogger(): JSX.Element {
   const [datalogger, setDatalogger] = useState<Array<Row>>([])
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [ParameterMapping, setParameterMapping] = useState<Array<Row>>([])
+    const [equipmentmakedata, setEquipmentmakedata] = useState<Array<Row>>([])
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -175,11 +213,14 @@ export default function Datalogger(): JSX.Element {
 
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [dataLoggerId, setDataLoggerId] = useState<number | null>(null)
+  const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   useEffect(() => {
     if (siteName.length > 0) {
       setSiteIddata(siteName[0].siteId)
     }
   }, [siteName])
+  console.log(ParameterMapping);
+  
   const grouped = Object.values(
     ParameterMapping.reduce((acc, item) => {
       // create a unique key based on siteId, dataLoggerId, and filePath
@@ -260,6 +301,7 @@ export default function Datalogger(): JSX.Element {
       setState: setSiteName,
       id: Id,
     },
+    
     {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER_LIST,
       api: dataloggerService.FetchAlldataloggerlist,
@@ -271,6 +313,12 @@ export default function Datalogger(): JSX.Element {
       api: dataloggerService.FetchAllgetfilapath,
       setState: setfilepath,
       id: dataLoggerId,
+    },
+      {
+      queryKey: DataloggerQuery. GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS,
+      api: dataloggerService.FetchAllmakeparameter,
+      setState: setEquipmentmakedata,
+      id: equipmentId,
     },
     {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
@@ -511,7 +559,9 @@ export default function Datalogger(): JSX.Element {
       type: 'text',
       placeholder: 'datalogger Name',
       onChange: (name: string, value: any) => {
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+
+       setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -534,6 +584,8 @@ export default function Datalogger(): JSX.Element {
       },
     },
   ]
+  console.log(formFields?.equipmentMake);
+  
   const field: Array<Field> = [
     {
       name: 'siteName',
@@ -555,35 +607,57 @@ export default function Datalogger(): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'dataLoggerName',
-      label: 'Data Logger Name',
-      type: 'select',
-      placeholder: 'datalogger Name',
-      onChange: (name: string, value: any) => {
-        const dataLoggerId = dataloggerList.find(
-          (data) => data.dataLoggerName === value,
-        )?.dataLoggerId
-        console.log(dataLoggerId)
-        const data = 'datalogger'
-        setTabvalue(String(data))
-        if (!dataLoggerId) return
-        setDataLoggerId(dataLoggerId)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+{
+  name: 'dataLoggerName',
+  label: 'Data Logger Name',
+  type: 'select',
+  placeholder: 'datalogger Name',
+  onChange: (name: string, value: any) => {
+    if (!value) {
+      setFormFields((prev: any) => ({ ...prev, [name]: '' }));
+      return;
+    }
+
+    const selectedLogger = dataloggerList.find(
+      (data) => data.dataLoggerName === value
+    );
+
+    const dataLoggerId = selectedLogger?.dataLoggerId;
+    console.log('Selected DataLoggerId:', dataLoggerId);
+
+    setTabvalue('datalogger');
+
+    
+
+    if (!dataLoggerId) return;
+
+    setDataLoggerId(dataLoggerId);
+    setFormFields((prev: any) => ({ ...prev, [name]: value }));
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+},
+
     {
       name: 'equipmentMake',
       label: 'Equipment Make',
       type: 'select',
       placeholder: 'datalogger Name',
       onChange: (name: string, value: any) => {
+          const makeId = equipmentMake.find(
+          (data) => data.equipmentMakeName === value,
+        )?.equipmentMakeId
+        if (ParameterMapping.length === 0) {
+     
+      
+      setIsmakepop(true);
+    }
+        if(!makeId) return
+        setEquipmentmakeId(makeId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
       styles: {
@@ -713,19 +787,16 @@ export default function Datalogger(): JSX.Element {
 
       const formValues: any = {}
 
-      // Loop through parameters and map them into your dynamic field keys
       row.parameters.forEach((param: any) => {
         formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName // label only
+          param.parameterName 
         formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName}, (${param.uom})` // selected std param + uom
+          `${param.stdParameterName}, (${param.uom})` 
         formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`mapingId_${param.parameterName}`] = param.mapingId // coefficient // coefficient
+        formValues[`mapingId_${param.parameterName}`] = param.mapingId 
+         formValues[`mapingId_${param.parameterName}`] = param.mapingId
       })
-
-      console.log(formValues)
-
-      setFormFields(formValues) // ✅ prefill the form
+      setFormFields(formValues) 
       setIsOpen(true)
       setEdit(true)
     }
@@ -833,6 +904,11 @@ export default function Datalogger(): JSX.Element {
           downloadlabel="Template"
           tablabel="Status"
           fields={field}
+          disabled={!(
+  formFields?.siteName &&
+  formFields?.dataLoggerName &&
+  formFields?.equipmentMake
+)}
           submitFunctionsdata={(data) => onSubmitdata(data)}
           access={{
             hasCreateAccess: true,
@@ -865,7 +941,8 @@ export default function Datalogger(): JSX.Element {
                   edit ? onUpdateExceldata(data) : onSubmitExceldata(data)
                 }
                 onClose={handleClose}
-                fields={combinedFields} // ✅ include parameter fields
+                fields={combinedFields}
+               
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
@@ -880,7 +957,6 @@ export default function Datalogger(): JSX.Element {
                   submitFunction={(data) =>
                     edit ? onUpdate(data) : onSubmit(data)
                   }
-                  k
                   onClose={handleClose}
                   fields={fields}
                   options={options}
@@ -897,6 +973,75 @@ export default function Datalogger(): JSX.Element {
           </Modal>
         </div>
       )}
+{ismakepop && (
+  <Modal
+    open={ismakepop}
+    onClose={handleClose}
+    aria-labelledby="modal-modal-title"
+    aria-describedby="modal-modal-description"
+  >
+    <div className="absolute top-1/2 left-1/2 w-[1000px] -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg">
+      
+      {/* Title */}
+      {/* <Typography
+        id="modal-modal-title"
+        className="text-2xl font-bold gap-4 text-gray-800 mt-14 text-center"
+      >
+        Add New Equipment Make
+      </Typography> */}
+      <div className="flex justify-center mb-4">
+          <label
+            // htmlFor={label}
+            className={ 'text-1xl font-bold text-gray-800'}
+          >
+           Add New Equipment Make
+          </label>
+        </div>
+
+      {/* Table */}
+      <CustomTable
+        headcells={makeheadCells}
+        rows={equipmentmakedata}
+        pageName="Quick Insights"
+        functions={allFunctions}
+        tabsData={tabs}
+        access={{
+          hasCreateAccess: true,
+          hasUpdateAccess: true,
+        }}
+        hide={{
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+        }}
+      />
+
+      {/* Action Buttons */}
+      <div className="flex justify-end gap-4 mt-6">
+        <button
+          className="px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 
+                     focus:outline-none focus:ring-2 focus:ring-indigo-500 
+                     focus:ring-offset-2 transition-colors disabled:opacity-50"
+          // onClick={handleSave} // ✅ Save handler
+        >
+          Save
+        </button>
+        <button
+          className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 
+                     focus:outline-none focus:ring-2 focus:ring-red-500 
+                     focus:ring-offset-2 transition-colors disabled:opacity-50"
+          // onClick={handleClose} // ✅ Cancel handler
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </Modal>
+)}
+
+
+
     </div>
   )
 }

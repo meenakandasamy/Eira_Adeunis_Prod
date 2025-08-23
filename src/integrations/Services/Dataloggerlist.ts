@@ -17,7 +17,8 @@ export enum DataloggerQuery {
   CREATE_DATALOGGER_SAVE = 'createdataloggerSave',
   UPDATE_DATALOGGER_UPDATE = 'updatedataloggerSave',
   GET_ALL_PARAMETER = 'getparameter',
-  GET_ALL_STANDARD_PARAMETER='getstdparameter'
+  GET_ALL_STANDARD_PARAMETER='getstdparameter',
+  GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS='getmakeparameter'
 
 }
 
@@ -30,6 +31,7 @@ const DataloggerEndpoints = {
   updatedataloggerSave: import.meta.env.VITE_DATALOGGER_UPDATE,
   getfilepath: import.meta.env.VITE_DATALOGGER_FILE_PATH,
     getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
+    getmakeparameter: import.meta.env.VITE_EQUIPMENT_MAKE_PARAMETER,
     getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
     adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
     UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE
@@ -66,6 +68,16 @@ export const FetchAllgetfilapath = async (dataLoggerId:any) => {
 export const FetchAllparameter= async (siteId:any,dataLoggerId:any) => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getparameter}/${siteId}/${dataLoggerId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+
+export const FetchAllmakeparameter= async (makeId:any) => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getmakeparameter}/${makeId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Category List:', error.message);
@@ -179,5 +191,6 @@ export const dataloggerService = {
   FetchAllEquipmentMake,
   FetchAllgetfilapath,
   FetchAllStandard,
-  FetchAllparameter
+  FetchAllparameter,
+  FetchAllmakeparameter
 };

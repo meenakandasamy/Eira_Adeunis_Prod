@@ -14,6 +14,7 @@ import { BottomtextFields } from '@/components/form/BottomtextFields';
 import MultiPdfUploader from '@/components/form/MultiPdfUploader';
 import {Bottomselect }from '@/components/form/Bottomselect';
 import{onlylabel} from '@/components/form/onlylabel';
+import {ParameterButton} from '@/components/form/parameterButton'
 export const { useAppForm } = createFormHook({
   fieldComponents: {
     TextField,
@@ -32,6 +33,7 @@ export const { useAppForm } = createFormHook({
   },
   formComponents: {
     buttonField,
+    ParameterButton
   },
   fieldContext,
   formContext,

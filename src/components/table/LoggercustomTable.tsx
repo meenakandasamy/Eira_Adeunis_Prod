@@ -58,6 +58,7 @@ export const LoggerTable = ({
 }: TableProps) => {
 
 
+console.log(disabled);
 
   const form = useAppForm({
     defaultValues: initialValues,
@@ -459,6 +460,7 @@ console.log(downloadableRows);
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
                   }
+
                
                   buttonType="submit"
                 />

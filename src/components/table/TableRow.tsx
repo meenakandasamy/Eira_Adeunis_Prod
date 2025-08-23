@@ -2,6 +2,7 @@ import { TableCell, TableRow } from '../ui/table';
 import type { HeadCell, Row, CellRenderer } from '@/types/table';
 import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
+import {Checkbox} from'@/components/ui/checkbox'
 
 
 export const TableRowComponent = ({
@@ -11,6 +12,7 @@ export const TableRowComponent = ({
   onClick,
   clickableColumn,
   onAcknowledgeChange,
+  onCheckedChange,
   cellRenderers,
 }: {
   row: Row;
@@ -19,6 +21,8 @@ export const TableRowComponent = ({
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
+  onCheckedChange?: (row: Row) => void; 
+  
   cellRenderers?: Record<string, CellRenderer>;
 }) => (
   <TableRow>
@@ -68,6 +72,14 @@ export const TableRowComponent = ({
     color: 'white',
     borderRadius: '12px',
   }}
+/>
+            ):headcell.id === 'check' ? (
+ <Checkbox
+  checked={!!row.check} // force boolean
+  onCheckedChange={(checked: boolean) => {
+    onCheckedChange?.({ ...row, ackFlag: checked });
+  }}
+ 
 />
             ) :row[headcell.id] == null
                 ? '-'

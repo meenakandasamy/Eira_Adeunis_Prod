@@ -26,13 +26,28 @@ const DataloggerParameterMappingSchema = z.object({
   defMapingId:z.number().optional(),
   lastUpdatedBy: z.number().optional(),
 })
+const UpdateParameterMappingSchema = z.object({
+
+    defMasterId: z.number(),
+  coEfficient: z.number(),
+  parameterName: z.string().nullable(),
+  stdParamsId: z.number(),
+  uom: z.string(),
+  sequence: z.number(),
+  status: z.number(),
+  filePath: z.string().optional(),
+
+
+  defMapingId:z.number(),
+  lastUpdatedBy: z.number(),
+})
 
 // Schema for the full payload array
 const ParameterMappingSchema = z.array(DataloggerParameterMappingSchema)
 
 export const ParameterMappingSaveSchema=ParameterMappingSchema
 
-export const ParameterMappingUpdateSchema = z.array(DataloggerParameterMappingSchema.partial());
+export const ParameterMappingUpdateSchema = z.array(UpdateParameterMappingSchema.partial());
 export const DefmasterSaveSchema = DefmasterPayloadSchema
 export const DefmasterUpdateSchema = DefmasterPayloadSchema.partial()
 
