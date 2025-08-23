@@ -183,6 +183,14 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 start = startOfYear(referenceDate)
                 end = endOfYear(referenceDate)
                 break
+            case RANGE_TYPE.LAST_7_DAYS:
+                end = today
+                start = addDays(today, -6)
+                break
+            case RANGE_TYPE.LAST_30_DAYS:
+                end = today
+                start = addDays(today, -29)
+                break
             case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
                 end = customRange.to || new Date()
@@ -224,6 +232,12 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 break
             case RANGE_TYPE.YEARLY:
                 reference = addDays(startOfYear(startDate), 365 * factor)
+                break
+            case RANGE_TYPE.LAST_7_DAYS:
+                reference = addDays(startDate, 7 * factor)
+                break
+            case RANGE_TYPE.LAST_30_DAYS:
+                reference = addDays(startDate, 30 * factor)
                 break
             case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
@@ -386,6 +400,17 @@ function SettingsPopover({
             .join(' ');
     }
 
+    const rangeTypes: Array<RANGE_TYPE> = [
+        RANGE_TYPE.DAILY,
+        RANGE_TYPE.LAST_7_DAYS,
+        RANGE_TYPE.WEEKLY,
+        RANGE_TYPE.LAST_30_DAYS,
+        RANGE_TYPE.THIS_MONTH,
+        RANGE_TYPE.MONTHLY,
+        RANGE_TYPE.YEARLY
+    ]
+
+
     return (
         <Popover open={isOpen} onOpenChange={onOpenChange}>
             <Tooltip>
@@ -402,7 +427,7 @@ function SettingsPopover({
             </Tooltip>
             <PopoverContent className="w-40 p-2">
                 <div className="flex flex-col gap-1">
-                    {(["today", "this_week", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
+                    {rangeTypes.map((type) => (
                         <Button
                             key={type}
                             variant={rangeType === type ? "secondary" : "ghost"}

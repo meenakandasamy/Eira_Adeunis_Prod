@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
-import { isSameDay } from 'date-fns';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
@@ -75,8 +74,11 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-        setSelectedSite(sites[0]?.siteId as unknown as string);
-    }, [sites]);
+        if (!selectedSite && sites.length > 0) {
+            setSelectedSite(sites[0].siteId as unknown as string);
+        }
+    }, [sites, selectedSite]);
+
 
     useEffect(() => {
         if (hasMounted.current) {

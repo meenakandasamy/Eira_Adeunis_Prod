@@ -25,6 +25,7 @@ interface OptionsGeneratorProps {
   metric: METRIC_TYPE
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
+  originalDateTimeList: Array<any>
   xRotate: number | undefined
   xAxisName?: string
   yAxisNames?: Array<string>
@@ -40,6 +41,7 @@ interface OptionsGeneratorProps {
  * - `metric`: The metric type for the chart.
  * - `series`: An array of echarts series objects.
  * - `xAxisData`: An array of values for the x-axis.
+ * - `originalDateTimeList`: An array of original datetime values.
  * - `xAxisName`: Optional. The name of the x-axis.
  * - `yAxisNames`: Optional. An array of names for the y-axes.
  * - `title`: Optional. The title of the chart.
@@ -52,6 +54,7 @@ function generateOptions({
   metric,
   series,
   xAxisData,
+  originalDateTimeList,
   xRotate = 0,
   xAxisName = '',
   yAxisNames = [],
@@ -77,18 +80,29 @@ function generateOptions({
       position: "top",
       align: "center",
       formatter: (params: any) => {
-        let total = 0
+        if (!params || params.length === 0) return '';
+
+        const dataIndex = params[0].dataIndex;
+        const fullDateTime = originalDateTimeList[dataIndex].split('.')[0] || params[0].axisValue;
+
+        let total = 0;
         const rows = params.map((item: any) => {
-          const val = item.value ?? 0
-          total += Number(val)
-          return `${item.marker} ${item.seriesName}: ${val}`
-        })
+          const val = item.value ?? 0;
+          total += Number(val);
+          return `${item.marker} ${item.seriesName}: ${val}`;
+        });
+
+        const header = `<strong>${fullDateTime}</strong><br/>`;
+
         if (stacked) {
-          rows.push(`<strong>Total: ${total}</strong>`)
+          rows.push(`<strong>Total: ${total}</strong>`);
         }
-        return rows.join('<br/>')
+
+        return header + rows.join('<br/>');
       },
     },
+
+
 
     legend: {
       type: 'scroll',
@@ -146,7 +160,7 @@ function generateOptions({
 
     series: series.map((s) => ({
       ...s,
-      showSymbol: false,
+      showSymbol: metric === METRIC_TYPE.DAILY_GENERATION ? true : false,
       emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
       ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
     })) as Array<SeriesOption>,
@@ -299,12 +313,14 @@ export function generateFinalOptions({
    * @param {boolean} showOnlyTimeOnXAxis Whether to show only the time on the x-axis.
    * @returns {Array<string>} The array of unique dates.
    */
-  const xAxisData = (() => {
+  const { xAxisData, originalDateTimeList } = (() => {
     const uniqueDateTimeList = Array.from(
       new Set(data.map((item) => item[xAxisKey]).filter(Boolean))
     );
 
-    if (!showOnlyTimeOnXAxis) return uniqueDateTimeList;
+    if (!showOnlyTimeOnXAxis) {
+      return { xAxisData: uniqueDateTimeList, originalDateTimeList: uniqueDateTimeList };
+    }
 
     /**
      * A set to keep track of the dates we have seen so we don't repeat them.
@@ -315,7 +331,7 @@ export function generateFinalOptions({
      * Maps over the unique dates and formats them to only show the time
      * and the date is only shown once.
      */
-    return uniqueDateTimeList.map((val) => {
+    const resultXAxisData = uniqueDateTimeList.map((val) => {
       const [dateStr, timeFull] = val.split(' ');
       const timeStr = timeFull?.slice(0, 5);
 
@@ -330,6 +346,8 @@ export function generateFinalOptions({
 
       return timeStr;
     });
+
+    return { xAxisData: resultXAxisData, originalDateTimeList: uniqueDateTimeList };
   })();
 
   /**
@@ -344,6 +362,7 @@ export function generateFinalOptions({
     metric,
     series,
     xAxisData,
+    originalDateTimeList,
     title,
     xAxisName,
     xRotate,
