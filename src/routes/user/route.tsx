@@ -78,7 +78,7 @@ function RouteComponent() {
       className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
       onSelect={handleLogout}
     >
-      Sign Out
+      Log                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           c:\Users\meena\Downloads\Project_Issues.xlsx Out
     </DropdownMenu.Item>
   </DropdownMenu.Content>
 </DropdownMenu.Portal>
