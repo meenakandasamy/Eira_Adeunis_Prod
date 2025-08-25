@@ -111,13 +111,15 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   ])
 
   // Map status for table display
-  useEffect(() => {
-    const modified = equipmentList.map((item) => ({
-      ...item,
-      status: item.status === 1 ? 'Active' : 'Inactive',
-    }))
-    setTableValue(modified)
-  }, [equipmentList])
+useEffect(() => {
+  const modified = equipmentList.map((item) => ({
+    ...item,
+    status: item.status === 1 ? 'Active' : 'Inactive',
+    // Use the field from API directly if available
+    manufacture: item.manufacture || item.manufacturer || '', 
+  }))
+  setTableValue(modified)
+}, [equipmentList])
 
   // 📌 Mutations
   const postMutation = useMutationFn(AddNewEquipmentType, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
