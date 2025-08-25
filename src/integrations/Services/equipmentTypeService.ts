@@ -44,14 +44,16 @@ export const AddNewEquipmentType = async (data: { equipmentType: EquipmentTypeSa
   try {
     // provide defaults & coercions required by schema
     const sessionUserId = sessionStorage.getItem('userId');
+    const rawManufacturer =
+      (data.equipmentType as any)?.manufacturer ??
+      (data.equipmentType as any)?.manufacture ??
+      (data.equipmentType as any)?.manufactureId ??
+      (data.equipmentType as any)?.manufacturerId ?? '';
+
     const normalized: any = {
       ...data.equipmentType,
-      // normalize manufacturer variations
-      manufacturer:
-        (data.equipmentType as any)?.manufacturer ??
-        (data.equipmentType as any)?.manufacture ??
-        (data.equipmentType as any)?.manufactureId ??
-        (data.equipmentType as any)?.manufacturerId,
+      // backend expects a string; coerce any provided value
+      manufacturer: String(rawManufacturer),
       createdBy: String(
         (data.equipmentType as any)?.createdBy ?? sessionUserId ?? '1',
       ),
