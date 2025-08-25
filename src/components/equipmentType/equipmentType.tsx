@@ -7,7 +7,7 @@ import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
 import { z } from 'zod'
 
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils'
+import { useMutationFn, useQueriesFn, useQueriesFnWithId } from '@/utils/common/queryUtils'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -18,6 +18,8 @@ import {
   AddNewEquipmentType,
   UpdateEquipmentTypeById,
   FetchAllSectorTypes,
+  FetchCategoryListBySectorTypeId,
+  FetchManufacturersByCategoryId,
 } from '@/integrations/Services/equipmentTypeService'
 
 import { EquipmentTypeSaveSchema } from '@/Validation/Schema/equipmentTypeSchema'
@@ -40,7 +42,7 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   }
   interface Manufacturer {
     manufacturerId: number
-    manufacture?: string
+    equipmentMakeName?: string
   }
 
   // 📌 Table headers
@@ -75,6 +77,9 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   const [categoryList, setCategoryList] = useState<Category[]>([])
   const [manufacturerList, setManufacturerList] = useState<Manufacturer[]>([])
 
+  const [sectorId, setSectorId] = useState<number | null>(null)
+  const [categoryId, setCategoryId] = useState<number | null>(null)
+
   // 📌 Fetch Queries (SectorType + EquipmentType)
   useQueriesFn([
     {
@@ -85,7 +90,23 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
     {
       queryKey: EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
       api: FetchAllEquipmentTypes,
-      setState: setEquipmentList, // directly like SectorType
+      setState: setEquipmentList,
+    },
+  ])
+
+  // 📌 Dependent Queries: Category → Manufacturer
+  useQueriesFnWithId([
+    {
+      queryKey: EquipmentTypeQuery.GET_CATEGORIES_BY_SECTOR,
+      api: FetchCategoryListBySectorTypeId,
+      setState: setCategoryList,
+      id: sectorId,
+    },
+    {
+      queryKey: EquipmentTypeQuery.GET_MANUFACTURERS_BY_CATEGORY,
+      api: FetchManufacturersByCategoryId,
+      setState: setManufacturerList,
+      id: categoryId,
     },
   ])
 
@@ -158,12 +179,30 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
     )
   }
 
+  // 📌 Handlers for dependent dropdowns
+  const handleSectorChange = (name: string, value: string) => {
+    const selectedSector = sectorList.find((s) => s.sectorName === value)
+    setSectorId(selectedSector?.sectorTypeId || null)
+    setFormFields((prev: any) => ({ ...prev, [name]: value, equipmentCategory: '', manufacture: '' }))
+    setCategoryId(null)
+  }
+
+  const handleCategoryChange = (name: string, value: string) => {
+    const selectedCategory = categoryList.find((c) => c.equipmentCategory === value)
+    setCategoryId(selectedCategory?.categoryId || null)
+    setFormFields((prev: any) => ({ ...prev, [name]: value, manufacture: '' }))
+  }
+
+  const handleManufacturerChange = (name: string, value: string) => {
+    setFormFields((prev: any) => ({ ...prev, [name]: value }))
+  }
+
   // 📌 Fields
   const fields: Array<Field> = [
     { name: 'equipmentType', label: 'Equipment Type *', type: 'text' },
-    { name: 'sectorName', label: 'Sector Name *', type: 'select' },
-    { name: 'equipmentCategory', label: 'Equipment Category *', type: 'select' },
-    { name: 'manufacture', label: 'Manufacturer *', type: 'select' },
+    { name: 'sectorName', label: 'Sector Name *', type: 'select', onChange: handleSectorChange },
+    { name: 'equipmentCategory', label: 'Equipment Category *', type: 'select', onChange: handleCategoryChange },
+    { name: 'manufacture', label: 'Manufacturer *', type: 'select', onChange: handleManufacturerChange },
     { name: 'remarks', label: 'Remarks', type: 'text' },
     { name: 'status', label: 'Status *', type: 'select' },
   ]
@@ -171,7 +210,7 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   const options = {
     sectorName: sectorList.map((s) => s.sectorName || ''),
     equipmentCategory: categoryList.map((c) => c.equipmentCategory || ''),
-    manufacture: manufacturerList.map((m) => m.manufacture || ''),
+    manufacture: manufacturerList.map((m) => m.equipmentMakeName  || ''),
     status: ['Active', 'Inactive'],
   }
 
@@ -179,12 +218,16 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   const handleOpen = () => {
     setFormFields(defaultValues)
     setEdit(false)
+    setSectorId(null)
+    setCategoryId(null)
     setIsOpen(true)
   }
   const handleClose = () => {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
+    setSectorId(null)
+    setCategoryId(null)
   }
 
   const handleOptionClick = (option: string, row: any) => {
@@ -193,6 +236,11 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
         ...row,
         equipmentTypeId: row.equipmentTypeId ?? row.id,
       })
+      const selectedSector = sectorList.find((s) => s.sectorName === row.sectorName)
+      setSectorId(selectedSector?.sectorTypeId || null)
+      const selectedCategory = categoryList.find((c) => c.equipmentCategory === row.equipmentCategory)
+      setCategoryId(selectedCategory?.categoryId || null)
+
       setIsOpen(true)
       setEdit(true)
     }
