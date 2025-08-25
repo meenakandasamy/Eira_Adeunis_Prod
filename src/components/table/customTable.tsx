@@ -35,6 +35,7 @@ export const CustomTable = ({
   functions = {},
    onTabChange = () => {},
    onAcknowledgeChange,
+   onCheckboxChange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -183,6 +184,11 @@ console.log(downloadableRows);
     console.log(row);
     onAcknowledgeChange?.(row); 
   }
+   function handlecheckboxchanges(row: Row) {
+    console.log(row);
+    onCheckboxChange?.(row); 
+  }
+
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -285,6 +291,7 @@ console.log(downloadableRows);
   key={idx}
   row={row}
 onAcknowledgeChange={handleAcknowledgeChange}
+onCheckbox={handlecheckboxchanges}
   headcells={handledHeadCells}
   optionPopup={optionPopup}
   onClick={onClick}

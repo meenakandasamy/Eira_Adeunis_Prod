@@ -200,7 +200,7 @@ export function CustomForm({
                       ) : fieldItem.type === 'multiSelect' ? (
                         <fieldProps.MultiSelect
                           label={fieldItem.label}
-                          options={options[fieldItem.name]}
+                          options={options[fieldItem.name] ?? []}
                           styles={
                             fieldItem.disabled
                               ? disabledStyle
@@ -209,12 +209,14 @@ export function CustomForm({
                           selected={fieldItem.value! as Array<string | number>}
                           onChange={(value) => {
                             fieldItem.onChange?.(fieldItem.name, value);
+                            fieldProps.setValue(value);
                           }}
                           placeholder={
                             fieldItem.placeholder || 'Select options'
                           }
                           disabled={fieldItem.disabled}
                         />
+                      
                       ) : fieldItem.type === 'toggle' ? (
 <fieldProps.ToggleField
                           label={fieldItem.label}

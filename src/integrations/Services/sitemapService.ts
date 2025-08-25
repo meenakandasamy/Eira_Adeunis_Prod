@@ -1,0 +1,96 @@
+import { baseUrl } from './baseUrl';
+import {
+  sitemapSaveSchema,
+
+} from '@/Validation/Schema/sitemapshema'
+import type {
+  SitemapDTOType,
+  SitemapUpdateDTOType,
+} from '@/Validation/Schema/sitemapshema';
+import { Validator } from '@/Validation/Schema/ValidatorData'
+export enum SiteMapQuery {
+  GET_ALL_SITE_MAP = 'getAllsiteMap',
+  GET_ALL_SITE_LIST = 'getAllsiteList',
+  CREATE_SITE_MAP = 'createSitemap',
+  GET_ALL_USER_LIST='Userlist',
+  UPDATE_EQUIPMENT_MAKE = 'updateEquipmentMake',
+}
+
+// API Endpoints
+const siteMapEndpoints = {
+  getAllsiteMap: import.meta.env.VITE_SITE_MAP_LIST_COMPANYID,
+  getAllsiteList: import.meta.env.VITE_SITE_LIST_COMPANYID,
+  getAlluserList:import.meta.env.VITE_USER_LIST_COMPANYID,
+  createSitemap: import.meta.env.VITE_SITE_MAP_POST,
+  updateEquipmentMake: import.meta.env.VITE_UPDATE_EQUIPMENT_MAKE,
+};
+
+// Fetch all Equipment Makes
+export const FetchAllSitemap = async (companyId:number) => {
+  try {
+    const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteMap}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Equipment Make:', error.message);
+    throw error;
+  }
+};
+
+export const FetchAllUserList = async (companyId:number) => {
+  try {
+    const response = await baseUrl.get(`${siteMapEndpoints.getAlluserList}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+export const FetchAllsiteList = async (companyId:number) => {
+  try {
+    const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteList}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+
+export const AddNewSiteMap = async (data: { siteMap: SitemapDTOType }) => {
+  console.log(data)
+
+  try {
+    const parsedData = Validator.parse(sitemapSaveSchema, data.siteMap)
+    if (!parsedData.success) {
+      throw new Error(parsedData.error)
+    }
+    const response = await baseUrl.post(
+      `${siteMapEndpoints.createSitemap}`,
+      parsedData.data,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error adding status:', error.message)
+    throw error
+  }
+}
+
+export const UpdateEquipmentMake = async (data: { equipmentMakeId: number; equipmentMakeName: string; equipmentCategoryIds: number[] }) => {
+  try {
+    const response = await baseUrl.put(
+      `${siteMapEndpoints.updateEquipmentMake}/${data.equipmentMakeId}`,
+      data
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('Error updating Equipment Make:', error.message);
+    throw error;
+  }
+};
+
+export const siteMapService = {
+  FetchAllsiteList,
+  FetchAllSitemap,
+  AddNewSiteMap,
+  UpdateEquipmentMake,
+  FetchAllUserList
+};

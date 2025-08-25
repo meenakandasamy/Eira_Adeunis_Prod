@@ -73,6 +73,7 @@ export type TableProps = {
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
   onAcknowledgeChange?: (val: any) => void;
+  onCheckboxChange?:(val: any) => void;
   clickableColumn?: string;
   onTabChange?: (val: Row) => void;
 

@@ -12,7 +12,9 @@ export const TableRowComponent = ({
   onClick,
   clickableColumn,
   onAcknowledgeChange,
+  onCheckeddataChange,
   onCheckedChange,
+
   cellRenderers,
 }: {
   row: Row;
@@ -21,6 +23,7 @@ export const TableRowComponent = ({
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
+  onCheckeddataChange: (row: Row) => void; 
   onCheckedChange?: (row: Row) => void; 
   
   cellRenderers?: Record<string, CellRenderer>;
@@ -74,13 +77,17 @@ export const TableRowComponent = ({
   }}
 />
             ):headcell.id === 'check' ? (
- <Checkbox
-  checked={!!row.check} // force boolean
-  onCheckedChange={(checked: boolean) => {
-    onCheckedChange?.({ ...row, ackFlag: checked });
-  }}
- 
-/>
+<Checkbox
+    checked={row?.userId} 
+    onChange={(e) => { 
+        const checked = e.target.checked;
+        console.log(row);
+        
+        onCheckeddataChange?.({ ...row, check: checked }); 
+        
+       
+    }}
+  />
             ) :row[headcell.id] == null
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]

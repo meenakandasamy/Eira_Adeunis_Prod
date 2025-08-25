@@ -80,6 +80,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
          { to: '/user/datalogger', label: 'Data Logger', icon: <Upload size={16} /> },
               { to: '/user/defmaster', label: 'Def_Master', icon: <File size={16} /> },
+              {to:'/user/siteMap',label:'Site Map',icon: <File size={16} />}
 
     ],
   },
