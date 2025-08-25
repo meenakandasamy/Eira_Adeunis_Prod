@@ -70,6 +70,33 @@ function generateOptions({
   const gridRight = isMobile ? 20 : '30%'
   const gridBottom = isMobile ? 80 : 80
 
+  function calculateTickInterval(Data: Array<string>, tickEveryMinutes = 240): number {
+    if (Data.length < 2) return 0;
+
+    const parseToDate = (val: string): Date => {
+      const dateTime = val.includes(':') ? val : `${val} 00:00`;
+      return new Date(dateTime);
+    };
+
+    const t1 = parseToDate(Data[0]);
+    const t2 = parseToDate(Data[1]);
+
+    const diffMs = t2.getTime() - t1.getTime();
+    const diffMin = diffMs / (1000 * 60);
+
+    if (diffMin === 0) return 0;
+
+    const stepsPerTick = tickEveryMinutes / diffMin;
+    console.log(stepsPerTick);
+
+    return Math.max(0, Math.round(stepsPerTick) - 1);
+  }
+
+
+  const tickInterval = calculateTickInterval(originalDateTimeList);
+  console.log(xAxisData, calculateTickInterval(xAxisData));
+
+
   return {
     title: { text: title, textStyle: { fontSize: getResponsiveTitleFontSize() } },
     tooltip: {
@@ -118,9 +145,10 @@ function generateOptions({
       data: xAxisData,
       name: xAxisName,
       nameLocation: 'middle',
-      nameGap: 35,
+      nameGap: 60,
       axisLabel: {
-        rotate: xRotate,
+        interval: tickInterval,
+        rotate: xRotate || 45,
         formatter: (val: string) =>
           val.length > 10 ? val.slice(0, 10) + '...' : val,
       },
@@ -160,7 +188,7 @@ function generateOptions({
 
     series: series.map((s) => ({
       ...s,
-      showSymbol: metric === METRIC_TYPE.DAILY_GENERATION ? true : false,
+      showSymbol: true,
       emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
       ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
     })) as Array<SeriesOption>,

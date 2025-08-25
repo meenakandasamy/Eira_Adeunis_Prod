@@ -304,21 +304,7 @@ export const Analytics = () => {
             }
 
             if (selectedMetric === METRIC_TYPE.SPECIFIC_YIELD && chartTypeView === CHART_TYPE.LINE) {
-                payload.range = rangeType[RANGE_TYPE.DAILY as any] as "daily" | "custom" | "yearly" | "yearlyCum";
-            }
-
-            if (selectedMetric === METRIC_TYPE.DAILY_GENERATION && chartTypeView === CHART_TYPE.LINE) {
-                const today = new Date();
-
-                if (rangeType !== RANGE_TYPE.DAILY && rangeType !== RANGE_TYPE.WEEKLY) {
-                    payload.fromDate = today.toISOString();
-                    payload.toDate = today.toISOString();
-                    setRangeType(RANGE_TYPE.DAILY);
-                    setDateRange({
-                        from: today,
-                        to: today
-                    });
-                }
+                payload.range = "daily";
             }
 
             setIsApplying(true);
@@ -469,7 +455,7 @@ export const Analytics = () => {
                                 ItemsDisabled={{
                                     disablePrevious: false,
                                     disableNext: false,
-                                    disablePreset: CHART_TYPE.LINE === chartType && selectedMetric === METRIC_TYPE.DAILY_GENERATION,
+                                    disablePreset: false,
                                     disableCustom: false
                                 }}
                             />
@@ -481,13 +467,18 @@ export const Analytics = () => {
                                             w-full md:w-auto
                                             flex items-center justify-center
                                             transition-all duration-300 ease-in-out
-                                            ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ?
-                                            "opacity-0 scale-95 pointer-events-none bg-white text-black"
-                                            : "opacity-100 scale-100 bg-blue-600 text-white"}
+                                            ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ||
+                                            selectedMetric !== METRIC_TYPE.STRING_CURRENT ?
+                                            "opacity-0 scale-95 pointer-events-none bg-white text-black cursor-not-allowed"
+                                            : "opacity-100 scale-100 bg-blue-600 text-white cursor-pointer"}
                                         gap-2 px-4 py-2 text-sm font-semibold shadow-sm hover:bg-blue-700
                                         `}
                                     onClick={handleApplyChange as any}
-                                    disabled={isApplying || selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON}
+                                    disabled={
+                                        isApplying ||
+                                        selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ||
+                                        selectedMetric !== METRIC_TYPE.STRING_CURRENT
+                                    }
                                 >
                                     <span className="flex items-center gap-2 justify-center">
                                         {isApplying ? (

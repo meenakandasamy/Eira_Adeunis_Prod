@@ -75,6 +75,7 @@ const chartConfigurations: Partial<
     ],
     xAxisKey: 'timeStamp',
     title: 'Daily Generation',
+    xRotate: chartType === CHART_TYPE.LINE ? 45 : 0,
     xAxisName: getXAxisName(chartType),
     showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
   }),
@@ -162,12 +163,12 @@ const chartConfigurations: Partial<
     seriesConfig: [
       {
         key: 'ActivePower',
-        name: 'Active Power (kW)',
+        name: 'Active Power (kWh)',
         type: CHART_TYPE.LINE,
         yAxisIndex: 0,
       },
     ],
-    yAxis: [{ name: 'Active Power (kW)', index: 0 }],
+    yAxis: [{ name: 'Active Power (kWh)', index: 0 }],
     xAxisKey: 'TimeStamp',
     title: 'Active Power',
     xAxisName: 'Time',
