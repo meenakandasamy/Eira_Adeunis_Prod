@@ -35,7 +35,7 @@ export const CustomTable = ({
   functions = {},
    onTabChange = () => {},
    onAcknowledgeChange,
-   onCheckboxChange,
+   onCheckeddataChange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -46,6 +46,7 @@ export const CustomTable = ({
   const {
     addFn = () => {},
     optionHandler = () => {},
+    handleDelete=()=>{}
   } = functions;
  useEffect(() => {
   setHandledHeadCells(headcells);
@@ -186,7 +187,7 @@ console.log(downloadableRows);
   }
    function handlecheckboxchanges(row: Row) {
     console.log(row);
-    onCheckboxChange?.(row); 
+    onCheckeddataChange?.(row); 
   }
 
 
@@ -267,6 +268,7 @@ console.log(downloadableRows);
           headCells={headcells}
           handleHeadCellsFromActions={handleHeadCellsFromTable}
           handleFilter={handleFilterTable}
+          handleDelete={handleDelete}
         />
       </CardContent>
     </Card>
@@ -291,7 +293,7 @@ console.log(downloadableRows);
   key={idx}
   row={row}
 onAcknowledgeChange={handleAcknowledgeChange}
-onCheckbox={handlecheckboxchanges}
+onCheckeddataChange={handlecheckboxchanges}
   headcells={handledHeadCells}
   optionPopup={optionPopup}
   onClick={onClick}

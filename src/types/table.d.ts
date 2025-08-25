@@ -29,6 +29,7 @@ type allFns = {
   filterFn?: () => void;
   downloadFn?: () => void;
   ExcelUpload?: () => void;
+  handleDelete?:()=>void
   optionHandler?: (option: any, row: any) => void;
   /**
    * Optional options map used by controls like MultiSelect.
@@ -73,7 +74,7 @@ export type TableProps = {
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
   onAcknowledgeChange?: (val: any) => void;
-  onCheckboxChange?:(val: any) => void;
+  onCheckeddataChange?:(val: any) => void;
   clickableColumn?: string;
   onTabChange?: (val: Row) => void;
 

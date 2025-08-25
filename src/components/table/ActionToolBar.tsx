@@ -1,4 +1,4 @@
-import { CirclePlus, Download, Eye, Filter } from 'lucide-react';
+import { CirclePlus, Download, Eye, Filter,Trash2  } from 'lucide-react';
 import { HeadCellsHandler } from './HeadcellsHandler';
 import { HandleTableFilter } from './HandleTableFilter';
 import type { HeadCell, Row } from '@/types/table';
@@ -23,6 +23,7 @@ export const ToolbarActions = ({
   handleHeadCellsFromActions,
   handleFilter,
    ExcelUpload,
+   handleDelete,
 
 }: {
   access: any;
@@ -35,6 +36,7 @@ export const ToolbarActions = ({
   handleHeadCellsFromActions: (modifiedHeadcells: Array<HeadCell>) => void;
   handleFilter: (value: Array<Row> | []) => void;
   ExcelUpload: () => void;
+  handleDelete:()=>void
 
 }) => (
   
@@ -97,7 +99,18 @@ export const ToolbarActions = ({
         }
       />
     )}
-
+       {!hide?.Delete && (
+      <CustomTooltip
+        content="Add"
+        children={
+          <Trash2 
+            color={access.hasCreateAccess ? 'blue' : 'gray'}
+            className={`h-4 w-4 ${access.hasCreateAccess ? 'hover:text-blue-500 cursor-pointer' : 'cursor-not-allowed'}`}
+            onClick={() =>  handleDelete()}
+          />
+        }
+      />
+    )}
   {!hide?.uploadDownload && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

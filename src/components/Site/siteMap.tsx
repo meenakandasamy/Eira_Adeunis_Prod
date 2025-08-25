@@ -59,6 +59,9 @@ label?: string;
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<Row[]>([]);
+  console.log(selectedRows);
+  
    const [status, setStatus] = useState<Array<status>>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
@@ -68,7 +71,8 @@ label?: string;
   console.log(tableValue);
 
 const result = tableValue.map(user => ({
-...tableValue,
+//  ...tableValue,
+userId:user.userId,
  userName: user.userName,
   siteNames: user.sitemap.map(site => site.siteName).join(",")
 }));
@@ -86,10 +90,7 @@ console.log(result);
     },
    
   ]);
-  // const putMutation = useMutationFn(
-  //   UpdatestatusById,
-  //  statusQuery.GET_ALL_STATUS,
-  // );
+
   const postMutation = useMutationFn(
     AddNewSiteMap,
 SiteMapQuery.GET_ALL_SITE_MAP
@@ -259,6 +260,9 @@ userName:userList.map((user)=>user.userName)
     setEdit(false); 
     setIsOpen(true);
   };
+  const handleDeletedata=async()=>{
+
+  }
   const handleClose = () => {
     setIsOpen(false);
     setEdit(false); 
@@ -283,6 +287,7 @@ userName:userList.map((user)=>user.userName)
 
   const allFunctions = {
     addFn: handleOpen,
+    handleDelete:handleDeletedata,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
  const tabs:Array<Tab>=[
@@ -293,8 +298,19 @@ userName:userList.map((user)=>user.userName)
  
   
     ]
-    function handleCheckboxChange(updatedRow: Row) {
-  console.log(updatedRow);}
+ function handleCheckboxChange(updatedRow: Row) {
+  console.log(updatedRow);
+
+  setSelectedRows((prev) => {
+    if (updatedRow.check) {
+      // ✅ Add row if checked (but avoid duplicates)
+      return [...prev.filter((row) => row.userId !== updatedRow.userId), updatedRow];
+    } else {
+      // ❌ Remove row if unchecked
+      return prev.filter((row) => row.userId !== updatedRow.userId);
+    }
+  });
+}
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -315,7 +331,7 @@ userName:userList.map((user)=>user.userName)
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
-           onCheckboxChange={handleCheckboxChange}
+           onCheckeddataChange={handleCheckboxChange}
              tabsData={[]}
           hide={{
            
