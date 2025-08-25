@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
@@ -7,11 +7,7 @@ import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
 import { z } from 'zod'
 
-import {
-  useMutationFn,
-  useQueriesFn,
-  useQueriesFnWithId,
-} from '@/utils/common/queryUtils'
+import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -22,8 +18,6 @@ import {
   AddNewEquipmentType,
   UpdateEquipmentTypeById,
   FetchAllSectorTypes,
-  FetchCategoryListBySectorTypeId,
-  FetchManufacturersByCategoryId,
 } from '@/integrations/Services/equipmentTypeService'
 
 import { EquipmentTypeSaveSchema } from '@/Validation/Schema/equipmentTypeSchema'
@@ -77,32 +71,32 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   const [edit, setEdit] = useState(false)
 
   const [sectorList, setSectorList] = useState<Sector[]>([])
+  const [equipmentList, setEquipmentList] = useState<Array<Row>>([])
   const [categoryList, setCategoryList] = useState<Category[]>([])
   const [manufacturerList, setManufacturerList] = useState<Manufacturer[]>([])
 
-  // 📌 Fetch Queries
+  // 📌 Fetch Queries (SectorType + EquipmentType)
   useQueriesFn([
     {
       queryKey: EquipmentTypeQuery.GET_ALL_SECTOR_TYPES,
       api: FetchAllSectorTypes,
       setState: setSectorList,
     },
-  ])
-
-  const { isLoading, isError } = useQueriesFnWithId([
     {
       queryKey: EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
       api: FetchAllEquipmentTypes,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-        }))
-        setTableValue(modified)
-      },
-      id: '',
+      setState: setEquipmentList, // directly like SectorType
     },
   ])
+
+  // Map status for table display
+  useEffect(() => {
+    const modified = equipmentList.map((item) => ({
+      ...item,
+      status: item.status === 1 ? 'Active' : 'Inactive',
+    }))
+    setTableValue(modified)
+  }, [equipmentList])
 
   // 📌 Mutations
   const postMutation = useMutationFn(AddNewEquipmentType, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
@@ -217,21 +211,15 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
 
   return (
     <div className="m-2.5">
-      {isLoading ? (
-        <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Equipment Types!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Equipment Types"
-          functions={allFunctions}
-          tabsData={[]}
-          access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-          hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false }}
-        />
-      )}
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Types"
+        functions={allFunctions}
+        tabsData={[]}
+        access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+        hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false }}
+      />
 
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
