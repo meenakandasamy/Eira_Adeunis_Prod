@@ -1,106 +1,129 @@
 import { baseUrl } from './baseUrl';
-import { Validator } from '@/Validation/Schema/ValidatorData';
+import { ZodError } from 'zod';
+
+import type {
+  EquipmentTypeSaveDTO,
+  EquipmentTypeUpdateDTO,
+} from '@/modal/equipmentTypeDTO';
 import {
   EquipmentTypeSaveSchema,
-  EquipmentTypeUpdateSchema
+  EquipmentTypeUpdateSchema,
 } from '@/Validation/Schema/equipmentTypeSchema';
-import type { EquipmentTypeSaveDTO, EquipmentTypeUpdateDTO } from '@/modal/equipmentTypeDTO';
+import { Validator } from '@/Validation/Schema/ValidatorData';
 
 export enum EquipmentTypeQuery {
   GET_ALL_EQUIPMENT_TYPES = 'getAllEquipmentTypes',
-  GET_ALL_EQUIPMENT_TYPES_BY_CUSTOMER = 'getAllEquipmentTypesByCustomer',
   ADD_EQUIPMENT_TYPE = 'addEquipmentType',
   UPDATE_EQUIPMENT_TYPE = 'updateEquipmentType',
-  DELETE_EQUIPMENT_TYPE = 'deleteEquipmentType',
+  GET_ALL_SECTOR_TYPES = 'getAllSectorTypes',
+  GET_CATEGORIES_BY_SECTOR = 'getCategoriesBySector',
+  GET_MANUFACTURERS_BY_CATEGORY = 'getManufacturersByCategory',
 }
 
 enum EquipmentTypeEndpoints {
-  getAllEquipmentTypes = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST,
-  getAllEquipmentTypesByCustomer = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST,
-  addEquipmentType = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST, // Using same endpoint for now
-  updateEquipmentType = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST, // Using same endpoint for now
-  deleteEquipmentType = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST, // Using same endpoint for now
+  getAllEquipmentTypes = import.meta.env.VITE_FETCH_ALL_EQUIPMENT_TYPE,
+  addEquipmentType = import.meta.env.VITE_ADD_EQUIPMENT_TYPE,
+  updateEquipmentType = import.meta.env.VITE_UPDATE_EQUIPMENT_TYPE,
+  getAllSectorTypes = import.meta.env.VITE_FETCH_ALL_SECTOR_TYPE,
+  getCategoriesBySector = import.meta.env.VITE_FETCH_CATEGORY_BY_SECTOR_ID,
+  getManufacturersByCategory = import.meta.env.VITE_FETCH_ALL_MANUFACTURERS,
 }
 
-const customerId = 2; // Default customer ID
-
+/**
+ * Fetch All Equipment Types
+ */
 export const FetchAllEquipmentTypes = async () => {
-  try {
-    const response = await baseUrl.get(EquipmentTypeEndpoints.getAllEquipmentTypes);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching equipment types:', error.message);
-    throw error;
-  }
+  const res = await baseUrl.get(`${EquipmentTypeEndpoints.getAllEquipmentTypes}`);
+  return res.data;
 };
 
-export const FetchEquipmentTypesByCustomerId = async (customerId: number) => {
+/**
+ * Add New Equipment Type
+ */
+export const AddNewEquipmentType = async (data: { equipmentType: EquipmentTypeSaveDTO }) => {
   try {
-    const response = await baseUrl.get(
-      `${EquipmentTypeEndpoints.getAllEquipmentTypesByCustomer}/${customerId}`
-    );
-    return response.data;
-  } catch (error: any) {
-    console.error('Error fetching equipment types by customer:', error.message);
-    throw error;
-  }
-};
+    // provide defaults if required
+    const normalized: EquipmentTypeSaveDTO = {
+      ...data.equipmentType,
+      createdBy:
+        (data.equipmentType as any)?.createdBy ??
+        (Number(sessionStorage.getItem('userId')) || 0),
+      remarks: (data.equipmentType as any)?.remarks ?? '',
+    } as any;
 
-export const AddEquipmentType = async (data: { equipmentType: EquipmentTypeSaveDTO }) => {
-  try {
-    const parsedData = Validator.parse(EquipmentTypeSaveSchema, data.equipmentType);
-    if (!parsedData.success) {
-      throw new Error(parsedData.error);
-    }
-    
+    const parsedData = Validator.parse(EquipmentTypeSaveSchema, normalized);
+    if (!parsedData.success) throw new Error(JSON.stringify(parsedData.error));
+
     const response = await baseUrl.post(
-      EquipmentTypeEndpoints.addEquipmentType,
-      [parsedData.data],
+      `${EquipmentTypeEndpoints.addEquipmentType}`,
+      [parsedData.data], // must be array
     );
+
     return response.data;
   } catch (error: any) {
-    console.error('Error adding equipment type:', error.message);
+    console.error('❌ Failed to add Equipment Type:', error.message || error);
     throw error;
   }
 };
 
-export const UpdateEquipmentType = async (data: {
-  equipmentTypeId: number;
+/**
+ * Update Equipment Type
+ */
+export const UpdateEquipmentTypeById = async (data: {
+  equipmentTypeId: number | string;
   equipmentType: EquipmentTypeUpdateDTO;
 }) => {
   try {
-    const parsedData = Validator.parse(EquipmentTypeUpdateSchema, data.equipmentType);
+    // normalize defaults
+    const normalized: EquipmentTypeUpdateDTO = {
+      ...data.equipmentType,
+      remarks: (data.equipmentType as any)?.remarks ?? '',
+    } as any;
+
+    const parsedData = Validator.parse(EquipmentTypeUpdateSchema, normalized);
+
     if (!parsedData.success) {
-      throw new Error(parsedData.error);
+      console.error('❌ EquipmentType Validation Error:', parsedData.error);
+      throw new Error('Validation failed');
     }
-    
+
+    const id = data.equipmentTypeId || (parsedData.data as any)?.equipmentTypeId?.toString() || '';
+
     const response = await baseUrl.put(
-      `${EquipmentTypeEndpoints.updateEquipmentType}/${data.equipmentTypeId}`,
-      parsedData.data,
+      `${EquipmentTypeEndpoints.updateEquipmentType}/${id}`,
+      parsedData.data as any,
     );
+
     return response.data;
   } catch (error: any) {
-    console.error('Error updating equipment type:', error.message);
+    console.error('❌ Failed to update Equipment Type:', error.message || error);
     throw error;
   }
 };
 
-export const DeleteEquipmentType = async (equipmentTypeId: number) => {
-  try {
-    const response = await baseUrl.delete(
-      `${EquipmentTypeEndpoints.deleteEquipmentType}/${equipmentTypeId}`
-    );
-    return response.data;
-  } catch (error: any) {
-    console.error('Error deleting equipment type:', error.message);
-    throw error;
-  }
+/**
+ * Dependent Services
+ */
+export const FetchAllSectorTypes = async () => {
+  const res = await baseUrl.get(`${EquipmentTypeEndpoints.getAllSectorTypes}`);
+  return res.data;
 };
 
-export const equipmentTypeServices = {
+export const FetchCategoryListBySectorTypeId = async (sectorTypeId: string | number) => {
+  const res = await baseUrl.get(`${EquipmentTypeEndpoints.getCategoriesBySector}/${sectorTypeId}`);
+  return res.data;
+};
+
+export const FetchManufacturersByCategoryId = async (categoryId: string | number) => {
+  const res = await baseUrl.get(`${EquipmentTypeEndpoints.getManufacturersByCategory}/${categoryId}`);
+  return res.data;
+};
+
+export const EquipmentTypeService = {
   FetchAllEquipmentTypes,
-  FetchEquipmentTypesByCustomerId,
-  AddEquipmentType,
-  UpdateEquipmentType,
-  DeleteEquipmentType,
+  AddNewEquipmentType,
+  UpdateEquipmentTypeById,
+  FetchAllSectorTypes,
+  FetchCategoryListBySectorTypeId,
+  FetchManufacturersByCategoryId,
 };

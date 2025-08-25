@@ -1,307 +1,253 @@
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type { BaseProps } from '@/types/common'
+import type { Field } from '@/types/form'
+import type { JSX } from 'react/jsx-runtime'
+import { z } from 'zod'
 
-import { useState, useEffect } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row,Tab } from '@/types/table';
-import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO';
-
-import type { BaseProps } from '@/types/common';
-import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
-import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
 import {
-  EquipmentConfigQuery,
-  UpdateEquipmentConfig,
-  FetchAllEquipmentdetailss,
-  FetchDataLoggerListBySiteId,
-  FetchStatusListByCompanyId,
-  FetchAllEquipmentsBySiteId
-} from '@/integrations/Services/equipmentconfigService';
-import { commonQuery } from '@/integrations/Services/commonService'
-import { FetchSiteList } from '@/integrations/Services/commonService'
-import {EquipmentdetailsQuery}from '@/integrations/Services/equipmentdetailsService'
-import { string } from 'zod';
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+
+// ✅ Services
+import {
+  FetchAllEquipmentTypes,
+  AddNewEquipmentType,
+  UpdateEquipmentTypeById,
+  FetchAllSectorTypes,
+  FetchCategoryListBySectorTypeId,
+  FetchManufacturersByCategoryId,
+} from '@/integrations/Services/equipmentTypeService'
+
+import { EquipmentTypeSaveSchema } from '@/Validation/Schema/equipmentTypeSchema'
+import type {
+  EquipmentTypeSaveDTO,
+  EquipmentTypeUpdateDTO,
+} from '@/modal/equipmentTypeDTO'
+import { EquipmentTypeQuery } from '@/integrations/Services/equipmentTypeService'
 
 interface Equipment extends BaseProps {}
 
-export default function EquipmentConfiguration(props: Equipment) {
-  interface Site {
-    siteId: number;
-    siteName?: string;
+export default function EquipmentTypeConfiguration(props: Equipment): JSX.Element {
+  interface Sector {
+    sectorTypeId: number
+    sectorName?: string
   }
-  interface Datalogger {
-    dataLoggerId: number;
-    dataLoggerName?: string;
+  interface Category {
+    categoryId: number
+    equipmentCategory?: string
   }
-    interface Equipment {
-    equipmentId: number;
-    disaplayName?: string;
+  interface Manufacturer {
+    manufacturerId: number
+    manufacture?: string
   }
-  interface Statusmaster {
-    statusMasterId: number;
-    statusMasterName?: string;
-  }
-  
-const defaultValues = {
-   
-    siteId: "",
-    equipmentId:"",
-    equipmentName:"",
-    siteName:"",
-   dataLoggerName:"",
-    dailyGenBasedOn:"",
-    dataLoggerId: "",
-    energyCounter: "",
-    ftpDefDevicesn: "",
-    modBusAddress: "",
-    device_Sn: "",
-    controller: "",
-    prodFlag: "",
-    status: "",
-    statusMasterName:"",
-    displayName:"",
-    statusMasterId: "",
-    lastUpdatedBy:"",
-    serialNo:"",
 
-
-  }
+  // 📌 Table headers
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
-    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'serialNo', label: 'Serial Number', view: true, filterable: true },
-    { id: 'modBusAddress', label: 'Modbus Address', view: true, filterable: true },
-    { id: 'dataLoggerName', label: 'Data Logger', view: true, filterable: true },
-    { id: 'statusMasterName', label: 'Status Master', view: true, filterable: true },
-    { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
+    { id: 'equipmentType', label: 'Equipment Type', view: true, filterable: true },
+    { id: 'sectorName', label: 'Sector Name', view: true, filterable: true },
+    { id: 'equipmentCategory', label: 'Equipment Category', view: true, filterable: true },
+    { id: 'manufacture', label: 'Manufacturer', view: true, filterable: true },
+    { id: 'remarks', label: 'Remarks', view: true, filterable: true },
     { id: 'status', label: 'Status', view: true, filterable: true },
     { id: 'action', label: 'Action', view: true, filterable: false },
-  ];
+  ]
 
-  const [formFields, setFormFields] = useState<any>({});
-  const [siteId, setSiteId] = useState<number>(0);
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
-  const [Sitedata, setSitedata] = useState<Array<Site>>([]);
-  const [selectedRole, setSelectedRole] = useState('');
-  const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([]);
-  const [siteIddata, setSiteIddata] = useState<number | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [edit, setEdit] = useState<boolean>(false);
-  const [dataLoggerList, setDataLoggerList] = useState<Array<Datalogger>>([]);
-  const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>([]);
-useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId);
-    }
-  }, [Sitedata]);
-  const putMutation = useMutationFn(UpdateEquipmentConfig, EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID);
+  const defaultValues: any = {
+    equipmentTypeId: undefined,
+    equipmentType: '',
+    sectorName: '',
+    equipmentCategory: '',
+    manufacture: '',
+    remarks: '',
+    status: 1,
+  }
 
-  const { isLoading, isError } = useQueriesFn([
-  
-      
-      {
-      queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
-      api: FetchStatusListByCompanyId,
-      setState: setStatusMasterList,
-     
-    },
-  ]);
+  // 📌 States
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState(false)
 
-    const Id = sessionStorage.getItem("userId");
-const StateCallQuery = [
-      {
-      queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
-      api: FetchAllEquipmentsBySiteId,
-      setState: setEquipmentsideid,
-      id: siteIddata ?? '',
+  const [sectorList, setSectorList] = useState<Sector[]>([])
+  const [categoryList, setCategoryList] = useState<Category[]>([])
+  const [manufacturerList, setManufacturerList] = useState<Manufacturer[]>([])
+
+  // 📌 Fetch Queries
+  useQueriesFn([
+    {
+      queryKey: EquipmentTypeQuery.GET_ALL_SECTOR_TYPES,
+      api: FetchAllSectorTypes,
+      setState: setSectorList,
     },
-      {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
-      api: FetchSiteList,
-      setState: setSitedata,
-      id:Id
-    },
-        {
-      queryKey: EquipmentConfigQuery. GET_DATALOGGER_LIST_BY_SITE_ID,
-      api: FetchDataLoggerListBySiteId,
-      setState: setDataLoggerList,
-      id: siteIddata ?? '',
-    },
-     {
-      queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-      api: FetchAllEquipmentdetailss,
+  ])
+
+  const { isLoading, isError } = useQueriesFnWithId([
+    {
+      queryKey: EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
+      api: FetchAllEquipmentTypes,
       setState: (data: Array<Row>) => {
         const modified = data.map((item) => ({
           ...item,
-             status: item.status === 1 ? 'Active' : 'Inactive',
-        dailyGenBasedOn: item.dailyGenBasedOn === 1 ? 'Today Energy' : 'Total Energy',
-        energyCounter: item.energyCounter === '1' ? 'Yes' : 'No',
-        prodFlag: String(item.prodFlag),
+          status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
       },
-      id: siteIddata ?? '',
+      id: '',
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
 
-function onUpdate(data: EquipmentconfigUpdateDTO): void {
-  const daily =String(data.dailyGenBasedOn)==="Today Energy"?1:2
-    const Energy =(data.energyCounter)==="Yes"?"1":"0"
-    const status=String(data.status)==="Active"?1:0
-        const statusmaster = statusMasterList.find(
-      (v) => v.statusMasterName === data.statusMasterName,
-    )
-       const datalogger = dataLoggerList.find(
-      (v) => v.dataLoggerName === data.dataLoggerName,
-    )
-    console.log(data.dataLoggerName,dataLoggerList);
-    
-console.log(statusmaster);
+  // 📌 Mutations
+  const postMutation = useMutationFn(AddNewEquipmentType, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
+  const putMutation = useMutationFn(UpdateEquipmentTypeById, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
 
-  const payload: EquipmentconfigUpdateDTO = {
-    siteId: data.siteId,
-    equipmentId: data.equipmentId,
-    dailyGenBasedOn: daily,
-    dataLoggerId: datalogger?.dataLoggerId,
-    energyCounter: Energy,
-    ftpDefDevicesn: data.ftpDefDevicesn,
-    modBusAddress: data.modBusAddress,
-    deviceSn: String(data.device_Sn),
-    controller: data.controller,
-    prodFlag: Number(data.prodFlag),
-    status: status,
-    statusMasterId: statusmaster?.statusMasterId,
-    lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-  };
+  // 📌 Submit Handler
+  function onSubmit(data: z.infer<typeof EquipmentTypeSaveSchema>): void {
+    const sector = sectorList.find((v) => v.sectorName === data.sectorName)
+    const category = categoryList.find((v) => v.equipmentCategory === data.equipmentCategory)
+    const manufacturer = manufacturerList.find((v) => v.manufacture === data.manufacture)
 
-  console.log(payload);
-
-  putMutation.mutate(
-    {
-      EquipmentId: payload.equipmentId?.toString() || '',
-      Equipmentconfig: payload,
-    },
-    {
-      onSuccess: () => {
-        toast.success(' EquipmentConfig updated successfully!');
-        setIsOpen(false);
-        // setFormFields(defaultValues); // If needed
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to update Equipment Details: ${error.message || error}`);
-        // setFormFields(defaultValues); // If needed
-      },
+    const payload: Partial<EquipmentTypeSaveDTO> = {
+      equipmentType: data.equipmentType || '',
+      remarks: data.remarks || '',
+      status: data.status === 'Active' ? 1 : 0,
+      sectorTypeId: sector ? Number(sector.sectorTypeId) : 0,
+      categoryId: category ? Number(category.categoryId) : 0,
+      manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
     }
-  );
-}
+
+    postMutation.mutate(
+      { equipmentType: payload },
+      {
+        onSuccess: () => {
+          toast.success('Equipment Type added successfully!')
+          handleClose()
+        },
+        onError: (error: any) =>
+          toast.error(`Failed to add Equipment Type: ${error.message || error}`),
+      },
+    )
+  }
+
+  // 📌 Update Handler
+  function onUpdate(data: EquipmentTypeUpdateDTO): void {
+    const sector = sectorList.find((v) => v.sectorName === data.sectorName)
+    const category = categoryList.find((v) => v.equipmentCategory === data.equipmentCategory)
+    const manufacturer = manufacturerList.find((v) => v.manufacture === data.manufacture)
+
+    const payload: EquipmentTypeUpdateDTO = {
+      ...data,
+      remarks: data.remarks || '',
+      status: data.status === 'Active' ? 1 : 0,
+      sectorTypeId: sector ? Number(sector.sectorTypeId) : 0,
+      categoryId: category ? Number(category.categoryId) : 0,
+      manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
+    }
+
+    putMutation.mutate(
+      { equipmentTypeId: data.equipmentTypeId!, equipmentType: payload },
+      {
+        onSuccess: () => {
+          toast.success('Equipment Type updated successfully!')
+          handleClose()
+        },
+        onError: (error: any) =>
+          toast.error(`Failed to update Equipment Type: ${error.message || error}`),
+      },
+    )
+  }
+
+  // 📌 Fields
+  const fields: Array<Field> = [
+    { name: 'equipmentType', label: 'Equipment Type *', type: 'text' },
+    { name: 'sectorName', label: 'Sector Name *', type: 'select' },
+    { name: 'equipmentCategory', label: 'Equipment Category *', type: 'select' },
+    { name: 'manufacture', label: 'Manufacturer *', type: 'select' },
+    { name: 'remarks', label: 'Remarks', type: 'text' },
+    { name: 'status', label: 'Status *', type: 'select' },
+  ]
 
   const options = {
-    siteName: Sitedata.map((site) => site.siteName),
-    displayName: equipmentsideid.map((equip) => equip.displayName || ''),
-    dailyGenBasedOn: ['Today Energy', 'Total Energy'],
-    prodFlag: ['1', '2'],
-    energyCounter: ['Yes', 'No'],
+    sectorName: sectorList.map((s) => s.sectorName || ''),
+    equipmentCategory: categoryList.map((c) => c.equipmentCategory || ''),
+    manufacture: manufacturerList.map((m) => m.manufacture || ''),
     status: ['Active', 'Inactive'],
-    statusMasterName:statusMasterList.map((status)=>status.statusMasterName),
-   dataLoggerName:dataLoggerList.map((data)=>data.dataLoggerName)
-  };
-
- const fields = [
-  { name: 'siteName', label: 'Site Name', type: 'select', options: options.siteName },
-  { name: 'displayName', label: 'Equipment Name', type: 'select', options: options.displayName },
-  { name: 'dailyGenBasedOn', label: 'Daily Generation', type: 'select', options: options.dailyGenBasedOn },
-  { name: 'serialNo', label: 'Serial No', type: 'text' },
-  { name: 'modBusAddress', label: 'Modbus Address', type: 'text' },
-  { name: 'prodFlag', label: 'Production Flag', type: 'select', options: options.prodFlag },
-  { name: 'device_Sn', label: 'Device Sn', type: 'text' },
-  { name: 'energyCounter', label: 'Energy Counter', type: 'select', options: options.energyCounter },
-  { name: 'controller', label: 'Controller', type: 'text' },
-  { name: 'dataLoggerName', label: 'Data Logger', type: 'select'},
-  { name: 'statusMasterName', label: 'Status Master', type: 'select',  },
-  { name: 'status', label: 'Status', type: 'select', options: options.status },
-];
-
-
-  const handlechangeSite = (value: string) => {
-    setSelectedRole(value);
-    const found = Sitedata.find((site) => site.siteName === value);
-    if (found) {
-      setSiteId(found.siteId);
-      setSiteIddata(found.siteId);
-    }
-  };
-   const allFunctions = {
-   
-    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-  function handleOptionClick(option: string, row: any) {
+
+  // 📌 Modal handlers
+  const handleOpen = () => {
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
+  const handleClose = () => {
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
+
+  const handleOptionClick = (option: string, row: any) => {
     if (option === 'Edit') {
-      setSiteId(row.siteId)
-      setFormFields((prev) => {
-        const filteredValues: any = {}
-        Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
-        })
-        return filteredValues
+      setFormFields({
+        ...row,
+        equipmentTypeId: row.equipmentTypeId ?? row.id,
       })
       setIsOpen(true)
       setEdit(true)
     }
   }
 
-   const tabs:Array<Tab>=[
-     
-    { label: 'Total Equipment', value: 'total' },
-    { label: 'Active Equipment', value: 'active' },
-    { label: 'Inactive Equipment', value: 'inactive' },
- 
-  
-    ]
+  const allFunctions = {
+    addFn: handleOpen,
+    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
+  }
+
+  const tabs: Array<Tab> = [
+    { label: 'Total Equipment Types', value: 'total' },
+    { label: 'Active Types', value: 'active' },
+    { label: 'Inactive Types', value: 'inactive' },
+  ]
+
   return (
     <div className="m-2.5">
       {isLoading ? (
         <Loader />
       ) : isError ? (
-        toast.error('Failed to load data!')
+        toast.error('Failed to load Equipment Types!')
       ) : (
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Equipment Configuration"
+          pageName="Equipment Types"
           functions={allFunctions}
-       
-           tabsData={tabs}
- labeldata="Site:"
-          customSelectOptions={{
-            options: Sitedata.map((x) => x.siteName),
-            selectedValue: selectedRole,
-            onChange: handlechangeSite,
-          }}
-          access={{ hasCreateAccess: false, hasUpdateAccess: true }}
-          hide={{ add:true,filter: false, hidden: false, download: false,uploadDownload:true }}
+          tabsData={[]}
+          access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+          hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false }}
         />
       )}
 
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-            <div className="max-h-[90vh] overflow-auto">
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={onUpdate}
-                onClose={() => setIsOpen(false)}
-                fields={fields}
-                options={options}
-               
-                label="Update Equipment Config"
-                buttonLabel="Update"
-              />
-            </div>
+          <Modal open={isOpen} onClose={handleClose}>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              label={edit ? 'Update Equipment Type' : 'Add Equipment Type'}
+              buttonLabel={edit ? 'Update' : 'Create'}
+            />
           </Modal>
         </div>
       )}
     </div>
-  );
+  )
 }
