@@ -16,18 +16,10 @@ import {
 
 siteMapService,
 SiteMapQuery,
-// UpdatestatusById,
 AddNewSiteMap,
+DeleteUser
 } from '@/integrations/Services/sitemapService';
-import {
-FetchAllCustomerr
-} from '@/integrations/Services/commonService';
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import {
- statusQuery,
-  statusServices
-} from '@/integrations/Services/statusService';
-import { number, string } from 'zod';
+
 
 // interface userProps extends BaseProps { }
 export default function Statusconfig(): JSX.Element {
@@ -95,6 +87,11 @@ console.log(result);
     AddNewSiteMap,
 SiteMapQuery.GET_ALL_SITE_MAP
   );
+   const DeleteMutation = useMutationFn(
+    DeleteUser,
+SiteMapQuery.GET_ALL_SITE_MAP
+  );
+  
     const StateCallQuery = [
       {
         queryKey: SiteMapQuery.GET_ALL_SITE_MAP,
@@ -118,8 +115,6 @@ SiteMapQuery.GET_ALL_SITE_MAP
     useQueriesFnWithId(StateCallQuery);
 
 function onSubmit(data: SitemapDTO): void {
-  console.log("data.siteName:", data.siteName); // array of names
-  console.log("siteList:", siteList);
 
   // Match siteIds properly
   const matchedSites = siteList
@@ -162,36 +157,6 @@ function onSubmit(data: SitemapDTO): void {
 
 
 
-//   function onUpdate(data: statusUpdateDTO): void {
-
-//  const customer = customerdata.find(v => v.customerName === data.customerName);
-//   const statusdata = status.find(
-//       (v) => v.label === String(data.status),
-//     )
-// const {customerName,...filter}=data
-//   const payload: statusUpdateDTO = {
-//     ...filter, 
-//     customerId: isOEM?customerId:Number(customer?.customerId) ,
-//    status: Number(statusdata?.value),
-//     lastUpdatedBy:String(userId)
-    
-//   };
-//     putMutation.mutate(
-//       { StatusId: data.statusMasterId || '', Status: payload },
-//       {
-//         onSuccess: () => {
-//           toast.success('Status updated successfully!');
-//           setIsOpen(false);
-//           setFormFields(defaultValues); // Reset form fields
-//         },
-//         onError: (error: any) => {
-//           toast.error(`Failed to update status: ${error.message || error}`);
-//           setFormFields(defaultValues);
-          
-//         },
-//       },
-//     );
-//   }
 
 const fields: Array<Field> = [
   {
@@ -261,7 +226,26 @@ userName:userList.map((user)=>user.userName)
     setIsOpen(true);
   };
   const handleDeletedata=async()=>{
-
+    console.log(selectedRows);
+    const UserId=selectedRows.map(row=>row.userId).join(',')
+    console.log(UserId);
+    const payload={
+      UserId:UserId
+    }
+  DeleteMutation.mutate(
+    { User:payload },
+    {
+      onSuccess: () => {
+        toast.success("User Deleted successfully!");
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add Status: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
   }
   const handleClose = () => {
     setIsOpen(false);
@@ -271,6 +255,7 @@ userName:userList.map((user)=>user.userName)
   };
 
 
+  
   function handleOptionClick(option: string, row: any) {
      if (option === 'Edit') {
       

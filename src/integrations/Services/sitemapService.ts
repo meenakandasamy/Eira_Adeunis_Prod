@@ -23,6 +23,7 @@ const siteMapEndpoints = {
   getAlluserList:import.meta.env.VITE_USER_LIST_COMPANYID,
   createSitemap: import.meta.env.VITE_SITE_MAP_POST,
   updateEquipmentMake: import.meta.env.VITE_UPDATE_EQUIPMENT_MAKE,
+   DeleteUser: import.meta.env.VITE_USER_DELETE,
 };
 
 // Fetch all Equipment Makes
@@ -48,6 +49,19 @@ export const FetchAllUserList = async (companyId:number) => {
 export const FetchAllsiteList = async (companyId:number) => {
   try {
     const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteList}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+export const DeleteUser = async (User:any) => {
+  console.log(User,"User");
+ 
+  
+  try {
+        const userId = User.User.UserId;; 
+    const response = await baseUrl.delete(`${siteMapEndpoints.DeleteUser}=${userId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Category List:', error.message);
