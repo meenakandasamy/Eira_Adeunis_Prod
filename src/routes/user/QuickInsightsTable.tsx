@@ -69,19 +69,19 @@ export function QuickInsightsTable() {
       let statusClass = '';
       switch (site.siteStatus?.toLowerCase()) {
         case 'active':
-          statusClass = 'text-green-600 font-semibold';
+          statusClass = 'text-green-600 dark:text-green-400 font-semibold';
           break;
         case 'offline':
-          statusClass = 'text-gray-500 font-semibold';
+          statusClass = 'text-gray-500 dark:text-gray-400 font-semibold';
           break;
         case 'warning':
-          statusClass = 'text-yellow-500 font-semibold';
+          statusClass = 'text-yellow-500 dark:text-yellow-400 font-semibold';
           break;
         case 'down':
-          statusClass = 'text-red-600 font-semibold';
+          statusClass = 'text-red-600 dark:text-red-400 font-semibold';
           break;
         default:
-          statusClass = 'text-muted-foreground';
+          statusClass = 'text-muted-foreground dark:text-gray-300';
       }
 
       return {
@@ -94,7 +94,12 @@ export function QuickInsightsTable() {
         totalGenYr: site.currentYearGen,
         totalGenMonth: site.currentMonthGen,
         inverter: (
-          <Badge variant="outline">{`${site.activeInverterCount}/${site.inverterCount}`}</Badge>
+          <Badge
+            variant="outline"
+            className="dark:border-gray-600 dark:text-gray-200"
+          >
+            {`${site.activeInverterCount}/${site.inverterCount}`}
+          </Badge>
         ),
         irradiation: site.latestIrradiation,
         performanceRatio: site.performanceRatio,
@@ -133,22 +138,36 @@ export function QuickInsightsTable() {
   const tabs: Array<any> = [];
 
   return (
-    <div className="p-4 w-full">
+    <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Quick Insights</h2>
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+          Quick Insights
+        </h2>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={handleRefresh} title="Refresh Table">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleRefresh}
+            title="Refresh Table"
+            className="dark:border-gray-600 dark:text-gray-200"
+          >
             <RefreshCw className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" onClick={() => console.log('Analytics')} title="Analytics">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => console.log('Analytics')}
+            title="Analytics"
+            className="dark:border-gray-600 dark:text-gray-200"
+          >
             <BarChart3 className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-hidden">
+      <div className="overflow-x-hidden bg-white dark:bg-gray-800 rounded-lg p-2">
         <CustomTable
           key={tableKey}
           pageName="Quick Insights"
