@@ -19,7 +19,8 @@ export enum DataloggerQuery {
   GET_ALL_PARAMETER = 'getparameter',
   GET_ALL_STANDARD_PARAMETER='getstdparameter',
   GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS='getmakeparameter',
-  GET_MAPPING_PARAMETER='getmappingparameter'
+  GET_MAPPING_PARAMETER='getmappingparameter',
+  GET_DEF_PARAMETER_MAPPING='getdefparameter'
 }
 
 // API Endpoints
@@ -35,7 +36,8 @@ const DataloggerEndpoints = {
     getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
     adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
     UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE,
-      getMappingparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET
+      getMappingparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET,
+        getdefparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET
 };
 
 
@@ -57,6 +59,7 @@ export const FetchAllMappingoggerlist = async (Id:any) => {
     throw error;
   }
 };
+
 export const FetchAllStandard = async () => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getstdparameter}`);
@@ -203,5 +206,6 @@ export const dataloggerService = {
   FetchAllStandard,
   FetchAllparameter,
   FetchAllmakeparameter,
-  FetchAllMappingoggerlist
+  FetchAllMappingoggerlist,
+ 
 };

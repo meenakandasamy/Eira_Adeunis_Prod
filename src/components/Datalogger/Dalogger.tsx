@@ -390,6 +390,61 @@ export default function Datalogger(): JSX.Element {
 
   const  handleClosemake=()=>{
 setIsmakepop(false)
+setFormFields(defaultValues)
+  }
+  const handleSave=()=>{
+    const data=formFields
+   try {
+      const payload = Object.keys(data)
+        .filter((key) => key.startsWith('stdParameter_'))
+        .map((key, index) => {
+          const parameter = key.replace('stdParameter_', '').trim()
+          const [stdParameterRaw, uomRaw] = data[key]
+            .split(',')
+            .map((v: string) => v.trim())
+
+          const coeffKey = key.replace('stdParameter', 'Coefficient')
+          const coEfficient = Number(data[coeffKey]) || 1
+        
+          const stdparameter = stdParameter.find(
+            (v) => v.stdParameterName === String(stdParameterRaw),
+          )
+          return {
+            parameterName: parameter,
+            stdParamsId: stdparameter?.stdId,
+            uom: String(uomRaw.replace(/[()]/g, '')),
+            coEfficient,
+            filePath:!isDatalogger? String(formFields?.filePath):String(excelFileName),
+            createdBy: Number(userId),
+            sequence: index + 1,
+            siteId: Number(siteIddata),
+            dataLoggerId: Number(dataLoggerId),
+            status: 1,
+          }
+        })
+
+      postParameterMutation.mutate(
+        { datalogger: payload },
+        {
+          onSuccess: () => {
+            toast.success('Data Logger added successfully!')
+            setIsmakepop(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: Error) => {
+            const errorMessage =
+              error instanceof Error ? error.message : 'Unknown error'
+            toast.error(`Failed to add report: ${errorMessage}`)
+            setFormFields(defaultValues)
+          },
+        },
+      )
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Submission error'
+      toast.error(`Error preparing report: ${errorMessage}`)
+      console.error('Submission error:', error)
+    }
   }
   function onSubmitExceldata(data: ParameterMappingDTO): void {
     try {
@@ -877,27 +932,28 @@ setIsmakepop(false)
     {} as Record<string, Array<string>>,
   )
 function handleCheckboxChange(updatedRow: Row) {
-  console.log(updatedRow);
+  setIsdatalogger(true)
+  setDefMasterId(updatedRow.defMasterId)
   console.log(updatedRow.check);
+const formValues: any = {}
+      defmapping.forEach((param: any) => {
+        formValues[`parameterSelect_${param.parameterName}`] =
+          param.parameterName // label only
+        formValues[`stdParameter_${param.parameterName}`] =
+          `${param.stdParameterName}, (${param.uom})` 
+        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
+        formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
+      })
 
-  // setSelectedRows((prev) => {
-  //   if (updatedRow.check) {
-  //     // Add/replace the row with same defMasterId
-  //     return [
-  //       ...prev.filter((row) => row.defMasterId !== updatedRow.defMasterId),
-  //       updatedRow,
-  //     ];
-  //   } else {
-  //     // Remove the row when unchecked
-  //     return prev.filter((row) => row.defMasterId !== updatedRow.defMasterId);
-  //   }
-  // });
+   if (Object.keys(formValues).length > 0) {
+      setFormFields(formValues)
+      }
+
 }
 function handleEyechanged(row:Row){
-console.log(row);
+  setDefmapping([])
 setDefMasterId(row.defMasterId)
  setIsdatalogger(true)
-console.log(defmapping);
 
       const formValues: any = {}
 
@@ -914,9 +970,10 @@ console.log(defmapping);
      
       setFormFields(formValues) 
  
+   if (Object.keys(formValues).length > 0) {
     setIsOpen(true);
     setEdit(false);
-  
+  }
 }
 
 
@@ -1065,7 +1122,7 @@ console.log(defmapping);
           className="px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 
                      focus:outline-none focus:ring-2 focus:ring-indigo-500 
                      focus:ring-offset-2 transition-colors disabled:opacity-50"
-          // onClick={handleSave} // ✅ Save handler
+          onClick={handleSave} // ✅ Save handler
         >
           Save
         </button>
