@@ -14,6 +14,7 @@ export enum SiteMapQuery {
   CREATE_SITE_MAP = 'createSitemap',
   GET_ALL_USER_LIST='Userlist',
   UPDATE_EQUIPMENT_MAKE = 'updateEquipmentMake',
+  GET_CUSTOMER_LIST="getCustomerlist"
 }
 
 // API Endpoints
@@ -21,12 +22,11 @@ const siteMapEndpoints = {
   getAllsiteMap: import.meta.env.VITE_SITE_MAP_LIST_COMPANYID,
   getAllsiteList: import.meta.env.VITE_SITE_LIST_COMPANYID,
   getAlluserList:import.meta.env.VITE_USER_LIST_COMPANYID,
+  getCustomerlist:import.meta.env.VITE_CUSTOMER_LIST_BASE_COMPANYID,
   createSitemap: import.meta.env.VITE_SITE_MAP_POST,
   updateEquipmentMake: import.meta.env.VITE_UPDATE_EQUIPMENT_MAKE,
    DeleteUser: import.meta.env.VITE_USER_DELETE,
 };
-
-// Fetch all Equipment Makes
 export const FetchAllSitemap = async (companyId:number) => {
   try {
     const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteMap}/${companyId}`);
@@ -46,6 +46,15 @@ export const FetchAllUserList = async (companyId:number) => {
     throw error;
   }
 };
+export const FetchAllcustomerList = async (companyId:number) => {
+  try {
+    const response = await baseUrl.get(`${siteMapEndpoints.getCustomerlist}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
 export const FetchAllsiteList = async (companyId:number) => {
   try {
     const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteList}/${companyId}`);
@@ -56,12 +65,20 @@ export const FetchAllsiteList = async (companyId:number) => {
   }
 };
 export const DeleteUser = async (User:any) => {
-  console.log(User,"User");
- 
-  
   try {
         const userId = User.User.UserId;; 
     const response = await baseUrl.delete(`${siteMapEndpoints.DeleteUser}=${userId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+export const DeleteUsersite = async (User:any) => {
+  try {
+        const userId = User.User.UserId;
+         const siteId = User.User.siteId; 
+    const response = await baseUrl.delete(`${siteMapEndpoints.DeleteUser}=${userId}&siteId=${siteId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Category List:', error.message);
@@ -106,5 +123,6 @@ export const siteMapService = {
   FetchAllSitemap,
   AddNewSiteMap,
   UpdateEquipmentMake,
-  FetchAllUserList
+  FetchAllUserList,
+  FetchAllcustomerList
 };

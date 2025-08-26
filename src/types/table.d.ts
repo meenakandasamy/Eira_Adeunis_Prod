@@ -62,6 +62,7 @@ export type TableProps = {
     exceldata: Array<Field>;
     fieldsdata: Array<Field>;
   labeldata:string;
+   labeldatas:string;
     selectedTab?: string;
     setSelectedTab?:string
   tabsData:Array<Tab>;
@@ -96,13 +97,11 @@ export type TableProps = {
 
   customSelectOptions?: {
     options: string[];
+     optionsdata: string[];
     selectedValue: string;
+    selectedValuedata:string
     onChange: (value: string) => void;
-    /**
-     * Responsive behavior props
-     */
-    mobileFullWidth?: boolean; // if true => takes 100% width on small screens
-    dropdownMaxHeight?: number; // restrict dropdown height for small screens
-    textSize?: { base: string; sm?: string; lg?: string }; // responsive font sizes
+    onChangedata:(value:string)=>void
+   
   };
 };

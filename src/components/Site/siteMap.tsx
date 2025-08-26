@@ -17,7 +17,8 @@ import {
 siteMapService,
 SiteMapQuery,
 AddNewSiteMap,
-DeleteUser
+DeleteUser,
+DeleteUsersite
 } from '@/integrations/Services/sitemapService';
 
 
@@ -52,15 +53,17 @@ label?: string;
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Row[]>([]);
-  console.log(selectedRows);
-  
+  const [selectedRole, setSelectedRole] = useState('');
+  const [selectedCustomer, setSelectedCustomer] = useState('');
    const [status, setStatus] = useState<Array<status>>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
     const [siteList, setSiteList] = useState<Array<Row>>([]);
         const [userList, setUserlist] = useState<Array<Row>>([]);
+             const [Customerlist, setCustomerlist] = useState<Array<Row>>([]);
+        
     
-  console.log(tableValue);
+  console.log(selectedCustomer);
 
 const result = tableValue.map(user => ({
 //  ...tableValue,
@@ -68,7 +71,35 @@ userId:user.userId,
  userName: user.userName,
   siteNames: user.sitemap.map(site => site.siteName).join(",")
 }));
-console.log(result);
+const userfiltermap = tableValue
+  .filter(user => user.userName === selectedRole) // pick only the selected user(s)
+  .flatMap(user =>
+    user.sitemap.map(site => ({
+      siteId: site.siteId,
+      customerId: site.customerId,
+      siteNames: site.siteName,
+      customerName: site.customerName,
+      userId: user.userId,
+      userName: user.userName,
+    }))
+  );
+  console.log(userfiltermap);
+  console.log(selectedCustomer);
+  
+  
+const customerfiltermap = userfiltermap
+  .filter(user => user.customerName.trim() === selectedCustomer.trim())
+  .map(site => ({
+    siteId: site.siteId,
+    customerId: site.customerId,
+    siteNames: site.siteNames,
+    customerName: site.customerName.trim(),
+    userId: site.userId,
+    userName: site.userName,
+  }));
+
+
+console.log(customerfiltermap);
 
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 
@@ -91,6 +122,11 @@ SiteMapQuery.GET_ALL_SITE_MAP
     DeleteUser,
 SiteMapQuery.GET_ALL_SITE_MAP
   );
+   const DeleteUserMutation = useMutationFn(
+    DeleteUsersite,
+SiteMapQuery.GET_ALL_SITE_MAP
+  );
+  
   
     const StateCallQuery = [
       {
@@ -109,6 +145,12 @@ SiteMapQuery.GET_ALL_SITE_MAP
         queryKey: SiteMapQuery.GET_ALL_USER_LIST,
         api: siteMapService.FetchAllUserList,
         setState: setUserlist,
+        id: companyId,
+      },
+        {
+        queryKey: SiteMapQuery.GET_CUSTOMER_LIST,
+        api: siteMapService.FetchAllcustomerList,
+        setState: setCustomerlist,
         id: companyId,
       },
     ];
@@ -225,15 +267,17 @@ userName:userList.map((user)=>user.userName)
     setEdit(false); 
     setIsOpen(true);
   };
-  const handleDeletedata=async()=>{
-    console.log(selectedRows);
-    const UserId=selectedRows.map(row=>row.userId).join(',')
-    console.log(UserId);
-    const payload={
-      UserId:UserId
-    }
+const handleDeletedata = async () => {
+  console.log(selectedRows);
+
+  const UserId = [...new Set(selectedRows.map(row => row.userId))].join(',');
+
+  const payload = { UserId: UserId };
+
+console.log(selectedRole);
+console.log(selectedCustomer);
   DeleteMutation.mutate(
-    { User:payload },
+    { User: payload },
     {
       onSuccess: () => {
         toast.success("User Deleted successfully!");
@@ -241,12 +285,44 @@ userName:userList.map((user)=>user.userName)
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Status: ${error.message || error}`);
+        toast.error(`Failed to delete User: ${error.message || error}`);
         setFormFields(defaultValues);
       },
     }
   );
-  }
+
+
+};
+
+const handleDelete = async () => {
+  console.log(selectedRows);
+
+  const UserId = [...new Set(selectedRows.map(row => row.userId))].join(',');
+  const siteId = [...new Set(selectedRows.map(row => row.siteId))].join(',');
+
+  console.log(UserId);
+  console.log(siteId);
+
+
+  const payloadd = { UserId: UserId, siteId: siteId };
+console.log(selectedRole);
+console.log(selectedCustomer);
+
+
+  // 🗑 Delete Site
+  DeleteUserMutation.mutate(
+    { User: payloadd },
+    {
+      onSuccess: () => {
+        toast.success("Site Deleted successfully!");
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to delete Site: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
   const handleClose = () => {
     setIsOpen(false);
     setEdit(false); 
@@ -269,10 +345,11 @@ userName:userList.map((user)=>user.userName)
       setEdit(true);
     }
   }
+console.log(selectedRole);
 
   const allFunctions = {
     addFn: handleOpen,
-    handleDelete:handleDeletedata,
+handleDelete: selectedRole.length > 0 ? handleDelete : handleDeletedata,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
  const tabs:Array<Tab>=[
@@ -283,19 +360,29 @@ userName:userList.map((user)=>user.userName)
  
   
     ]
- function handleCheckboxChange(updatedRow: Row) {
+function handleCheckboxChange(updatedRow: Row) {
   console.log(updatedRow);
 
   setSelectedRows((prev) => {
-    if (updatedRow.check) {
-      // ✅ Add row if checked (but avoid duplicates)
+    if (updatedRow.check && !selectedRole) {
       return [...prev.filter((row) => row.userId !== updatedRow.userId), updatedRow];
+    } else if (updatedRow.check && selectedRole) {
+      return [...prev.filter((row) => row.siteId !== updatedRow.siteId), updatedRow];
     } else {
-      // ❌ Remove row if unchecked
       return prev.filter((row) => row.userId !== updatedRow.userId);
     }
   });
 }
+
+
+  const handlechangeUser = (value: string) => {
+    setSelectedRole(value);
+  setSelectedCustomer("")
+  };
+   const handlechangeCustomer = (value: string) => {
+    setSelectedCustomer(value);
+  
+  };
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -307,7 +394,7 @@ userName:userList.map((user)=>user.userName)
    
         <CustomTable
           headcells={headCells}
-          rows={result}
+          rows={selectedCustomer&&selectedRole?customerfiltermap:selectedRole?userfiltermap:result}
           isdropdown={false}
           pageName="User Site Map"
           functions={allFunctions}
@@ -316,6 +403,17 @@ userName:userList.map((user)=>user.userName)
             hasCreateAccess: true,
             hasUpdateAccess: true,
           }}
+           labeldata="User:"
+            labeldatas="Customer:"
+            customSelectOptions={{
+            options: userList.map((x) => x.userName),
+            selectedValue: selectedRole,
+               selectedValuedata: selectedCustomer,
+            onChange: handlechangeUser,
+               onChangedata: handlechangeCustomer,
+                optionsdata: Customerlist.map((x) => x.customerName),
+          }}
+           
            onCheckeddataChange={handleCheckboxChange}
              tabsData={[]}
           hide={{

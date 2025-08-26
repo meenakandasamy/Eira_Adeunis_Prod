@@ -82,10 +82,6 @@ export const TableRowComponent = ({
     checked={row.check}
     onChange={(e) => { 
         const checked = e.target.checked;
-        console.log(row?.userId);
-        console.log(row);
-        
-        
         onCheckeddataChange?.({ ...row, check: checked });
         
        
