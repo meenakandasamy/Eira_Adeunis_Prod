@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { CHART_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
@@ -24,6 +24,33 @@ export interface YAxisConfigItem {
     index?: number
 }
 
+const THEME_KEY = 'theme';
+
+/**
+ * Gets the initial theme from the user's preferences.
+ *
+ * 1. Checks if the theme is stored in sessionStorage.
+ *    - If it is, returns the stored theme.
+ * 2. Falls back to the system preference.
+ *    - If the system prefers a dark theme, returns 'dark'.
+ *    - Otherwise, returns 'default'.
+ *
+ * @returns The initial theme, either 'dark' or 'default'.
+ */
+const getInitialTheme = () => {
+    // 1. Check sessionStorage
+    const storedTheme = sessionStorage.getItem(THEME_KEY);
+    if (storedTheme === 'dark' || storedTheme === 'light') {
+        if (storedTheme === 'light') return 'default';
+        return storedTheme;
+    }
+
+    // 2. Fall back to system preference
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'default';
+};
+
 /**
  * A wrapper around the echarts component that renders a chart based on the given data and type.
  *
@@ -38,6 +65,44 @@ export interface YAxisConfigItem {
  * @returns A React component that renders a chart based on the given data and type.
  */
 export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile }) => {
+    const [theme, setTheme] = useState(getInitialTheme);
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+            const storedTheme = sessionStorage.getItem(THEME_KEY);
+            if (!storedTheme) {
+                setTheme(e.matches ? 'dark' : 'default');
+            } else {
+                setTheme(storedTheme);
+            }
+        };
+
+        mediaQuery.addEventListener('change', handleSystemThemeChange);
+
+        return () => {
+            mediaQuery.removeEventListener('change', handleSystemThemeChange);
+        };
+    }, []);
+
+    useEffect(() => {
+        const handleStorageChange = (e: StorageEvent) => {
+            if (e.key === THEME_KEY) {
+                if (e.newValue === 'dark' || e.newValue === 'light') {
+                    setTheme(e.newValue === "dark" ? "dark" : "default");
+                }
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, []);
+
+
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -119,6 +184,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
     return (
         <ReactECharts
             option={renderOptions}
+            theme={"default"}
             style={{ height: '100%', width: '100%' }}
             opts={{ renderer: 'canvas' }}
             notMerge={true}

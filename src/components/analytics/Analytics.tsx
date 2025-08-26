@@ -17,6 +17,7 @@ import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/anal
 import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 
 
 const metrics = [
@@ -52,8 +53,8 @@ const metrics = [
  * @returns {ReactElement} The Analytics component.
  */
 export const Analytics = () => {
-    const [sites, setSites] = useState<Array<Site>>([]);
-    const [selectedSite, setSelectedSite] = useState<string | null>(null);
+    const { sites, setSites } = useAnalyticsStore();
+    const { selectedSite, setSelectedSite } = useAnalyticsStore();
     const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
     const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
     const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
@@ -262,6 +263,7 @@ export const Analytics = () => {
 
     const handleApplyChange = async (type?: CHART_TYPE) => {
         const chartTypeView = type ? type : chartType;
+        console.log(sites, 'sites');
 
         try {
             const payload = createPayloadFromState({
