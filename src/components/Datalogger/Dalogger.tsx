@@ -129,8 +129,8 @@ export default function Datalogger(): JSX.Element {
       filterable: true,
     },
     {
-      id: 'check',
-      label: 'Action',
+      id: 'checked',
+      label: 'check',
       defaultView: true,
       view: true,
       filterable: true,
@@ -191,6 +191,8 @@ export default function Datalogger(): JSX.Element {
     dataLoggerId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
+  
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop,setIsmakepop]=useState(false)
@@ -199,6 +201,7 @@ export default function Datalogger(): JSX.Element {
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
   const [datalogger, setDatalogger] = useState<Array<Row>>([])
+  const [defmapping,setDefmapping] = useState<Array<Row>>([])
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [ParameterMapping, setParameterMapping] = useState<Array<Row>>([])
     const [equipmentmakedata, setEquipmentmakedata] = useState<Array<Row>>([])
@@ -208,7 +211,11 @@ export default function Datalogger(): JSX.Element {
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [dataLoggerId, setDataLoggerId] = useState<number | null>(null)
+    const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
+    const [selectedRows,setSelectedRows] = useState<Row[]>([]);
+    console.log(selectedRows);
+    
   useEffect(() => {
     if (siteName.length > 0) {
       setSiteIddata(siteName[0].siteId)
@@ -326,6 +333,12 @@ export default function Datalogger(): JSX.Element {
         setDatalogger(modified)
       },
       id: siteIddata,
+    },
+     {
+      queryKey: DataloggerQuery.GET_MAPPING_PARAMETER,
+      api: dataloggerService.FetchAllMappingoggerlist,
+      setState: setDefmapping,
+      id: defMasterId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -748,6 +761,8 @@ setIsmakepop(false)
   }
 
   function handleOptionClick(option: string, row: any) {
+    console.log(row.parameters);
+    
     if (option === 'Edit' && tabvalue === 'dataloggermaster') {
       const filteredValues: any = {}
       Object.keys(defaultValues).forEach((key) => {
@@ -767,7 +782,7 @@ setIsmakepop(false)
         formValues[`parameterSelect_${param.parameterName}`] =
           param.parameterName 
         formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName}, (${param.uom})` 
+          `${param.stdParameterName},(${param.uom})` 
         formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
         formValues[`mapingId_${param.parameterName}`] = param.mapingId 
          formValues[`mapingId_${param.parameterName}`] = param.mapingId
@@ -861,7 +876,52 @@ setIsmakepop(false)
     },
     {} as Record<string, Array<string>>,
   )
-  console.log(dynamicOptions);
+function handleCheckboxChange(updatedRow: Row) {
+  console.log(updatedRow);
+  console.log(updatedRow.check);
+
+  // setSelectedRows((prev) => {
+  //   if (updatedRow.check) {
+  //     // Add/replace the row with same defMasterId
+  //     return [
+  //       ...prev.filter((row) => row.defMasterId !== updatedRow.defMasterId),
+  //       updatedRow,
+  //     ];
+  //   } else {
+  //     // Remove the row when unchecked
+  //     return prev.filter((row) => row.defMasterId !== updatedRow.defMasterId);
+  //   }
+  // });
+}
+function handleEyechanged(row:Row){
+console.log(row);
+setDefMasterId(row.defMasterId)
+ setIsdatalogger(true)
+console.log(defmapping);
+
+      const formValues: any = {}
+
+      defmapping.forEach((param: any) => {
+        formValues[`parameterSelect_${param.parameterName}`] =
+          param.parameterName 
+       formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName},(${param.uom})`;
+        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
+        formValues[`mapingId_${param.parameterName}`] = param.mapingId 
+         formValues[`mapingId_${param.parameterName}`] = param.mapingId
+      })
+    
+      console.log(formValues);
+     
+      setFormFields(formValues) 
+ 
+    setIsOpen(true);
+    setEdit(false);
+  
+}
+
+
+
+
   
   return (
     <div className="m-2.5">
@@ -991,8 +1051,12 @@ setIsmakepop(false)
           filter: false,
           hidden: false,
           download: false,
+          // delete:false,
           uploadDownload: true,
         }}
+        onEyechange={handleEyechanged}
+        onCheckeddataChange={handleCheckboxChange}
+        
       />
 
       {/* Action Buttons */}

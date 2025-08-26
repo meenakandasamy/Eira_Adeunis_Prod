@@ -76,6 +76,7 @@ export type TableProps = {
   onClick?: (row: Row) => void;
   onAcknowledgeChange?: (val: any) => void;
   onCheckeddataChange?:(val: any) => void;
+  onEyechange?:(val:any)=>void
   clickableColumn?: string;
   onTabChange?: (val: Row) => void;
 

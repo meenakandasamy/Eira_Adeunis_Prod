@@ -7,6 +7,8 @@ interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Checkbox: React.FC<CheckboxProps> = ({ label, checked, onChange, ...props }) => {
+  console.log(checked);
+  
   return (
     <label className="inline-flex items-center space-x-2 cursor-pointer select-none">
       <input

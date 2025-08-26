@@ -3,23 +3,23 @@ import type { HeadCell, Row, CellRenderer } from '@/types/table';
 import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
 import {Checkbox} from'@/components/ui/checkbox'
-
+import { Eye } from 'lucide-react';
 
 export const TableRowComponent = ({
   row,
   headcells,
   optionPopup,
+  optioneyePopup,
   onClick,
   clickableColumn,
   onAcknowledgeChange,
   onCheckeddataChange,
-
-
   cellRenderers,
 }: {
   row: Row;
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
+    optioneyePopup: (data: Row) => void;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
@@ -57,7 +57,7 @@ export const TableRowComponent = ({
           >
             {headcell.id === 'action'
               ? optionPopup(row)
-              : cellRenderers?.[headcell.id]
+              :cellRenderers?.[headcell.id]
               ? (
                 cellRenderers[headcell.id]({
                   row,
@@ -79,7 +79,7 @@ export const TableRowComponent = ({
 />
             ):headcell.id === 'check' ? (
 <Checkbox
-    checked={row.check}
+     checked={row.check}
     onChange={(e) => { 
         const checked = e.target.checked;
         onCheckeddataChange?.({ ...row, check: checked });
@@ -87,7 +87,25 @@ export const TableRowComponent = ({
        
     }}
   />
-            ) :row[headcell.id] == null
+            ):
+headcell.label === 'check' ? (
+  <div className="flex items-center gap-2">
+    <Checkbox
+      checked={row.check}
+       onChange={(e) => { 
+        const checked = e.target.checked;
+        onCheckeddataChange?.({ ...row, check: checked });
+        
+       
+    }}
+    />
+    <Eye 
+      className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
+      onClick={() => optioneyePopup(row)} // if you want to trigger popup on click
+    />
+  </div>
+)
+:row[headcell.id] == null
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]
                   ? formatDate(row[headcell.id], 'yyyy-mm-dd')

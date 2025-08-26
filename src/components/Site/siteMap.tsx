@@ -72,7 +72,7 @@ userId:user.userId,
   siteNames: user.sitemap.map(site => site.siteName).join(",")
 }));
 const userfiltermap = tableValue
-  .filter(user => user.userName === selectedRole) // pick only the selected user(s)
+  .filter(user => user.userName === selectedRole)
   .flatMap(user =>
     user.sitemap.map(site => ({
       siteId: site.siteId,

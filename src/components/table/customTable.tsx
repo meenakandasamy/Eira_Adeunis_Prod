@@ -35,6 +35,7 @@ labeldatas,
    onTabChange = () => {},
    onAcknowledgeChange,
    onCheckeddataChange,
+   onEyechange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -180,6 +181,11 @@ console.log(downloadableRows);
       </DropdownMenu>
     );
   }
+   function handleoptioneyePopup(row: Row) {
+    console.log(row);
+ onEyechange(row)
+  }
+ 
  function handleAcknowledgeChange(row: Row) {
     console.log(row);
     onAcknowledgeChange?.(row); 
@@ -311,6 +317,7 @@ onAcknowledgeChange={handleAcknowledgeChange}
 onCheckeddataChange={handlecheckboxchanges}
   headcells={handledHeadCells}
   optionPopup={optionPopup}
+    optioneyePopup={handleoptioneyePopup}
   onClick={onClick}
   clickableColumn={clickableColumn}
 />

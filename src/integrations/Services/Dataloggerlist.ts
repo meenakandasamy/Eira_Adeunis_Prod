@@ -18,8 +18,8 @@ export enum DataloggerQuery {
   UPDATE_DATALOGGER_UPDATE = 'updatedataloggerSave',
   GET_ALL_PARAMETER = 'getparameter',
   GET_ALL_STANDARD_PARAMETER='getstdparameter',
-  GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS='getmakeparameter'
-
+  GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS='getmakeparameter',
+  GET_MAPPING_PARAMETER='getmappingparameter'
 }
 
 // API Endpoints
@@ -34,13 +34,23 @@ const DataloggerEndpoints = {
     getmakeparameter: import.meta.env.VITE_EQUIPMENT_MAKE_PARAMETER,
     getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
     adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
-    UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE
+    UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE,
+      getMappingparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET
 };
 
 
 export const FetchAlldataloggerlist = async (siteId:any) => {
   try {
     const response = await baseUrl.get(`${DataloggerEndpoints.getAlldataloggerlist}/${siteId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Equipment Make:', error.message);
+    throw error;
+  }
+};
+export const FetchAllMappingoggerlist = async (Id:any) => {
+  try {
+    const response = await baseUrl.get(`${DataloggerEndpoints.getMappingparameter}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Equipment Make:', error.message);
@@ -192,5 +202,6 @@ export const dataloggerService = {
   FetchAllgetfilapath,
   FetchAllStandard,
   FetchAllparameter,
-  FetchAllmakeparameter
+  FetchAllmakeparameter,
+  FetchAllMappingoggerlist
 };
