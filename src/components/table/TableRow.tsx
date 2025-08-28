@@ -15,8 +15,10 @@ export const TableRowComponent = ({
   onAcknowledgeChange,
   onCheckeddataChange,
   cellRenderers,
+  selectedRowId
 }: {
   row: Row;
+  selectedRowId:string
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
     optioneyePopup: (data: Row) => void;
@@ -29,6 +31,8 @@ export const TableRowComponent = ({
   
   cellRenderers?: Record<string, CellRenderer>;
 }) => (
+  
+  
   <TableRow>
     {headcells.map(
       (headcell) =>
@@ -90,9 +94,12 @@ export const TableRowComponent = ({
             ):
 headcell.label === 'check' ? (
   <div className="flex items-center gap-2">
+    
     <Checkbox
-      checked={row.check}
+      checked={row.defMasterId===selectedRowId}
        onChange={(e) => { 
+        console.log(e);
+        
         const checked = e.target.checked;
         onCheckeddataChange?.({ ...row, check: checked });
         

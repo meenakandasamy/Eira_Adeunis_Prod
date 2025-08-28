@@ -58,6 +58,7 @@ labeldatas,
   const [searchTerm, setSearchTerm] = React.useState('');
   const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value);
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
+  const [SelectedRowId,setSelectedRowId]=React.useState('')
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<Array<Row>>([]);
 
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
@@ -192,6 +193,7 @@ console.log(downloadableRows);
   }
    function handlecheckboxchanges(row: Row) {
     console.log(row);
+    setSelectedRowId(row?.defMasterId)
     onCheckeddataChange?.(row); 
   }
 
@@ -322,6 +324,7 @@ console.log(downloadableRows);
 onAcknowledgeChange={handleAcknowledgeChange}
 onCheckeddataChange={handlecheckboxchanges}
   headcells={handledHeadCells}
+  selectedRowId={SelectedRowId}
   optionPopup={optionPopup}
     optioneyePopup={handleoptioneyePopup}
   onClick={onClick}

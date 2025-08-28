@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import { buttonField } from '@/components/form/ButtonField';
+import { buttonField } from '@/components/form/ButtonField'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type {
   DataloggerDTO,
@@ -20,7 +20,7 @@ import {
   useQueriesFnWithIdd,
 } from '@/utils/common/queryUtils'
 import { LoggerTable } from '@/components/table/LoggercustomTable'
-import {CustomTable} from '@/components/table/customTable'
+import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
 import Loader from '@/utils/common/components/loader'
@@ -105,7 +105,7 @@ export default function Datalogger(): JSX.Element {
       filterable: true,
     },
   ]
-    const makeheadCells: Array<HeadCell> = [
+  const makeheadCells: Array<HeadCell> = [
     {
       id: 'defMasterName',
       label: 'Master Name ',
@@ -191,39 +191,39 @@ export default function Datalogger(): JSX.Element {
     dataLoggerId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields,"formFields");
-  
+  console.log(formFields)
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
-  const [ismakepop,setIsmakepop]=useState(false)
+  const [ismakepop, setIsmakepop] = useState(false)
   const [isDatalogger, setIsdatalogger] = useState(false)
+  const [Isexcel, setIsexcel] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
   const [dataloggerList, setDataloggerList] = useState<Array<dataLogger>>([])
   const [datalogger, setDatalogger] = useState<Array<Row>>([])
-  const [defmapping,setDefmapping] = useState<Array<Row>>([])
+  const [defmapping, setDefmapping] = useState<Array<Row>>([])
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [ParameterMapping, setParameterMapping] = useState<Array<Row>>([])
-    const [equipmentmakedata, setEquipmentmakedata] = useState<Array<Row>>([])
+  const [equipmentmakedata, setEquipmentmakedata] = useState<Array<Row>>([])
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [dataLoggerId, setDataLoggerId] = useState<number | null>(null)
-    const [defMasterId, setDefMasterId] = useState<number | null>(null)
+  const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
-    const [selectedRows,setSelectedRows] = useState<Row[]>([]);
-    console.log(selectedRows);
-    
+  const [selectedRows, setSelectedRows] = useState<Row[]>([])
+  console.log(selectedRows)
+
   useEffect(() => {
     if (siteName.length > 0) {
       setSiteIddata(siteName[0].siteId)
     }
   }, [siteName])
 
-  console.log(datalogger);
-  
+  console.log(datalogger)
+
   const grouped = Object.values(
     ParameterMapping.reduce((acc, item) => {
       // create a unique key based on siteId, dataLoggerId, and filePath
@@ -244,10 +244,8 @@ export default function Datalogger(): JSX.Element {
     }, {}),
   )
 
-
   const headcelldata = tabvalue === 'datalogger' ? headparameter : headCells
   const rowdata = tabvalue === 'datalogger' ? grouped : datalogger
-
 
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
@@ -303,7 +301,7 @@ export default function Datalogger(): JSX.Element {
       setState: setSiteName,
       id: Id,
     },
-    
+
     {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER_LIST,
       api: dataloggerService.FetchAlldataloggerlist,
@@ -316,8 +314,8 @@ export default function Datalogger(): JSX.Element {
       setState: setfilepath,
       id: dataLoggerId,
     },
-      {
-      queryKey: DataloggerQuery. GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS,
+    {
+      queryKey: DataloggerQuery.GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS,
       api: dataloggerService.FetchAllmakeparameter,
       setState: setEquipmentmakedata,
       id: equipmentId,
@@ -334,7 +332,7 @@ export default function Datalogger(): JSX.Element {
       },
       id: siteIddata,
     },
-     {
+    {
       queryKey: DataloggerQuery.GET_MAPPING_PARAMETER,
       api: dataloggerService.FetchAllMappingoggerlist,
       setState: setDefmapping,
@@ -354,7 +352,6 @@ export default function Datalogger(): JSX.Element {
   // Only run inverter queries when a site is selected
   useQueriesFnWithIdd(statueinverter)
   function onSubmit(data: DataloggerDTO): void {
-
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
@@ -388,13 +385,13 @@ export default function Datalogger(): JSX.Element {
     }
   }
 
-  const  handleClosemake=()=>{
-setIsmakepop(false)
-setFormFields(defaultValues)
+  const handleClosemake = () => {
+    setIsmakepop(false)
+    setFormFields(defaultValues)
   }
-  const handleSave=()=>{
-    const data=formFields
-   try {
+  const handleSave = () => {
+    const data = formFields
+    try {
       const payload = Object.keys(data)
         .filter((key) => key.startsWith('stdParameter_'))
         .map((key, index) => {
@@ -405,7 +402,7 @@ setFormFields(defaultValues)
 
           const coeffKey = key.replace('stdParameter', 'Coefficient')
           const coEfficient = Number(data[coeffKey]) || 1
-        
+
           const stdparameter = stdParameter.find(
             (v) => v.stdParameterName === String(stdParameterRaw),
           )
@@ -414,7 +411,9 @@ setFormFields(defaultValues)
             stdParamsId: stdparameter?.stdId,
             uom: String(uomRaw.replace(/[()]/g, '')),
             coEfficient,
-            filePath:!isDatalogger? String(formFields?.filePath):String(excelFileName),
+            filePath: !isDatalogger
+              ? String(formFields?.filePath)
+              : String(excelFileName),
             createdBy: Number(userId),
             sequence: index + 1,
             siteId: Number(siteIddata),
@@ -446,7 +445,7 @@ setFormFields(defaultValues)
       console.error('Submission error:', error)
     }
   }
-  function onSubmitExceldata(data: ParameterMappingDTO): void {
+  function handleSubmit(data: ParameterMappingDTO): void {
     try {
       const payload = Object.keys(data)
         .filter((key) => key.startsWith('stdParameter_'))
@@ -458,7 +457,7 @@ setFormFields(defaultValues)
 
           const coeffKey = key.replace('stdParameter', 'Coefficient')
           const coEfficient = Number(data[coeffKey]) || 1
-        
+
           const stdparameter = stdParameter.find(
             (v) => v.stdParameterName === String(stdParameterRaw),
           )
@@ -467,7 +466,9 @@ setFormFields(defaultValues)
             stdParamsId: stdparameter?.stdId,
             uom: String(uomRaw.replace(/[()]/g, '')),
             coEfficient,
-            filePath:!isDatalogger? String(formFields?.filePath):String(excelFileName),
+            filePath: !isDatalogger
+              ? String(formFields?.filePath)
+              : String(excelFileName),
             createdBy: Number(userId),
             sequence: index + 1,
             siteId: Number(siteIddata),
@@ -609,9 +610,7 @@ setFormFields(defaultValues)
       type: 'text',
       placeholder: 'datalogger Name',
       onChange: (name: string, value: any) => {
-
-       setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -634,8 +633,7 @@ setFormFields(defaultValues)
       },
     },
   ]
- 
-  
+
   const field: Array<Field> = [
     {
       name: 'siteName',
@@ -646,6 +644,34 @@ setFormFields(defaultValues)
         const siteId = siteName.find((site) => site.siteName === value)?.siteId
         if (!siteId) return
         setSiteIddata(siteId)
+        setFormFields((prev: any) => ({ [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'dataLoggerName',
+      label: 'Data Logger Name',
+      type: 'select',
+      placeholder: 'datalogger Name',
+      onChange: (name: string, value: any) => {
+        if (!value) {
+          setFormFields((prev: any) => ({ ...prev, [name]: '' }))
+          return
+        }
+
+        const selectedLogger = dataloggerList.find(
+          (data) => data.dataLoggerName === value,
+        )
+
+        const dataLoggerId = selectedLogger?.dataLoggerId
+        setTabvalue('datalogger')
+        if (!dataLoggerId) return
+        setDataLoggerId(dataLoggerId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
       styles: {
@@ -655,34 +681,6 @@ setFormFields(defaultValues)
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-{
-  name: 'dataLoggerName',
-  label: 'Data Logger Name',
-  type: 'select',
-  placeholder: 'datalogger Name',
-  onChange: (name: string, value: any) => {
-    if (!value) {
-      setFormFields((prev: any) => ({ ...prev, [name]: '' }));
-      return;
-    }
-
-    const selectedLogger = dataloggerList.find(
-      (data) => data.dataLoggerName === value
-    );
-
-    const dataLoggerId = selectedLogger?.dataLoggerId;
-    setTabvalue('datalogger');
-    if (!dataLoggerId) return;
-    setDataLoggerId(dataLoggerId);
-    setFormFields((prev: any) => ({ ...prev, [name]: value }));
-  },
-  styles: {
-    wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-  },
-},
 
     {
       name: 'equipmentMake',
@@ -690,15 +688,13 @@ setFormFields(defaultValues)
       type: 'select',
       placeholder: 'datalogger Name',
       onChange: (name: string, value: any) => {
-          const makeId = equipmentMake.find(
+        const makeId = equipmentMake.find(
           (data) => data.equipmentMakeName === value,
         )?.equipmentMakeId
         if (ParameterMapping.length === 0) {
-     
-      
-      setIsmakepop(true);
-    }
-        if(!makeId) return
+          setIsmakepop(true)
+        }
+        if (!makeId) return
         setEquipmentmakeId(makeId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -709,7 +705,7 @@ setFormFields(defaultValues)
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
- {
+    {
       name: 'filePath',
       label: 'File Path',
       type: 'select',
@@ -742,7 +738,7 @@ setFormFields(defaultValues)
     equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
     dataLoggerName: datalogger.map((v) => v.dataLoggerName),
     stdParameterName: stdParameter.map((v) => v.stdUom),
-    filePath:filepath.map((v)=>v.filePath)
+    filePath: filepath.map((v) => v.filePath),
   }
 
   const formStyles = {
@@ -795,17 +791,16 @@ setFormFields(defaultValues)
             newFormFields[`Coefficient_${parameterName}`] = coefficient
           }
         })
-        console.log(newFormFields);
-        
+        console.log(newFormFields)
+
         setFormFields(newFormFields)
-    
       }
 
       reader.readAsArrayBuffer(file)
     }
 
     fileInput.click()
-    
+    setIsexcel(true)
     setIsdatalogger(true)
   }
 
@@ -816,8 +811,8 @@ setFormFields(defaultValues)
   }
 
   function handleOptionClick(option: string, row: any) {
-    console.log(row.parameters);
-    
+    console.log(row.parameters)
+
     if (option === 'Edit' && tabvalue === 'dataloggermaster') {
       const filteredValues: any = {}
       Object.keys(defaultValues).forEach((key) => {
@@ -835,17 +830,17 @@ setFormFields(defaultValues)
 
       row.parameters.forEach((param: any) => {
         formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName 
+          param.parameterName
         formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName},(${param.uom})` 
+          `${param.stdParameterName},(${param.uom})`
         formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`mapingId_${param.parameterName}`] = param.mapingId 
-         formValues[`mapingId_${param.parameterName}`] = param.mapingId
+        formValues[`mapingId_${param.parameterName}`] = param.mapingId
+        formValues[`mapingId_${param.parameterName}`] = param.mapingId
       })
-    
-      console.log(formValues);
-      
-      setFormFields(formValues) 
+
+      console.log(formValues)
+
+      setFormFields(formValues)
       setIsOpen(true)
       setEdit(true)
     }
@@ -864,46 +859,58 @@ setFormFields(defaultValues)
   const handletabchange = (value: any) => {
     setTabvalue(String(value))
   }
-  const parameterFields: Array<Field> = params.flatMap((param) => [
-{
-  name: `parameterSelect_${param.parameterName}`,
-  label: isDatalogger ? formFields?.[`parameterSelect_${param.parameterName}`] : param.parameterName,
-  type: 'onlylabel',
-  onChange: (name: string, value: any) => {
-    setFormFields((prev: any) => ({ ...prev, [name]: value }))
+  console.log(params);
+  
+const parameterFields: Array<Field> = params.flatMap((param) => [
+  {
+    name: `parameterSelect_${param.parameterName}`,
+    label: Isexcel
+      ? formFields?.[`parameterSelect_${param.parameterName}`]
+      : param.parameterName,
+    type: 'onlylabel',
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }));
+    },
   },
-},
-    {
-      name: `stdParameter_${param.parameterName}`,
-     
-      type: 'select',
-      placeholder: 'Select Standard Parameter',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-      onChange: (name: string, value: any) => {
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
+  {
+    name: Isexcel
+      ? `stdParameter_${param.parameterName}`
+      : 'StandardParameter',
+    label: Isexcel
+      ? formFields?.[`stdParameter_${param.parameterName}`]
+      : 'Standard Parameter',
+    type: 'select',
+    placeholder: 'Select Standard Parameter',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: `Coefficient_${param.parameterName}`,
-     
-      type: 'number',
-      placeholder: 'Enter Coefficient',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-      onChange: (name: string, value: any) => {
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }));
     },
-  ])
+  },
+  {
+    name: `Coefficient_${param.parameterName}`,
+    label: Isexcel
+      ? formFields?.[`Coefficient_${param.parameterName}`]
+      : 'Coefficient',
+    type: 'number',
+    placeholder: 'Enter Coefficient',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+    onChange: (name: string, value: any) => {
+      setFormFields((prev: any) => ({ ...prev, [name]: value }));
+    },
+  },
+]);
+
+
 
   // 2️⃣ Combine with your existing static fields
   const combinedFields = [...parameterFields]
@@ -931,55 +938,52 @@ setFormFields(defaultValues)
     },
     {} as Record<string, Array<string>>,
   )
-function handleCheckboxChange(updatedRow: Row) {
-  setIsdatalogger(true)
-  setDefMasterId(updatedRow.defMasterId)
-  console.log(updatedRow.check);
-const formValues: any = {}
-      defmapping.forEach((param: any) => {
-        formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName // label only
-        formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName}, (${param.uom})` 
-        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
-      })
-
-   if (Object.keys(formValues).length > 0) {
-      setFormFields(formValues)
-      }
-
-}
-function handleEyechanged(row:Row){
-  setDefmapping([])
-setDefMasterId(row.defMasterId)
- setIsdatalogger(true)
-
-      const formValues: any = {}
-
-      defmapping.forEach((param: any) => {
-        formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName 
-       formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName},(${param.uom})`;
-        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`mapingId_${param.parameterName}`] = param.mapingId 
-         formValues[`mapingId_${param.parameterName}`] = param.mapingId
-      })
-    
-      console.log(formValues);
-     
-      setFormFields(formValues) 
- 
-   if (Object.keys(formValues).length > 0) {
-    setIsOpen(true);
-    setEdit(false);
-  }
-}
-
-
-
-
+  console.log(combinedFields);
   
+  function handleCheckboxChange(updatedRow: Row) {
+ 
+
+    setIsdatalogger(true)
+    setDefMasterId(updatedRow.defMasterId)
+    console.log(updatedRow.check)
+    const formValues: any = {}
+    defmapping.forEach((param: any) => {
+      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName // label only
+      formValues[`stdParameter_${param.parameterName}`] =
+        `${param.stdParameterName}, (${param.uom})`
+      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
+      formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
+    })
+
+    if (Object.keys(formValues).length > 0) {
+      setFormFields(formValues)
+    }
+  }
+  function handleEyechanged(row: Row) {
+    setDefmapping([])
+    setDefMasterId(row.defMasterId)
+    setIsdatalogger(true)
+
+    const formValues: any = {}
+
+    defmapping.forEach((param: any) => {
+      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName
+      formValues[`stdParameter_${param.parameterName}`] =
+        `${param.stdParameterName},(${param.uom})`
+      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
+      formValues[`mapingId_${param.parameterName}`] = param.mapingId
+      formValues[`mapingId_${param.parameterName}`] = param.mapingId
+    })
+
+    console.log(formValues)
+
+    setFormFields(formValues)
+
+    if (Object.keys(formValues).length > 0) {
+      setIsOpen(true)
+      setEdit(false)
+    }
+  }
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -990,6 +994,7 @@ setDefMasterId(row.defMasterId)
         <LoggerTable
           headcells={headcelldata}
           rows={rowdata}
+          initialValues={formFields}
           isdropdown={false}
           options={options}
           exceldata={transformed}
@@ -999,11 +1004,13 @@ setDefMasterId(row.defMasterId)
           downloadlabel="Template"
           tablabel="Status"
           fields={field}
-          disabled={!(
-  formFields?.siteName &&
-  formFields?.dataLoggerName &&
-  formFields?.equipmentMake
-)}
+          disabled={
+            !(
+              formFields?.siteName &&
+              formFields?.dataLoggerName &&
+              formFields?.equipmentMake
+            )
+          }
           submitFunctionsdata={(data) => onSubmitdata(data)}
           access={{
             hasCreateAccess: true,
@@ -1016,7 +1023,8 @@ setDefMasterId(row.defMasterId)
             filter: true,
             hidden: true,
             download: true,
-            uploadDownload:false
+            Delete: true,
+            uploadDownload: false,
           }}
           onTabChange={handletabchange}
         />
@@ -1033,11 +1041,10 @@ setDefMasterId(row.defMasterId)
               <Dataloggerform
                 initialValues={formFields}
                 submitFunctionvalue={(data) =>
-                  edit ? onUpdateExceldata(data) : onSubmitExceldata(data)
+                  edit ? onUpdateExceldata(data) : handleSubmit(data)
                 }
                 onClose={handleClose}
                 fields={combinedFields}
-               
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
@@ -1068,79 +1075,62 @@ setDefMasterId(row.defMasterId)
           </Modal>
         </div>
       )}
-{ismakepop && (
-  <Modal
-    open={ismakepop}
-    onClose={handleClosemake}
-    aria-labelledby="modal-modal-title"
-    aria-describedby="modal-modal-description"
-  >
-    <div className="absolute top-1/2 left-1/2 w-[1000px] -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg">
-      
-      {/* Title */}
-      {/* <Typography
-        id="modal-modal-title"
-        className="text-2xl font-bold gap-4 text-gray-800 mt-14 text-center"
-      >
-        Add New Equipment Make
-      </Typography> */}
-      <div className="flex justify-center mb-4">
-          <label
-            // htmlFor={label}
-            className={ 'text-1xl font-bold text-gray-800'}
-          >
-           Add New Equipment Make
-          </label>
-        </div>
+      {ismakepop && (
+        <Modal
+          open={ismakepop}
+          onClose={handleClosemake}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <div className="absolute top-1/2 left-1/2 w-[1000px] -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg">
+            <div className="flex justify-center mb-4">
+              <label className={'text-1xl font-bold text-gray-800'}>
+                Add New Equipment Make
+              </label>
+            </div>
+            <CustomTable
+              headcells={makeheadCells}
+              rows={equipmentmakedata}
+              pageName="Quick Insights"
+              functions={allFunctions}
+              tabsData={tabs}
+              access={{
+                hasCreateAccess: true,
+                hasUpdateAccess: true,
+              }}
+              hide={{
+                filter: false,
+                hidden: false,
+                download: false,
+                Delete: true,
+                uploadDownload: true,
+              }}
+              onEyechange={handleEyechanged}
+              onCheckeddataChange={handleCheckboxChange}
+            />
 
-      {/* Table */}
-      <CustomTable
-        headcells={makeheadCells}
-        rows={equipmentmakedata}
-        pageName="Quick Insights"
-        functions={allFunctions}
-        tabsData={tabs}
-        access={{
-          hasCreateAccess: true,
-          hasUpdateAccess: true,
-        }}
-        hide={{
-          filter: false,
-          hidden: false,
-          download: false,
-       Delete:true,
-          uploadDownload: true,
-        }}
-        onEyechange={handleEyechanged}
-        onCheckeddataChange={handleCheckboxChange}
-        
-      />
-
-      {/* Action Buttons */}
-      <div className="flex justify-end gap-4 mt-6">
-        <button
-          className="px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-4 mt-6">
+              <button
+                className="px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 
                      focus:outline-none focus:ring-2 focus:ring-indigo-500 
                      focus:ring-offset-2 transition-colors disabled:opacity-50"
-          onClick={handleSave} // ✅ Save handler
-        >
-          Save
-        </button>
-        <button
-          className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 
+                onClick={handleSave} // ✅ Save handler
+              >
+                Save
+              </button>
+              <button
+                className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 
                      focus:outline-none focus:ring-2 focus:ring-red-500 
                      focus:ring-offset-2 transition-colors disabled:opacity-50"
-          onClick={handleClosemake} // ✅ Cancel handler
-        >
-          Cancel
-        </button>
-      </div>
-    </div>
-  </Modal>
-)}
-
-
-
+                onClick={handleClosemake} // ✅ Cancel handler
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

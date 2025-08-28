@@ -54,7 +54,6 @@ export const LoggerTable = ({
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
   clickableColumn,
-  cellRenderers,
 }: TableProps) => {
 
 
@@ -63,7 +62,7 @@ console.log(disabled);
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      submitFunctionsdata(value);
+      submitFunctionsdata??(value);
     },
   });
 console.log(exceldata,"exceldata");
