@@ -7,7 +7,7 @@ import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, rangeMap, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
-import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,6 +18,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
+import { useDarkMode } from '@/hooks/useDarkMode';
 
 
 const metrics = [
@@ -69,6 +70,16 @@ export const Analytics = () => {
     })
 
     const [isApplying, setIsApplying] = useState(false);
+
+    const { darkMode } = useDarkMode();
+    const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
+    console.log(darkMode);
+
+    useEffect(() => {
+        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
+
+        setTheme(darkMode ? 'dark' : 'default');
+    }, [darkMode]);
 
     const isMobile = useIsMobile();
 
@@ -444,7 +455,7 @@ export const Analytics = () => {
             {/* Right Panel */}
             <Card className="w-full md:w-3/4 h-full flex shadow-md border border-muted-foreground/10 dark:border-muted-foreground/20 bg-white dark:bg-gray-900">
                 <CardContent className="w-full p-2 flex flex-col overflow-hidden">
-                    <div className="border rounded-lg p-2 flex flex-col bg-muted/10 dark:bg-gray-800/70 h-full">
+                    <div className="border rounded-lg p-2 flex flex-col bg-muted/10 dark:bg-[#100c2a] h-full">
                         {/* Top Controls */}
                         <div className="flex flex-col md:flex-row gap-3 md:gap-2 items-start md:items-center justify-between mb-2">
                             <IToggleGroup
@@ -475,14 +486,14 @@ export const Analytics = () => {
                                 <Button
                                     variant="default"
                                     className={`
-                w-full md:w-auto flex items-center justify-center
-                transition-all duration-300 ease-in-out
-                ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
+                                        w-full md:w-auto flex items-center justify-center
+                                        transition-all duration-300 ease-in-out
+                                        ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
                                             ? "opacity-0 scale-95 pointer-events-none bg-white text-black dark:bg-gray-700 dark:text-gray-300"
                                             : "opacity-100 scale-100 bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
                                         }
-                gap-2 px-4 py-2 text-sm font-semibold shadow-sm
-              `}
+                                        gap-2 px-4 py-2 text-sm font-semibold shadow-sm
+                                    `}
                                     onClick={handleApplyChange as any}
                                     disabled={
                                         isApplying ||
@@ -516,6 +527,7 @@ export const Analytics = () => {
                                     key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(
                                         selectedParams
                                     )}`}
+                                    theme={theme}
                                     chartName={selectedMetric}
                                     data={chartData}
                                     chartType={chartType}

@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import ReactECharts from 'echarts-for-react';
 import { CHART_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
+import type { EChartsOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
-import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
     chartName: string | null
@@ -17,6 +17,7 @@ interface ChartWrapperProps {
     axisMap: EquipParamMap
     selectedParams?: Array<string>
     isMobile?: boolean
+    theme?: string
 }
 
 export interface YAxisConfigItem {
@@ -24,32 +25,6 @@ export interface YAxisConfigItem {
     index?: number
 }
 
-const THEME_KEY = 'theme';
-
-/**
- * Gets the initial theme from the user's preferences.
- *
- * 1. Checks if the theme is stored in sessionStorage.
- *    - If it is, returns the stored theme.
- * 2. Falls back to the system preference.
- *    - If the system prefers a dark theme, returns 'dark'.
- *    - Otherwise, returns 'default'.
- *
- * @returns The initial theme, either 'dark' or 'default'.
- */
-const getInitialTheme = () => {
-    // 1. Check sessionStorage
-    const storedTheme = sessionStorage.getItem(THEME_KEY);
-    if (storedTheme === 'dark' || storedTheme === 'light') {
-        if (storedTheme === 'light') return 'default';
-        return storedTheme;
-    }
-
-    // 2. Fall back to system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'default';
-};
 
 /**
  * A wrapper around the echarts component that renders a chart based on the given data and type.
@@ -62,45 +37,11 @@ const getInitialTheme = () => {
  * @param rangeType - The type of the date range selected. Can be either 'daily', 'weekly', 'monthly', or 'yearly'.
  * @param axisMap - The axis map for the chart.
  * @param selectedParams - The selected parameters to filter by.
+ * @param isMobile - Whether the chart is being rendered on a mobile device.
+ * @param theme - The theme to use for the chart.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile }) => {
-    const [theme, setTheme] = useState(getInitialTheme);
-
-    useEffect(() => {
-        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-        const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-            const storedTheme = sessionStorage.getItem(THEME_KEY);
-            if (!storedTheme) {
-                setTheme(e.matches ? 'dark' : 'default');
-            } else {
-                setTheme(storedTheme);
-            }
-        };
-
-        mediaQuery.addEventListener('change', handleSystemThemeChange);
-
-        return () => {
-            mediaQuery.removeEventListener('change', handleSystemThemeChange);
-        };
-    }, []);
-
-    useEffect(() => {
-        const handleStorageChange = (e: StorageEvent) => {
-            if (e.key === THEME_KEY) {
-                if (e.newValue === 'dark' || e.newValue === 'light') {
-                    setTheme(e.newValue === "dark" ? "dark" : "default");
-                }
-            }
-        };
-
-        window.addEventListener('storage', handleStorageChange);
-
-        return () => {
-            window.removeEventListener('storage', handleStorageChange);
-        };
-    }, []);
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile, theme }) => {
 
 
     if (data.length === 0) {
@@ -183,12 +124,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
 
     return (
         <ReactECharts
+            key={chartName + chartType + rangeType + JSON.stringify(selectedParams) + theme}
             option={renderOptions}
-            theme={"default"}
+            theme={theme}
             style={{ height: '100%', width: '100%' }}
             opts={{ renderer: 'canvas' }}
             notMerge={true}
             lazyUpdate={true}
         />
+
     );
 };

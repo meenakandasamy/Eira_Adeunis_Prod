@@ -270,7 +270,8 @@ export function DateRangeController(props: DateRangeControllerProps) {
 
     return (
         <TooltipProvider>
-            <div className={`flex items-center border rounded-md px-1 bg-background shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
+            <div className={`flex items-center border rounded-md px-1 bg-background dark:bg-gray-900 border-gray-200 dark:border-gray-700 
+                shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
                 <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} disabled={ItemsDisabled?.disablePrevious} />
 
                 <Divider />
@@ -425,7 +426,7 @@ function SettingsPopover({
                 </TooltipTrigger>
                 <TooltipContent>Select Range Type</TooltipContent>
             </Tooltip>
-            <PopoverContent className="w-40 p-2">
+            <PopoverContent className="w-40 p-2 bg-white dark:bg-gray-900 text-black dark:text-white border border-gray-200 dark:border-gray-700">
                 <div className="flex flex-col gap-1">
                     {rangeTypes.map((type) => (
                         <Button
@@ -486,7 +487,7 @@ function CalendarPopover({
                 <TooltipContent>Pick Custom Date</TooltipContent>
             </Tooltip>
 
-            <PopoverContent className="w-auto p-0" align="center">
+            <PopoverContent className="w-auto p-2 bg-white dark:bg-gray-900 text-black dark:text-white border border-gray-200 dark:border-gray-700">
                 <Calendar
                     autoFocus
                     mode="range"
