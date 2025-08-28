@@ -27,7 +27,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     <>
       {/* Sidebar */}
       <aside
-        className={`fixed lg:relative top-0 left-0 h-full z-50 bg-gray-800 text-white transition-all duration-300 flex flex-col
+        className={`fixed lg:relative top-0 left-0 h-full z-999 bg-gray-800 text-white transition-all duration-300 flex flex-col
           ${isOpen ? 'w-64' : 'w-16'} 
           ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
