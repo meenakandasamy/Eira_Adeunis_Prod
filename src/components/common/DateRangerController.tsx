@@ -184,12 +184,12 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 end = endOfYear(referenceDate)
                 break
             case RANGE_TYPE.LAST_7_DAYS:
-                end = today
-                start = addDays(today, -6)
+                end = referenceDate
+                start = addDays(referenceDate, -6)
                 break
             case RANGE_TYPE.LAST_30_DAYS:
-                end = today
-                start = addDays(today, -29)
+                end = referenceDate
+                start = addDays(referenceDate, -29)
                 break
             case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
@@ -233,12 +233,34 @@ export function DateRangeController(props: DateRangeControllerProps) {
             case RANGE_TYPE.YEARLY:
                 reference = addDays(startOfYear(startDate), 365 * factor)
                 break
-            case RANGE_TYPE.LAST_7_DAYS:
-                reference = addDays(startDate, 7 * factor)
-                break
-            case RANGE_TYPE.LAST_30_DAYS:
-                reference = addDays(startDate, 30 * factor)
-                break
+            case RANGE_TYPE.LAST_7_DAYS: {
+                const newStart = addDays(startDate, 7 * factor)
+                const newEnd = addDays(endDate, 7 * factor)
+
+                const today = new Date()
+                const clampedEnd = newEnd > today ? today : newEnd
+                const clampedStart = newStart > clampedEnd ? clampedEnd : newStart
+
+                setStartDate(clampedStart)
+                setEndDate(clampedEnd)
+                setCustomRange({ from: clampedStart, to: clampedEnd })
+                updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_7_DAYS)
+                return
+            }
+            case RANGE_TYPE.LAST_30_DAYS: {
+                const newStart = addDays(startDate, 30 * factor)
+                const newEnd = addDays(endDate, 30 * factor)
+
+                const today = new Date()
+                const clampedEnd = newEnd > today ? today : newEnd
+                const clampedStart = newStart > clampedEnd ? clampedEnd : newStart
+
+                setStartDate(clampedStart)
+                setEndDate(clampedEnd)
+                setCustomRange({ from: clampedStart, to: clampedEnd })
+                updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_30_DAYS)
+                return
+            }
             case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
                 const newStart = addDays(startDate, factor)
