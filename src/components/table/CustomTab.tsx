@@ -30,7 +30,7 @@ export const CustomTabs: React.FC<CustomTabsProps> = ({
       defaultValue={selectedTab || defaultTab}
       className="w-full "
     >
-<TabsList className="flex flex-col gap-2 w-full bg-white sm:bg-gray-100 sm:flex-row">
+<TabsList className="flex flex-col gap-2 w-full bg-white dark:bg-gray-500 sm:bg-gray-100 sm:flex-row">
   {tabItems.map((tab) => (
     <TabsTrigger
       key={tab.value}
@@ -43,6 +43,9 @@ export const CustomTabs: React.FC<CustomTabsProps> = ({
         text-sm
         sm:text-base
         bg-gray-100
+        dark:bg-gray-500
+        dark:text-white
+        
       "
     >
       {tab.label}
