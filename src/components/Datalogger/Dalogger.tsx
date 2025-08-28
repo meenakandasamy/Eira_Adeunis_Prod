@@ -427,7 +427,7 @@ setFormFields(defaultValues)
         { datalogger: payload },
         {
           onSuccess: () => {
-            toast.success('Data Logger added successfully!')
+            toast.success('Data Loggers added successfully!')
             setIsmakepop(false)
             setFormFields(defaultValues)
           },
