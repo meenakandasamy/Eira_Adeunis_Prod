@@ -101,7 +101,7 @@ headcell.label === 'check' ? (
     />
     <Eye 
       className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
-      onClick={() => optioneyePopup(row)} // if you want to trigger popup on click
+      onClick={() => optioneyePopup(row)} 
     />
   </div>
 )

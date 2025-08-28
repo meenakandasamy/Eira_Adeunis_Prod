@@ -36,8 +36,8 @@ export const ToolbarActions = ({
   handleHeadCellsFromActions: (modifiedHeadcells: Array<HeadCell>) => void;
   handleFilter: (value: Array<Row> | []) => void;
   ExcelUpload: () => void;
-  handleDelete:()=>void
-
+  handleDelete?:()=>void
+  onUploadFile?: (file: File) => Promise<void>;
 }) => (
   
   <div className="flex items-center gap-4">
@@ -101,12 +101,12 @@ export const ToolbarActions = ({
     )}
        {!hide?.Delete && (
       <CustomTooltip
-        content="Add"
+        content="Delete"
         children={
           <Trash2 
             color={access.hasCreateAccess ? 'blue' : 'gray'}
             className={`h-4 w-4 ${access.hasCreateAccess ? 'hover:text-blue-500 cursor-pointer' : 'cursor-not-allowed'}`}
-            onClick={() =>  handleDelete()}
+          onClick={() => handleDelete?.()}
           />
         }
       />

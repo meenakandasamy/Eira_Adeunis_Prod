@@ -434,7 +434,8 @@ const { subscriptionName, ...restData } = data;
     filter: false,
     hidden: false,
     download: false,
-    uploadDownload:true
+    uploadDownload:true,
+    Delete:true,
   }}
   labeldata={""} // ✅ Add this
   isdropdown={false}     // ✅ Or false, depending on your use case

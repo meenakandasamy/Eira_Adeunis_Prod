@@ -183,7 +183,7 @@ console.log(downloadableRows);
   }
    function handleoptioneyePopup(row: Row) {
     console.log(row);
- onEyechange(row)
+ onEyechange?.(row)
   }
  
  function handleAcknowledgeChange(row: Row) {
@@ -217,10 +217,11 @@ console.log(downloadableRows);
       <CustomTabs
         tabItems={tabsData}
         selectedTab={selectedTab}
-        onTabChange={(val) => {
-          setSelectedTab(val);
-          onTabChange(val);
-        }}
+     onTabChange={(val) => {
+  const safeVal = val ?? ""; // fallback to empty string
+  setSelectedTab(safeVal);
+  onTabChange?.(safeVal);
+}}
       />
     </div>
   )}
@@ -245,19 +246,20 @@ console.log(downloadableRows);
   )}
 <Typography className="text-sm whitespace-nowrap">{labeldatas}</Typography>
   {/* Second Dropdown */}
-  {Array.isArray(customSelectOptions?.optionsdata) && (
-    <select
-      value={customSelectOptions.selectedValuedata}  
-      onChange={(e) => customSelectOptions.onChangedata(e.target.value)}
-      className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
-    >
-      {customSelectOptions.optionsdata.map((optionsdata, index) => (
-        <option key={index} value={optionsdata}>
-          {optionsdata}
-        </option>
-      ))}
-    </select>
-  )}
+ {Array.isArray(customSelectOptions?.optionsdata) && (
+  <select
+    value={customSelectOptions?.selectedValuedata ?? ""}
+    onChange={(e) => customSelectOptions?.onChangedata?.(e.target.value)}
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+  >
+    {customSelectOptions.optionsdata.map((optionsdata, index) => (
+      <option key={index} value={optionsdata}>
+        {optionsdata}
+      </option>
+    ))}
+  </select>
+)}
+
 </div>
 
 
@@ -290,6 +292,10 @@ console.log(downloadableRows);
           handleHeadCellsFromActions={handleHeadCellsFromTable}
           handleFilter={handleFilterTable}
           handleDelete={handleDelete}
+           ExcelUpload={() => {
+    // your upload logic here
+    console.log("Excel upload triggered");
+  }}
         />
       </CardContent>
     </Card>
@@ -300,7 +306,7 @@ console.log(downloadableRows);
         </>
       )}
 
-     {selectedTab==="overview"?(<div><Siteoverview details={details}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
+     {selectedTab==="overview"?(<div><Siteoverview details={details??[]}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
       <Card className="h-[70dvh]">
         <CardContent className="flex flex-col justify-between py-2 w-full">
           <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>

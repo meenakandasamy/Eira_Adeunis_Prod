@@ -1108,7 +1108,7 @@ setDefMasterId(row.defMasterId)
           filter: false,
           hidden: false,
           download: false,
-          // delete:false,
+       Delete:true,
           uploadDownload: true,
         }}
         onEyechange={handleEyechanged}
