@@ -65,13 +65,9 @@ export const RightDrawer: React.FC<RightDrawerProps> = ({
         left: position.left + 20,
         height: "60dvh",
         width,
-        backgroundColor: '#fff',
-        boxShadow: '0 0 10px rgba(0,0,0,0.15)',
         transform: animating ? 'translateX(0)' : `translateX(-100%)`,
         transition: 'transform 0.4s ease-in-out',
         zIndex: 9999,
-        overflowY: 'auto',
-        borderLeft: '1px solid #ddd',
         visibility: visible ? 'visible' : 'hidden',
     };
 
@@ -80,11 +76,21 @@ export const RightDrawer: React.FC<RightDrawerProps> = ({
             ref={drawerRef}
             style={drawerStyle}
             onTransitionEnd={handleTransitionEnd}
-            className="rounded-md"
+            className={`
+                rounded-md overflow-y-auto shadow-lg border-l
+                bg-white text-black border-gray-200
+                dark:bg-gray-900 dark:text-white dark:border-gray-700
+            `}
         >
-            <div className="flex justify-between items-center px-4 py-2 border-b">
+            <div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 dark:border-gray-700">
                 <h4 className="font-semibold">Parameters</h4>
-                <button onClick={onClose} className="text-xl">&times;</button>
+                <button
+                    onClick={onClose}
+                    className="text-xl hover:text-red-500 dark:hover:text-red-400"
+                    aria-label="Close drawer"
+                >
+                    &times;
+                </button>
             </div>
             <div className="p-4">{children}</div>
         </div>,

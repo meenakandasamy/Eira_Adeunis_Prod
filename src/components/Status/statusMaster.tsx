@@ -330,14 +330,11 @@ export default function RouteComponent(): JSX.Element {
           rows={tableValue}
         tabsData={tabs}
           pageName="Status Master Configuration"
-          customSelectOptions={{
-           
-          }}
+        
           functions={allFunctions}
           access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-          hide={{ filter: false, hidden: false, download: false,uploadDownload:true }}
-          // onClick={handleSiteNameClick}
-          // clickableColumn="statusMasterName"
+          hide={{ filter: false, hidden: false, download: false,uploadDownload:true,Delete:true, }}
+          
         />
       )}
 

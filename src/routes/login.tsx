@@ -31,6 +31,7 @@ function LoginPage() {
 
       if (data?.accesstoken) {
         const userData = data;
+        console.log(userData);
         localStorage.setItem('userToken', data.accesstoken);
         navigate({ to: '/user/home' });
 

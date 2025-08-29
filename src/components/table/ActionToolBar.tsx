@@ -1,9 +1,9 @@
-import { CirclePlus, Download, Eye, Filter, Upload } from 'lucide-react'
-import { HeadCellsHandler } from './HeadcellsHandler'
-import { HandleTableFilter } from './HandleTableFilter'
-import type { HeadCell, Row } from '@/types/table'
-import { exportToExcel } from '@/lib/downloadExcel'
-import CustomTooltip from '@/utils/common/components/CustomTooltip'
+import { CirclePlus, Download, Eye, Filter,Trash2  ,Upload} from 'lucide-react';
+import { HeadCellsHandler } from './HeadcellsHandler';
+import { HandleTableFilter } from './HandleTableFilter';
+import type { HeadCell, Row } from '@/types/table';
+import { exportToExcel } from '@/lib/downloadExcel';
+import CustomTooltip from '@/utils/common/components/CustomTooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,18 +21,22 @@ export const ToolbarActions = ({
   headCells,
   handleHeadCellsFromActions,
   handleFilter,
-  ExcelUpload,
+   ExcelUpload,
+   handleDelete,
+
 }: {
-  access: any
-  addFn: () => void
-  hide?: any
-  downloadableRows: Array<Row>
-  downloadexceltemplate?: any
-  pageName: string
-  headCells: Array<HeadCell>
-  handleHeadCellsFromActions: (modifiedHeadcells: Array<HeadCell>) => void
-  handleFilter: (value: Array<Row> | []) => void
-  ExcelUpload: () => void
+  access: any;
+  addFn: () => void;
+  hide?: any;
+  downloadableRows: Array<Row>;
+  downloadexceltemplate?:any;
+  pageName: string;
+  headCells: Array<HeadCell>;
+  handleHeadCellsFromActions: (modifiedHeadcells: Array<HeadCell>) => void;
+  handleFilter: (value: Array<Row> | []) => void;
+  ExcelUpload: () => void;
+  handleDelete?:()=>void
+  onUploadFile?: (file: File) => Promise<void>;
 }) => (
   <div className="flex items-center gap-4 text-gray-700 dark:text-gray-200">
     {/* Add */}
@@ -95,32 +99,39 @@ export const ToolbarActions = ({
         }
       />
     )}
-
-    {/* Upload / Download Template */}
-    {!hide?.uploadDownload && (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className="p-1">
-            <CustomTooltip content="More">
-              <Upload className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
-            </CustomTooltip>
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
-          <DropdownMenuItem
-            onClick={() => exportToExcel(downloadexceltemplate, pageName)}
-            className="hover:bg-gray-100 dark:hover:bg-gray-700"
-          >
-            <Download className="mr-2 h-4 w-4" /> Download Template
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => ExcelUpload()}
-            className="hover:bg-gray-100 dark:hover:bg-gray-700"
-          >
-            <Upload className="mr-2 h-4 w-4" /> Upload
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+       {!hide?.Delete && (
+      <CustomTooltip
+        content="Delete"
+        children={
+          <Trash2 
+            color={access.hasCreateAccess ? 'blue' : 'gray'}
+            className={`h-4 w-4 ${access.hasCreateAccess ? 'hover:text-blue-500 cursor-pointer' : 'cursor-not-allowed'}`}
+          onClick={() => handleDelete?.()}
+          />
+        }
+      />
     )}
+  {!hide?.uploadDownload && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="p-1">
+              <CustomTooltip content="More">
+                <Upload color="blue" className="h-4 w-4 cursor-pointer hover:text-blue-500" />
+              </CustomTooltip>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => exportToExcel(downloadexceltemplate, pageName)}>
+              <Download className="mr-2 h-4 w-4" /> Download Template
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() =>  ExcelUpload()}>
+      
+          <Upload className="mr-2 h-4 w-4"  /> Upload
+       
+    
+      </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
   </div>
 )

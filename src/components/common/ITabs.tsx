@@ -43,17 +43,32 @@ interface TabsProps {
  */
 export const ITabs: React.FC<TabsProps> = ({ defaultValue, tabs, value, onTabChange }) => {
     return (
-        <Tabs defaultValue={defaultValue} value={value} onValueChange={onTabChange} className="flex-1 flex flex-col">
-            <TabsList className="w-full mb-1 justify-center">
+        <Tabs
+            defaultValue={defaultValue}
+            value={value}
+            onValueChange={onTabChange}
+            className="flex-1 flex flex-col"
+        >
+            <TabsList
+                className="w-full mb-1 justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900"
+            >
                 {tabs.map((tab) => (
-                    <TabsTrigger key={tab.value} value={tab.value}>
+                    <TabsTrigger
+                        key={tab.value}
+                        value={tab.value}
+                        className="text-gray-700 dark:text-gray-300 data-[state=active]:text-primary data-[state=active]:dark:text-white"
+                    >
                         {tab.label}
                     </TabsTrigger>
                 ))}
             </TabsList>
 
             {tabs.map((tab) => (
-                <TabsContent key={tab.value} value={tab.value} className="flex-1 flex flex-col gap-4 tabs-content-fade">
+                <TabsContent
+                    key={tab.value}
+                    value={tab.value}
+                    className="flex-1 flex flex-col gap-4 tabs-content-fade text-gray-800 dark:text-gray-200"
+                >
                     {tab.content}
                 </TabsContent>
             ))}

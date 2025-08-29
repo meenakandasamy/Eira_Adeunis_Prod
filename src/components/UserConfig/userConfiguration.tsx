@@ -366,7 +366,7 @@ const formStyles = {
             tablabel="User"
             functions={allFunctions}
             access={{ hasCreateAccess:true, hasUpdateAccess:true }}
-            hide={{ filter: false, hidden: false, download: false,uploadDownload:true }}
+            hide={{ filter: false, hidden: false, download: false,uploadDownload:true ,Delete:true,}}
           />
         
       )}

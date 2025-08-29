@@ -291,7 +291,8 @@ const fields: Array<Field> = [
             filter: false,
             hidden: false,
             download: false,
-            uploadDownload:true
+            uploadDownload:true,
+            Delete:true,
           }}
              onClick={handleSiteNameClick}
           clickableColumn="statusMasterName"

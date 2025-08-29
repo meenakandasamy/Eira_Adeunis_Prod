@@ -44,22 +44,26 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = React.mem
 
     return (
         <div
-            className={`rounded-md border p-3 shadow-sm space-y-2 h-[30dvh] overflow-auto ${disabled ? 'bg-gray-100 pointer-events-none opacity-60' : 'bg-background'
-                }`}
+            className={`rounded-md border p-3 shadow-sm space-y-2 h-[30dvh] overflow-auto 
+                ${disabled ? 'bg-gray-100 dark:bg-gray-800 pointer-events-none opacity-60' : 'bg-background dark:bg-gray-900'}
+                border-gray-200 dark:border-gray-700
+            `}
         >
-            <label className="text-sm font-medium text-muted-foreground mb-2">
+            <label className="text-sm font-medium text-muted-foreground dark:text-gray-300 mb-2">
                 Select Equipment
             </label>
             <div className="flex flex-col space-y-1 overflow-auto max-h-[22dvh]">
                 {equipmentList.map(({ name, disabled: itemDisabled }) => (
                     <label
                         key={name}
-                        className={`flex items-center space-x-2 text-sm ml-4 transition-opacity ${(disabled || itemDisabled) ? 'opacity-50 cursor-not-allowed' : ''
-                            }`}
+                        className={`flex items-center space-x-2 text-sm ml-4 transition-opacity 
+                            ${(disabled || itemDisabled) ? 'opacity-50 cursor-not-allowed' : ''} 
+                            text-foreground dark:text-gray-200
+                        `}
                     >
                         <input
                             type="checkbox"
-                            className="accent-primary"
+                            className="accent-primary dark:accent-blue-500"
                             checked={selected.includes(name)}
                             onChange={() => handleToggle(name, itemDisabled)}
                             disabled={disabled || itemDisabled}

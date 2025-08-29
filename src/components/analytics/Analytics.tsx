@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
-import { isSameDay } from 'date-fns';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
 import { ChartWrapper } from '../chart/ChartWrapper';
 import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, rangeMap, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
-import type { AnalyticsPayload, Equipment, Site } from './AnalyticsConstants';
+import type { AnalyticsPayload, Equipment } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,6 +17,8 @@ import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/anal
 import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useAnalyticsStore } from '@/store/useAnalyticsStore';
+import { useDarkMode } from '@/hooks/useDarkMode';
 
 
 const metrics = [
@@ -53,8 +54,8 @@ const metrics = [
  * @returns {ReactElement} The Analytics component.
  */
 export const Analytics = () => {
-    const [sites, setSites] = useState<Array<Site>>([]);
-    const [selectedSite, setSelectedSite] = useState<string | null>(null);
+    const { sites, setSites } = useAnalyticsStore();
+    const { selectedSite, setSelectedSite } = useAnalyticsStore();
     const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
     const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
     const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
@@ -70,13 +71,26 @@ export const Analytics = () => {
 
     const [isApplying, setIsApplying] = useState(false);
 
+    const { darkMode } = useDarkMode();
+    const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
+    console.log(darkMode);
+
+    useEffect(() => {
+        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
+
+        setTheme(darkMode ? 'dark' : 'default');
+    }, [darkMode]);
+
     const isMobile = useIsMobile();
 
     const hasMounted = useRef(false);
 
     useEffect(() => {
-        setSelectedSite(sites[0]?.siteId as unknown as string);
-    }, [sites]);
+        if (!selectedSite && sites.length > 0) {
+            setSelectedSite(sites[0].siteId as unknown as string);
+        }
+    }, [sites, selectedSite]);
+
 
     useEffect(() => {
         if (hasMounted.current) {
@@ -260,6 +274,7 @@ export const Analytics = () => {
 
     const handleApplyChange = async (type?: CHART_TYPE) => {
         const chartTypeView = type ? type : chartType;
+        console.log(sites, 'sites');
 
         try {
             const payload = createPayloadFromState({
@@ -302,21 +317,7 @@ export const Analytics = () => {
             }
 
             if (selectedMetric === METRIC_TYPE.SPECIFIC_YIELD && chartTypeView === CHART_TYPE.LINE) {
-                payload.range = rangeType[RANGE_TYPE.DAILY as any] as "daily" | "custom" | "yearly" | "yearlyCum";
-            }
-
-            if (selectedMetric === METRIC_TYPE.DAILY_GENERATION && chartTypeView === CHART_TYPE.LINE) {
-                const today = new Date();
-
-                if (rangeType !== RANGE_TYPE.DAILY && rangeType !== RANGE_TYPE.WEEKLY) {
-                    payload.fromDate = today.toISOString();
-                    payload.toDate = today.toISOString();
-                    setRangeType(RANGE_TYPE.DAILY);
-                    setDateRange({
-                        from: today,
-                        to: today
-                    });
-                }
+                payload.range = "daily";
             }
 
             setIsApplying(true);
@@ -411,137 +412,136 @@ export const Analytics = () => {
         (disableToggleForRange.includes(rangeType) && selectedMetric === METRIC_TYPE.DAILY_GENERATION);
 
     return (
-      <div className="pt-4 flex flex-col md:flex-row gap-4 h-full w-full overflow-hidden">
-  {/* Left Panel */}
-  <Card className="w-full md:w-1/4 h-fit md:h-full flex shadow-md border border-muted-foreground/10 dark:border-muted-foreground/20 bg-white dark:bg-gray-900">
-    <CardContent className="w-full p-2 overflow-y-auto max-h-[80vh] md:max-h-none">
-      <div
-        className={`border rounded-lg p-2 flex flex-col bg-muted/10 dark:bg-gray-800/70 ${
-          isApplying ? "opacity-60 pointer-events-none" : ""
-        }`}
-      >
-        <MetricsTabs
-          // Site Related props
-          sites={sites}
-          selectedSite={selectedSite as unknown as number}
-          onSiteChange={handleSiteChange}
-          // Metric Related props
-          metrics={metrics}
-          selectedMetric={selectedMetric as string}
-          onMetricChange={handleMetricChange}
-          // Equipment Related props
-          equipmentList={equipmentList}
-          selectedEquipments={selectedEquipments}
-          setSelectedEquipments={setSelectedEquipments}
-          // Parameter Related props
-          selectedParams={selectedParams}
-          setSelectedParams={setSelectedParams}
-          // Map and Data fetching Related props
-          equipMaps={
-            equipMaps || {
-              catgoryAndEquipmap: {},
-              dataloggerIdToParamsMap: {},
-              dataloggerIdToequipMap: {},
-              categoryToParamsMap: {},
-            }
-          }
-          isApplying={isApplying}
-          handleApplyChange={handleApplyChange}
-        />
-      </div>
-    </CardContent>
-  </Card>
+        <div className="pt-4 flex flex-col md:flex-row gap-4 h-full w-full overflow-hidden">
+            {/* Left Panel */}
+            <Card className="w-full md:w-1/4 h-fit md:h-full flex shadow-md border border-muted-foreground/10 dark:border-muted-foreground/20 bg-white dark:bg-gray-900">
+                <CardContent className="w-full p-2 overflow-y-auto max-h-[80vh] md:max-h-none">
+                    <div
+                        className={`border rounded-lg p-2 flex flex-col bg-muted/10 dark:bg-gray-800/70 ${isApplying ? "opacity-60 pointer-events-none" : ""
+                            }`}
+                    >
+                        <MetricsTabs
+                            // Site Related props
+                            sites={sites}
+                            selectedSite={selectedSite as unknown as number}
+                            onSiteChange={handleSiteChange}
+                            // Metric Related props
+                            metrics={metrics}
+                            selectedMetric={selectedMetric as string}
+                            onMetricChange={handleMetricChange}
+                            // Equipment Related props
+                            equipmentList={equipmentList}
+                            selectedEquipments={selectedEquipments}
+                            setSelectedEquipments={setSelectedEquipments}
+                            // Parameter Related props
+                            selectedParams={selectedParams}
+                            setSelectedParams={setSelectedParams}
+                            // Map and Data fetching Related props
+                            equipMaps={
+                                equipMaps || {
+                                    catgoryAndEquipmap: {},
+                                    dataloggerIdToParamsMap: {},
+                                    dataloggerIdToequipMap: {},
+                                    categoryToParamsMap: {},
+                                }
+                            }
+                            isApplying={isApplying}
+                            handleApplyChange={handleApplyChange}
+                        />
+                    </div>
+                </CardContent>
+            </Card>
 
-  {/* Right Panel */}
-  <Card className="w-full md:w-3/4 h-full flex shadow-md border border-muted-foreground/10 dark:border-muted-foreground/20 bg-white dark:bg-gray-900">
-    <CardContent className="w-full p-2 flex flex-col overflow-hidden">
-      <div className="border rounded-lg p-2 flex flex-col bg-muted/10 dark:bg-gray-800/70 h-full">
-        {/* Top Controls */}
-        <div className="flex flex-col md:flex-row gap-3 md:gap-2 items-start md:items-center justify-between mb-2">
-          <IToggleGroup
-            items={toggleItems}
-            value={chartType}
-            onChange={(val) => handleChatTypeChange(val as CHART_TYPE)}
-            disabled={disableToggle}
-          />
+            {/* Right Panel */}
+            <Card className="w-full md:w-3/4 h-full flex shadow-md border border-muted-foreground/10 dark:border-muted-foreground/20 bg-white dark:bg-gray-900">
+                <CardContent className="w-full p-2 flex flex-col overflow-hidden">
+                    <div className="border rounded-lg p-2 flex flex-col bg-muted/10 dark:bg-[#100c2a] h-full">
+                        {/* Top Controls */}
+                        <div className="flex flex-col md:flex-row gap-3 md:gap-2 items-start md:items-center justify-between mb-2">
+                            <IToggleGroup
+                                items={toggleItems}
+                                value={chartType}
+                                onChange={(val) => handleChatTypeChange(val as CHART_TYPE)}
+                                disabled={disableToggle}
+                            />
 
-          <DateRangeController
-            key={"date-range"}
-            value={dateRange}
-            range={rangeType}
-            onChange={setDateRange}
-            onRangeTypeChange={setRangeType}
-            disabled={isApplying}
-            ItemsDisabled={{
-              disablePrevious: false,
-              disableNext: false,
-              disablePreset:
-                CHART_TYPE.LINE === chartType &&
-                selectedMetric === METRIC_TYPE.DAILY_GENERATION,
-              disableCustom: false,
-            }}
-          />
+                            <DateRangeController
+                                key={"date-range"}
+                                value={dateRange}
+                                range={rangeType}
+                                onChange={setDateRange}
+                                onRangeTypeChange={setRangeType}
+                                disabled={isApplying}
+                                ItemsDisabled={{
+                                    disablePrevious: false,
+                                    disableNext: false,
+                                    disablePreset:
+                                        CHART_TYPE.LINE === chartType &&
+                                        selectedMetric === METRIC_TYPE.DAILY_GENERATION,
+                                    disableCustom: false,
+                                }}
+                            />
 
-          <div className="w-full md:w-auto">
-            <Button
-              variant="default"
-              className={`
-                w-full md:w-auto flex items-center justify-center
-                transition-all duration-300 ease-in-out
-                ${
-                  selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
-                    ? "opacity-0 scale-95 pointer-events-none bg-white text-black dark:bg-gray-700 dark:text-gray-300"
-                    : "opacity-100 scale-100 bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-                }
-                gap-2 px-4 py-2 text-sm font-semibold shadow-sm
-              `}
-              onClick={handleApplyChange as any}
-              disabled={
-                isApplying ||
-                selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
-              }
-            >
-              <span className="flex items-center gap-2 justify-center">
-                {isApplying ? (
-                  <Loader className="h-4 w-4 animate-spin" />
-                ) : (
-                  <SendHorizonal className="h-4 w-4" />
-                )}
-                <span>{isApplying ? "Applying..." : "Apply Changes"}</span>
-              </span>
-            </Button>
-          </div>
+                            <div className="w-full md:w-auto">
+                                <Button
+                                    variant="default"
+                                    className={`
+                                        w-full md:w-auto flex items-center justify-center
+                                        transition-all duration-300 ease-in-out
+                                        ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
+                                            ? "opacity-0 scale-95 pointer-events-none bg-white text-black dark:bg-gray-700 dark:text-gray-300"
+                                            : "opacity-100 scale-100 bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+                                        }
+                                        gap-2 px-4 py-2 text-sm font-semibold shadow-sm
+                                    `}
+                                    onClick={handleApplyChange as any}
+                                    disabled={
+                                        isApplying ||
+                                        selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
+                                    }
+                                >
+                                    <span className="flex items-center gap-2 justify-center">
+                                        {isApplying ? (
+                                            <Loader className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <SendHorizonal className="h-4 w-4" />
+                                        )}
+                                        <span>{isApplying ? "Applying..." : "Apply Changes"}</span>
+                                    </span>
+                                </Button>
+                            </div>
+                        </div>
+
+                        {/* Chart Section */}
+                        <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]">
+                            {isApplying && chartData.length === 0 ? (
+                                <div className="flex items-center justify-center flex-1 h-full">
+                                    <Loader
+                                        className="animate-spin"
+                                        size={50}
+                                        color="#3b82f6"
+                                    />
+                                </div>
+                            ) : (
+                                <ChartWrapper
+                                    key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(
+                                        selectedParams
+                                    )}`}
+                                    theme={theme}
+                                    chartName={selectedMetric}
+                                    data={chartData}
+                                    chartType={chartType}
+                                    rangeType={rangeType}
+                                    axisMap={equipParamsMap}
+                                    selectedParams={selectedParams}
+                                    isMobile={isMobile}
+                                />
+                            )}
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
-
-        {/* Chart Section */}
-        <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]">
-          {isApplying && chartData.length === 0 ? (
-            <div className="flex items-center justify-center flex-1 h-full">
-              <Loader
-                className="animate-spin"
-                size={50}
-                color="#3b82f6"
-              />
-            </div>
-          ) : (
-            <ChartWrapper
-              key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(
-                selectedParams
-              )}`}
-              chartName={selectedMetric}
-              data={chartData}
-              chartType={chartType}
-              rangeType={rangeType}
-              axisMap={equipParamsMap}
-              selectedParams={selectedParams}
-              isMobile={isMobile}
-            />
-          )}
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-</div>
 
     );
 };

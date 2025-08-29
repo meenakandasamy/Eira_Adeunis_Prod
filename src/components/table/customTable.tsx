@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+
+import React ,{ useState, useEffect } from 'react';
 import { EllipsisVertical } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
@@ -6,11 +7,11 @@ import { SearchBar } from './SearchBar';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
 import { Pagination } from './Pagination';
-import { CustomTabs } from './CustomTab';
+import { CustomTabs } from './CustomTab'; 
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
-import { Siteoverview } from "../Site/siteoverview";
+import {Siteoverview} from "../Site/siteoverview"
 
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -20,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Typography } from '@mui/material';
+import { Switch, Typography } from '@mui/material';
 
 export const CustomTable = ({
   headcells,
@@ -28,12 +29,13 @@ export const CustomTable = ({
   pageName,
   labeldata,
   details,
-  tablabel,
-  isdropdown,
+labeldatas,
   tabsData,
   functions = {},
-  onTabChange = () => {},
-  onAcknowledgeChange,
+   onTabChange = () => {},
+   onAcknowledgeChange,
+   onCheckeddataChange,
+   onEyechange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -41,17 +43,22 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
 }: TableProps) => {
-  const { addFn = () => {}, optionHandler = () => {} } = functions;
+  const {
+    addFn = () => {},
+    optionHandler = () => {},
+    handleDelete=()=>{}
+  } = functions;
+ useEffect(() => {
+  setHandledHeadCells(headcells);
+}, [headcells]);
 
-  useEffect(() => {
-    setHandledHeadCells(headcells);
-  }, [headcells]);
 
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value);
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
+  const [SelectedRowId,setSelectedRowId]=React.useState('')
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<Array<Row>>([]);
 
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
@@ -78,22 +85,23 @@ export const CustomTable = ({
     });
   }, [rows, sortConfig]);
 
-  const filteredRows = React.useMemo(() => {
-    let tempRows = sortedRows;
+const filteredRows = React.useMemo(() => {
+  let tempRows = sortedRows;
 
-    if (selectedTab === 'active') {
-      tempRows = tempRows.filter((row) => row.status === 'Active');
-    } else if (selectedTab === 'inactive') {
-      tempRows = tempRows.filter((row) => row.status === 'Inactive');
-    }
+  if (selectedTab === 'active') {
+    tempRows = tempRows.filter((row) => row.status === 'Active');
+  } else if (selectedTab === 'inactive') {
+    tempRows = tempRows.filter((row) => row.status === 'Inactive');
+  }
 
-    return tempRows.filter((row) =>
-      headcells.some((headcell) => {
-        const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
-        return cellValue.includes(searchTerm.toLowerCase());
-      }),
-    );
-  }, [sortedRows, selectedTab, searchTerm, headcells]);
+  return tempRows.filter((row) =>
+    headcells.some((headcell) => {
+      const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
+      return cellValue.includes(searchTerm.toLowerCase());
+    }),
+  );
+}, [sortedRows, selectedTab, searchTerm, headcells]);
+console.log(filteredRows);
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
@@ -111,6 +119,7 @@ export const CustomTable = ({
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   );
+console.log(downloadableRows);
 
   const totalPages = Math.ceil(
     filteredRowsByFilter.length > 0
@@ -149,11 +158,8 @@ export const CustomTable = ({
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          align="end"
-          className="w-32 cursor-pointer bg-white dark:bg-gray-800 dark:text-gray-100"
-        >
+        
+        <DropdownMenuContent align="end" className="w-32 cursor-pointer">
           {editOptions.map((option, index) => {
             const isDelete = option === 'Delete';
             return (
@@ -162,8 +168,8 @@ export const CustomTable = ({
                 <DropdownMenuItem
                   className={
                     isDelete
-                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200 dark:hover:bg-red-700'
-                      : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'
+                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200'
+                      : 'cursor-pointer hover:bg-gray-50'
                   }
                   onClick={() => optionHandler(option, row)}
                 >
@@ -176,133 +182,169 @@ export const CustomTable = ({
       </DropdownMenu>
     );
   }
-
-  function handleAcknowledgeChange(row: Row) {
-    onAcknowledgeChange?.(row);
+   function handleoptioneyePopup(row: Row) {
+    console.log(row);
+ onEyechange?.(row)
   }
+ 
+ function handleAcknowledgeChange(row: Row) {
+    console.log(row);
+    onAcknowledgeChange?.(row); 
+  }
+   function handlecheckboxchanges(row: Row) {
+    console.log(row);
+    setSelectedRowId(row?.defMasterId)
+    onCheckeddataChange?.(row); 
+  }
+
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
   };
 
   return (
-    <div className="w-full text-gray-900 dark:text-gray-100">
+    <div className="w-full">
       {pageName !== 'Quick Insights' && (
         <>
-          {/* Header Card */}
-          <Card className="bg-white dark:bg-gray-900 dark:text-gray-100">
-            <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
-              {/* Page Name */}
-              <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
-                {pageName}
-              </div>
+ <Card>
+<CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
+  {/* pageName */}
+  <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
+    {pageName}
+  </div>
 
-              {/* Tabs */}
-              {tabsData?.length > 0 && (
-                <div className="w-full  flex justify-center md:w-auto">
-                  <CustomTabs
-                    tabItems={tabsData}
-                    selectedTab={selectedTab}
-                    onTabChange={(val) => {
-                      setSelectedTab(val);
-                      onTabChange(val);
-                    }}
-                  />
-                </div>
-              )}
+  {/* customTabs */}
+  {tabsData?.length > 0 && (
+    <div className="w-full flex justify-center md:w-auto">
+      <CustomTabs
+        tabItems={tabsData}
+        selectedTab={selectedTab}
+     onTabChange={(val) => {
+  const safeVal = val ?? ""; // fallback to empty string
+  setSelectedTab(safeVal);
+  onTabChange?.(safeVal);
+}}
+      />
+    </div>
+  )}
 
-              {/* Label + Select */}
-              <div className="flex items-center gap-4 w-full md:w-auto">
-                <Typography className="text-sm whitespace-nowrap dark:text-gray-300">
-                  {labeldata}
-                </Typography>
+<div className="flex items-center gap-4 w-full md:w-auto">
+  {/* Label */}
+  <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
-                {Array.isArray(customSelectOptions?.options) && (
-                  <select
-                    value={customSelectOptions.selectedValue}
-                    onChange={(e) => customSelectOptions.onChange(e.target.value)}
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px] 
-                    bg-white dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700"
-                  >
-                    {customSelectOptions.options.map((option, index) => (
-                      <option key={index} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+  {/* First Dropdown */}
+  {Array.isArray(customSelectOptions?.options) && (
+    <select
+      value={customSelectOptions.selectedValue}
+      onChange={(e) => customSelectOptions.onChange(e.target.value)}
+      className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+    >
+      {customSelectOptions.options.map((option, index) => (
+        <option >
+          {option}
+        </option>
+      ))}
+    </select>
+  )}
+<Typography className="text-sm whitespace-nowrap">{labeldatas}</Typography>
+  {/* Second Dropdown */}
+ {Array.isArray(customSelectOptions?.optionsdata) && (
+  <select
+    value={customSelectOptions?.selectedValuedata ?? ""}
+    onChange={(e) => customSelectOptions?.onChangedata?.(e.target.value)}
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+  >
+    {customSelectOptions.optionsdata.map((optionsdata, index) => (
+      <option key={index} value={optionsdata}>
+        {optionsdata}
+      </option>
+    ))}
+  </select>
+)}
 
-          {/* Toolbar Card */}
-          <div className="py-2">
-            {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
-              <Card className="bg-white dark:bg-gray-900 dark:text-gray-100">
-                <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
-                  <SearchBar
-                    searchTerm={searchTerm}
-                    onChange={handleSearch}
-                    key={pageName + 'search'}
-                  />
-                  <ToolbarActions
-                    access={access}
-                    addFn={addFn}
-                    hide={hide}
-                    downloadableRows={downloadableRows}
-                    pageName={pageName}
-                    key={pageName + 'toolbar'}
-                    headCells={headcells}
-                    handleHeadCellsFromActions={handleHeadCellsFromTable}
-                    handleFilter={handleFilterTable}
-                  />
-                </CardContent>
-              </Card>
-            )}
-          </div>
+</div>
+
+
+</CardContent>
+
+
+
+</Card>
+
+
+
+
+      <div className="py-2">
+  {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
+    <Card>
+      <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+        <SearchBar
+          searchTerm={searchTerm}
+          onChange={handleSearch}
+          key={pageName + 'search'}
+        />
+        <ToolbarActions
+          access={access}
+          addFn={addFn}
+          hide={hide}
+          downloadableRows={downloadableRows}
+          pageName={pageName}
+          key={pageName + 'toolbar'}
+          headCells={headcells}
+          handleHeadCellsFromActions={handleHeadCellsFromTable}
+          handleFilter={handleFilterTable}
+          handleDelete={handleDelete}
+           ExcelUpload={() => {
+    // your upload logic here
+    console.log("Excel upload triggered");
+  }}
+        />
+      </CardContent>
+    </Card>
+  )}
+</div>
+
+
         </>
       )}
 
-      {/* Table Area */}
-      {selectedTab === "overview" ? (
-        <div><Siteoverview details={details} /></div>
-      ) : selectedTab === "stringdata" ? (
-        <div><TableCard row={rows} /></div>
-      ) : (
-        <Card className="h-[70dvh] bg-white dark:bg-gray-900 dark:text-gray-100">
-          <CardContent className="flex flex-col justify-between py-2 w-full">
-            <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
-              <Table key={pageName} className="dark:text-gray-100">
-                <TableHeader>
-                  <TableHeaderRow headcells={handledHeadCells} sortConfig={sortConfig} onSort={handleSort} />
-                </TableHeader>
-                <TableBody>
-                  {paginatedRows.map((row, idx) => (
-                    <TableRowComponent
-                      key={idx}
-                      row={row}
-                      onAcknowledgeChange={handleAcknowledgeChange}
-                      headcells={handledHeadCells}
-                      optionPopup={optionPopup}
-                      onClick={onClick}
-                      clickableColumn={clickableColumn}
-                    />
-                  ))}
-                </TableBody>
-              </Table>
+     {selectedTab==="overview"?(<div><Siteoverview details={details??[]}/></div>):selectedTab==="stringdata"?(<div><TableCard row={rows}/></div>):(
+      <Card className="h-[70dvh]">
+        <CardContent className="flex flex-col justify-between py-2 w-full">
+          <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
+            <Table key={pageName}>
+              <TableHeader>
+                <TableHeaderRow headcells={handledHeadCells} sortConfig={sortConfig} onSort={handleSort} />
+              </TableHeader>
+              <TableBody>
+                {paginatedRows.map((row, idx) => (
+               <TableRowComponent
+  key={idx}
+  row={row}
+onAcknowledgeChange={handleAcknowledgeChange}
+onCheckeddataChange={handlecheckboxchanges}
+  headcells={handledHeadCells}
+  selectedRowId={SelectedRowId}
+  optionPopup={optionPopup}
+    optioneyePopup={handleoptioneyePopup}
+  onClick={onClick}
+  clickableColumn={clickableColumn}
+/>
+                ))}
+              </TableBody>
+            </Table>
 
-              {/* Pagination */}
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={goToPage}
-                rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={handlePageSizeChange}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      )}
+            {/* ✅ Pagination */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={goToPage}
+              rowsPerPage={rowsPerPage}
+              onRowsPerPageChange={handlePageSizeChange}
+            />
+          </div>
+        </CardContent>
+      </Card>)}
     </div>
   );
 };

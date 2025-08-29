@@ -152,6 +152,7 @@ export default function defmaster(): JSX.Element {
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [isDatalogger, setIsdatalogger] = useState(false)
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
+  const [Isexcel, setIsexcel] = useState(false)
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
     const [defmasterId, setDefmasterId] = useState<number | null>(null)
@@ -160,6 +161,7 @@ export default function defmaster(): JSX.Element {
     const [mappeddata, setMappeddata] = useState<Array<Row>>([])
    const  header=tabvalue ==="mappedlogger"?mappedheadCells:headCells
     const  rowdata=tabvalue ==="mappedlogger"?mappeddata:tableValue
+
 
    
   const Id = sessionStorage.getItem('userId')
@@ -192,7 +194,7 @@ export default function defmaster(): JSX.Element {
       setState: setstdParameter,
     },
     {
-      queryKey: DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+      queryKey: DefmasterQuery. GET_ALL_EQUIPMENT_MAKE,
       api: DefmasterService.FetchAllEquipmentMake,
       setState: setequipmentMake,
     },
@@ -485,7 +487,8 @@ console.log(mappinglist);
     }
 
     fileInput.click()
-    setIsdatalogger(true)
+     setIsdatalogger(true)
+  setIsexcel(true)
   }
   const allFunctions = {
     addFn: handleOpen,
@@ -501,7 +504,17 @@ console.log(mappinglist);
     console.log(value)
     setTabvalue(String(value))
   }
-  const parameterFields: Array<Field> = params.flatMap((param) => [
+  const parameterNames = Object.keys(formFields)
+  .filter((key) => key.startsWith("parameterSelect_"))
+  .map((key) => key.replace("parameterSelect_", ""));
+
+const paramsdata = parameterNames.map((name) => ({
+  parameterName: name,
+}));
+console.log(paramsdata);
+
+const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
+  const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
       name: `parameterSelect_${param.parameterName}`,
       label: param.parameterName,
@@ -549,10 +562,10 @@ console.log(mappinglist);
   ])
   const combinedFields = [...parameterFields]
 
-  const dynamicOptions = params.reduce(
+  const dynamicOptions = paramslabel.reduce(
     (acc, param) => {
       acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
-        (v) => v.stdParameterName + `, (${v.stdUom})`,
+        (v) => v.stdParameterName + `,(${v.stdUom})`,
       )
       return acc
     },
@@ -622,9 +635,9 @@ function onUpdateExceldata(data: any): void {
 
         // mapingId
         const mappingKey = key.replace("stdParameter", "defMappingId");
-        const defMappingId = Number(data[mappingKey]) || null;
+        const defMapingId = Number(data[mappingKey]) || null;
+      
 
-        const statusData = status.find((v) => v.label === String(formFields.status));
         const stdparameter = stdParameter.find((v) => v.stdParameterName === String(stdParameterRaw));
 
         return {
@@ -632,11 +645,12 @@ function onUpdateExceldata(data: any): void {
           stdParamsId: stdparameter?.stdId,
           uom: String(uomRaw.replace(/[()]/g, "")),
           coEfficient,
-          filePath: String(excelFileName),
-          lastUpdateBy: Number(userId),
+          defMasterId:defmasterId,
+          filePath:mappeddata[0]?.defFilePath,
+          lastUpdatedBy: Number(userId),
           sequence: index + 1,
-          defMappingId,
-          status: Number(statusData?.value),
+         defMapingId,
+          status: 1,
         };
       });
     putParameterMutation.mutate(
@@ -676,7 +690,11 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
           pageName="Parameter"
           functions={allFunctions}
           tablabel="Status"
-          disabled={disabledata}
+              disabled={!(
+ 
+  formFields?.filePath &&
+  formFields?.equipmentMake
+)}
           buttonLabel="Get File"
           downloadlabel="Download"
           fields={field}
@@ -691,6 +709,7 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
             filter: true,
             hidden: true,
             download: true,
+            Delete:true,
             uploadDownload:false
           }}
           onTabChange={handletabchange}

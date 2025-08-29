@@ -519,7 +519,8 @@ const payload: ErrorcodeUpdateDTO = {
             filter: false,
             hidden: false,
             download: false,
-            uploadDownload:true
+            uploadDownload:true,
+            Delete:true,
           }}
         />
       )}
