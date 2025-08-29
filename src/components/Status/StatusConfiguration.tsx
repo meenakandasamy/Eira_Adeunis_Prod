@@ -189,7 +189,7 @@ const fields: Array<Field> = [
             wrapper: 'flex flex-col gap-1',
             label: 'text-sm font-medium text-gray-500',
             input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+              'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
           },
         },
       ]
@@ -203,7 +203,7 @@ const fields: Array<Field> = [
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+        'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
 ];
@@ -215,16 +215,19 @@ const fields: Array<Field> = [
 
   };
 
-  const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
-    container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-    submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-    cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
+const formStyles = {
+  label:
+    "text-sm font-bold text-black dark:text-gray-200 mb-1", // black in light, gray in dark
+  container:
+    "flex items-center justify-center min-h-screen p-4 overflow-auto ", // bg changes in dark
+  form:
+    "w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-gray-800 max-h-[90vh] overflow-auto", // bg white vs gray-800
+  submitButton:
+    "border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 dark:hover:bg-blue-400 hover:text-white",
+  cancelButton:
+    "border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 dark:hover:bg-red-400 hover:text-white",
+};
+
 
   const handleOpen = () => {
     setFormFields(defaultValues); 
