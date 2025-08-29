@@ -906,7 +906,7 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
   const transformed = combinedFields
     .filter((field) => field.type === 'onlylabel')
     .map((field) => ({
-      ParameterName: field.label || '',
+      ParameterName:  '',
       'Standard Parameter': '',
       Coefficient: '',
     }))

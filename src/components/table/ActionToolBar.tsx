@@ -50,6 +50,8 @@ export const ToolbarActions = ({
                 ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
                 : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
             }`}
+              style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
+
             onClick={() => access.hasCreateAccess && addFn()}
           />
         }
@@ -77,13 +79,17 @@ export const ToolbarActions = ({
         headCells={headCells}
         rows={downloadableRows}
         handleFilter={handleFilter}
+        
       >
         <CustomTooltip
           content="Filter"
+          
           children={
             <Filter className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
           }
+          
         />
+        
       </HandleTableFilter>
     )}
 
@@ -94,8 +100,10 @@ export const ToolbarActions = ({
         children={
           <Download
             className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+             style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
             onClick={() => exportToExcel(downloadableRows, pageName)}
           />
+          
         }
       />
     )}
@@ -104,8 +112,8 @@ export const ToolbarActions = ({
         content="Delete"
         children={
           <Trash2 
-            color={access.hasCreateAccess ? 'blue' : 'gray'}
-            className={`h-4 w-4 ${access.hasCreateAccess ? 'hover:text-blue-500 cursor-pointer' : 'cursor-not-allowed'}`}
+            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+             style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
           onClick={() => handleDelete?.()}
           />
         }
@@ -116,7 +124,7 @@ export const ToolbarActions = ({
           <DropdownMenuTrigger asChild>
             <button className="p-1">
               <CustomTooltip content="More">
-                <Upload color="blue" className="h-4 w-4 cursor-pointer hover:text-blue-500" />
+                <Upload    className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
               </CustomTooltip>
             </button>
           </DropdownMenuTrigger>
