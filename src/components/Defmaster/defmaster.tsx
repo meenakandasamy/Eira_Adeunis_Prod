@@ -152,8 +152,7 @@ export default function defmaster(): JSX.Element {
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [isDatalogger, setIsdatalogger] = useState(false)
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
-  console.log(equipmentMake);
-  
+  const [Isexcel, setIsexcel] = useState(false)
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
     const [defmasterId, setDefmasterId] = useState<number | null>(null)
@@ -488,7 +487,8 @@ console.log(mappinglist);
     }
 
     fileInput.click()
-    setIsdatalogger(true)
+     setIsdatalogger(true)
+  setIsexcel(true)
   }
   const allFunctions = {
     addFn: handleOpen,
@@ -504,7 +504,17 @@ console.log(mappinglist);
     console.log(value)
     setTabvalue(String(value))
   }
-  const parameterFields: Array<Field> = params.flatMap((param) => [
+  const parameterNames = Object.keys(formFields)
+  .filter((key) => key.startsWith("parameterSelect_"))
+  .map((key) => key.replace("parameterSelect_", ""));
+
+const paramsdata = parameterNames.map((name) => ({
+  parameterName: name,
+}));
+console.log(paramsdata);
+
+const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
+  const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
       name: `parameterSelect_${param.parameterName}`,
       label: param.parameterName,
@@ -552,10 +562,10 @@ console.log(mappinglist);
   ])
   const combinedFields = [...parameterFields]
 
-  const dynamicOptions = params.reduce(
+  const dynamicOptions = paramslabel.reduce(
     (acc, param) => {
       acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
-        (v) => v.stdParameterName + `, (${v.stdUom})`,
+        (v) => v.stdParameterName + `,(${v.stdUom})`,
       )
       return acc
     },

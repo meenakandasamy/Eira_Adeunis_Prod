@@ -214,16 +214,11 @@ export default function Datalogger(): JSX.Element {
   const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
-  console.log(selectedRows)
-
   useEffect(() => {
     if (siteName.length > 0) {
       setSiteIddata(siteName[0].siteId)
     }
   }, [siteName])
-
-  console.log(datalogger)
-
   const grouped = Object.values(
     ParameterMapping.reduce((acc, item) => {
       // create a unique key based on siteId, dataLoggerId, and filePath
@@ -381,7 +376,6 @@ export default function Datalogger(): JSX.Element {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
 
@@ -442,7 +436,6 @@ export default function Datalogger(): JSX.Element {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
   function handleSubmit(data: ParameterMappingDTO): void {
@@ -497,7 +490,6 @@ export default function Datalogger(): JSX.Element {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
   function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
@@ -556,11 +548,12 @@ export default function Datalogger(): JSX.Element {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
 
   function onSubmitdata(data: DataloggerUpdateDTO): void {
+    console.log(data);
+    
     setIsdatalogger(true)
     setIsOpen(true)
   }
@@ -791,7 +784,6 @@ export default function Datalogger(): JSX.Element {
             newFormFields[`Coefficient_${parameterName}`] = coefficient
           }
         })
-        console.log(newFormFields)
 
         setFormFields(newFormFields)
       }
@@ -811,8 +803,6 @@ export default function Datalogger(): JSX.Element {
   }
 
   function handleOptionClick(option: string, row: any) {
-    console.log(row.parameters)
-
     if (option === 'Edit' && tabvalue === 'dataloggermaster') {
       const filteredValues: any = {}
       Object.keys(defaultValues).forEach((key) => {
@@ -838,8 +828,6 @@ export default function Datalogger(): JSX.Element {
         formValues[`mapingId_${param.parameterName}`] = param.mapingId
       })
 
-      console.log(formValues)
-
       setFormFields(formValues)
       setIsOpen(true)
       setEdit(true)
@@ -858,59 +846,59 @@ export default function Datalogger(): JSX.Element {
 
   const handletabchange = (value: any) => {
     setTabvalue(String(value))
-  }
-  console.log(params);
-  
-const parameterFields: Array<Field> = params.flatMap((param) => [
-  {
-    name: `parameterSelect_${param.parameterName}`,
-    label: Isexcel
-      ? formFields?.[`parameterSelect_${param.parameterName}`]
-      : param.parameterName,
-    type: 'onlylabel',
-    onChange: (name: string, value: any) => {
-      setFormFields((prev: any) => ({ ...prev, [name]: value }));
-    },
-  },
-  {
-    name: Isexcel
-      ? `stdParameter_${param.parameterName}`
-      : 'StandardParameter',
-    label: Isexcel
-      ? formFields?.[`stdParameter_${param.parameterName}`]
-      : 'Standard Parameter',
-    type: 'select',
-    placeholder: 'Select Standard Parameter',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-    onChange: (name: string, value: any) => {
-      setFormFields((prev: any) => ({ ...prev, [name]: value }));
-    },
-  },
-  {
-    name: `Coefficient_${param.parameterName}`,
-    label: Isexcel
-      ? formFields?.[`Coefficient_${param.parameterName}`]
-      : 'Coefficient',
-    type: 'number',
-    placeholder: 'Enter Coefficient',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-    onChange: (name: string, value: any) => {
-      setFormFields((prev: any) => ({ ...prev, [name]: value }));
-    },
-  },
-]);
+}
+// Extract unique parameter names from keys
+const parameterNames = Object.keys(formFields)
+  .filter((key) => key.startsWith("parameterSelect_"))
+  .map((key) => key.replace("parameterSelect_", ""));
 
+const paramsdata = parameterNames.map((name) => ({
+  parameterName: name,
+}));
+console.log(paramsdata);
 
+const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
+
+  const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
+    {
+      name: `parameterSelect_${param.parameterName}`,
+      label:  param.parameterName,
+      type: 'onlylabel',
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+    },
+    {
+      name: `stdParameter_${param.parameterName}`,
+
+      type: 'select',
+      placeholder: 'Select Standard Parameter',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+    },
+    {
+      name: `Coefficient_${param.parameterName}`,
+
+      type: 'number',
+      placeholder: 'Enter Coefficient',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+    },
+  ])
 
   // 2️⃣ Combine with your existing static fields
   const combinedFields = [...parameterFields]
@@ -922,14 +910,14 @@ const parameterFields: Array<Field> = params.flatMap((param) => [
       'Standard Parameter': '',
       Coefficient: '',
     }))
-  const transformedArray = params.map((param) => ({
+  const transformedArray = paramslabel.map((param) => ({
     parameter: param,
     stdParameter: formFields[`stdParameter_${param}`] || '',
     Coefficient: formFields[`Coefficient_${param}`] || '',
   }))
-  console.log(transformedArray, 'transformedArray')
 
-  const dynamicOptions = params.reduce(
+
+  const dynamicOptions = paramslabel.reduce(
     (acc, param) => {
       acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
         (v) => v.stdParameterName + `,(${v.stdUom})`,
@@ -938,14 +926,10 @@ const parameterFields: Array<Field> = params.flatMap((param) => [
     },
     {} as Record<string, Array<string>>,
   )
-  console.log(combinedFields);
-  
-  function handleCheckboxChange(updatedRow: Row) {
- 
 
+  function handleCheckboxChange(updatedRow: Row) {
     setIsdatalogger(true)
     setDefMasterId(updatedRow.defMasterId)
-    console.log(updatedRow.check)
     const formValues: any = {}
     defmapping.forEach((param: any) => {
       formValues[`parameterSelect_${param.parameterName}`] = param.parameterName // label only
@@ -975,7 +959,7 @@ const parameterFields: Array<Field> = params.flatMap((param) => [
       formValues[`mapingId_${param.parameterName}`] = param.mapingId
     })
 
-    console.log(formValues)
+ 
 
     setFormFields(formValues)
 
@@ -984,6 +968,7 @@ const parameterFields: Array<Field> = params.flatMap((param) => [
       setEdit(false)
     }
   }
+  
   return (
     <div className="m-2.5">
       {isLoading ? (
