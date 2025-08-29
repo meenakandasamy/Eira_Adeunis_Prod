@@ -44,12 +44,29 @@ export const ISelect: React.FC<SelectProps> = ({
 }) => {
     return (
         <Select value={value ?? ''} onValueChange={onChange}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger
+                className={`
+                    w-full 
+                    bg-white dark:bg-gray-900 
+                    border border-gray-300 dark:border-gray-700 
+                    text-gray-800 dark:text-gray-200 
+                    placeholder-gray-500 dark:placeholder-gray-400 
+                    hover:border-gray-400 dark:hover:border-gray-500
+                `}
+            >
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent style={{ maxHeight, overflowY: 'auto' }}>
+
+            <SelectContent
+                style={{ maxHeight, overflowY: 'auto' }}
+                className="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
+            >
                 {options.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value as string}>
+                    <SelectItem
+                        key={opt.value}
+                        value={opt.value as string}
+                        className="hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
                         {opt.label}
                     </SelectItem>
                 ))}

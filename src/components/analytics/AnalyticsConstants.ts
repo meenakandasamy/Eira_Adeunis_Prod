@@ -47,6 +47,8 @@ enum RANGE_TYPE {
   MONTHLY = 'monthly',
   YEARLY = 'yearly',
   CUSTOM = 'custom',
+  LAST_7_DAYS = 'last_7_days',
+  LAST_30_DAYS = 'last_30_days',
 }
 
 interface Site {
@@ -186,6 +188,8 @@ export const rangeMap: Record<
   today: 'daily',
   this_week: 'custom',
   this_month: 'custom',
+  last_7_days: 'custom',
+  last_30_days: 'custom',
   monthly: 'yearly',
   yearly: 'yearlyCum',
   custom: 'custom',

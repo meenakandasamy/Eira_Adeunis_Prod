@@ -5,9 +5,9 @@ import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
+import type { EChartsOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
-import type { EChartsOption } from 'echarts';
 
 interface ChartWrapperProps {
     chartName: string | null
@@ -17,12 +17,14 @@ interface ChartWrapperProps {
     axisMap: EquipParamMap
     selectedParams?: Array<string>
     isMobile?: boolean
+    theme?: string
 }
 
 export interface YAxisConfigItem {
     name: string
     index?: number
 }
+
 
 /**
  * A wrapper around the echarts component that renders a chart based on the given data and type.
@@ -35,9 +37,13 @@ export interface YAxisConfigItem {
  * @param rangeType - The type of the date range selected. Can be either 'daily', 'weekly', 'monthly', or 'yearly'.
  * @param axisMap - The axis map for the chart.
  * @param selectedParams - The selected parameters to filter by.
+ * @param isMobile - Whether the chart is being rendered on a mobile device.
+ * @param theme - The theme to use for the chart.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile }) => {
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile, theme }) => {
+
+
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -118,11 +124,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
 
     return (
         <ReactECharts
+            key={chartName + chartType + rangeType + JSON.stringify(selectedParams) + theme}
             option={renderOptions}
+            theme={theme}
             style={{ height: '100%', width: '100%' }}
             opts={{ renderer: 'canvas' }}
             notMerge={true}
             lazyUpdate={true}
         />
+
     );
 };
