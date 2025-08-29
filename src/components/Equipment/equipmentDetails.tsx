@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row,Tab } from '@/types/table'
+import type { HeadCell, Row, Tab } from '@/types/table'
 import type {
   EquipmentdetailsUpdateDTO,
   EquipmentdetailsDTO,
@@ -19,7 +19,7 @@ import {
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
- 
+
 import { FetchAllUnits } from '@/integrations/Services/siteService'
 import {
   FetchAllEquipmentdetailss,
@@ -29,9 +29,15 @@ import {
 } from '@/integrations/Services/equipmentdetailsService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
-import { commonQuery,commonServices } from '@/integrations/Services/commonService'
+import {
+  commonQuery,
+  commonServices,
+} from '@/integrations/Services/commonService'
 import { FetchSiteList } from '@/integrations/Services/commonService'
-import { FetchAllCategories, categoryQuery } from '@/integrations/Services/CategoryService'
+import {
+  FetchAllCategories,
+  categoryQuery,
+} from '@/integrations/Services/CategoryService'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentConfiguration(props: Equipment): JSX.Element {
@@ -41,19 +47,19 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   }
   interface category {
     categoryId: number
-    equipmentCategory?: string 
+    equipmentCategory?: string
   }
   interface EquipmentType {
     equipmentTypeId: number
     equipmentType?: string
   }
-    interface status {
-    value: number;
-label?: string;
+  interface status {
+    value: number
+    label?: string
   }
-  const Id = sessionStorage.getItem("userId");
- const headCells: Array<HeadCell> = [
-     {
+  const Id = sessionStorage.getItem('userId')
+  const headCells: Array<HeadCell> = [
+    {
       id: 'siteName',
       label: 'Site Name',
       defaultView: true,
@@ -74,14 +80,14 @@ label?: string;
       view: true,
       filterable: true,
     },
-     {
+    {
       id: 'equipmentType',
       label: 'Equipment Model',
       defaultView: true,
       view: true,
       filterable: true,
     },
-       {
+    {
       id: 'acCapacity',
       label: 'AC Capacity',
       defaultView: true,
@@ -95,37 +101,36 @@ label?: string;
       view: true,
       filterable: true,
     },
-     {
+    {
       id: 'installationDate',
       label: 'Installation Date',
       defaultView: true,
       view: true,
       filterable: true,
     },
-     {
+    {
       id: 'warrantyDate',
       label: 'Warranty Expiry',
       defaultView: true,
       view: true,
       filterable: true,
     },
-    
-     {
+
+    {
       id: 'serialNo',
       label: 'Serial No',
       defaultView: true,
       view: true,
       filterable: true,
     },
-       {
+    {
       id: 'remarks',
       label: 'Remark',
       defaultView: true,
       view: true,
       filterable: true,
     },
-    
- 
+
     {
       id: 'status',
       label: 'Status',
@@ -143,23 +148,20 @@ label?: string;
     },
   ]
 
-
   const defaultValues: { [key: string]: any } = {
-  equipmentId: undefined,
-  siteName: '',
-  displayName: '',
-  equipmentCategory: '',
-  equipmentType: '',
-  acCapacity: 0,   // Not ''
-  dcCapacity: 0,
-  installationDate: '',
-  warrantyDate: '',
-  remarks: '',
-  serialNo: '',
-  status: 1,
-};
-
-
+    equipmentId: undefined,
+    siteName: '',
+    displayName: '',
+    equipmentCategory: '',
+    equipmentType: '',
+    acCapacity: 0, // Not ''
+    dcCapacity: 0,
+    installationDate: '',
+    warrantyDate: '',
+    remarks: '',
+    serialNo: '',
+    status: 1,
+  }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
@@ -170,12 +172,16 @@ label?: string;
   const [siteId, setSiteId] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [acUnits, setAcUnits] = useState<Array<{ unitId: number; unitName: string }>>([])
-const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string }>>([])
+  const [acUnits, setAcUnits] = useState<
+    Array<{ unitId: number; unitName: string }>
+  >([])
+  const [dcUnits, setDcUnits] = useState<
+    Array<{ unitId: number; unitName: string }>
+  >([])
 
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
-     const [status, setStatus] = useState<Array<status>>([]);
-    const [selectedRole, setSelectedRole] = useState(
+  const [status, setStatus] = useState<Array<status>>([])
+  const [selectedRole, setSelectedRole] = useState(
     Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
   )
   console.log(siteIddata)
@@ -185,9 +191,7 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
     }
   }, [Sitedata])
 
- 
-
- useQueriesFn([
+  useQueriesFn([
     {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_TYPE_LIST,
       api: FetchAllEquipmentType,
@@ -195,8 +199,8 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
     },
     {
       queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices. FetchStatusList,
-      setState: setStatus
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
     },
     {
       queryKey: categoryQuery.GET_ALL_CATEGORY,
@@ -210,44 +214,41 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: FetchSiteList,
       setState: setSitedata,
-      id:Id
+      id: Id,
     },
-     {
-    queryKey:EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
-    api: FetchAllUnits,
-    setState: setAcUnits
-  },
-  {
-    queryKey:EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
-    api: FetchAllUnits,
-    setState: setDcUnits
-  },
-      {
-  queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-  api: FetchAllEquipmentdetailss,
-  setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      equipmentType: item.equipmentType || '',
-      installationDate: item.installationDate
-        ? new Date(item.installationDate).toLocaleDateString()
-        : '',
-      warrantyDate: item.warrantyDate
-        ? new Date(item.warrantyDate).toLocaleDateString()
-        : '',
-      remarks: item.remarks || '',
-      serialNo: item.serialNo || '',
-      status: item.status === 1 ? 'Active' : 'Inactive',
-    }))
-    setTableValue(modified)
-  },
-  id: siteIddata ?? '',
-}
-
-      
-
+    {
+      queryKey: EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
+      api: FetchAllUnits,
+      setState: setAcUnits,
+    },
+    {
+      queryKey: EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
+      api: FetchAllUnits,
+      setState: setDcUnits,
+    },
+    {
+      queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
+      api: FetchAllEquipmentdetailss,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          equipmentType: item.equipmentType || '',
+          installationDate: item.installationDate
+            ? new Date(item.installationDate).toLocaleDateString()
+            : '',
+          warrantyDate: item.warrantyDate
+            ? new Date(item.warrantyDate).toLocaleDateString()
+            : '',
+          remarks: item.remarks || '',
+          serialNo: item.serialNo || '',
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
+      id: siteIddata ?? '',
+    },
   ]
-    const { isLoading, isError } =useQueriesFnWithId(StateCallQuery)
+  const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdateEquipmentdetailsById,
@@ -257,116 +258,134 @@ const [dcUnits, setDcUnits] = useState<Array<{ unitId: number; unitName: string 
     AddNewEquipmentdetails,
     EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
   )
-const handlechangeSite = (value:any) => {
+  const handlechangeSite = (value: any) => {
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
     setSiteIddata(Number(SiteId?.siteId))
   }
- function onSubmit(data: z.infer<typeof EquipmentdetailsSaveSchema>): void {
-  // Derive related values using optional fields
-  const site = Sitedata.find((v) => v.siteName === data.siteName);
-  const category = equipmentcatrgory.find((v) => v.equipmentCategory === data.equipmentCategory);
-  const equipmentTypeObj = equipmentdata.find((v) => v.equipmentType === data.equipmentType);
-  const statusItem = status.find((v) => v.label === String(data.status));
+  function onSubmit(data: z.infer<typeof EquipmentdetailsSaveSchema>): void {
+    // Derive related values using optional fields
+    const site = Sitedata.find((v) => v.siteName === data.siteName)
+    const category = equipmentcatrgory.find(
+      (v) => v.equipmentCategory === data.equipmentCategory,
+    )
+    const equipmentTypeObj = equipmentdata.find(
+      (v) => v.equipmentType === data.equipmentType,
+    )
+    const statusItem = status.find((v) => v.label === String(data.status))
 
-  // Construct payload with available fields in the schema
-  const payload: Partial<EquipmentdetailsDTO> = {
-    equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
-    acCapacity: Number(data.acCapacity) || 0,
-    dcCapacity: Number(data.dcCapacity) || 0,
-    remarks: data.remarks || '',
-    status: statusItem ? Number(statusItem.value) : (typeof data.status === 'number' ? data.status : 1),
-    displayName: data.displayName || '',
-    serialNo: data.serialNo || '',
-    installationDate: data.installationDate
-      ? new Date(data.installationDate).toISOString().split('T')[0]
-      : '',
-    warrantyDate: data.warrantyDate
-      ? new Date(data.warrantyDate).toISOString().split('T')[0]
-      : '',
-    siteId: site ? Number(site.siteId) : 0,
-    equipmentCategoryId: category ? Number(category.categoryId) : 0,
-    equipmentTypeId: equipmentTypeObj ? Number(equipmentTypeObj.equipmentTypeId) : 0,
-    // createdBy is not in EquipmentdetailsDTO, so do not include it here
-  };
-
-  console.log('Payload:', payload);
-
-  postMutation.mutate(
-    { equipmentDetails: payload },
-    {
-      onSuccess: () => {
-        toast.success('Equipment Detail added successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add equipment details: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
+    // Construct payload with available fields in the schema
+    const payload: Partial<EquipmentdetailsDTO> = {
+      equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
+      acCapacity: Number(data.acCapacity) || 0,
+      dcCapacity: Number(data.dcCapacity) || 0,
+      remarks: data.remarks || '',
+      status: statusItem
+        ? Number(statusItem.value)
+        : typeof data.status === 'number'
+          ? data.status
+          : 1,
+      displayName: data.displayName || '',
+      serialNo: data.serialNo || '',
+      installationDate: data.installationDate
+        ? new Date(data.installationDate).toISOString().split('T')[0]
+        : '',
+      warrantyDate: data.warrantyDate
+        ? new Date(data.warrantyDate).toISOString().split('T')[0]
+        : '',
+      siteId: site ? Number(site.siteId) : 0,
+      equipmentCategoryId: category ? Number(category.categoryId) : 0,
+      equipmentTypeId: equipmentTypeObj
+        ? Number(equipmentTypeObj.equipmentTypeId)
+        : 0,
+      // createdBy is not in EquipmentdetailsDTO, so do not include it here
     }
-  );
-}
 
+    console.log('Payload:', payload)
 
- function onUpdate(data: EquipmentdetailsUpdateDTO): void {
-  const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName);
-  const categoryIdObj = equipmentcatrgory.find(
-    (v) => v.equipmentCategory === data.equipmentCategory,
-  );
-  const equipmentTypeObj = equipmentdata.find(
-    (v) => v.equipmentType === data.equipmentType,
-  );
-  const statusdata = status.find((v) => v.label === String(data.status));
-
-  const { equipmentType, equipmentCategory, siteName, ...filteredData } = data;
-
-  const payload: EquipmentdetailsUpdateDTO = {
-    ...filteredData,
-    equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
-    equipmentCategoryId: categoryIdObj ? categoryIdObj.categoryId : 0,
-    equipmentTypeId: equipmentTypeObj ? equipmentTypeObj.equipmentTypeId : 0,
-    siteId: siteIdObj ? siteIdObj.siteId : 0,
-    lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-    warrantyDate: data.warrantyDate ? new Date(data.warrantyDate).toISOString().split('T')[0] : '',
-    installationDate: data.installationDate ? new Date(data.installationDate).toISOString().split('T')[0] : '',
-    acCapacity: Number(data.acCapacity) || 0,
-    dcCapacity: Number(data.dcCapacity) || 0,
-    status: statusdata ? Number(statusdata.value) : (typeof data.status === 'number' ? data.status : 1),
-  };
-
-  console.log("UPDATE PAYLOAD ===>", payload);
-
-  putMutation.mutate(
-    {
-      EquipmentdetailsId: data.equipmentId?.toString() || '',
-      Equipmentdetails: payload,
-    },
-    {
-      onSuccess: () => {
-        toast.success('Equipment Detail updated successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
+    postMutation.mutate(
+      { equipmentDetails: payload },
+      {
+        onSuccess: () => {
+          toast.success('Equipment Detail added successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+        onError: (error: any) => {
+          toast.error(
+            `Failed to add equipment details: ${error.message || error}`,
+          )
+          setFormFields(defaultValues)
+        },
       },
-      onError: (error: any) => {
-        toast.error(`Failed to update Equipment: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
+    )
+  }
+
+  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
+    const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName)
+    const categoryIdObj = equipmentcatrgory.find(
+      (v) => v.equipmentCategory === data.equipmentCategory,
+    )
+    const equipmentTypeObj = equipmentdata.find(
+      (v) => v.equipmentType === data.equipmentType,
+    )
+    const statusdata = status.find((v) => v.label === String(data.status))
+
+    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
+
+    const payload: EquipmentdetailsUpdateDTO = {
+      ...filteredData,
+      equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
+      equipmentCategoryId: categoryIdObj ? categoryIdObj.categoryId : 0,
+      equipmentTypeId: equipmentTypeObj ? equipmentTypeObj.equipmentTypeId : 0,
+      siteId: siteIdObj ? siteIdObj.siteId : 0,
+      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
+      warrantyDate: data.warrantyDate
+        ? new Date(data.warrantyDate).toISOString().split('T')[0]
+        : '',
+      installationDate: data.installationDate
+        ? new Date(data.installationDate).toISOString().split('T')[0]
+        : '',
+      acCapacity: Number(data.acCapacity) || 0,
+      dcCapacity: Number(data.dcCapacity) || 0,
+      status: statusdata
+        ? Number(statusdata.value)
+        : typeof data.status === 'number'
+          ? data.status
+          : 1,
     }
-  );
-}
 
+    console.log('UPDATE PAYLOAD ===>', payload)
 
- const fields: Array<Field> = [
-  {
-    name: 'siteName',
-    label: 'Site Name',
-    type: 'select',
-    placeholder: 'siteName',
-    onChange: (name: string, value: any) => {
-      const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
-      console.log(siteId)
+    putMutation.mutate(
+      {
+        EquipmentdetailsId: data.equipmentId?.toString() || '',
+        Equipmentdetails: payload,
+      },
+      {
+        onSuccess: () => {
+          toast.success('Equipment Detail updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Equipment: ${error.message || error}`)
+          setFormFields(defaultValues)
+        },
+      },
+    )
+  }
+
+  const fields: Array<Field> = [
+    {
+      name: 'siteName',
+      label: 'Site Name',
+      type: 'select',
+      placeholder: 'siteName',
+      onChange: (name: string, value: any) => {
+        const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
+        console.log(siteId)
 
       if (!siteId) return
       setSiteId(siteId)
@@ -376,7 +395,7 @@ const handlechangeSite = (value:any) => {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
-        'w-full h-9 px-3 dark:text-white dark:bg-gray-700  py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
   {
@@ -388,7 +407,7 @@ const handlechangeSite = (value:any) => {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
-        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
   {
@@ -400,7 +419,7 @@ const handlechangeSite = (value:any) => {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
-        'w-full h-9 px-2 py-1 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+        'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
     },
   },
   {
@@ -412,7 +431,7 @@ const handlechangeSite = (value:any) => {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
-        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
   {
@@ -496,15 +515,17 @@ const handlechangeSite = (value:any) => {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
       input:
-        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
   },
 ]
 
-  console.log(status);
-  
+  console.log(status)
+
   const options = {
-        status: status.map((state) => state.label).filter((label): label is string => typeof label === 'string'),
+    status: status
+      .map((state) => state.label)
+      .filter((label): label is string => typeof label === 'string'),
     isPrimaryEquipment: ['Yes', 'No'],
     acUnits: ['kw'],
     dcUnits: ['kwp'],
@@ -515,19 +536,16 @@ const handlechangeSite = (value:any) => {
     ),
   }
 
-const formStyles = {
-  label:
-    'text-sm font-bold mb-1 text-gray-900 dark:text-gray-200', // black in light, gray-200 in dark
-  container:
-    'flex items-center justify-center min-h-screen p-4 overflow-auto ', // light gray vs dark gray
-  form:
-    'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col max-h-[90vh] overflow-auto bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700',
-  submitButton:
-    'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700',
-  cancelButton:
-    'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700',
-};
-
+  const formStyles = {
+    label: 'text-sm font-bold text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  }
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -541,40 +559,40 @@ const formStyles = {
     setShowDeleteConfirm(false)
   }
 
- function handleOptionClick(option: string, row: any) {
-  if (option === 'Edit') {
-    setSiteId(row.siteId);
+  function handleOptionClick(option: string, row: any) {
+    if (option === 'Edit') {
+      setSiteId(row.siteId)
 
-    const filteredValues: any = {};
-    Object.keys(defaultValues).forEach((key) => {
-      filteredValues[key] = row[key] ?? defaultValues[key]; 
-    });
-console.log(row.status);
+      const filteredValues: any = {}
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]
+      })
+      console.log(row.status)
 
-    const transformedRow = {
-      ...filteredValues,
-      equipmentId: row.equipmentId ?? row.id ?? row.EquipmentId ?? filteredValues.equipmentId,
-    };
+      const transformedRow = {
+        ...filteredValues,
+        equipmentId:
+          row.equipmentId ??
+          row.id ??
+          row.EquipmentId ??
+          filteredValues.equipmentId,
+      }
 
-    setFormFields(transformedRow);
-    setIsOpen(true);
-    setEdit(true);
+      setFormFields(transformedRow)
+      setIsOpen(true)
+      setEdit(true)
+    }
   }
-}
-
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-   const tabs:Array<Tab>=[
-     
+  const tabs: Array<Tab> = [
     { label: 'Total Equipment', value: 'total' },
     { label: 'Active Equipment', value: 'active' },
     { label: 'Inactive Equipment', value: 'inactive' },
- 
-  
-    ]
+  ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -582,20 +600,19 @@ console.log(row.status);
       ) : isError ? (
         toast.error('Failed to load Equipment!')
       ) : (
-      
-          <CustomTable
-            headcells={headCells}
-            rows={tableValue}
-            pageName="Equipment Details"
-            functions={allFunctions}
-               tabsData={tabs}
-            tablabel="Equipment"
-            access={{
-              hasCreateAccess: true,
-              hasUpdateAccess: true,
-            }}
-              customSelectOptions={{
-            options: Sitedata.map((site) => site.siteName), 
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Equipment Details"
+          functions={allFunctions}
+          tabsData={tabs}
+          tablabel="Equipment"
+          access={{
+            hasCreateAccess: true,
+            hasUpdateAccess: true,
+          }}
+          customSelectOptions={{
+            options: Sitedata.map((site) => site.siteName),
             selectedValue: selectedRole,
             onChange: (value) => handlechangeSite(value),
           }}

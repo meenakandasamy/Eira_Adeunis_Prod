@@ -206,9 +206,10 @@ useEffect(() => {
       <SummaryBox label="AC Capacity" value={`${item.invertersCapacity} `} />
       <SummaryBox label="Active Power" value={`${item.sumOfActivePower} `} />
       <SummaryBox label="Ambient Temp" value={`${item.ambientTemperature} °C`} />
+      <SummaryBox label="Irradiation" value={`${Number(item.irradiation).toFixed(2)} kWh/m²`} />
 <SummaryBox label="Trees Planted" value={`${Number(item.treePlant).toFixed(2)}`} />
       <SummaryBox label="PR" value={`${item.performanceRatio}`} />
-<SummaryBox label="Irrediation" value={`${Number(item.irradiation).toFixed(2)} kWh/m²`} />
+
     </div>
   ))}
 </div>

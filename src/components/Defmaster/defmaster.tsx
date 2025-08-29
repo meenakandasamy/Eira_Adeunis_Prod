@@ -571,6 +571,13 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
     },
     {} as Record<string, Array<string>>,
   )
+   const transformed = combinedFields
+    .filter((field) => field.type === 'onlylabel')
+    .map((field) => ({
+      ParameterName:  '',
+      'Standard Parameter': '',
+      Coefficient: '',
+    }))
   function onSubmitExceldata(data: any): void {
     console.log(data);
     
@@ -688,6 +695,7 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
           isdropdown={false}
           options={options}
           pageName="Parameter"
+             exceldata={transformed}
           functions={allFunctions}
           tablabel="Status"
               disabled={!(

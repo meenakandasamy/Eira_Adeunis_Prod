@@ -425,7 +425,7 @@ function handleCheckboxChange(updatedRow: Row) {
             hidden: false,
             download: false,
             uploadDownload:true,
-            Delete:false,
+            Delete:selectedRows.length===0?true:false,
           }}
              
         />
