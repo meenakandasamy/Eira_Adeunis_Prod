@@ -71,7 +71,7 @@ export function CustomForm({
       <div
         className={
           styles?.form ||
-          'w-full max-w-2xl p-5 rounded-xl backdrop-blur-md shadow-xl bg-white'
+          'w-full max-w-2xl p-5 rounded-xl backdrop-blur-md shadow-xl '
         }
       >
         <div className="flex justify-center mb-4">
@@ -200,7 +200,7 @@ export function CustomForm({
                       ) : fieldItem.type === 'multiSelect' ? (
                         <fieldProps.MultiSelect
                           label={fieldItem.label}
-                          options={options[fieldItem.name]}
+                          options={options[fieldItem.name] ?? []}
                           styles={
                             fieldItem.disabled
                               ? disabledStyle
@@ -209,12 +209,14 @@ export function CustomForm({
                           selected={fieldItem.value! as Array<string | number>}
                           onChange={(value) => {
                             fieldItem.onChange?.(fieldItem.name, value);
+                            fieldProps.setValue(value);
                           }}
                           placeholder={
                             fieldItem.placeholder || 'Select options'
                           }
                           disabled={fieldItem.disabled}
                         />
+                      
                       ) : fieldItem.type === 'toggle' ? (
 <fieldProps.ToggleField
                           label={fieldItem.label}
@@ -278,7 +280,7 @@ toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
           </div>
 
           {/* Fixed footer buttons */}
-          <div className=" bg-white pt-4 pb-2 border-t border-gray-200">
+          <div className="  pt-4 pb-2 border-t ">
             <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
               <form.AppForm>
                 <form.buttonField
