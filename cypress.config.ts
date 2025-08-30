@@ -1,10 +1,16 @@
-import { defineConfig } from "cypress";
+import { defineConfig } from 'cypress'
 
 export default defineConfig({
+  env: {
+    baseUrl: 'http://localhost:3000/adeuniseira/#',
+    apiPath: '**/EiraSaas-Services-adeunis',
+    email: 'demouser@eira.io',
+    password: 'Demo@123',
+  },
   component: {
     devServer: {
-      framework: "react",
-      bundler: "vite",
+      framework: 'react',
+      bundler: 'vite',
     },
   },
 
@@ -13,4 +19,4 @@ export default defineConfig({
       // implement node event listeners here
     },
   },
-});
+})

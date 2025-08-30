@@ -58,90 +58,93 @@ function LoginPage() {
     }
   };
 
- return (
-  <div className="flex flex-col md:flex-row h-screen">
-    {/* Left Image Section */}
-    <div className="w-full md:w-1/2 h-1/2 md:h-screen">
-      <img
-        src={`${import.meta.env.BASE_URL}image.jpg`}
-        alt="Visual"
-        className="w-full h-full object-cover"
-      />
-    </div>
+  return (
+    <div className="flex flex-col md:flex-row h-screen">
+      {/* Left Image Section */}
+      <div className="w-full md:w-1/2 h-1/2 md:h-screen">
+        <img
+          src={`${import.meta.env.BASE_URL}image.jpg`}
+          alt="Visual"
+          className="w-full h-full object-cover"
+        />
+      </div>
 
-    {/* Right Form Section */}
-    <div className="w-full md:w-1/2 flex items-center justify-center bg-white p-6 sm:p-10 h-1/2 md:h-screen overflow-auto">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex justify-center mb-6">
-          <img
-            src={`${import.meta.env.BASE_URL}Webdyn.png`}
-            alt="Logo"
-            className="h-12"
-          />
+      {/* Right Form Section */}
+      <div className="w-full md:w-1/2 flex items-center justify-center bg-white p-6 sm:p-10 h-1/2 md:h-screen overflow-auto">
+        <div className="w-full max-w-md">
+          {/* Logo */}
+          <div className="flex justify-center mb-6">
+            <img
+              src={`${import.meta.env.BASE_URL}Webdyn.png`}
+              alt="Logo"
+              className="h-12"
+            />
+          </div>
+
+          {/* Title */}
+          <h2 className="text-2xl font-bold text-center mb-4">
+            Login into account
+          </h2>
+
+          {/* Form */}
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            <div>
+              <Label htmlFor="email">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+
+            {/* Links */}
+            <div className="flex flex-col sm:flex-row justify-between text-sm mt-2 gap-2 sm:gap-0">
+              <button
+                id='signUpBtn'
+                type="button"
+                onClick={() => navigate({ to: '/signup' })}
+                className="text-blue-600 hover:underline text-left"
+              >
+                Don’t have an account? Sign up
+              </button>
+              <button
+                id='forgotPasswordBtn'
+                type="button"
+                onClick={() => navigate({ to: '/forgotPassword' })}
+                className="text-blue-600 hover:underline text-left"
+              >
+                Forgot Password?
+              </button>
+            </div>
+
+            <Button
+              id='loginBtn'
+              type="submit"
+              className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white justify-center"
+              disabled={loading}
+            >
+              {loading ? 'Logging in...' : 'LOGIN'}
+            </Button>
+
+          </form>
         </div>
-
-        {/* Title */}
-        <h2 className="text-2xl font-bold text-center mb-4">
-          Login into account
-        </h2>
-
-        {/* Form */}
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <div>
-            <Label htmlFor="email">Email Address</Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-            />
-          </div>
-
-          {/* Links */}
-          <div className="flex flex-col sm:flex-row justify-between text-sm mt-2 gap-2 sm:gap-0">
-            <button
-              type="button"
-              onClick={() => navigate({ to: '/signup' })}
-              className="text-blue-600 hover:underline text-left"
-            >
-              Don’t have an account? Sign up
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate({ to: '/forgotPassword' })}
-              className="text-blue-600 hover:underline text-left"
-            >
-              Forgot Password?
-            </button>
-          </div>
-
-         <Button
-  type="submit"
-  className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white justify-center"
-  disabled={loading}
->
-  {loading ? 'Logging in...' : 'LOGIN'}
-</Button>
-
-        </form>
       </div>
     </div>
-  </div>
-);
+  );
 
 }
