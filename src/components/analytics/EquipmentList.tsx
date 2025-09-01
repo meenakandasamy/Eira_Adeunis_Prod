@@ -62,6 +62,8 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = React.mem
                         `}
                     >
                         <input
+                            name={name}
+                            id={name}
                             type="checkbox"
                             className="accent-primary dark:accent-blue-500"
                             checked={selected.includes(name)}

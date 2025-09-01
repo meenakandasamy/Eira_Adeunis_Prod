@@ -15,7 +15,9 @@
     "check": "prettier --write . && eslint --fix",
     "generate:routes": "tanstack-router",
     "type-check": "tsc --noEmit",
-    "check-all": "npm run type-check && npm run lint"
+    "check-all": "npm run type-check && npm run lint",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,72 +1,99 @@
 describe('Site Analysis Page', () => {
-  before(() => {
-    cy.visit('http://localhost:3000/adeuniseira/#/login') // Adjust as needed
-    cy.get('input#email').type(Cypress.env('email'))
-    cy.get('input#password').type(Cypress.env('password'), { log: false })
-    cy.get('button#loginBtn').click()
+  // helper functions
+  /**
+   * Selects a metric from the select dropdown component.
+   * @param {string} metricId - The id attribute of the metric to select.
+   * @param {string} metricName - The display name of the metric to select.
+   */
+  const selectMetric = (metricId: string, metricName: string) => {
+    cy.get('[aria-label="metricSelecttrigger"]').click()
+    cy.get(`#${metricId}`).click()
+    cy.get('[aria-label="metricSelecttrigger"]')
+      .contains(metricName)
+      .should('exist')
+  }
 
-    cy.url().should('include', '/user/home')
-  })
+  /**
+   * Validates that the chart has been rendered properly.
+   * This function checks that the chart container and canvas exist,
+   * and that the canvas has a width and height greater than 0.
+   * It then checks that the canvas contains at least one non-transparent pixel.
+   */
+  const validateChartRendered = () => {
+    cy.get('div.echarts-for-react').should('exist')
+    cy.get('div.echarts-for-react canvas')
+      .should('exist')
+      .then(($canvas) => {
+        const canvas = $canvas[0] as HTMLCanvasElement
+        const ctx = canvas.getContext('2d')
+
+        expect(canvas.width).to.be.greaterThan(0)
+        expect(canvas.height).to.be.greaterThan(0)
+
+        const pixelData = ctx?.getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        ).data
+        const nonTransparentPixels = pixelData?.some((val) => val !== 0)
+        expect(nonTransparentPixels).to.be.true
+      })
+  }
 
   beforeEach(() => {
-    // Open sidebar and Monitoring section
-    cy.get('button#MobileMenuBtn').click()
-    cy.get('button#monitoringBtn').click()
+    // create session to reduce login time and increase test speed
+    cy.session('userLogin', () => {
+      cy.visit('http://localhost:3000/adeuniseira/#/login')
+      cy.get('input#email').type(Cypress.env('email'))
+      cy.get('input#password').type(Cypress.env('password'), { log: false })
+      cy.get('button#loginBtn').click()
+      cy.url().should('include', '/user/home')
+    })
 
-    // Navigate to Site Analysis
-    cy.get('button#site_analysisBtn').click()
-    cy.url().should('include', '/user/analytics')
+    // navigation after login and session setup (session will be restored after each test instead logging in again)
+    cy.visit('http://localhost:3000/adeuniseira/#/user/analytics')
 
-    // Wait for metrics page to load
+    // check for page content
     cy.contains('Key Metrics').should('exist')
+    cy.contains('Analysis').should('exist')
 
-    // Open Site dropdown by aria-label
+    // select Demo Site 1
     cy.get('[aria-label="siteSelecttrigger"]').click()
-
-    // Select "Demo Site 1" option by aria-label
     cy.get('#134').click()
 
-    // Verify the selection updated
+    // check that Demo Site 1 is selected
     cy.get('[aria-label="siteSelecttrigger"]')
       .contains('Demo Site 1')
       .should('exist')
   })
 
-  it('Check if daily generation chart is rendered after selecting Demo Site 1', () => {
-    // Assuming you're already on the analytics page after selecting Demo Site 1
+  it('renders daily generation chart for Demo Site 1', () => {
+    // validate chart rendered
+    validateChartRendered()
+  })
 
-    // Wait for the echarts container to exist
-    cy.get('div.echarts-for-react').should('exist')
+  it('changes chart type to Specific Yield and validates rendering', () => {
+    // select Specific Yield
+    selectMetric('specific_yield', 'Specific Yield')
 
-    // Check if it has a canvas element inside
-    cy.get('div.echarts-for-react canvas').should('exist')
+    // validate chart rendered
+    validateChartRendered()
+  })
 
-    // Now to check if the canvas contains the text "daily generation"
-    // Since canvas content isn't directly accessible via DOM text,
-    // we can use a workaround with canvas' context to read text or
-    // check accessibility labels or fallback.
+  it('changes to Active Power, unselects equipment, and validates chart again', () => {
+    // select Active Power
+    selectMetric('active_power', 'Active Power')
 
-    // Here's a simple check using cy.window() to access canvas context:
-    cy.get('div.echarts-for-react canvas').then(($canvas) => {
-      const canvas = $canvas[0] as HTMLCanvasElement
-      const ctx = canvas.getContext('2d')
+    // validate chart rendered
+    validateChartRendered()
 
-      // Since reading text directly from canvas is complex, let's
-      // check if the canvas is not empty by checking pixel data or
-      // if the canvas has width/height set properly
+    // Uncheck equipment
+    cy.get('[name="INV 01"]').click()
+    cy.get('[name="INV 02"]').click()
+    cy.get('#applyBtn').click()
 
-      expect(canvas.width).to.be.greaterThan(0)
-      expect(canvas.height).to.be.greaterThan(0)
-
-      // Optional: check if pixel data is not empty (not completely transparent)
-      const pixelData = ctx?.getImageData(
-        0,
-        0,
-        canvas.width,
-        canvas.height,
-      ).data
-      const nonTransparentPixels = pixelData?.some((val) => val !== 0)
-      expect(nonTransparentPixels).to.be.true
-    })
+    // validate chart rendered again
+    validateChartRendered()
   })
 })
