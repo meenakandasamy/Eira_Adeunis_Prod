@@ -13,6 +13,7 @@ type Option = {
 };
 
 interface SelectProps {
+    ID: string
     options: Array<Option>;
     placeholder: string;
     onChange: (value: string) => void;
@@ -24,6 +25,7 @@ interface SelectProps {
  * ISelect is a custom select component that renders a dropdown menu for selecting options.
  *
  * Props:
+ * - `ID`: A unique identifier for the component.
  * - `options`: An array of option objects, each containing a `label` and `value`.
  * - `placeholder`: A string to display when no option is selected.
  * - `onChange`: A callback function triggered with the selected option's value.
@@ -36,15 +38,19 @@ interface SelectProps {
  */
 
 export const ISelect: React.FC<SelectProps> = ({
+    ID,
     options,
     placeholder,
     onChange,
     maxHeight = '250px',
     value,
 }) => {
+
     return (
-        <Select value={value ?? ''} onValueChange={onChange}>
+        <Select key={ID} value={value ?? ''} onValueChange={onChange}>
             <SelectTrigger
+                key={ID + "trigger"}
+                aria-label={ID + "trigger"}
                 className={`
                     w-full 
                     bg-white dark:bg-gray-900 
@@ -54,7 +60,7 @@ export const ISelect: React.FC<SelectProps> = ({
                     hover:border-gray-400 dark:hover:border-gray-500
                 `}
             >
-                <SelectValue placeholder={placeholder} />
+                <SelectValue key={ID + "Triggervalue"} placeholder={placeholder} />
             </SelectTrigger>
 
             <SelectContent
@@ -63,6 +69,7 @@ export const ISelect: React.FC<SelectProps> = ({
             >
                 {options.map((opt) => (
                     <SelectItem
+                        id={opt.value as string}
                         key={opt.value}
                         value={opt.value as string}
                         className="hover:bg-gray-100 dark:hover:bg-gray-800"

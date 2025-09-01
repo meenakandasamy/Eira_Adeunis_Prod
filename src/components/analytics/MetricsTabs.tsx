@@ -137,6 +137,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                     <div className="rounded-md border p-3 bg-background dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm space-y-2">
                         <label className="text-sm font-medium text-muted-foreground dark:text-gray-400">Site</label>
                         <ISelect
+                            ID={"siteSelect"}
                             options={sites.map((s) => ({ label: s.siteName, value: s.siteId }))}
                             placeholder="Select a site"
                             onChange={onSiteChange}
@@ -147,6 +148,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                     <div className="rounded-md border p-3 bg-background dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm">
                         <label className="text-sm font-medium text-muted-foreground dark:text-gray-400">Metric Points</label>
                         <ISelect
+                            ID={"metricSelect"}
                             options={metrics}
                             placeholder="Select a metric"
                             onChange={onMetricChange as (value: string) => void}
