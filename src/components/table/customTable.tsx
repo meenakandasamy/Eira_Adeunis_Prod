@@ -213,14 +213,13 @@ console.log(downloadableRows);
     {pageName}
   </div>
 
-  {/* customTabs */}
-  {tabsData?.length > 0 && (
+ {tabsData?.length > 0 && (
     <div className="w-full flex justify-center md:w-auto">
       <CustomTabs
         tabItems={tabsData}
         selectedTab={selectedTab}
      onTabChange={(val) => {
-  const safeVal = val ?? ""; // fallback to empty string
+  const safeVal = val ?? ""; 
   setSelectedTab(safeVal);
   onTabChange?.(safeVal);
 }}
@@ -295,7 +294,6 @@ console.log(downloadableRows);
           handleFilter={handleFilterTable}
           handleDelete={handleDelete}
            ExcelUpload={() => {
-    // your upload logic here
     console.log("Excel upload triggered");
   }}
         />

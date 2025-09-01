@@ -268,7 +268,7 @@ useEffect(() => {
         functions={allFunctions}
         tabsData={[]}
         access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-        hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false }}
+        hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false,Delete:true }}
       />
 
       {isOpen && (
