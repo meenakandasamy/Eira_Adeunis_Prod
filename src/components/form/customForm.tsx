@@ -1,28 +1,28 @@
-import { useEffect, useState } from 'react';
-import { validationSchema } from './validations';
-import MultiSelectWithContainer from './MultiSelectContainer';
-import { ProductsViewer } from './productsViewer';
-import type { Field } from '@/types/form';
-import { useAppForm } from '@/hooks/app.form';
-import DraggableList from "./../ui/draggableList";
-import type { DraggableItem } from './../ui/draggableList';
+import { useEffect, useState } from 'react'
+import { validationSchema } from './validations'
+import MultiSelectWithContainer from './MultiSelectContainer'
+import { ProductsViewer } from './productsViewer'
+import type { Field } from '@/types/form'
+import { useAppForm } from '@/hooks/app.form'
+import DraggableList from './../ui/draggableList'
+import type { DraggableItem } from './../ui/draggableList'
 
 interface CustomFormProps {
-  initialValues: Record<string, any>;
-  submitFunction: (value: any) => void;
-  onClose: () => void;
-  onChange?: (name: string, value: any, form?: any) => void;
-  fields: Array<Field>;
-  options: Record<string, Array<string | number>>;
-  styles?: Record<string, string>;
-  label?: string;
-  buttonLabel?: string;
-  validators?: Record<string, any>;
+  initialValues: Record<string, any>
+  submitFunction: (value: any) => void
+  onClose: () => void
+  onChange?: (name: string, value: any, form?: any) => void
+  fields: Array<Field>
+  options: Record<string, Array<string | number>>
+  styles?: Record<string, string>
+  label?: string
+  buttonLabel?: string
+  validators?: Record<string, any>
   // Add draggable list props
-  availableItems?: DraggableItem[];
-  selectedItems?: DraggableItem[];
-  onSelectedChange?: (items: DraggableItem[]) => void;
-  ondropChange?: (newItems: DraggableItem[]) => void;
+  availableItems?: DraggableItem[]
+  selectedItems?: DraggableItem[]
+  onSelectedChange?: (items: DraggableItem[]) => void
+  ondropChange?: (newItems: DraggableItem[]) => void
 }
 
 export function CustomForm({
@@ -43,43 +43,45 @@ export function CustomForm({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      submitFunction(value);
-
+      submitFunction(value)
     },
-  });
-  const [formData, setFormData] = useState<Record<string, any>>(initialValues);
-  console.log(formData);
+  })
+  const [formData, setFormData] = useState<Record<string, any>>(initialValues)
+  console.log(formData)
 
   useEffect(() => {
-    setFormData(initialValues);
-  }, [initialValues]);
-
+    setFormData(initialValues)
+  }, [initialValues])
 
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
     label: 'text-sm font-medium text-gray-500',
     input:
       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
-  };
+  }
   return (
     <div
       className={
         styles?.container ||
-        'flex items-center justify-center min-h-screen p-4 '
+        'flex items-center justify-center min-h-screen p-4 bg-gray-50 '
       }
     >
       
       <div
         className={
           styles?.form ||
-          'w-full max-w-2xl p-5 rounded-xl backdrop-blur-md shadow-xl bg-white'
+          'w-full max-w-2xl rounded-xl backdrop-blur-md shadow-xl bg-white flex flex-col '
         }
+        style={{ maxHeight: '90vh' }}
       >
       
   <div className="flex justify-center mb-4  bg-white">
           <label
             htmlFor={label}
-            className={styles?.label || 'text-2xl font-bold text-gray-800'}
+            className={
+              styles?.label ||
+              'text-2xl font-bold text-gray-800 dark:bg-[var(--background)] dark:text-white'
+            }
           >
             {label}
           </label>
@@ -290,27 +292,57 @@ toggleValue={form.getFieldValue(`${fieldItem.name}Toggle`) ?? false}
                     styles?.cancelButton ||
                     'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
                   }
-                  buttonType="reset"
-                  onClick={() => {
-                    form.reset();
-                    onClose();
-                  }}
-                />
-              </form.AppForm>
-              <form.AppForm>
-                <form.buttonField
-                  label={buttonLabel || 'Submit'}
-                  className={
-                    styles?.submitButton ||
-                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
-                  }
-                  buttonType="submit"
-                />
-              </form.AppForm>
-            </div>
+                </form.AppField>
+              </div>
+            ))}
           </div>
-        </form>
-      </div>
+          {availableItems.length > 0 && (
+            <div>
+              {' '}
+              <DraggableList
+                items={availableItems}
+                selectedItems={selectedItems}
+                onSelectedChange={(newItems) => {
+                  onSelectedChange?.(newItems)
+                }}
+                ondropChange={(newItems) => {
+                  ondropChange?.(newItems)
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Fixed footer buttons */}
+        <div className=" bg-white pt-4 pb-2 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
+            <form.AppForm>
+              <form.buttonField
+                label="Cancel"
+                className={
+                  styles?.cancelButton ||
+                  'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
+                }
+                buttonType="reset"
+                onClick={() => {
+                  form.reset()
+                  onClose()
+                }}
+              />
+            </form.AppForm>
+            <form.AppForm>
+              <form.buttonField
+                label={buttonLabel || 'Submit'}
+                className={
+                  styles?.submitButton ||
+                  'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                }
+                buttonType="submit"
+              />
+            </form.AppForm>
+          </div>
+        </div>
+      </form>
     </div>
-  );
+  )
 }
