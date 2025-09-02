@@ -119,6 +119,13 @@ function PlantMap() {
 
       const marker = L.marker([site.latitude, site.longitude], { icon });
 
+      // ✅ Tooltip on hover (site name)
+      marker.bindTooltip(site.siteName ?? 'Unknown Site', {
+        permanent: false,   // only show on hover
+        direction: 'top',
+        offset: [0, -40],
+      });
+
       // ✅ On marker click, navigate to site overview
       marker.on('click', () => {
         router.navigate({
