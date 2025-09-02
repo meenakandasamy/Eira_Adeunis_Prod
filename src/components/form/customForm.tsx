@@ -68,13 +68,15 @@ export function CustomForm({
         'flex items-center justify-center min-h-screen p-4 '
       }
     >
+      
       <div
         className={
           styles?.form ||
           'w-full max-w-2xl p-5 rounded-xl backdrop-blur-md shadow-xl bg-white'
         }
       >
-        <div className="flex justify-center mb-4">
+      
+  <div className="flex justify-center mb-4  bg-white">
           <label
             htmlFor={label}
             className={styles?.label || 'text-2xl font-bold text-gray-800'}
@@ -82,7 +84,6 @@ export function CustomForm({
             {label}
           </label>
         </div>
-
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -90,7 +91,7 @@ export function CustomForm({
             form.handleSubmit();
           }}
         >
-          <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
+          <div className="max-h-[220vh] overflow-y-hidden overflow-x-hidden p-4 md:p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full">
               {fields.map((fieldItem: Field) => (
                 

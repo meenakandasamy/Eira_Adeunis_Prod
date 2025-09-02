@@ -16,7 +16,7 @@ import {
   AlarmClock,
   FileText,
   Eye,
-  ToggleLeft, Users, Wrench, Upload, File
+  ToggleLeft, Users, Wrench, Upload, File,FolderKanban 
 } from 'lucide-react';
 
 export type SidebarItem = {
@@ -87,6 +87,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipment_category', icon: <ServerCog size={16} /> },
       { to: '/user/datalogger', label: 'Data Logger', id: 'datalogger', icon: <Upload size={16} /> },
       { to: '/user/defmaster', label: 'Def_Master', id: 'defmaster', icon: <File size={16} /> },
+       { to: '/user/sitemap', label: 'Site Map', id: 'sitemap', icon: <FolderKanban  size={16} /> },
+
 
     ],
   },
