@@ -235,16 +235,18 @@ export const LoggerTable = ({
           >
             <div className="py-2">
               <Card className="dark:bg-gray-800 dark:border-gray-700">
-                <CardContent className="flex flex-col gap-7 items-center sm:flex-row sm:items-center">
+                <CardContent className="flex flex-col gap-2 items-center sm:flex-row sm:items-center">
                   {fields?.map((fieldItem: Field) => (
-                    <div key={fieldItem.name} className="dark:text-gray-200">
+                    <div key={fieldItem.name} className="dark:text-gray-200  w-1/3">
                       <form.AppField name={fieldItem.name} validators={{}}>
                         {(fieldProps) =>
                           fieldItem.type === 'text' ? (
                             <fieldProps.TextField
                               label={fieldItem.label}
                               placeholder={fieldItem.placeholder}
-                              className="dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                              styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
+                        }
                               onChange={(name, value) => {
                                 fieldItem.onChange?.(name, value);
                                 form.setFieldValue(name, value);
@@ -252,10 +254,10 @@ export const LoggerTable = ({
                               disabled={fieldItem.disabled}
                             />
                           ) : fieldItem.type === 'select' ? (
-                            <fieldProps.Select
+                            <fieldProps.SelectField
                               label={fieldItem.label}
                               values={options?.[fieldItem.name] ?? []}
-                              className="dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                     
                               onChange={(name, value) => {
                                 fieldItem.onChange?.(name, value, form);
                                 form.setFieldValue(name, value);

@@ -441,7 +441,7 @@ export default function SiteConfiguration(): JSX.Element {
       },
     )
   }
-  const fields: Array<Field> = [
+const fields: Array<Field> = [
     {
       name: 'siteName',
       label: 'Site Name',
@@ -458,13 +458,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'customerName',
       label: 'Customer Name',
       type: 'select',
-      placeholder: 'Site Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      placeholder: 'Customer Name',
     },
     {
       name: 'alertsEmailId',
@@ -526,7 +520,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -563,7 +557,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -610,7 +604,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -622,7 +616,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -646,7 +640,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -659,7 +653,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -683,7 +677,7 @@ export default function SiteConfiguration(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]

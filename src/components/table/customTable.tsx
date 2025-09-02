@@ -27,6 +27,7 @@ export const CustomTable = ({
   rows,
   pageName,
   labeldata,
+    labeldatas,
   details,
   tablabel,
   isdropdown,
@@ -197,79 +198,82 @@ export const CustomTable = ({
                 {pageName}
               </div>
 
-  {/* customTabs */}
-  {tabsData?.length > 0 && (
-    <div className="w-full flex justify-center md:w-auto">
-      <CustomTabs
-        tabItems={tabsData}
-        selectedTab={selectedTab}
-     onTabChange={(val) => {
-  const safeVal = val ?? ""; // fallback to empty string
-  setSelectedTab(safeVal);
-  onTabChange?.(safeVal);
-}}
-      />
-    </div>
+              {/* Tabs */}
+              {tabsData?.length > 0 && (
+                <div className="w-full  flex justify-center md:w-auto">
+                  <CustomTabs
+                    tabItems={tabsData}
+                    selectedTab={selectedTab}
+                    onTabChange={(val) => {
+                      setSelectedTab(val);
+                      onTabChange(val);
+                    }}
+                  />
+                </div>
+              )}
+
+          <div className="flex items-center gap-4 w-full md:w-auto">
+  {/* Label */}
+  <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
+
+  {/* First Dropdown */}
+  {Array.isArray(customSelectOptions?.options) && (
+    <select
+      value={customSelectOptions.selectedValue}
+      onChange={(e) => customSelectOptions.onChange(e.target.value)}
+      className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+    >
+      {customSelectOptions.options.map((option, index) => (
+        <option >
+          {option}
+        </option>
+      ))}
+    </select>
   )}
+<Typography className="text-sm whitespace-nowrap">{labeldatas}</Typography>
+ {Array.isArray(customSelectOptions?.optionsdata) && (
+  <select
+    value={customSelectOptions?.selectedValuedata ?? ""}
+    onChange={(e) => customSelectOptions?.onChangedata?.(e.target.value)}
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+  >
+    {customSelectOptions.optionsdata.map((optionsdata, index) => (
+      <option key={index} value={optionsdata}>
+        {optionsdata}
+      </option>
+    ))}
+  </select>
+)}
 
-              {/* Label + Select */}
-              <div className="flex items-center gap-4 w-full md:w-auto">
-                <Typography className="text-sm whitespace-nowrap dark:text-gray-300">
-                  {labeldata}
-                </Typography>
-
-                {Array.isArray(customSelectOptions?.options) && (
-                  <select
-                    value={customSelectOptions.selectedValue}
-                    onChange={(e) => customSelectOptions.onChange(e.target.value)}
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px] 
-                    bg-white dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700"
-                  >
-                    {customSelectOptions.options.map((option, index) => (
-                      <option key={index} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
+</div>
             </CardContent>
           </Card>
 
-
-
-
-      <div className="py-2">
-  {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
-    <Card>
-      <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
-        <SearchBar
-          searchTerm={searchTerm}
-          onChange={handleSearch}
-          key={pageName + 'search'}
-        />
-        <ToolbarActions
-          access={access}
-          addFn={addFn}
-          hide={hide}
-          downloadableRows={downloadableRows}
-          pageName={pageName}
-          key={pageName + 'toolbar'}
-          headCells={headcells}
-          handleHeadCellsFromActions={handleHeadCellsFromTable}
-          handleFilter={handleFilterTable}
-          handleDelete={handleDelete}
-           ExcelUpload={() => {
-    // your upload logic here
-    console.log("Excel upload triggered");
-  }}
-        />
-      </CardContent>
-    </Card>
-  )}
-</div>
-
-
+          {/* Toolbar Card */}
+          <div className="py-2">
+            {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
+              <Card className="bg-white dark:bg-gray-900 dark:text-gray-100">
+                <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+                  <SearchBar
+                    searchTerm={searchTerm}
+                    onChange={handleSearch}
+                    key={pageName + 'search'}
+                  />
+                  <ToolbarActions
+                    access={access}
+                    addFn={addFn}
+                    hide={hide}
+                    downloadableRows={downloadableRows}
+                    pageName={pageName}
+                    key={pageName + 'toolbar'}
+                    headCells={headcells}
+                    handleHeadCellsFromActions={handleHeadCellsFromTable}
+                    handleFilter={handleFilterTable}
+                  />
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </>
       )}
 

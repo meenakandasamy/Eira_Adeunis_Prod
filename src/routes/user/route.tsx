@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Menu, Moon, Sun } from 'lucide-react';
+
 import packageJson from '../../../package.json';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
+import { Menu, Sun, Moon, RefreshCw } from 'lucide-react';
 import { useSidebar } from '@/hooks/useSidebar';
 import { useDarkMode } from '@/hooks/useDarkMode';
 

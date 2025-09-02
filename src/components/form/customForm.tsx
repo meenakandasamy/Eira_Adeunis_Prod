@@ -74,16 +74,16 @@ export function CustomForm({
         }}
         className={
           styles?.form ||
-          'w-full max-w-2xl p-5 rounded-xl backdrop-blur-md shadow-xl bg-white'
+          'w-full max-w-2xl rounded-xl backdrop-blur-md shadow-xl bg-white flex flex-col '
         }
         style={{ maxHeight: '90vh' }}
       >
-        <div className="flex justify-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5 pb-4 border-b dark:bg-[var(--background)] dark:text-[(--bg-secondary-foreground] border-gray-200 ">
+        <div className="flex justify-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5 pb-4 border-b dark:bg-gray-800 dark:text-[(--bg-secondary-foreground] border-gray-200 ">
           <label
             htmlFor={label}
             className={
               styles?.label ||
-              'text-2xl font-bold text-gray-800 dark:bg-[var(--background)] dark:text-white'
+              'text-2xl font-bold text-gray-800 d dark:text-white'
             }
           >
             {label}
@@ -91,7 +91,7 @@ export function CustomForm({
         </div>
 
         {/* Scrollable Form Fields */}
-        <div className="overflow-y-auto overflow-x-hidden dark:bg-[var(--background)] flex-1 p-4 md:p-6">
+        <div className="overflow-y-auto overflow-x-hidden  flex-1 p-4 md:p-6">
           <div
             className={
               styles?.grid ||
@@ -268,8 +268,8 @@ export function CustomForm({
           )}
         </div>
 
-          {/* Fixed footer buttons */}
-          <div className=" bg-white pt-4 pb-2 border-t border-gray-200">
+        {/* Fixed footer buttons */}
+      <div className="  pt-4 pb-2 border-t  border-gray-200 ">
             <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
               <form.AppForm>
                 <form.buttonField
@@ -297,8 +297,7 @@ export function CustomForm({
               </form.AppForm>
             </div>
           </div>
-        </form>
-      </div>
+      </form>
     </div>
-  );
+  )
 }
