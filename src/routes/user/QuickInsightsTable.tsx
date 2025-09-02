@@ -1,51 +1,56 @@
-import { createFileRoute } from '@tanstack/react-router';
-import React, { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import React, { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   dashboardService,
   SiteQuery,
-} from '@/integrations/Services/dashboardService';
-import { Skeleton } from '@/components/ui/skeleton';
-import { CustomTable } from '@/components/table/customTable';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { RefreshCw, BarChart3 } from 'lucide-react';
-import { useRouter } from '@tanstack/react-router';
+} from "@/integrations/Services/dashboardService";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CustomTable } from "@/components/table/customTable";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { RefreshCw, BarChart3 } from "lucide-react";
 
-export const Route = createFileRoute('/user/QuickInsightsTable')({
+export const Route = createFileRoute("/user/QuickInsightsTable")({
   component: QuickInsightsTable,
 });
 
 export function QuickInsightsTable() {
-  const userId = sessionStorage.getItem('userId') ?? '3';
-  const [tableKey, setTableKey] = useState(0);
+  const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
-  const { data = [], isLoading, refetch } = useQuery({
+  const {
+    data = [],
+    isLoading,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
+    refetchOnWindowFocus: false,
+    staleTime: 0, // always fetch fresh data when refetch is called
   });
 
   const headcells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site', defaultView: true, view: true, filterable: true },
-    { id: 'totalportfoliocapacity', label: 'Portfolio Cap', defaultView: true, view: true, filterable: true },
-    { id: 'totalenergy', label: 'Total Gen', defaultView: true, view: true, filterable: true },
-    { id: 'sumOfTodayEnergy', label: 'Today Gen', defaultView: true, view: true, filterable: true },
-    { id: 'sumOfActivePower', label: 'Active Pwr', defaultView: true, view: true, filterable: true },
-    { id: 'totalGenYr', label: 'Year Gen', defaultView: true, view: true, filterable: true },
-    { id: 'totalGenMonth', label: 'Month Gen', defaultView: true, view: true, filterable: true },
-    { id: 'inverter', label: 'Inverters', defaultView: true, view: true, filterable: true },
-    { id: 'irradiation', label: 'Irrad.', defaultView: true, view: true, filterable: true },
-    { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
-    { id: 'cuf', label: 'CUF (%)', defaultView: true, view: true, filterable: true },
-    { id: 'specificYield', label: 'Spec. Yield', defaultView: true, view: true, filterable: true },
-    { id: 'insolation', label: 'Insolation', defaultView: true, view: true, filterable: true },
-    { id: 'co2', label: 'CO₂ Avoid', defaultView: true, view: true, filterable: true },
-    { id: 'lastUpdatedTimestamp', label: 'Last Updated', defaultView: true, view: true, filterable: true },
+    { id: "siteName", label: "Site", defaultView: true, view: true, filterable: true },
+    { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
+    { id: "totalenergy", label: "Total Gen", defaultView: true, view: true, filterable: true },
+    { id: "sumOfTodayEnergy", label: "Today Gen", defaultView: true, view: true, filterable: true },
+    { id: "sumOfActivePower", label: "Active Pwr", defaultView: true, view: true, filterable: true },
+    { id: "totalGenYr", label: "Year Gen", defaultView: true, view: true, filterable: true },
+    { id: "totalGenMonth", label: "Month Gen", defaultView: true, view: true, filterable: true },
+    { id: "inverter", label: "Inverters", defaultView: true, view: true, filterable: true },
+    { id: "irradiation", label: "Irrad.", defaultView: true, view: true, filterable: true },
+    { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
+    { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
+    { id: "specificYield", label: "Spec. Yield", defaultView: true, view: true, filterable: true },
+    { id: "insolation", label: "Insolation", defaultView: true, view: true, filterable: true },
+    { id: "co2", label: "CO₂ Avoid", defaultView: true, view: true, filterable: true },
+    { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
 
   const rows = useMemo(() => {
-    if (isLoading) {
+    if (isLoading || isFetching) {
       return Array.from({ length: 10 }).map(() => ({
         siteName: <Skeleton className="h-6 w-24" />,
         totalportfoliocapacity: <Skeleton className="h-6 w-16" />,
@@ -66,22 +71,22 @@ export function QuickInsightsTable() {
     }
 
     return data.map((site: any) => {
-      let statusClass = '';
+      let statusClass = "";
       switch (site.siteStatus?.toLowerCase()) {
-        case 'active':
-          statusClass = 'text-green-600 dark:text-green-400 font-semibold';
+        case "active":
+          statusClass = "text-green-600 dark:text-green-400 font-semibold";
           break;
-        case 'offline':
-          statusClass = 'text-gray-500 dark:text-gray-400 font-semibold';
+        case "offline":
+          statusClass = "text-gray-500 dark:text-gray-400 font-semibold";
           break;
-        case 'warning':
-          statusClass = 'text-yellow-500 dark:text-yellow-400 font-semibold';
+        case "warning":
+          statusClass = "text-yellow-500 dark:text-yellow-400 font-semibold";
           break;
-        case 'down':
-          statusClass = 'text-red-600 dark:text-red-400 font-semibold';
+        case "down":
+          statusClass = "text-red-600 dark:text-red-400 font-semibold";
           break;
         default:
-          statusClass = 'text-muted-foreground dark:text-gray-300';
+          statusClass = "text-muted-foreground dark:text-gray-300";
       }
 
       return {
@@ -94,10 +99,7 @@ export function QuickInsightsTable() {
         totalGenYr: site.currentYearGen,
         totalGenMonth: site.currentMonthGen,
         inverter: (
-          <Badge
-            variant="outline"
-            className="dark:border-gray-600 dark:text-gray-200"
-          >
+          <Badge variant="outline" className="dark:border-gray-600 dark:text-gray-200">
             {`${site.activeInverterCount}/${site.inverterCount}`}
           </Badge>
         ),
@@ -110,32 +112,33 @@ export function QuickInsightsTable() {
         lastUpdatedTimestamp: (() => {
           const date = new Date(site.lastUpdatedTimestamp);
           const yy = date.getFullYear().toString().slice(-2);
-          const mm = String(date.getMonth() + 1).padStart(2, '0');
-          const dd = String(date.getDate()).padStart(2, '0');
-          const hh = String(date.getHours()).padStart(2, '0');
-          const min = String(date.getMinutes()).padStart(2, '0');
+          const mm = String(date.getMonth() + 1).padStart(2, "0");
+          const dd = String(date.getDate()).padStart(2, "0");
+          const hh = String(date.getHours()).padStart(2, "0");
+          const min = String(date.getMinutes()).padStart(2, "0");
           return `${yy}-${mm}-${dd} ${hh}:${min}`;
         })(),
       };
     });
-  }, [data, isLoading]);
+  }, [data, isLoading, isFetching]);
 
   const handleRefresh = async () => {
-    setTableKey((prev) => prev + 1);
-    await refetch();
+    await refetch({ throwOnError: true });
   };
 
   const handleSiteNameClick = (row: any) => {
     router.navigate({
-      to: '/user/siteoverview',
+      to: "/user/siteoverview",
       search: {
-        siteName: row.siteName?.props?.children ?? '',
+        siteName: row.siteName?.props?.children ?? "",
         siteId: row.siteId,
       },
     });
   };
 
-  const tabs: Array<any> = [];
+  const handleAnalyticsClick = () => {
+    router.navigate({ to: "/user/analytics" });
+  };
 
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
@@ -150,14 +153,15 @@ export function QuickInsightsTable() {
             size="icon"
             onClick={handleRefresh}
             title="Refresh Table"
+            disabled={isFetching}
             className="dark:border-gray-600 dark:text-gray-200"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
           <Button
             variant="outline"
             size="icon"
-            onClick={() => console.log('Analytics')}
+            onClick={handleAnalyticsClick}
             title="Analytics"
             className="dark:border-gray-600 dark:text-gray-200"
           >
@@ -169,15 +173,14 @@ export function QuickInsightsTable() {
       {/* Table */}
       <div className="overflow-x-hidden bg-white dark:bg-gray-800 rounded-lg p-2">
         <CustomTable
-          key={tableKey}
           pageName="Quick Insights"
           headcells={headcells}
           rows={rows}
           labeldata=""
           tablabel="Sites"
-          tabsData={tabs}
+          tabsData={[]}
           isdropdown={false}
-          functions={{ addFn: () => console.log('Add new site') }}
+          functions={{ addFn: () => console.log("Add new site") }}
           customSelectOptions={null}
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
           onClick={handleSiteNameClick}
