@@ -27,6 +27,7 @@ export const CustomTable = ({
   rows,
   pageName,
   labeldata,
+    labeldatas,
   details,
   tablabel,
   isdropdown,
@@ -211,27 +212,40 @@ export const CustomTable = ({
                 </div>
               )}
 
-              {/* Label + Select */}
-              <div className="flex items-center gap-4 w-full md:w-auto">
-                <Typography className="text-sm whitespace-nowrap dark:text-gray-300">
-                  {labeldata}
-                </Typography>
+          <div className="flex items-center gap-4 w-full md:w-auto">
+  {/* Label */}
+  <Typography className="text-sm whitespace-nowrap">{labeldata}</Typography>
 
-                {Array.isArray(customSelectOptions?.options) && (
-                  <select
-                    value={customSelectOptions.selectedValue}
-                    onChange={(e) => customSelectOptions.onChange(e.target.value)}
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px] 
-                    bg-white dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700"
-                  >
-                    {customSelectOptions.options.map((option, index) => (
-                      <option key={index} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
+  {/* First Dropdown */}
+  {Array.isArray(customSelectOptions?.options) && (
+    <select
+      value={customSelectOptions.selectedValue}
+      onChange={(e) => customSelectOptions.onChange(e.target.value)}
+      className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+    >
+      {customSelectOptions.options.map((option, index) => (
+        <option >
+          {option}
+        </option>
+      ))}
+    </select>
+  )}
+<Typography className="text-sm whitespace-nowrap">{labeldatas}</Typography>
+ {Array.isArray(customSelectOptions?.optionsdata) && (
+  <select
+    value={customSelectOptions?.selectedValuedata ?? ""}
+    onChange={(e) => customSelectOptions?.onChangedata?.(e.target.value)}
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+  >
+    {customSelectOptions.optionsdata.map((optionsdata, index) => (
+      <option key={index} value={optionsdata}>
+        {optionsdata}
+      </option>
+    ))}
+  </select>
+)}
+
+</div>
             </CardContent>
           </Card>
 

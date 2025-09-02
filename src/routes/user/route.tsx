@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+
 import packageJson from '../../../package.json';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
@@ -37,6 +38,7 @@ function RouteComponent() {
         <div className="flex items-center gap-4">
           {/* Mobile Menu Button */}
           <button
+            id='MobileMenuBtn'
             onClick={toggleSidebar}
             className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition lg:hidden"
           >
@@ -45,6 +47,7 @@ function RouteComponent() {
 
           {/* Desktop Menu Button */}
           <button
+            id='menuBtn'
             onClick={toggleSidebar}
             className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition hidden lg:flex"
           >
@@ -84,6 +87,7 @@ function RouteComponent() {
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
               <img
+                id='logoutTriggerBtn'
                 src="/adeuniseira/logout.jpeg"
                 alt="Logout"
                 className="h-8 w-8 rounded-full object-cover cursor-pointer"
@@ -96,6 +100,7 @@ function RouteComponent() {
                 className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-[9999]"
               >
                 <DropdownMenu.Item
+                  id='logoutBtn'
                   className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
                   onSelect={handleLogout}
                 >

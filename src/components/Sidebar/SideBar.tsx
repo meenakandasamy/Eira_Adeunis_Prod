@@ -36,6 +36,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           <h2 className="text-lg font-semibold">Menu</h2>
           {isOpen && (
             <button
+              id='closeSidebarBtn'
+              type="button"
               onClick={closeSidebar}
               className="p-2 rounded-md hover:bg-gray-700 transition-colors"
             >
@@ -51,6 +53,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
               return (
                 <Button
                   key={idx}
+                  id={`${item.id}Btn`}
                   variant="ghost"
                   onClick={() => {
                     navigate({ to: item.to });
@@ -69,6 +72,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
               return (
                 <div key={idx} className="space-y-1">
                   <button
+                    id={`${item.id}Btn`}
                     onClick={() => toggleSection(item.label)}
                     className="flex w-full justify-between items-center px-2 py-2 bg-[rgb(83,189,189)] rounded hover:bg-[rgb(73,169,169)] transition text-sm lg:text-base"
                   >
@@ -89,6 +93,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     <div className="ml-4 mt-1 space-y-1 text-sm">
                       {item.items!.map((subItem, subIdx) => (
                         <button
+                          id={`${subItem.id}Btn`}
                           key={subIdx}
                           onClick={() => {
                             navigate({ to: subItem.to });

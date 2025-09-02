@@ -25,13 +25,12 @@ import {
  statusQuery,
   statusServices
 } from '@/integrations/Services/statusService';
-import { number, string } from 'zod';
 
-// interface userProps extends BaseProps { }
 export default function Statusconfig(): JSX.Element {
    const router = useRouter()
    const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
      const customerId = Number(sessionStorage.getItem("customerId"));
+     const companyId = sessionStorage.getItem("companyId");
           const userId = Number(sessionStorage.getItem("userId"));
     interface customerdata {
     customerId: number;
@@ -63,6 +62,16 @@ label?: string;
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 
   const { isLoading, isError } = useQueriesFn([
+  
+     {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices. FetchStatusList,
+      setState: setStatus
+      
+    },
+ 
+  ]);
+ const StateCallQuery = [
     {
       queryKey: statusQuery. GET_ALL_STATUS,
       api: FetchAllstatuss,
@@ -73,20 +82,18 @@ label?: string;
     }));
     setTableValue(modified);
   },
-  
+  id:companyId,
     },
      {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices. FetchStatusList,
-      setState: setStatus
-      
-    },
-    //  {
-    //   queryKey: commonQuery.GET_ALL_CUSTOMER,
-    //   api: FetchAllCustomerr,
-    //   setState: setCustomer,
-    // },
-  ]);
+      queryKey: commonQuery. GET_ALL_CUSTOMER,
+      api: FetchAllCustomerr,
+      setState: setCustomer,
+        id:companyId,
+  },
+
+   
+ ]
+ useQueriesFnWithId( StateCallQuery )
   const putMutation = useMutationFn(
     UpdatestatusById,
    statusQuery.GET_ALL_STATUS,

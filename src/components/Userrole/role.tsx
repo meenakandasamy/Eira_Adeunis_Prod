@@ -374,11 +374,11 @@ console.log(filteredData);
             hasUpdateAccess: true,
           }}
           hide={{
-
             filter: false,
             hidden: false,
             download: false,
-            uploadDownload:true
+            uploadDownload:true,
+            Delete:true,
           }}
         />
       )}

@@ -16,7 +16,7 @@ interface ChartWrapperProps {
     rangeType: RANGE_TYPE
     axisMap: EquipParamMap
     selectedParams?: Array<string>
-    isMobile?: boolean
+    bottomPad?: number
     theme?: string
 }
 
@@ -37,11 +37,11 @@ export interface YAxisConfigItem {
  * @param rangeType - The type of the date range selected. Can be either 'daily', 'weekly', 'monthly', or 'yearly'.
  * @param axisMap - The axis map for the chart.
  * @param selectedParams - The selected parameters to filter by.
- * @param isMobile - Whether the chart is being rendered on a mobile device.
+ * @param bottomPad - The bottom padding of the chart.
  * @param theme - The theme to use for the chart.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, isMobile, theme }) => {
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, bottomPad, theme }) => {
 
 
     if (data.length === 0) {
@@ -117,7 +117,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         metric: chartName as METRIC_TYPE,
         data,
         selectedParams,
-        isMobile,
+        bottomPad,
         ...config
     });
 

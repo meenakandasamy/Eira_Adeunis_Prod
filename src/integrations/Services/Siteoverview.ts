@@ -67,8 +67,8 @@ export const FetchAllString = async (SiteId: string | number) => {
 }
 export const FetchAllSensors = async (SiteId: string | number) => {
   try {
-    const response = await Datacollect.get(
-      `${SiteoverviewEndpoints.getAllsensors}=${SiteId}`,
+    const response = await baseUrl.get(
+      `${SiteoverviewEndpoints.getAllsensors}/${SiteId}`,
     )
     return response.data
   } catch (error: any) {

@@ -1,70 +1,123 @@
-import { useState } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type {   CustomerUpdateDTO,
-  CustomerDTO, } from '@/modal/customerDTO';
-import type { BaseProps } from '@/types/common';
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row } from '@/types/table'
+import type { CustomerUpdateDTO, CustomerDTO } from '@/modal/customerDTO'
+import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
-import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable'; import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import type { JSX } from 'react/jsx-runtime'
 import {
-FetchAllCustomers,
-UpdateCustomerById,
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+import {
+  dropdownServices,
+  dropdownQuery,
+} from '@/integrations/Services/dropdownService'
+import {
+  FetchAllCustomers,
+  UpdateCustomerById,
   AddNewCustomer,
   FetchAllsSubscription,
-} from '@/integrations/Services/customerService';
+} from '@/integrations/Services/customerService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import {
- CustomerQuery,
+import { CustomerQuery } from '@/integrations/Services/customerService'
+import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
 
-} from '@/integrations/Services/customerService';
-import {
- SiteQuery,
- siteServices,
-
-} from '@/integrations/Services/siteService';
-
-
-interface customer extends BaseProps { }
-  const User=sessionStorage.getItem("userId")
-    const companyId=sessionStorage.getItem("userId")
+interface customer extends BaseProps {}
+const User = sessionStorage.getItem('userId')
+const companyId = sessionStorage.getItem('userId')
 export default function CustomerConfiguration(props: customer): JSX.Element {
   interface Subscription {
-    subscriptionId: number;
-    subscriptionName: string;
-    
+    subscriptionId: number
+    subscriptionName: string
   }
-    interface country {
-    countryId: number;
-countryName?: string;
+  interface country {
+    countryId: number
+    countryName?: string
   }
   interface State {
-  stateId: number;
-  stateName?: string;
-}
+    stateId: number
+    stateName?: string
+  }
   const headCells: Array<HeadCell> = [
-    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
-    { id: 'emailId', label: 'Email Id', defaultView: true, view: true, filterable: true },
-    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
-    
+    {
+      id: 'customerName',
+      label: 'Customer Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'emailId',
+      label: 'Email Id',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'country',
+      label: 'Country',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
     {
       id: 'state',
       label: 'State',
       defaultView: true,
-      view: true, filterable: true
+      view: true,
+      filterable: true,
     },
-    { id: 'address', label: 'Address', defaultView: true, view: true, filterable: true },
-    { id: 'contactPerson', label: 'Contact Person', defaultView: true, view: true, filterable: true },
-    { id: 'mobileNumber', label: 'Phone Number', defaultView: true, view: true, filterable: true },
-    
-    { id: 'createdDate', label: 'CreatedOn', defaultView: true, view: true, filterable: true },
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
+    {
+      id: 'address',
+      label: 'Address',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'contactPerson',
+      label: 'Contact Person',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'mobileNumber',
+      label: 'Phone Number',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
+    {
+      id: 'createdDate',
+      label: 'CreatedOn',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
 
   const defaultValues = {
     customerName: '',
@@ -73,149 +126,140 @@ countryName?: string;
     customerWebsite: '',
     country: '',
     state: '',
-  address: '',
-  contactPerson:"",
-  mobileNumber: '',
-  status:"Active"
+    address: '',
+    contactPerson: '',
+    mobileNumber: '',
+    status: 'Active',
+  }
 
-  };
+  const { hasCreateAccess, hasUpdateAccess } = props
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [stateDropdown, setStateDropdown] = useState<State[]>([])
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState<boolean>(false)
+  const [countrytype, setCountrytype] = useState<Array<country>>([])
+  const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
 
-  const { hasCreateAccess, hasUpdateAccess, } = props;
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-    const [stateDropdown,setStateDropdown]=useState<State[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [edit, setEdit] = useState<boolean>(false);
-   const [countrytype, setCountrytype] = useState<Array<country>>([]);
-const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
+  const [CountryId, setCountryId] = useState<number>(0)
 
-  const [CountryId,setCountryId]=useState<number>(0);
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  console.log(tableValue)
 
-  
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
-console.log(tableValue);
-
- const { isLoading, isError } = useQueriesFn([
- 
-{
-  queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-  api: FetchAllCustomers,
-  setState: (res:any) => {
-    const data = Array.isArray(res) ? res : [res];
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-},
+  const { isLoading, isError } = useQueriesFn([
     {
-    queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION ,
-    api: FetchAllsSubscription,
-    setState: setAllSubscription,
-  },
-
-    {
-        queryKey: SiteQuery.GET_ALL_COUNTRY,
-        api: siteServices.FetchSiteContry,
-        setState: setCountrytype,
+      queryKey: CustomerQuery.GET_ALL_CUSTOMER,
+      api: FetchAllCustomers,
+      setState: (res: any) => {
+        const data = Array.isArray(res) ? res : [res]
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
       },
-]);
- const StateCallQuery = [
+    },
+    {
+      queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION,
+      api: FetchAllsSubscription,
+      setState: setAllSubscription,
+    },
+
+    {
+      queryKey: SiteQuery.GET_ALL_COUNTRY,
+      api: siteServices.FetchSiteContry,
+      setState: setCountrytype,
+    },
+  ])
+  const StateCallQuery = [
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
       setState: setStateDropdown,
       id: CountryId,
     },
-  ];
-    useQueriesFnWithId(StateCallQuery);
+  ]
+  useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdateCustomerById,
-    CustomerQuery.  GET_ALL_CUSTOMER,
-  );
+    CustomerQuery.GET_ALL_CUSTOMER,
+  )
   const postMutation = useMutationFn(
     AddNewCustomer,
-    CustomerQuery.  GET_ALL_CUSTOMER,
-  );
+    CustomerQuery.GET_ALL_CUSTOMER,
+  )
 
+  function onSubmit(data: CustomerDTO): void {
+    console.log('Raw submitted data:', data)
 
-function onSubmit(data: CustomerDTO): void {
-  console.log('Raw submitted data:', data);
+    const subscription = Subscription.find(
+      (v) => v.subscriptionName === data.subscriptionName,
+    )
+    console.log(subscription)
 
-  const subscription = Subscription.find(
-    (v) => v.subscriptionName === data.subscriptionName
-  );
-  console.log(subscription);
-  
-const { subscriptionName, ...restData } = data;
-  const payload: CustomerDTO = {
-   ...data,
-    subscriptionId: subscription?.subscriptionId ,
-     createdBy:String(User),
-    lastUpdatedBy: String(User),
-    customerLogoPath: '',
-    customeradditionalfield: [],
-    companyId: String(companyId),
-    status: data.status === 'Active' ? 1 : 0,
-    
-  };
-
-  console.log('Data before validation:', payload);
-
-  postMutation.mutate(
-    { customer: payload },
-    {
-      onSuccess: () => {
-        toast.success('Customer added successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add Product: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
-    }
-  );
-}
-
-
- 
-  function onUpdate(data: CustomerUpdateDTO): void {
-    console.log(data);
-    
-  const subscription = Subscription.find(
-    (v) => v.subscriptionName === data.subscriptionName
-  );
-
-
+    const { subscriptionName, ...restData } = data
     const payload: CustomerDTO = {
-   ...data,
-    subscriptionId: subscription?.subscriptionId ,
-       createdBy:String(User),
-    lastUpdatedBy: String(User),
-    customerLogoPath: '',
-    customeradditionalfield: [],
-    companyId: "2",
-    status: data.status === 'Active' ? 1 : 0,
-    
-  };
-    console.log('Data before validation:', payload);
-   
-    putMutation.mutate(
-      {  CustomerId: data.companyId?.toString() || '', Customer: payload },
+      ...data,
+      subscriptionId: subscription?.subscriptionId,
+      createdBy: String(User),
+      lastUpdatedBy: String(User),
+      customerLogoPath: '',
+      customeradditionalfield: [],
+      companyId: String(companyId),
+      status: data.status === 'Active' ? 1 : 0,
+    }
+
+    console.log('Data before validation:', payload)
+
+    postMutation.mutate(
+      { customer: payload },
       {
         onSuccess: () => {
-          toast.success('Customer updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          toast.success('Customer added successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`);
-          setFormFields(defaultValues);
+          toast.error(`Failed to add Product: ${error.message || error}`)
+          setFormFields(defaultValues)
         },
       },
-    );
+    )
+  }
+
+  function onUpdate(data: CustomerUpdateDTO): void {
+    console.log(data)
+
+    const subscription = Subscription.find(
+      (v) => v.subscriptionName === data.subscriptionName,
+    )
+
+    const payload: CustomerDTO = {
+      ...data,
+      subscriptionId: subscription?.subscriptionId,
+      createdBy: String(User),
+      lastUpdatedBy: String(User),
+      customerLogoPath: '',
+      customeradditionalfield: [],
+      companyId: '2',
+      status: data.status === 'Active' ? 1 : 0,
+    }
+    console.log('Data before validation:', payload)
+
+    putMutation.mutate(
+      { CustomerId: data.companyId?.toString() || '', Customer: payload },
+      {
+        onSuccess: () => {
+          toast.success('Customer updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues) // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Product: ${error.message || error}`)
+          setFormFields(defaultValues)
+        },
+      },
+    )
   }
   const fields: Array<Field> = [
     {
@@ -230,7 +274,7 @@ const { subscriptionName, ...restData } = data;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-     {
+    {
       name: 'subscriptionName',
       label: 'Subscription Name',
       type: 'select',
@@ -271,15 +315,15 @@ const { subscriptionName, ...restData } = data;
       label: 'Country',
       type: 'select',
       placeholder: 'Vendor Name',
-        onChange: (name: string, value: any) => {
+      onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
-        )?.countryId;
-        console.log(countryId);
-        
-        if (!countryId) return;
-        setCountryId(countryId);
-        setFormFields((prev:any) => ({ ...prev, [name]: value }));
+        )?.countryId
+        console.log(countryId)
+
+        if (!countryId) return
+        setCountryId(countryId)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -312,7 +356,7 @@ const { subscriptionName, ...restData } = data;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-      {
+    {
       name: 'contactPerson',
       label: 'Contact Person',
       type: 'text',
@@ -324,7 +368,7 @@ const { subscriptionName, ...restData } = data;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-      {
+    {
       name: 'mobileNumber',
       label: 'Mobile Number',
       type: 'text',
@@ -336,7 +380,7 @@ const { subscriptionName, ...restData } = data;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-      {
+    {
       name: 'status',
       label: 'Status',
       type: 'select',
@@ -348,69 +392,70 @@ const { subscriptionName, ...restData } = data;
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-  ];
+  ]
   const options = {
-    status: [
-      'Active',
-      'In Active',
-     
-    ],
+    status: ['Active', 'In Active'],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
-     country: countrytype.map((country) => country.countryName),
-         state: stateDropdown.map((state) => state.stateName || ''),
-  };
+    country: countrytype.map((country) => country.countryName),
+    state: stateDropdown.map((state) => state.stateName || ''),
+  }
+
+  // const formStyles = {
+  //   label: 'text-sm font-bold text-black mb-1',
+  //   container:
+  //     'flex items-center justify-center min-h-screen p-4 overflow-auto',
+  //   form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+  //   submitButton:
+  //     'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+  //   cancelButton:
+  //     'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  // };
 
   const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
+    label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
     container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+      'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
+    form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] ',
     submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
     cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
+  }
   const handleOpen = () => {
-    setFormFields(defaultValues); 
-    setEdit(false); 
-    setIsOpen(true);
-  };
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
   const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); 
-    setFormFields(defaultValues); 
-; 
-  };
-
-
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
 
   function handleOptionClick(option: string, row: any) {
-    console.log(row);
-    
-   if (option === 'Edit') {
-    // const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
-         const countryId = countrytype.find(
-        (country) => country.countryName === row.country)?.countryId;
-   setCountryId(countryId || 0);
-      setFormFields(row);
-      setIsOpen(true);
-      setEdit(true);
+    console.log(row)
+
+    if (option === 'Edit') {
+      // const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
+      const countryId = countrytype.find(
+        (country) => country.countryName === row.country,
+      )?.countryId
+      setCountryId(countryId || 0)
+      setFormFields(row)
+      setIsOpen(true)
+      setEdit(true)
     }
   }
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
-  const tabs:Array<Tab>=[
-         
-        { label: 'Total Customer', value: 'total' },
-        { label: 'Active Customer', value: 'active' },
-        { label: 'Inactive Customer', value: 'inactive' },
-     
-      
-        ]
+  }
+  const tabs: Array<Tab> = [
+    { label: 'Total Customer', value: 'total' },
+    { label: 'Active Customer', value: 'active' },
+    { label: 'Inactive Customer', value: 'inactive' },
+  ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -442,22 +487,6 @@ const { subscriptionName, ...restData } = data;
 />
         
       )}
-    {isOpen && (
-  <div className="fixed inset-0 flex items-center justify-center z-50">
-    <Modal open={isOpen} onClose={handleClose}>
-   <CustomForm
-  initialValues={formFields}
-  submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
-  onClose={handleClose}
-  fields={fields}
-  options={options}
-  styles={formStyles}
-  label={edit ? 'Update Customer Details' : 'Create New Customer'}
-  buttonLabel={edit ? 'Update' : 'Submit'}
-/>
-    </Modal>
-  </div>
-)}
     </div>
-  );
+  )
 }

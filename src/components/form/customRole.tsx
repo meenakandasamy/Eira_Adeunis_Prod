@@ -140,7 +140,7 @@ export function CustomRole({
                         );
                       } else if (fieldItem.type === 'select') {
                         return (
-                          <fieldProps.Select
+                          <fieldProps.SelectField
                             label={fieldItem.label}
                             values={options[fieldItem.name]}
                             placeholder={fieldItem.placeholder}
@@ -185,14 +185,14 @@ export function CustomRole({
                             <div className="text-gray-700 dark:text-gray-200 font-medium w-[18vw] flex items-center">
                               {fieldItem.label}
                             </div>
-                            <div className="flex flex-wrap flex-1">
+                            <div className="flex flex-wrap flex-1 ">
                               {fieldItem.values.map(
                                 (checkboxOption: PermissionType) => {
                                   const checkboxName = `${fieldItem.name}.${checkboxOption.name}`;
                                   return (
                                     <div
                                       key={checkboxName}
-                                      className="flex-1 min-w-[30%]"
+                                      className="flex-1 min-w-[30%]  "
                                     >
                                       <CheckboxField
                                         label={checkboxOption.label}
