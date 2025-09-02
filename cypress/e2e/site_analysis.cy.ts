@@ -41,6 +41,53 @@ describe('Site Analysis Page', () => {
       })
   }
 
+  /**
+   * Switches to the "Analysis" tab.
+   */
+  const switchToAnalysisTab = () => {
+    cy.contains('button', 'Analysis').click({ force: true })
+  }
+
+  /**
+   * Selects the equipment category and specific equipment items.
+   * @param categoryName The equipment category to click (e.g. "Inverters")
+   * @param equipmentIds Array of equipment item IDs to select (e.g. ['INV-01', 'INV-02'])
+   */
+  const selectEquipment = (
+    categoryName: string,
+    equipmentIds: Array<string>,
+  ) => {
+    cy.contains('button', categoryName).click()
+    equipmentIds.forEach((id) => cy.get(`#${id}`).click())
+  }
+
+  /**
+   * Selects a parameter category and one or more specific parameters.
+   *
+   * @param categoryId - The ID of the parameter category (e.g. "cat-0")
+   * @param parameterIds - One or more parameter IDs to select
+   *                       (e.g. 'Inverters|ActivePower (W)' or ['Inverters|ActivePower (W)', 'Inverters|Voltage (V)'])
+   */
+  const selectParameter = (
+    categoryId: string,
+    parameterIds: string | Array<string>,
+  ) => {
+    cy.get(`#${categoryId}`).click()
+
+    const ids = Array.isArray(parameterIds) ? parameterIds : [parameterIds]
+
+    ids.forEach((paramId) => {
+      cy.get(`[id="${paramId}"]`).click() // Using attribute selector to safely handle special characters
+    })
+  }
+
+  /**
+   * Clicks the apply button in the accordion filter.
+   */
+  const applyFilter = () => {
+    cy.get('#accrodianApplyBtn').click()
+  }
+
   beforeEach(() => {
     // create session to reduce login time and increase test speed
     cy.session('userLogin', () => {
@@ -93,7 +140,45 @@ describe('Site Analysis Page', () => {
     cy.get('[name="INV 02"]').click()
     cy.get('#applyBtn').click()
 
-    // validate chart rendered again
     validateChartRendered()
+  })
+
+  it('changes to analysis tab and renders chart by choosing inverter and parameter', () => {
+    switchToAnalysisTab()
+    selectEquipment('Inverters', ['INV-01', 'INV-02'])
+    selectParameter('cat-0', 'Inverters|ActivePower (W)')
+    applyFilter()
+
+    validateChartRendered()
+  })
+
+  it('changes to analysis tab and renders chart by choosing meter and parameter', () => {
+    switchToAnalysisTab()
+    selectEquipment('Meters', ['DG-Meter-1', 'Grid-Meter-1'])
+    selectParameter('cat-1', 'Meters|ActivePower (W)')
+    applyFilter()
+
+    validateChartRendered()
+  })
+
+  it('when moved to previous and next date chart should be rendered if it has data', () => {
+    selectMetric('specific_yield', 'Specific Yield')
+    validateChartRendered()
+
+    cy.get('[aria-label="Previous"]').click().click()
+    validateChartRendered()
+
+    cy.get('[aria-label="Next"]').click()
+    validateChartRendered()
+  })
+
+  it('When chosen a site with no data, chart should not be rendered', () => {
+    cy.get('[aria-label="siteSelecttrigger"]').click()
+    cy.get('#2').click()
+    cy.get('[aria-label="siteSelecttrigger"]')
+      .contains('Adeunis Site 2')
+      .should('exist')
+
+    cy.contains('No Data Available').should('exist')
   })
 })
