@@ -1,0 +1,291 @@
+import { useState, useEffect } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type { BaseProps } from '@/types/common'
+import type { Field } from '@/types/form'
+import type { JSX } from 'react/jsx-runtime'
+import { z } from 'zod'
+
+import { useMutationFn, useQueriesFn, useQueriesFnWithId } from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+
+// ✅ Services
+import {
+  FetchAllEquipmentTypes,
+  AddNewEquipmentType,
+  UpdateEquipmentTypeById,
+  FetchAllSectorTypes,
+  FetchCategoryListBySectorTypeId,
+  FetchManufacturersByCategoryId,
+} from '@/integrations/Services/equipmentTypeService'
+
+import { EquipmentTypeSaveSchema } from '@/Validation/Schema/equipmentTypeSchema'
+import type {
+  EquipmentTypeSaveDTO,
+  EquipmentTypeUpdateDTO,
+} from '@/modal/equipmentTypeDTO'
+import { EquipmentTypeQuery } from '@/integrations/Services/equipmentTypeService'
+
+interface Equipment extends BaseProps {}
+
+export default function EquipmentTypeConfiguration(props: Equipment): JSX.Element {
+  interface Sector {
+    sectorTypeId: number
+    sectorName?: string
+  }
+  interface Category {
+    categoryId: number
+    equipmentCategory?: string
+  }
+  interface Manufacturer {
+    manufacturerId: number
+    equipmentMakeName?: string
+  }
+
+  // 📌 Table headers
+  const headCells: Array<HeadCell> = [
+    { id: 'equipmentType', label: 'Equipment Type', view: true, filterable: true },
+    { id: 'sectorName', label: 'Sector Name', view: true, filterable: true },
+    { id: 'equipmentCategory', label: 'Equipment Category', view: true, filterable: true },
+    { id: 'manufacture', label: 'Manufacturer', view: true, filterable: true },
+    { id: 'remarks', label: 'Remarks', view: true, filterable: true },
+    { id: 'status', label: 'Status', view: true, filterable: true },
+    { id: 'action', label: 'Action', view: true, filterable: false },
+  ]
+
+  const defaultValues: any = {
+    equipmentTypeId: undefined,
+    equipmentType: '',
+    sectorName: '',
+    equipmentCategory: '',
+    manufacture: '',
+    remarks: '',
+    status: 1,
+  }
+
+  // 📌 States
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState(false)
+
+  const [sectorList, setSectorList] = useState<Sector[]>([])
+  const [equipmentList, setEquipmentList] = useState<Array<Row>>([])
+  const [categoryList, setCategoryList] = useState<Category[]>([])
+  const [manufacturerList, setManufacturerList] = useState<Manufacturer[]>([])
+
+  const [sectorId, setSectorId] = useState<number | null>(null)
+  const [categoryId, setCategoryId] = useState<number | null>(null)
+
+  // 📌 Fetch Queries (SectorType + EquipmentType)
+  useQueriesFn([
+    {
+      queryKey: EquipmentTypeQuery.GET_ALL_SECTOR_TYPES,
+      api: FetchAllSectorTypes,
+      setState: setSectorList,
+    },
+    {
+      queryKey: EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
+      api: FetchAllEquipmentTypes,
+      setState: setEquipmentList,
+    },
+  ])
+
+  // 📌 Dependent Queries: Category → Manufacturer
+  useQueriesFnWithId([
+    {
+      queryKey: EquipmentTypeQuery.GET_CATEGORIES_BY_SECTOR,
+      api: FetchCategoryListBySectorTypeId,
+      setState: setCategoryList,
+      id: sectorId,
+    },
+    {
+      queryKey: EquipmentTypeQuery.GET_MANUFACTURERS_BY_CATEGORY,
+      api: FetchManufacturersByCategoryId,
+      setState: setManufacturerList,
+      id: categoryId,
+    },
+  ])
+
+  // Map status for table display
+useEffect(() => {
+  const modified = equipmentList.map((item) => ({
+    ...item,
+    status: item.status === 1 ? 'Active' : 'Inactive',
+    // Use the field from API directly if available
+    manufacture: item.manufacture || item.manufacturer || '', 
+  }))
+  setTableValue(modified)
+}, [equipmentList])
+
+  // 📌 Mutations
+  const postMutation = useMutationFn(AddNewEquipmentType, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
+  const putMutation = useMutationFn(UpdateEquipmentTypeById, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
+
+  // 📌 Submit Handler
+  function onSubmit(data: z.infer<typeof EquipmentTypeSaveSchema>): void {
+    const sector = sectorList.find((v) => v.sectorName === data.sectorName)
+    const category = categoryList.find((v) => v.equipmentCategory === data.equipmentCategory)
+    const manufacturer = manufacturerList.find((v) => v.manufacture === data.manufacture)
+
+    const payload: Partial<EquipmentTypeSaveDTO> = {
+      equipmentType: data.equipmentType || '',
+      remarks: data.remarks || '',
+      status: data.status === 'Active' ? 1 : 0,
+      sectorTypeId: sector ? Number(sector.sectorTypeId) : 0,
+      categoryId: category ? Number(category.categoryId) : 0,
+      manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
+    }
+
+    postMutation.mutate(
+      { equipmentType: payload },
+      {
+        onSuccess: () => {
+          toast.success('Equipment Type added successfully!')
+          handleClose()
+        },
+        onError: (error: any) =>
+          toast.error(`Failed to add Equipment Type: ${error.message || error}`),
+      },
+    )
+  }
+
+  // 📌 Update Handler
+  function onUpdate(data: EquipmentTypeUpdateDTO): void {
+    const sector = sectorList.find((v) => v.sectorName === data.sectorName)
+    const category = categoryList.find((v) => v.equipmentCategory === data.equipmentCategory)
+    const manufacturer = manufacturerList.find((v) => v.manufacture === data.manufacture)
+
+    const payload: EquipmentTypeUpdateDTO = {
+      ...data,
+      remarks: data.remarks || '',
+      status: data.status === 'Active' ? 1 : 0,
+      sectorTypeId: sector ? Number(sector.sectorTypeId) : 0,
+      categoryId: category ? Number(category.categoryId) : 0,
+      manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
+    }
+
+    putMutation.mutate(
+      { equipmentTypeId: data.equipmentTypeId!, equipmentType: payload },
+      {
+        onSuccess: () => {
+          toast.success('Equipment Type updated successfully!')
+          handleClose()
+        },
+        onError: (error: any) =>
+          toast.error(`Failed to update Equipment Type: ${error.message || error}`),
+      },
+    )
+  }
+
+  // 📌 Handlers for dependent dropdowns
+  const handleSectorChange = (name: string, value: string) => {
+    const selectedSector = sectorList.find((s) => s.sectorName === value)
+    setSectorId(selectedSector?.sectorTypeId || null)
+    setFormFields((prev: any) => ({ ...prev, [name]: value, equipmentCategory: '', manufacture: '' }))
+    setCategoryId(null)
+  }
+
+  const handleCategoryChange = (name: string, value: string) => {
+    const selectedCategory = categoryList.find((c) => c.equipmentCategory === value)
+    setCategoryId(selectedCategory?.categoryId || null)
+    setFormFields((prev: any) => ({ ...prev, [name]: value, manufacture: '' }))
+  }
+
+  const handleManufacturerChange = (name: string, value: string) => {
+    setFormFields((prev: any) => ({ ...prev, [name]: value }))
+  }
+
+  // 📌 Fields
+  const fields: Array<Field> = [
+    { name: 'equipmentType', label: 'Equipment Type *', type: 'text' },
+    { name: 'sectorName', label: 'Sector Name *', type: 'select', onChange: handleSectorChange },
+    { name: 'equipmentCategory', label: 'Equipment Category *', type: 'select', onChange: handleCategoryChange },
+    { name: 'manufacture', label: 'Manufacturer *', type: 'select', onChange: handleManufacturerChange },
+    { name: 'remarks', label: 'Remarks', type: 'text' },
+    { name: 'status', label: 'Status *', type: 'select' },
+  ]
+
+  const options = {
+    sectorName: sectorList.map((s) => s.sectorName || ''),
+    equipmentCategory: categoryList.map((c) => c.equipmentCategory || ''),
+    manufacture: manufacturerList.map((m) => m.equipmentMakeName  || ''),
+    status: ['Active', 'Inactive'],
+  }
+
+  // 📌 Modal handlers
+  const handleOpen = () => {
+    setFormFields(defaultValues)
+    setEdit(false)
+    setSectorId(null)
+    setCategoryId(null)
+    setIsOpen(true)
+  }
+  const handleClose = () => {
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+    setSectorId(null)
+    setCategoryId(null)
+  }
+
+  const handleOptionClick = (option: string, row: any) => {
+    if (option === 'Edit') {
+      setFormFields({
+        ...row,
+        equipmentTypeId: row.equipmentTypeId ?? row.id,
+      })
+      const selectedSector = sectorList.find((s) => s.sectorName === row.sectorName)
+      setSectorId(selectedSector?.sectorTypeId || null)
+      const selectedCategory = categoryList.find((c) => c.equipmentCategory === row.equipmentCategory)
+      setCategoryId(selectedCategory?.categoryId || null)
+
+      setIsOpen(true)
+      setEdit(true)
+    }
+  }
+
+  const allFunctions = {
+    addFn: handleOpen,
+    optionHandler: (option: any, row: any) => handleOptionClick(option, row),
+  }
+
+  const tabs: Array<Tab> = [
+    { label: 'Total Equipment Types', value: 'total' },
+    { label: 'Active Types', value: 'active' },
+    { label: 'Inactive Types', value: 'inactive' },
+  ]
+
+  return (
+    <div className="m-2.5">
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Types"
+        functions={allFunctions}
+        tabsData={[]}
+        access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+        hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false,Delete:true }}
+      />
+
+      {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal open={isOpen} onClose={handleClose}>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              label={edit ? 'Update Equipment Type' : 'Add Equipment Type'}
+              buttonLabel={edit ? 'Update' : 'Create'}
+            />
+          </Modal>
+        </div>
+      )}
+    </div>
+  )
+}

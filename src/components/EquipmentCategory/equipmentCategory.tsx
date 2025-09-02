@@ -256,7 +256,7 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
           isdropdown={true}
           tablabel="Equipment"
           tabsData={tabs}
-          hide={{ filter: false, hidden: false, download: false,uploadDownload:true }}
+          hide={{ filter: false, hidden: false,Delete:true, download: false,uploadDownload:true }}
           details={[]}
           labeldata=""
         />

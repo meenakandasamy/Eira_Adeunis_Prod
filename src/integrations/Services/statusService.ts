@@ -24,8 +24,8 @@ enum statusEndpoints {
 
   
 }
-const id = sessionStorage.getItem("companyId");
-export const FetchAllstatuss = async () => {
+
+export const FetchAllstatuss = async (id:number) => {
   try {
     const response = await baseUrl.get(`${statusEndpoints.getAllstatus}/${id}`)
     return response.data

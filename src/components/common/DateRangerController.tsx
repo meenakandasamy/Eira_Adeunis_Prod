@@ -183,6 +183,14 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 start = startOfYear(referenceDate)
                 end = endOfYear(referenceDate)
                 break
+            case RANGE_TYPE.LAST_7_DAYS:
+                end = referenceDate
+                start = addDays(referenceDate, -6)
+                break
+            case RANGE_TYPE.LAST_30_DAYS:
+                end = referenceDate
+                start = addDays(referenceDate, -29)
+                break
             case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
                 end = customRange.to || new Date()
@@ -225,6 +233,34 @@ export function DateRangeController(props: DateRangeControllerProps) {
             case RANGE_TYPE.YEARLY:
                 reference = addDays(startOfYear(startDate), 365 * factor)
                 break
+            case RANGE_TYPE.LAST_7_DAYS: {
+                const newStart = addDays(startDate, 7 * factor)
+                const newEnd = addDays(endDate, 7 * factor)
+
+                const today = new Date()
+                const clampedEnd = newEnd > today ? today : newEnd
+                const clampedStart = newStart > clampedEnd ? clampedEnd : newStart
+
+                setStartDate(clampedStart)
+                setEndDate(clampedEnd)
+                setCustomRange({ from: clampedStart, to: clampedEnd })
+                updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_7_DAYS)
+                return
+            }
+            case RANGE_TYPE.LAST_30_DAYS: {
+                const newStart = addDays(startDate, 30 * factor)
+                const newEnd = addDays(endDate, 30 * factor)
+
+                const today = new Date()
+                const clampedEnd = newEnd > today ? today : newEnd
+                const clampedStart = newStart > clampedEnd ? clampedEnd : newStart
+
+                setStartDate(clampedStart)
+                setEndDate(clampedEnd)
+                setCustomRange({ from: clampedStart, to: clampedEnd })
+                updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_30_DAYS)
+                return
+            }
             case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
                 const newStart = addDays(startDate, factor)
@@ -256,7 +292,8 @@ export function DateRangeController(props: DateRangeControllerProps) {
 
     return (
         <TooltipProvider>
-            <div className={`flex items-center border rounded-md px-1 bg-background shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
+            <div className={`flex items-center border rounded-md px-1 bg-background dark:bg-gray-900 border-gray-200 dark:border-gray-700 
+                shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
                 <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} disabled={ItemsDisabled?.disablePrevious} />
 
                 <Divider />
@@ -386,6 +423,17 @@ function SettingsPopover({
             .join(' ');
     }
 
+    const rangeTypes: Array<RANGE_TYPE> = [
+        RANGE_TYPE.DAILY,
+        RANGE_TYPE.LAST_7_DAYS,
+        RANGE_TYPE.WEEKLY,
+        RANGE_TYPE.LAST_30_DAYS,
+        RANGE_TYPE.THIS_MONTH,
+        RANGE_TYPE.MONTHLY,
+        RANGE_TYPE.YEARLY
+    ]
+
+
     return (
         <Popover open={isOpen} onOpenChange={onOpenChange}>
             <Tooltip>
@@ -400,9 +448,9 @@ function SettingsPopover({
                 </TooltipTrigger>
                 <TooltipContent>Select Range Type</TooltipContent>
             </Tooltip>
-            <PopoverContent className="w-40 p-2">
+            <PopoverContent className="w-40 p-2 bg-white dark:bg-gray-900 text-black dark:text-white border border-gray-200 dark:border-gray-700">
                 <div className="flex flex-col gap-1">
-                    {(["today", "this_week", "this_month", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
+                    {rangeTypes.map((type) => (
                         <Button
                             key={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
@@ -461,7 +509,7 @@ function CalendarPopover({
                 <TooltipContent>Pick Custom Date</TooltipContent>
             </Tooltip>
 
-            <PopoverContent className="w-auto p-0" align="center">
+            <PopoverContent className="w-auto p-2 bg-white dark:bg-gray-900 text-black dark:text-white border border-gray-200 dark:border-gray-700">
                 <Calendar
                     autoFocus
                     mode="range"

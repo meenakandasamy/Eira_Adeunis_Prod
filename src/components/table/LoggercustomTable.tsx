@@ -54,7 +54,6 @@ export const LoggerTable = ({
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
   clickableColumn,
-  cellRenderers,
 }: TableProps) => {
 
 
@@ -63,7 +62,7 @@ console.log(disabled);
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      submitFunctionsdata(value);
+      submitFunctionsdata?.(value);
     },
   });
 console.log(exceldata,"exceldata");
@@ -271,7 +270,14 @@ console.log(downloadableRows);
   };
 
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' };
-
+ function handlecheckboxchanges(row: Row) {
+    console.log(row);
+    // onCheckeddataChange?.(row); 
+  }
+   function handleoptioneyePopup(row: Row) {
+      console.log(row);
+  
+    }
  
   return (
     <div className="w-full">
@@ -313,6 +319,7 @@ console.log(downloadableRows);
       handleFilter={handleFilterTable}
       ExcelUpload={ExcelUpload}
       onUploadFile={handleUpload}
+    
     />
     </div>
             
@@ -365,7 +372,7 @@ console.log(downloadableRows);
                         ) : fieldItem.type === 'select' ? (
                           <fieldProps.Select
                             label={fieldItem.label}
-                                 values={options[fieldItem.name]}
+                                 values={options?.[fieldItem.name]??[]}
                             placeholder={fieldItem.placeholder}
                             styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
                             onChange={(name, value) => {
@@ -500,7 +507,7 @@ console.log(downloadableRows);
 
       {selectedTab === 'overview' ? (
         <div>
-          <Siteoverview details={details} />
+          <Siteoverview details={details??[]} />
         </div>
       ) : selectedTab === 'stringdata' ? (
         <div>
@@ -515,18 +522,19 @@ console.log(downloadableRows);
                   <TableHeaderRow headcells={handledHeadCells} sortConfig={sortConfig} onSort={handleSort} />
                 </TableHeader>
                 <TableBody>
-                  {paginatedRows?.map((row, idx) => (
-                    <TableRowComponent
-                      key={idx}
-                      row={row}
-                      onAcknowledgeChange={handleAcknowledgeChange}
-                      headcells={handledHeadCells}
-                      optionPopup={optionPopup}
-                      onClick={onClick}
-                      clickableColumn={clickableColumn}
-                      cellRenderers={cellRenderers}
-                    />
-                  ))}
+                         {paginatedRows.map((row, idx) => (
+                                 <TableRowComponent
+                    key={idx}
+                    row={row}
+                  onAcknowledgeChange={handleAcknowledgeChange}
+                  onCheckeddataChange={handlecheckboxchanges}
+                    headcells={handledHeadCells}
+                    optionPopup={optionPopup}
+                      optioneyePopup={handleoptioneyePopup}
+                    onClick={onClick}
+                    clickableColumn={clickableColumn}
+                  />
+                                  ))}
                 </TableBody>
               </Table>
 

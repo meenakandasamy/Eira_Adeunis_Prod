@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/popover';
 import {
   Command,
+  CommandEmpty,
   CommandInput,
   CommandItem,
   CommandList,
@@ -22,6 +23,7 @@ interface MultiSelectProps {
   onChange: (selected: Array<string | number>) => void;
   placeholder?: string;
   disabled?: boolean;
+  onBlur?: () => void;
 }
 
 export const MultiSelect: React.FC<MultiSelectProps> = ({
@@ -30,12 +32,27 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   options = [],
   selected = [],
   onChange,
+  onBlur, // <- here
   placeholder = 'Select options...',
   disabled,
 }) => {
   const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<any>(null);
+
+  const handleBlur = () => {
+    timeoutRef.current = setTimeout(() => {
+      if (onBlur) onBlur();
+    }, 100);
+  };
+
+  const handleFocus = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  };
 
   const toggleOption = (value: string | number) => {
+    console.log(selected.includes(value));
+    
     if (selected.includes(value)) {
       onChange(selected.filter((v) => v !== value));
     } else {
@@ -44,7 +61,13 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   };
 
   return (
-    <div className={styles?.wrapper}>
+    <div
+      ref={wrapperRef}
+      tabIndex={0}
+      onBlur={handleBlur}
+      onFocus={handleFocus}
+      className={styles?.wrapper}
+    >
       <label
         htmlFor={label}
         className={cn('text-sm font-medium text-gray-700', styles?.label)}
@@ -68,12 +91,17 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className={cn('w-full min-w-[240px] p-0 z-[9999]', styles?.popover)}
+          className={cn(' min-w-[17vw] p-0 z-[9999]', styles?.popover)}
         >
           <Command>
             {options.length > 0 ? (
               <>
                 <CommandInput placeholder="Search..." />
+                <CommandEmpty>
+                  <div className="text-sm text-gray-500 opacity-50">
+                    No results found.
+                  </div>
+                </CommandEmpty>
                 <CommandList>
                   {options.map((option) => (
                     <CommandItem

@@ -234,16 +234,17 @@ function handleAcknowledgeChange(updatedRow: Row) {
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"
-          onTabChange={handleTabChange}
+        onTabChange={handleTabChange as (val: String) => void}
           tabsData={tabs}
-          customSelectOptions={{
-            options: siteData.map((x) => x.siteName),
-            selectedValue: selectedSite,
-            onChange: handleChangeSite,
-          }}
+         customSelectOptions={{
+  options: siteData.map((x) => x.siteName),
+  selectedValue: selectedSite,
+  onChange: handleChangeSite,
+}}
           onAcknowledgeChange={handleAcknowledgeChange}
+            
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-          hide={{ filter: false, hidden: false, download: false ,uploadDownload:true}}
+          hide={{ filter: false, hidden: false, download: false ,uploadDownload:true,Delete:true}}
         />
       )}
 
@@ -258,6 +259,7 @@ function handleAcknowledgeChange(updatedRow: Row) {
                 fields={fields}
                 label="Alarm Details"
                 buttonLabel="Close"
+                 options={{}}
               />
             </div>
           </Modal>

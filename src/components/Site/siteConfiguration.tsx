@@ -810,6 +810,7 @@ export default function SiteConfiguration(): JSX.Element {
             hidden: false,
             download: false,
             uploadDownload: true,
+            Delete: true,
           }}
         />
       )}

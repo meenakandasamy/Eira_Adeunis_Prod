@@ -174,7 +174,7 @@ export function CustomForm({
                       <div className="grid grid-cols-2 w-[210%] gap-18 p-4 border border-dashed border-gray-400 rounded-md">
                         <fieldProps.MultiSelect
                           label={fieldItem.label}
-                          options={options[fieldItem.name]}
+                          options={options[fieldItem.name] ?? []}
                           styles={
                             fieldItem.disabled
                               ? disabledStyle
@@ -183,6 +183,7 @@ export function CustomForm({
                           selected={fieldItem.value! as Array<string | number>}
                           onChange={(value) => {
                             fieldItem.onChange?.(fieldItem.name, value)
+                            fieldProps.setValue(value)
                           }}
                           placeholder={
                             fieldItem.placeholder || 'Select options'

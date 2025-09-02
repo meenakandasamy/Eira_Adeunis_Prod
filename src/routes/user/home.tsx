@@ -9,23 +9,25 @@ export const Route = createFileRoute('/user/home')({
 
 function HomePage() {
   return (
-    <div className="p-2 space-y-4">
+    <div className="p-2 space-y-4 text-gray-900 dark:text-gray-100">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Site Status Card */}
         <div className="w-full h-full">
-          <div className="h-full bg-white rounded-xl shadow p-4">
+          <div className="h-full bg-white dark:bg-gray-900 rounded-xl shadow p-4">
             <SiteStatusCardPage />
           </div>
         </div>
 
-      <div className="w-full h-full">
-  <div className="bg-white rounded-xl shadow p-1 h-full min-h-[300px]">
-    <PlantMapCardPage />
-  </div>
-</div>
-
+        {/* Plant Map Card */}
+        <div className="w-full h-full">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow p-1 h-full min-h-[300px]">
+            <PlantMapCardPage />
+          </div>
+        </div>
       </div>
 
-      <div className="w-full bg-white rounded-xl shadow p-4 overflow-auto">
+      {/* Quick Insights Table */}
+      <div className="w-full bg-white dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
         <QuickInsightsTable />
       </div>
     </div>

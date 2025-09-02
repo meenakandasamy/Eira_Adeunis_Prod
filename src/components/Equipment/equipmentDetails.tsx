@@ -623,6 +623,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
             filter: false,
             hidden: false,
             download: false,
+            Delete: true,
             uploadDownload: true,
           }}
         />

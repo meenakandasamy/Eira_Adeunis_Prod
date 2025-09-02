@@ -28,12 +28,13 @@ export const CustomTable = ({
   pageName,
   labeldata,
   details,
-  tablabel,
-  isdropdown,
+  labeldatas,
   tabsData,
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
+  onCheckeddataChange,
+  onEyechange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -41,7 +42,11 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
 }: TableProps) => {
-  const { addFn = () => {}, optionHandler = () => {} } = functions
+  const {
+    addFn = () => {},
+    optionHandler = () => {},
+    handleDelete = () => {},
+  } = functions
   useEffect(() => {
     setHandledHeadCells(headcells)
   }, [headcells])
@@ -51,6 +56,7 @@ export const CustomTable = ({
   const [searchTerm, setSearchTerm] = React.useState('')
   const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value)
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells)
+  const [SelectedRowId, setSelectedRowId] = React.useState('')
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<
     Array<Row>
   >([])
@@ -184,9 +190,19 @@ export const CustomTable = ({
       </DropdownMenu>
     )
   }
+  function handleoptioneyePopup(row: Row) {
+    console.log(row)
+    onEyechange?.(row)
+  }
+
   function handleAcknowledgeChange(row: Row) {
     console.log(row)
     onAcknowledgeChange?.(row)
+  }
+  function handlecheckboxchanges(row: Row) {
+    console.log(row)
+    setSelectedRowId(row?.defMasterId)
+    onCheckeddataChange?.(row)
   }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -263,6 +279,9 @@ export const CustomTable = ({
                     headCells={headcells}
                     handleHeadCellsFromActions={handleHeadCellsFromTable}
                     handleFilter={handleFilterTable}
+                    ExcelUpload={function (): void {
+                      throw new Error('Function not implemented.')
+                    }}
                   />
                 </CardContent>
               </Card>
@@ -307,6 +326,13 @@ export const CustomTable = ({
                       optionPopup={optionPopup}
                       onClick={onClick}
                       clickableColumn={clickableColumn}
+                      selectedRowId={''}
+                      optioneyePopup={function (data: Row): void {
+                        throw new Error('Function not implemented.')
+                      }}
+                      onCheckeddataChange={function (row: Row): void {
+                        throw new Error('Function not implemented.')
+                      }}
                     />
                   ))}
                 </TableBody>

@@ -152,18 +152,13 @@ function onUpdate(data: FtpUpdateDTO): void {
   console.log(returnableStr, 'returnableStr');
 
   const payload: FtpUpdateDTO = {
-    // ...filter,
-    // config_Dir: `${data?.siteCode}/CONFIG`,
-    // log_Dir: `${data.siteCode}/LOG`,
-    // script_Dir: `${data.siteCode}/SCRIPT`,
-    // def_Dir: `${data.siteCode}/DEF`,
     fileType: data.fileType,
     fileFrequency: data.fileFrequency,
     createdBy: User,
     siteId: data.siteId,
     siteCode: data.siteCode,
     modeOfTransfer:data.modeOfTransfer,
-    // status: status,
+
  
     ftpFolder: returnableStr,
   };
@@ -185,23 +180,7 @@ function onUpdate(data: FtpUpdateDTO): void {
     }
   );
 
-  // Uncomment if you use putMutation
-  /*
-  putMutation.mutate(
-    { FtpId: data.FtpId?.toString() || '', Ftp: payload },
-    {
-      onSuccess: () => {
-        toast.success('Ftp updated successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to update Product: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
-    },
-  );
-  */
+
 }
 
   const fields: Array<Field> = [
@@ -425,7 +404,8 @@ filepassword:"hs@123"
             filter: false,
             hidden: false,
             download: false,
-            uploadDownload:true
+            uploadDownload:true,
+            Delete:true,
           }}
         />
         

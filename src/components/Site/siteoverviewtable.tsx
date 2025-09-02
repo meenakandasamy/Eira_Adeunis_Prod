@@ -26,6 +26,8 @@ export default function SitOverview(): JSX.Element {
     const Id = sessionStorage.getItem("userId");
 const { siteName,siteId } = useSearch({ from: '/user/siteoverview' });
 const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
+const [Sensorsdata,setSensorsdata]=useState<Array<Row>>([]);
+ console.log(Sensorsdata);
  
       const [siteIddata, setSiteIddata] = useState<number>(siteId || 0)
 const [selectedRole, setSelectedRole] = useState<string>(siteName || '');
@@ -59,7 +61,7 @@ const inverterHeadCells: HeadCell[] = [
   { id: 'todayEnergy', label: 'Today Energy (kWh)', defaultView: true, view: true, filterable: true },
   { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
   { id: 'peakPower', label: 'Peak Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'paramStatusName', label: 'Inverter Status', defaultView: true, view: true, filterable: true },
+  { id: 'paramStatusName', label: 'Inverter State', defaultView: true, view: true, filterable: true },
   { id: 'derivedStatusName', label: 'Status', defaultView: true, view: true, filterable: true },
   { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
@@ -74,18 +76,16 @@ const defaultHeadCells: HeadCell[] = [
   { id: 'peakPower', label: 'Peak Power', defaultView: true, view: true, filterable: true },
   { id: 'lastUpdated', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
-const data: HeadCell[] = [
-  { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
-  { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'reactivePower', label: 'Reactive Power (kWh)', defaultView: true, view: true, filterable: true },
-  { id: 'powerFactor', label: 'Power Factor', defaultView: true, view: true, filterable: true },
-  { id: 'importEnergy', label: 'Import Energy (kWh)', defaultView: true, view: true, filterable: true },
-  { id: 'exportEnergy', label: 'Export Energy', defaultView: true, view: true, filterable: true },
-  { id: 'peakPower', label: 'Peak Power', defaultView: true, view: true, filterable: true },
-  { id: 'lastUpdated', label: 'Last Updated', defaultView: true, view: true, filterable: true },
+const sensorsHeadCell: HeadCell[] = [
+  { id: 'displayName', label: 'Sensor Name', defaultView: true, view: true, filterable: true },
+  { id: 'irradiation', label: 'Irradiance (Wh/m2)', defaultView: true, view: true, filterable: true },
+  { id: 'windDirection', label: 'Wind Direction(°)', defaultView: true, view: true, filterable: true },
+   { id: 'windSpeed', label: 'Wind Speed(m/s)', defaultView: true, view: true, filterable: true },
+  { id: 'ambientTemperature', label: 'Ambient Temperature (°C)', defaultView: true, view: true, filterable: true },
+  { id: 'moduleTemperature', label: 'Madule Temperature (°C)', defaultView: true, view: true, filterable: true },
+  { id: 'lastUpdated', label: 'Last Updatd', defaultView: true, view: true, filterable: true },
+  
 ];
-    
-
   useEffect(() => {
     
       setHeadCelldata(inverterHeadCells);
@@ -101,18 +101,19 @@ const data: HeadCell[] = [
       setSiteIddata(siteId);
     }
   }, [siteName, siteId]);
-  const table=tabvalue==="inverter"?inverterHeadCells:defaultHeadCells
+  const table=tabvalue==="inverter"?inverterHeadCells:tabvalue==="sensors"?sensorsHeadCell:defaultHeadCells
   console.log(table,"table");
   
-    const tabledata=tabvalue==="inverter"?inverter:tabvalue==="stringdata"?allString:meters
+    const tabledata=tabvalue==="inverter"?inverter:tabvalue==="stringdata"?allString:tabvalue==="sensors"?Sensorsdata:meters
 
 
   const tabs:Array<Tab>=[
    
-  { label: 'Over View', value: 'overview' },
-  { label: 'Inverter', value: 'inverter' },
-  { label: 'String', value: 'stringdata' },
-  { label: 'Meter', value: 'meter' },
+  { label: 'Overview', value: 'overview' },
+  { label: 'Inverters', value: 'inverter' },
+  { label: 'Strings', value: 'stringdata' },
+  { label: 'Meters', value: 'meter' },
+    { label: 'Sensors', value: 'sensors' },
 
   ]
 
@@ -122,7 +123,6 @@ const data: HeadCell[] = [
           api: FetchSiteList,
           setState: (data: any) => {
             setSitedata(data);
-            // Set default site if no site is selected
             if (data && data.length > 0 && !selectedRole) {
               const defaultSite = data[0];
               setSelectedRole(defaultSite.siteName);
@@ -135,8 +135,25 @@ const data: HeadCell[] = [
       queryKey: SiteoverviewQuery.GET_ALL_SITE_DETAILS,
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
-      id: siteIddata,
-       enabled: siteIddata !== null && siteIddata !== undefined,
+    id: siteIddata,
+       enabled:tabvalue === "Overview" && siteIddata !== undefined && siteIddata !== null,
+    },
+     {
+      queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
+      api: SiteOverviewService.FetchAllSensors,
+         setState: (data: any) => {
+  const formattedData = data.map((item: any) => ({
+    ...item,
+    ambientTemperature: item.ambientTemperature?.toFixed(2),
+    moduleTemperature: item.moduleTemperature?.toFixed(2),
+        irradiation: item.irradiation?.toFixed(2),
+    lastUpdated: item.lastUpdated?.split('.')[0],
+  }));
+  setSensorsdata(formattedData);
+},
+      
+     id:siteIddata,
+enabled: tabvalue === "sensors" && siteIddata !== undefined && siteIddata !== null,
     },
        {
       queryKey: SiteoverviewQuery.GET_ALL_METER,
@@ -152,8 +169,8 @@ const data: HeadCell[] = [
   setMeter(formattedData);
 },
 
-      id: siteIddata,
-       enabled: siteIddata !== null && siteIddata !== undefined,
+        id:siteIddata,
+       enabled: tabvalue === "meter" && siteIddata !== undefined && siteIddata !== null,
     },
        
    
@@ -171,29 +188,28 @@ const data: HeadCell[] = [
   setEquipmentIds(ids);
   
     },
-    id: siteIddata,
+    id:siteIddata,
      enabled: siteIddata !== null && siteIddata !== undefined,
   },
        {
     queryKey: SiteoverviewQuery.GET_ALL_STRING,
     api: SiteOverviewService.FetchAllString,
     setState: (data: any) => {
-      // Enrich each item in `data` with displayName from `allequipment`
       const enrichedData = data.map((item: any) => {
         const matchingEquip = allequipment.find(
           equip => equip.equipmentId === item.equipmentId
         );
         return {
           ...item,
-          displayName: matchingEquip?.displayName || '', // add displayName if matched
+          displayName: matchingEquip?.displayName || '', 
         };
       });
 console.log(enrichedData);
 
       setAllstring(enrichedData);
     },
-    id: equipmentIds,
-     enabled: siteIddata !== null && siteIddata !== undefined,
+     id:  equipmentIds ,
+  enabled: tabvalue === "stringdata" && !!equipmentIds,
   },
    
   ]
@@ -214,11 +230,10 @@ const statueinverter = [
       }));
       setInverter(formattedData);
     },
-    args: [siteIddata, siteDetails[0]?.irradiation],
+    args:  [siteIddata, siteDetails[0]?.irradiation]
   },
 ];
 
-  // Only run inverter queries when a site is selected
   useQueriesFnWithIdd(siteIddata > 0 ? statueinverter : [])
   const handlechangeSite = (value:string) => {
     setSelectedRole(value)
@@ -234,10 +249,7 @@ setTabvalue(String(value))
 
   }
     
-//  const table = useMemo(
-//   () => (tabvalue === "inverter" ? headCelldata : celldata),
-//   [tabvalue]
-// );
+
   return (
     <div className="m-2.5">
       {isLoading ? (

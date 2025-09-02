@@ -1,4 +1,4 @@
-import { CirclePlus, Download, Eye, Filter } from 'lucide-react';
+import { CirclePlus, Download, Eye, Filter,Trash2  ,Upload} from 'lucide-react';
 import { HeadCellsHandler } from './HeadcellsHandler';
 import { HandleTableFilter } from './HandleTableFilter';
 import type { HeadCell, Row } from '@/types/table';
@@ -9,20 +9,20 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/components/ui/dropdown-menu'
 
-import { Upload } from 'lucide-react';
 export const ToolbarActions = ({
   access,
   addFn,
   hide,
   downloadableRows,
-   downloadexceltemplate,
+  downloadexceltemplate,
   pageName,
   headCells,
   handleHeadCellsFromActions,
   handleFilter,
    ExcelUpload,
+   handleDelete,
 
 }: {
   access: any;
@@ -35,22 +35,30 @@ export const ToolbarActions = ({
   handleHeadCellsFromActions: (modifiedHeadcells: Array<HeadCell>) => void;
   handleFilter: (value: Array<Row> | []) => void;
   ExcelUpload: () => void;
-
+  handleDelete?:()=>void
+  onUploadFile?: (file: File) => Promise<void>;
 }) => (
-  
-  <div className="flex items-center gap-4">
+  <div className="flex items-center gap-4 text-gray-700 dark:text-gray-200">
+    {/* Add */}
     {!hide?.add && (
       <CustomTooltip
         content="Add"
         children={
           <CirclePlus
-            color={access.hasCreateAccess ? 'blue' : 'gray'}
-            className={`h-4 w-4 ${access.hasCreateAccess ? 'hover:text-blue-500 cursor-pointer' : 'cursor-not-allowed'}`}
+            className={`h-4 w-4 ${
+              access.hasCreateAccess
+                ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
+                : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
+            }`}
+              style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
+
             onClick={() => access.hasCreateAccess && addFn()}
           />
         }
       />
     )}
+
+    {/* Hide Columns */}
     {!hide?.hidden && (
       <HeadCellsHandler
         headCells={headCells}
@@ -59,51 +67,64 @@ export const ToolbarActions = ({
         <CustomTooltip
           content="Hide"
           children={
-            <Eye
-              color="blue"
-              className="h-4.5 w-4.5 cursor-pointer hover:text-blue-500"
-            />
+            <Eye className="h-4.5 w-4.5 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
           }
         />
       </HeadCellsHandler>
     )}
 
+    {/* Filter */}
     {!hide?.filter && (
       <HandleTableFilter
         headCells={headCells}
         rows={downloadableRows}
         handleFilter={handleFilter}
+        
       >
         <CustomTooltip
           content="Filter"
+          
           children={
-            <Filter
-              color="blue"
-              className="h-4 w-4 cursor-pointer hover:text-blue-500"
-            />
+            <Filter className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
           }
+          
         />
+        
       </HandleTableFilter>
     )}
+
+    {/* Download */}
     {!hide?.download && (
       <CustomTooltip
         content="Download"
         children={
           <Download
-            color="blue"
-            className="h-4 w-4 cursor-pointer hover:text-blue-500"
+            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+             style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
             onClick={() => exportToExcel(downloadableRows, pageName)}
+          />
+          
+        }
+      />
+    )}
+       {!hide?.Delete && (
+      <CustomTooltip
+        content="Delete"
+        children={
+          <Trash2 
+            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+             style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
+          onClick={() => handleDelete?.()}
           />
         }
       />
     )}
-
   {!hide?.uploadDownload && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="p-1">
               <CustomTooltip content="More">
-                <Upload color="blue" className="h-4 w-4 cursor-pointer hover:text-blue-500" />
+                <Upload    className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
               </CustomTooltip>
             </button>
           </DropdownMenuTrigger>
@@ -121,4 +142,4 @@ export const ToolbarActions = ({
         </DropdownMenu>
       )}
   </div>
-);
+)

@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -50,6 +50,7 @@ function PlantMap() {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
   const userId = sessionStorage.getItem('userId') ?? '3';
+  const router = useRouter();
 
   const { data: blockSiteData } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
@@ -116,8 +117,18 @@ function PlantMap() {
         iconAnchor: [16, 48],
       });
 
-      const marker = L.marker([site.latitude, site.longitude], { icon })
-        .bindPopup(`<div class="p-2 font-semibold">${site.siteName}</div>`);
+      const marker = L.marker([site.latitude, site.longitude], { icon });
+
+      // ✅ On marker click, navigate to site overview
+      marker.on('click', () => {
+        router.navigate({
+          to: '/user/siteoverview',
+          search: {
+            siteName: site.siteName,
+            siteId: site.siteId,
+          },
+        });
+      });
 
       markers.addLayer(marker);
     });
@@ -126,7 +137,7 @@ function PlantMap() {
     if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
-  }, [blockSiteData]);
+  }, [blockSiteData, router]);
 
   return (
     <div

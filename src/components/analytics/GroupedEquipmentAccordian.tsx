@@ -89,7 +89,10 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
     return (
         <>
             <div className="flex flex-1">
-                <Card ref={containerRef} className="w-full p-4 max-h-full overflow-y-auto relative rounded-r-none">
+                <Card
+                    ref={containerRef}
+                    className="w-full p-4 max-h-full overflow-y-auto relative rounded-r-none bg-white dark:bg-gray-900 text-black dark:text-white"
+                >
                     <Accordion
                         type="multiple"
                         value={openItems}
@@ -102,14 +105,18 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                             const isOpen = openItems.includes(id);
 
                             return (
-                                <AccordionItem key={group} value={id} className="border-b">
+                                <AccordionItem
+                                    key={group}
+                                    value={id}
+                                    className="border-b border-gray-200 dark:border-gray-700"
+                                >
                                     <AccordionTrigger
                                         onClick={() => toggleAccordion(id)}
-                                        className="flex justify-between items-center p-2"
+                                        className="flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800"
                                     >
                                         <div className="flex items-center gap-2">
                                             {isOpen ? <FolderOpen /> : <FolderClosed />}
-                                            <span>{group}</span>
+                                            <span className="text-black dark:text-white">{group}</span>
                                         </div>
                                         {selectedCount > 0 && <Badge variant="secondary">{selectedCount}</Badge>}
                                     </AccordionTrigger>
@@ -123,7 +130,9 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                                             checked={selectedEquipments.includes(eq)}
                                                             onCheckedChange={() => onToggleEquipment(eq)}
                                                         />
-                                                        <span className="text-sm">{eq}</span>
+                                                        <span className="text-sm text-black dark:text-white">
+                                                            {eq}
+                                                        </span>
                                                     </label>
                                                 </li>
                                             ))}
@@ -138,7 +147,8 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                 <div className="flex flex-col justify-middle flex-1">
                     <button
                         onClick={() => setDrawerOpen(!drawerOpen)}
-                        className="border rounded-l-none hover:bg-gray-100  rounded-r-lg flex-1"
+                        className="border rounded-l-none hover:bg-gray-100 dark:hover:bg-gray-800 border-gray-300
+                         dark:border-gray-600 rounded-r-lg flex-1 bg-white dark:bg-gray-900 text-black dark:text-white"
                         aria-label={drawerOpen ? 'Close Drawer' : 'Open Drawer'}
                     >
                         {drawerOpen ? <ChevronLeft /> : <ChevronRight />}
@@ -147,7 +157,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
             </div>
 
             <RightDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} anchorRef={containerRef}>
-                <Accordion type="multiple" className="w-full h-[44dvh] overflow-y-auto">
+                <Accordion type="multiple" className="w-full h-[44dvh] overflow-y-auto bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700">
                     {orderedParamKeys.map((category, idx) => {
                         const params = paramsMap[category];
                         const paramKeys = params.map((p) => `${category}|${p}`);
@@ -168,7 +178,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                             <AccordionItem
                                 key={category}
                                 value={`cat-${idx}`}
-                                className={`border-b ${!hasEquipmentSelected ? 'opacity-50 pointer-events-none' : ''}`}
+                                className={`border-b border-gray-200 dark:border-gray-700 ${!hasEquipmentSelected ? 'opacity-50 pointer-events-none' : ''}`}
                             >
                                 <div className="flex items-center justify-between p-2 w-full">
                                     <div className="flex items-center gap-2">
@@ -185,8 +195,9 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                             {category}
                                         </label>
                                     </div>
-                                    <AccordionTrigger className="flex items-center justify-between p-2 w-full text-left">
-
+                                    <AccordionTrigger
+                                        className="flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800"
+                                    >
                                         {selectedCount > 0 && (
                                             <Badge variant="secondary" className="ml-auto">
                                                 {selectedCount} selected
@@ -218,18 +229,18 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                         );
                     })}
                 </Accordion>
-                <div className="mt-4 border-t pt-4 flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">
+                <div className="mt-4 border-t pt-4 flex justify-between items-center bg-inherit dark:bg-gray-900">
+                    <span className="text-sm text-muted-foreground dark:text-gray-400">
                         Total: {calculateTotalSelected()} / 40
                     </span>
                     <button
                         className={`
-                            transition-all duration-300 ease-in-out
-                            ${calculateTotalSelected() > 40
+                                transition-all duration-300 ease-in-out
+                                ${calculateTotalSelected() > 40
                                 ? "bg-red-600 text-white cursor-not-allowed opacity-100 scale-100"
-                                : "bg-blue-600 text-white hover:bg-blue-700 opacity-100 scale-100"}
-                            gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] rounded-md
-                        `}
+                                : "bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-500 dark:hover:bg-blue-600"}
+                                gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] rounded-md
+                            `}
                         disabled={isApplying || calculateTotalSelected() > 40}
                         onClick={triggerApply}
                     >
@@ -241,7 +252,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                             ) : (
                                 <SendHorizonal className="h-4 w-4" />
                             )}
-                            <span>
+                            <span className="text-sm text-black dark:text-white">
                                 {isApplying
                                     ? "Applying..."
                                     : calculateTotalSelected() > 40

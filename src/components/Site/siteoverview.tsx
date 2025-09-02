@@ -94,8 +94,8 @@ const energyPerformanceMutation = useMutation({
 
 const SummaryBox = ({ label, value }: { label: string; value: string }) => (
   <div className="text-center">
-    <div className="text-xs text-gray-500">{label}</div>
-    <div className="text-base font-semibold text-gray-800">{value}</div>
+    <div className="text-xs text-gray-500 dark:text-white">{label}</div>
+    <div className="text-base font-semibold text-gray-800 dark:text-white">{value}</div>
   </div>
 );
 
@@ -190,7 +190,7 @@ useEffect(() => {
         toast.error('Failed to load data!')
       ) : (
     <div>
- <div className="bg-gray-200	 rounded-xl shadow p-4">
+ <div className="bg-gray-200	dark:bg-gray-500 rounded-xl shadow p-4">
 
   {details?.map((item, index) => (
     <div
@@ -206,9 +206,10 @@ useEffect(() => {
       <SummaryBox label="AC Capacity" value={`${item.invertersCapacity} `} />
       <SummaryBox label="Active Power" value={`${item.sumOfActivePower} `} />
       <SummaryBox label="Ambient Temp" value={`${item.ambientTemperature} °C`} />
+      <SummaryBox label="Irradiation" value={`${Number(item.irradiation).toFixed(2)} kWh/m²`} />
 <SummaryBox label="Trees Planted" value={`${Number(item.treePlant).toFixed(2)}`} />
       <SummaryBox label="PR" value={`${item.performanceRatio}`} />
-<SummaryBox label="Irrediation" value={`${Number(item.irradiation).toFixed(2)} kWh/m²`} />
+
     </div>
   ))}
 </div>
@@ -218,7 +219,7 @@ useEffect(() => {
    
 <div className="flex flex-col sm:flex-row gap-4 mt-4">
   <div className="flex-1">
-    <Card className="h-150">
+    <Card className="h-150 dark:bg-gray-800 dark:text-white">
       <ChartWrapper
         chartName={METRIC_TYPE.ACTIVE_POWER}
         data={activePowerData}
@@ -228,7 +229,7 @@ useEffect(() => {
     </Card>
   </div>
   <div className="flex-1">
-    <Card className="h-150">
+    <Card className="h-150 dark:bg-gray-800 dark:text-white">
       <ChartWrapper
         chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
         data={energyPerformanceData}
@@ -238,6 +239,7 @@ useEffect(() => {
     </Card>
   </div>
 </div>
+
 
 
     </div>)}

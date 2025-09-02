@@ -50,17 +50,22 @@ export function IToggleGroup({
     itemClassName,
     disabled = false, // default to false
 }: IToggleGroupProps) {
+    const visibleItems = items.filter(item => !item.hidden)
     return (
         <div
             className={cn(
-                "flex items-center border rounded-md bg-background shadow-sm w-fit",
-                disabled && "pointer-events-none",
+                "inline-flex overflow-hidden border rounded-md shadow-sm dark:shadow-black/50 bg-background dark:bg-gray-900",
+                "border-muted dark:border-muted/40 dark:bg-muted/10",
+                disabled && "pointer-events-none opacity-50",
                 className
             )}
         >
-            {items.map((item, index) => {
+            {visibleItems.map((item, index) => {
                 const isActive = item.value === value
                 const isDisabled = disabled || item.disabled
+
+                const isFirst = index === 0
+                const isLast = index === visibleItems.length - 1
 
                 const button = (
                     <button
@@ -68,13 +73,14 @@ export function IToggleGroup({
                         onClick={() => !isDisabled && onChange(item.value)}
                         disabled={isDisabled}
                         className={cn(
-                            "flex items-center gap-1 px-3 py-2 text-sm transition-colors",
-                            item.hidden && "hidden",
+                            "dark:bg-gray-900 relative inline-flex items-center gap-1 px-3 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            isFirst && "rounded-l-md",
+                            isLast && "rounded-r-md",
                             isDisabled
                                 ? "opacity-30 pointer-events-none"
                                 : isActive
-                                    ? "bg-blue-100 text-blue-600 font-medium"
-                                    : "text-muted-foreground hover:bg-muted/20",
+                                    ? "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300"
+                                    : "text-muted-foreground hover:bg-muted/20 dark:white dark:hover:bg-muted/10",
                             itemClassName
                         )}
                     >
@@ -91,16 +97,7 @@ export function IToggleGroup({
                     <div key={item.value}>{button}</div>
                 )
 
-                const shouldRenderDivider = index < items.length - 1
-
-                return (
-                    <React.Fragment key={item.value}>
-                        {wrappedButton}
-                        {shouldRenderDivider && (
-                            <div className="w-px bg-muted-foreground/20 self-stretch" />
-                        )}
-                    </React.Fragment>
-                )
+                return wrappedButton
             })}
         </div>
     )

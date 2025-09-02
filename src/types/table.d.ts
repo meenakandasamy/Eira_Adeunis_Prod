@@ -29,6 +29,7 @@ type allFns = {
   filterFn?: () => void;
   downloadFn?: () => void;
   ExcelUpload?: () => void;
+  handleDelete?:()=>void
   optionHandler?: (option: any, row: any) => void;
   /**
    * Optional options map used by controls like MultiSelect.
@@ -42,30 +43,32 @@ type hide = {
   filter?: boolean;
   hidden?: boolean;
   download?: boolean;
+  Delete?:boolean;
   uploadDownload?:boolean
 };
 
 export type TableProps = {
   headcells: Array<HeadCell>;
-  options: Record<string, any[]>;
-  details:Array<Row>
+  options?: Record<string, any[]>;
+  details?:Array<Row>
     buttonLabel?: string;
    disabled?:boolean;
      downloadlabel?: string;
-   submitFunctionsdata: (value: any) => void;
-    initialValues: Record<string, any>;
+   submitFunctionsdata?: (value: any) => void;
+    initialValues?: Record<string, any>;
   rows: Array<Row>;
   styles?: Record<string, string>;
   pageName: string;
    fields: Array<Field>;
-    exceldata: Array<Field>;
-    fieldsdata: Array<Field>;
-  labeldata:string;
+    exceldata?: Array<Field>;
+    fieldsdata?: Array<Field>;
+  labeldata?:string;
+   labeldatas?:string;
     selectedTab?: string;
     setSelectedTab?:string
   tabsData:Array<Tab>;
-  isdropdown:boolean;
-  tablabel:String
+  isdropdown?:boolean;
+  tablabel?:String
   functions?: allFns;
   access: { hasCreateAccess: boolean; hasUpdateAccess: boolean };
   hide?: hide;
@@ -73,16 +76,10 @@ export type TableProps = {
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
   onAcknowledgeChange?: (val: any) => void;
+  onCheckeddataChange?:(val: any) => void;
+  onEyechange?:(val:Row)=>void
   clickableColumn?: string;
-  onTabChange?: (val: Row) => void;
-
-  /**
-   * Provide custom renderers keyed by `HeadCell.id` to override how a cell renders.
-   * Example usage:
-   * cellRenderers: {
-   *   status: ({ value }) => <span className={value === 'Active' ? 'text-green-600' : 'text-red-500'}>{value}</span>
-   * }
-   */
+  onTabChange?: (val: String) => void;
   fields?: Array<{
     name: string;
     label: string;
@@ -94,13 +91,11 @@ export type TableProps = {
 
   customSelectOptions?: {
     options: string[];
+     optionsdata?: string[];
     selectedValue: string;
+    selectedValuedata?:string
     onChange: (value: string) => void;
-    /**
-     * Responsive behavior props
-     */
-    mobileFullWidth?: boolean; // if true => takes 100% width on small screens
-    dropdownMaxHeight?: number; // restrict dropdown height for small screens
-    textSize?: { base: string; sm?: string; lg?: string }; // responsive font sizes
+    onChangedata?:(value:string)=>void
+   
   };
 };

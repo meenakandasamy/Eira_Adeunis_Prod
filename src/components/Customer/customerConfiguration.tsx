@@ -479,28 +479,11 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
             hidden: false,
             download: false,
             uploadDownload: true,
+            Delete: true,
           }}
           labeldata={''} // ✅ Add this
           isdropdown={false} // ✅ Or false, depending on your use case
         />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Customer Details' : 'Create New Customer'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
       )}
     </div>
   )
