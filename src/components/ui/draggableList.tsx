@@ -11,7 +11,6 @@ import type { DragStartEvent, DragEndEvent } from "@dnd-kit/core";
 import {
   SortableContext,
   useSortable,
-  arrayMove,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -39,7 +38,7 @@ const DraggableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
     transform: CSS.Transform.toString(transform),
     transition,
     cursor: "grab",
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0.6 : 1,
   };
 
   return (
@@ -48,7 +47,11 @@ const DraggableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
       style={style}
       {...attributes}
       {...listeners}
-      className="p-3 mb-2 border rounded bg-white hover:bg-gray-50 flex justify-between items-center"
+      className="p-3 mb-2 border rounded-lg 
+                 bg-white dark:bg-gray-700 
+                 hover:bg-gray-100 dark:hover:bg-gray-600 
+                 text-gray-900 dark:text-gray-100 
+                 flex justify-between items-center shadow-sm"
     >
       <div>{children}</div>
     </div>
@@ -75,28 +78,26 @@ const DraggableList: React.FC<DraggableListProps> = ({
     const activeContainer = active.data.current?.sortable?.containerId;
     const overContainer = over.data.current?.sortable?.containerId;
 
-   console.log(activeContainer);
-   console.log(overContainer)
-   
-      if (activeContainer === "available-list" && overContainer === "available-list"|| activeContainer === "available-list" && overContainer === "selected-list") {
-        const itemToMove = items.find(item => item.id === active.id);
-        if (itemToMove) {
-          // Add to selected items
-          onSelectedChange?.([...selectedItems, itemToMove]);
-          // Remove from available items
-          ondropChange(items.filter(item => item.id !== active.id));
-        }
-      } else if (activeContainer === "selected-list" && overContainer === "selected-list"|| activeContainer === "selected-list" && overContainer === "available-list") {
-        const itemToMove = selectedItems.find(item => item.id === active.id);
-        if (itemToMove) {
-          // Add back to available items
-          ondropChange([...items, itemToMove]);
-          // Remove from selected items
-          onSelectedChange?.(selectedItems.filter(item => item.id !== active.id));
-        }
+    if (
+      (activeContainer === "available-list" && overContainer === "available-list") ||
+      (activeContainer === "available-list" && overContainer === "selected-list")
+    ) {
+      const itemToMove = items.find((item) => item.id === active.id);
+      if (itemToMove) {
+        onSelectedChange?.([...selectedItems, itemToMove]);
+        ondropChange(items.filter((item) => item.id !== active.id));
       }
-  
-    
+    } else if (
+      (activeContainer === "selected-list" && overContainer === "selected-list") ||
+      (activeContainer === "selected-list" && overContainer === "available-list")
+    ) {
+      const itemToMove = selectedItems.find((item) => item.id === active.id);
+      if (itemToMove) {
+        ondropChange([...items, itemToMove]);
+        onSelectedChange?.(selectedItems.filter((item) => item.id !== active.id));
+      }
+    }
+
     setActiveId(null);
   };
 
@@ -105,7 +106,8 @@ const DraggableList: React.FC<DraggableListProps> = ({
   );
 
   return (
-    <div className="flex justify-center items-center min-h-screen p-4">
+    <div className="flex justify-center items-center min-h-screen p-4 
+                    bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100">
       <div className="flex flex-col md:flex-row gap-8 w-full max-w-4xl">
         <DndContext
           sensors={sensors}
@@ -113,11 +115,16 @@ const DraggableList: React.FC<DraggableListProps> = ({
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
+          {/* Available list */}
           <div
             id="available-list"
-            className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
+            className="flex-1 border rounded-lg p-4 
+                       bg-gray-100 dark:bg-gray-900 
+                       shadow-md min-h-[300px]"
           >
-            <h3 className="font-bold mb-4 text-lg">Available Parameters</h3>
+            <h3 className="font-bold mb-4 text-lg text-gray-800 dark:text-gray-100">
+              Available Parameters
+            </h3>
             <SortableContext
               id="available-list"
               items={items.map((i) => i.id)}
@@ -132,11 +139,17 @@ const DraggableList: React.FC<DraggableListProps> = ({
               </div>
             </SortableContext>
           </div>
+
+          {/* Selected list */}
           <div
             id="selected-list"
-            className="flex-1 border rounded-lg p-4 bg-gray-50 min-h-[300px]"
+            className="flex-1 border rounded-lg p-4 
+                       bg-gray-100 dark:bg-gray-900 
+                       shadow-md min-h-[300px]"
           >
-            <h3 className="font-bold mb-4 text-lg">Selected Parameters</h3>
+            <h3 className="font-bold mb-4 text-lg text-gray-800 dark:text-gray-100">
+              Selected Parameters
+            </h3>
             <SortableContext
               id="selected-list"
               items={selectedItems.map((i) => i.id)}
@@ -151,9 +164,14 @@ const DraggableList: React.FC<DraggableListProps> = ({
               </div>
             </SortableContext>
           </div>
+
+          {/* Drag Overlay */}
           <DragOverlay>
             {activeItem ? (
-              <div className="p-3 border rounded bg-white shadow-lg flex justify-between items-center w-64">
+              <div className="p-3 border rounded-lg 
+                              bg-white dark:bg-gray-700 
+                              text-gray-900 dark:text-gray-100 
+                              shadow-lg flex justify-between items-center w-64">
                 <div>{activeItem.content}</div>
               </div>
             ) : null}

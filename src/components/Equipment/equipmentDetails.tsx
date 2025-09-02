@@ -387,138 +387,138 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)
 
-        if (!siteId) return
-        setSiteId(siteId)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      if (!siteId) return
+      setSiteId(siteId)
+      setFormFields((prev: any) => ({ ...prev, [name]: value }))
     },
-    {
-      name: 'displayName',
-      label: 'Equipment Name',
-      type: 'text',
-      placeholder: 'Equipment Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'equipmentCategory',
-      label: 'Equipment Category',
-      type: 'select',
-      placeholder: 'Equipment Category',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
+  },
+  {
+    name: 'displayName',
+    label: 'Equipment Name',
+    type: 'text',
+    placeholder: 'Equipment Name',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'equipmentType',
-      label: 'Equipment Type',
-      type: 'select',
-      placeholder: 'Equipment Type',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'equipmentCategory',
+    label: 'Equipment Category',
+    type: 'select',
+    placeholder: 'Equipment Category',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
     },
-    {
-      name: 'acCapacity',
-      label: 'AC Capacity',
-      type: 'number',
-      placeholder: 'AC Capacity',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'equipmentType',
+    label: 'Equipment Type',
+    type: 'select',
+    placeholder: 'Equipment Type',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'dcCapacity',
-      label: 'DC Capacity',
-      type: 'number',
-      placeholder: 'DC Capacity',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'acCapacity',
+    label: 'AC Capacity',
+    type: 'number',
+    placeholder: 'AC Capacity',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'installationDate',
-      label: 'Installation Date',
-      type: 'date',
-      placeholder: 'Installation Date',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'dcCapacity',
+    label: 'DC Capacity',
+    type: 'number',
+    placeholder: 'DC Capacity',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'warrantyDate',
-      label: 'Warranty Date',
-      type: 'date',
-      placeholder: 'Warranty Date',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'installationDate',
+    label: 'Installation Date',
+    type: 'date',
+    placeholder: 'Installation Date',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'remarks',
-      label: 'Remark',
-      type: 'text',
-      placeholder: 'Remarks',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'warrantyDate',
+    label: 'Warranty Date',
+    type: 'date',
+    placeholder: 'Warranty Date',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'serialNo',
-      label: 'Serial Number',
-      type: 'text',
-      placeholder: 'Serial No',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'remarks',
+    label: 'Remark',
+    type: 'text',
+    placeholder: 'Remarks',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'Status',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'serialNo',
+    label: 'Serial Number',
+    type: 'text',
+    placeholder: 'Serial No',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-  ]
+  },
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select',
+    placeholder: 'Status',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+]
 
   console.log(status)
 
@@ -537,14 +537,14 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
   }
 
   const formStyles = {
-    label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
+    label: 'text-sm font-bold text-black mb-1',
     container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
-    form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] ',
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
     submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   }
 
   const handleOpen = () => {

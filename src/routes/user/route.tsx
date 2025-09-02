@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Menu, Moon, Sun } from 'lucide-react';
@@ -15,10 +16,15 @@ function RouteComponent() {
   const navigate = useNavigate();
   const { isOpen, toggleSidebar } = useSidebar();
   const { darkMode, toggleDarkMode } = useDarkMode();
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
     navigate({ to: '/login' });
+  };
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1); // trigger re-render of all children
   };
 
   return (
@@ -26,7 +32,7 @@ function RouteComponent() {
       {/* ----------- HEADER (Full Width) ----------- */}
       <header
         className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative bg-background text-foreground"
-        style={{ backgroundColor: "rgb(83, 189, 189)" }}
+        style={{ backgroundColor: 'rgb(83, 189, 189)' }}
       >
         <div className="flex items-center gap-4">
           {/* Mobile Menu Button */}
@@ -68,6 +74,14 @@ function RouteComponent() {
             )}
           </button>
 
+          {/* Refresh Button */}
+          <button
+            onClick={handleRefresh}
+            className="p-2 rounded-full hover:bg-white/20 transition"
+          >
+            <RefreshCw className="w-5 h-5 text-white" />
+          </button>
+
           {/* Profile Dropdown */}
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
@@ -105,7 +119,8 @@ function RouteComponent() {
         {/* Content */}
         <div className="flex flex-col flex-1 overflow-y-auto w-full">
           <div className="p-4 lg:p-6 flex-1">
-            <Outlet />
+            {/* force re-mount when refreshKey changes */}
+            <Outlet key={refreshKey} />
           </div>
 
           <Footer
