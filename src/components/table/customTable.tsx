@@ -191,8 +191,8 @@ export const CustomTable = ({
       {pageName !== 'Quick Insights' && (
         <>
           {/* Header Card */}
-          <Card className="bg-white dark:bg-gray-900 dark:text-gray-100">
-            <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
+                   <Card className="dark:bg-gray-800 dark:border-gray-500">
+                     <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
               {/* Page Name */}
               <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
                 {pageName}
@@ -252,7 +252,7 @@ export const CustomTable = ({
           {/* Toolbar Card */}
           <div className="py-2">
             {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
-              <Card className="bg-white dark:bg-gray-900 dark:text-gray-100">
+              <Card className="dark:bg-gray-800 dark:border-gray-500">
                 <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
                   <SearchBar
                     searchTerm={searchTerm}
@@ -283,7 +283,7 @@ export const CustomTable = ({
       ) : selectedTab === "stringdata" ? (
         <div><TableCard row={rows} /></div>
       ) : (
-        <Card className="h-[70dvh] bg-white dark:bg-gray-900 dark:text-gray-100">
+        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500 bg-white  dark:text-gray-100">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
               <Table key={pageName} className="dark:text-gray-100">

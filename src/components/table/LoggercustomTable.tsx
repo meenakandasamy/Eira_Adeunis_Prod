@@ -184,7 +184,7 @@ export const LoggerTable = ({
     <div className="w-full dark:bg-gray-900 dark:text-gray-100">
       {pageName !== 'Quick Insights' && (
         <>
-          <Card className="dark:bg-gray-800 dark:border-gray-700">
+          <Card className="dark:bg-gray-800 dark:border-gray-500">
             <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
               <div className="text-lg font-semibold flex items-center justify-center md:mr-3 dark:text-gray-100">
                 {pageName}
@@ -234,7 +234,7 @@ export const LoggerTable = ({
             }}
           >
             <div className="py-2">
-              <Card className="dark:bg-gray-800 dark:border-gray-700">
+              <Card className="dark:bg-gray-800 dark:border-gray-500">
                 <CardContent className="flex flex-col gap-2 items-center sm:flex-row sm:items-center">
                   {fields?.map((fieldItem: Field) => (
                     <div key={fieldItem.name} className="dark:text-gray-200  w-1/3">
@@ -293,7 +293,7 @@ export const LoggerTable = ({
       ) : selectedTab === 'stringdata' ? (
         <TableCard row={rows} />
       ) : (
-        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-700">
+        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
               <Table key={pageName}>
