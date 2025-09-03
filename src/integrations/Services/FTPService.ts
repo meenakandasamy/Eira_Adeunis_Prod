@@ -1,4 +1,4 @@
-import { baseUrl ,BaseURLcommon} from './baseUrl'
+import { baseUrl ,Webdyn,BaseURLcommon} from './baseUrl'
 
 import {
   FtpSaveSchema,
@@ -83,7 +83,7 @@ export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
-    const response = await BaseURLcommon.post(
+    const response = await Webdyn.post(
       `${FtpEndpoints.getSave}`,
       parsedData.data,
     )

@@ -196,6 +196,17 @@ console.log(statusmaster);
     }
   );
 }
+  const formStyles = {
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  };
+
 
   const options = {
     siteName: Sitedata.map((site) => site.siteName),
@@ -294,7 +305,7 @@ console.log(statusmaster);
                 onClose={() => setIsOpen(false)}
                 fields={fields}
                 options={options}
-               
+                styles={formStyles}
                 label="Update Equipment Config"
                 buttonLabel="Update"
               />

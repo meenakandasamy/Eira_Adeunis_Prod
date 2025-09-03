@@ -57,13 +57,13 @@ export function CustomForm({
     wrapper: 'flex flex-col gap-1',
     label: 'text-sm font-medium text-gray-500',
     input:
-      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
+      'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
   }
   return (
     <div
       className={
         styles?.container ||
-        'flex items-center justify-center min-h-screen p-4 bg-gray-50 '
+        'flex items-center justify-center min-h-screen p-4 dark:bg-[var(--background)] '
       }
     >
       <form
@@ -74,11 +74,11 @@ export function CustomForm({
         }}
         className={
           styles?.form ||
-          'w-full max-w-2xl rounded-xl backdrop-blur-md shadow-xl bg-white flex flex-col '
+          'w-full max-w-2xl rounded-xl backdrop-blur-md dark:bg-[var(--background)] shadow-xl bg-white flex flex-col '
         }
         style={{ maxHeight: '90vh' }}
       >
-        <div className="flex justify-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5 pb-4 border-b dark:bg-gray-800 dark:text-[(--bg-secondary-foreground] border-gray-200 ">
+        <div className="flex justify-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5 pb-4 border-b dark:bg-[var(--background)]  border-gray-200 ">
           <label
             htmlFor={label}
             className={

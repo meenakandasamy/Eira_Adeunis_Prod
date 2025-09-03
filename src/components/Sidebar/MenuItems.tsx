@@ -84,7 +84,6 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/manufacture', label: 'Manufacture', id: 'manufacture', icon: <Factory size={16} /> },
       { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'status_configuration', icon: <ToggleLeft size={16} /> },
       { to: '/user/errorCode', label: 'Error Code', id: 'error_code', icon: <Bug size={16} /> },
-      { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipment_category', icon: <ServerCog size={16} /> },
       { to: '/user/datalogger', label: 'Data Logger', id: 'datalogger', icon: <Upload size={16} /> },
       { to: '/user/defmaster', label: 'Def_Master', id: 'defmaster', icon: <File size={16} /> },
        { to: '/user/sitemap', label: 'Site Map', id: 'sitemap', icon: <FolderKanban  size={16} /> },
