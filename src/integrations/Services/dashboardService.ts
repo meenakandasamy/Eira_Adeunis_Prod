@@ -12,10 +12,10 @@ export enum SiteQuery {
 
 const DASHBOARD_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-const DashboardEndpoints = {
-  getDashboardData: import.meta.env.VITE_GET_DASHBOARD_DETAILS,
-  getSiteListMap: import.meta.env.VITE_MAP_SITE_LIST_BY_USERID,
-  getGlobalSiteDetails: import.meta.env.VITE_GET_GLOBALSITEDETAILS,
+enum  DashboardEndpoints  {
+  getDashboardData= import.meta.env.VITE_GET_DASHBOARD_DETAILS,
+  getSiteListMap= import.meta.env.VITE_MAP_SITE_LIST_BY_USERID,
+  getGlobalSiteDetails=import.meta.env.VITE_GET_GLOBALSITEDETAILS,
 };
 
 // ✅ Dashboard Data
@@ -30,8 +30,6 @@ export const FetchDashboardDetailsByUserId = async (userId: string | number) => 
     throw error;
   }
 };
-
-// ✅ Site List for Map
 export const FetchMapSiteListByUserId = async (userId: string | number) => {
   try {
     const response = await baseUrl.get(

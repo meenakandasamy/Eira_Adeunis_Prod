@@ -152,8 +152,8 @@ const sensorsHeadCell: HeadCell[] = [
   setSensorsdata(formattedData);
 },
       
-     id:tabvalue === "sensors"?siteIddata:"",
-enabled: tabvalue === "sensors" && siteIddata !== undefined && siteIddata !== null,
+     id:siteIddata,
+
     },
        {
       queryKey: SiteoverviewQuery.GET_ALL_METER,

@@ -64,19 +64,19 @@ export const CustomTable = ({
   const sortedRows = React.useMemo(() => {
     if (!sortConfig) return rows;
 
-    return [...rows].sort((a, b) => {
-      const aValue = a[sortConfig.key];
-      const bValue = b[sortConfig.key];
+return [...rows].sort((a, b) => {
+  const aValue = a[sortConfig.key];
+  const bValue = b[sortConfig.key];
 
-      if (aValue === undefined || bValue === undefined) return 0;
+  if (aValue == null || bValue == null) return 0; // covers both null and undefined
 
-      const aStr = aValue.toString().toLowerCase();
-      const bStr = bValue.toString().toLowerCase();
+  const aStr = String(aValue).toLowerCase();
+  const bStr = String(bValue).toLowerCase();
 
-      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1;
-      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1;
-      return 0;
-    });
+  if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1;
+  if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1;
+  return 0;
+});
   }, [rows, sortConfig]);
 
   const filteredRows = React.useMemo(() => {
@@ -235,7 +235,7 @@ export const CustomTable = ({
   <select
     value={customSelectOptions?.selectedValuedata ?? ""}
     onChange={(e) => customSelectOptions?.onChangedata?.(e.target.value)}
-    className="border rounded px-2 py-1 w-full sm:max-w-[200px]   dark:bg-[var(--background)]md:max-w-[250px] lg:max-w-[300px]"
+   className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
   >
     {customSelectOptions.optionsdata.map((optionsdata, index) => (
       <option key={index} value={optionsdata}>

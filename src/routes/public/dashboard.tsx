@@ -37,7 +37,7 @@ function PublicDashboard() {
       </div>
 
       {/* Quick Insights Table */}
-      <div className="w-full bg-white dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
+      <div className="w-full  dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
         <QuickInsightsTable />
       </div>
     </div>
