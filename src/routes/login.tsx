@@ -27,28 +27,35 @@ function LoginPage() {
 
     try {
       const encrypted = PassEncrypt(password);
-      const data = await LoginMutation.mutateAsync({ email, password: encrypted });
+      const data = await LoginMutation.mutateAsync({
+        email,
+        password: encrypted,
+      });
 
       if (data?.accesstoken) {
         const userData = data;
         console.log(userData);
-        localStorage.setItem('userToken', data.accesstoken);
-        navigate({ to: '/user/home' });
 
-        sessionStorage.setItem("emailId", userData.emailId);
-        sessionStorage.setItem("customerName", userData.customerName);
-        sessionStorage.setItem("userTypeId", String(userData.userTypeId));
-        sessionStorage.setItem("userName", userData.userName);
-        sessionStorage.setItem("companyName", userData.companyName);
-        sessionStorage.setItem("roleId", String(userData.roleId));
-        sessionStorage.setItem("customerId", String(userData.customerId));
-        sessionStorage.setItem("userId", String(userData.userId));
-        sessionStorage.setItem("subscriptionId", String(userData.subscriptionId));
-        sessionStorage.setItem("userTypeName", userData.userTypeName);
-        sessionStorage.setItem("subscriptionName", userData.subscriptionName);
-        sessionStorage.setItem("firstLogin", String(userData.first_Login));
-        sessionStorage.setItem("companyId", String(userData.companyId));
-        sessionStorage.setItem("jwtToken", userData.accesstoken);
+        // ✅ Local storage
+        localStorage.setItem('userToken', data.accesstoken);
+
+        // ✅ Session storage (added for guarded routes)
+        sessionStorage.setItem('jwtToken', data.accesstoken);
+        sessionStorage.setItem('emailId', userData.emailId);
+        sessionStorage.setItem('customerName', userData.customerName);
+        sessionStorage.setItem('userTypeId', String(userData.userTypeId));
+        sessionStorage.setItem('userName', userData.userName);
+        sessionStorage.setItem('companyName', userData.companyName);
+        sessionStorage.setItem('roleId', String(userData.roleId));
+        sessionStorage.setItem('customerId', String(userData.customerId));
+        sessionStorage.setItem('userId', String(userData.userId));
+        sessionStorage.setItem('subscriptionId', String(userData.subscriptionId));
+        sessionStorage.setItem('userTypeName', userData.userTypeName);
+        sessionStorage.setItem('subscriptionName', userData.subscriptionName);
+        sessionStorage.setItem('firstLogin', String(userData.first_Login));
+        sessionStorage.setItem('companyId', String(userData.companyId));
+
+        navigate({ to: '/user/home' });
       } else {
         console.error('Invalid login response: no token found');
       }
@@ -116,7 +123,7 @@ function LoginPage() {
             {/* Links */}
             <div className="flex flex-col sm:flex-row justify-between text-sm mt-2 gap-2 sm:gap-0">
               <button
-                id='signUpBtn'
+                id="signUpBtn"
                 type="button"
                 onClick={() => navigate({ to: '/signup' })}
                 className="text-blue-600 hover:underline text-left"
@@ -124,7 +131,7 @@ function LoginPage() {
                 Don’t have an account? Sign up
               </button>
               <button
-                id='forgotPasswordBtn'
+                id="forgotPasswordBtn"
                 type="button"
                 onClick={() => navigate({ to: '/forgotPassword' })}
                 className="text-blue-600 hover:underline text-left"
@@ -134,18 +141,16 @@ function LoginPage() {
             </div>
 
             <Button
-              id='loginBtn'
+              id="loginBtn"
               type="submit"
               className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white justify-center"
               disabled={loading}
             >
               {loading ? 'Logging in...' : 'LOGIN'}
             </Button>
-
           </form>
         </div>
       </div>
     </div>
   );
-
 }
