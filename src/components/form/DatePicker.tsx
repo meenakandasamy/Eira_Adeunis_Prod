@@ -41,10 +41,10 @@ export function DatePicker({
   };
 
   return (
-    <div className={styles?.wrapper ?? 'flex flex-col gap-1'}>
+    <div className={styles?.wrapper ?? 'flex flex-col gap-1 dark:bg-[var(--background)] border-gray-200'}>
       <label
         htmlFor={label}
-        className={styles?.label ?? 'text-sm font-medium text-gray-700'}
+        className={styles?.label ?? 'text-sm font-medium  text-gray-700'}
       >
         {label}
       </label>
@@ -53,7 +53,7 @@ export function DatePicker({
           <Button
             variant={'outline'}
             className={cn(
-              'w-full justify-start text-left font-normal',
+              'w-full justify-start text-left font-normal border-gray-200 dark:bg-[var(--background)]',
               !date && 'text-muted-foreground',
             )}
           >

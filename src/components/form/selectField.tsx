@@ -68,7 +68,7 @@ export function SelectField({
           disabled={disabled}
           className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 text-sm 
              text-gray-900 dark:text-gray-100
-            dark:bg-gray-800 cursor-pointer"
+            dark:bg-[var(--background)] cursor-pointer"
         >
           <SelectValue
             placeholder={placeholder || `Select ${label}`}
@@ -77,7 +77,7 @@ export function SelectField({
         </SelectTrigger>
 
         <SelectContent
-          className="z-50 p-1 rounded-md shadow-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-900 dark:text-[var(--primary-foreground)]"
+          className="z-50 p-1 rounded-md shadow-md border border-gray-200 dark:bg-[var(--background)] bg-white  dark:text-[var(--primary-foreground)]"
           style={{ zIndex: 9999 }}
         >
           {/* Search Input with Icon */}
@@ -89,7 +89,7 @@ export function SelectField({
               placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-sm border-b border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0 cursor-pointer"
+              className="w-full pl-9 pr-3 py-1.5 text-sm border-b border-gray-300 dark:bg-[var(--background)] bg-white  text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0 cursor-pointer"
             />
           </div>
 
@@ -107,7 +107,7 @@ export function SelectField({
                 </SelectItem>
               ))
             ) : (
-              <div className="px-4 py-2 text-gray-400 dark:text-gray-500 text-sm">
+              <div className="px-4 py-2 text-gray-200 dark:text-gray-500 text-sm">
                 No matching options
               </div>
             )}

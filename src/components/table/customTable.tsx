@@ -221,7 +221,7 @@ export const CustomTable = ({
     <select
       value={customSelectOptions.selectedValue}
       onChange={(e) => customSelectOptions.onChange(e.target.value)}
-      className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+      className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
     >
       {customSelectOptions.options.map((option, index) => (
         <option >
@@ -235,7 +235,7 @@ export const CustomTable = ({
   <select
     value={customSelectOptions?.selectedValuedata ?? ""}
     onChange={(e) => customSelectOptions?.onChangedata?.(e.target.value)}
-    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+    className="border rounded px-2 py-1 w-full sm:max-w-[200px]   dark:bg-[var(--background)]md:max-w-[250px] lg:max-w-[300px]"
   >
     {customSelectOptions.optionsdata.map((optionsdata, index) => (
       <option key={index} value={optionsdata}>

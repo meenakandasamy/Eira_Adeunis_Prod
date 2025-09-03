@@ -70,7 +70,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     >
       <label
         htmlFor={label}
-        className={cn('text-sm font-medium text-gray-700', styles?.label)}
+        className={cn('text-sm font-medium text-gray-700 border-gray-200', styles?.label)}
       >
         {label}
       </label>
@@ -80,18 +80,18 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             variant="outline"
             disabled={disabled}
             className={cn(
-              'w-full justify-between hover:bg-transparent font-normal cursor-pointer',
+              'w-full justify-between hover:bg-transparent font-normal cursor-pointer border-gray-200',
               styles?.button,
             )}
           >
             <p className="text-left truncate">
               {selected.length ? selected.join(', ') : placeholder}
             </p>
-            <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
+            <ChevronDown className="ml-2 h-4 w-4 opacity-50 border-gray-200" />
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className={cn(' min-w-[17vw] p-0 z-[9999]', styles?.popover)}
+          className={cn(' min-w-[17vw] p-0 z-[9999] border-gray-200', styles?.popover)}
         >
           <Command>
             {options.length > 0 ? (
@@ -111,7 +111,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                     >
                       <div
                         className={cn(
-                          'mr-2 flex h-6 w-4 items-center justify-center rounded-sm border',
+                          'mr-2 flex h-6 w-4 items-center justify-center rounded-sm border border-gray-200',
                           selected.includes(option)
                             ? 'bg-primary text-primary-foreground'
                             : 'opacity-50',
@@ -128,7 +128,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                 </CommandList>
               </>
             ) : (
-              <div className="p-4 text-sm text-gray-500 text-center">
+              <div className="p-4 text-sm text-gray-500 text-center border-gray-200">
                 No options available
               </div>
             )}
