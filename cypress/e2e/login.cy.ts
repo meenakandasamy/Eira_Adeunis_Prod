@@ -1,7 +1,9 @@
+// cypress/e2e/login.cy.ts
+
 describe('Login Page', () => {
-  // Variables used in multiple tests
   const loginUrl = Cypress.env('baseUrl') + '/login'
   const apiPath = Cypress.env('apiPath') + '/login'
+
   const userData = {
     email: 'testuser@example.com',
     password: 'TestPassword123',
@@ -23,92 +25,99 @@ describe('Login Page', () => {
     },
   }
 
-  // Set up before each test
   beforeEach(() => {
     cy.visit(loginUrl)
   })
 
-  // Helper function for logging in
   const loginWithIntercept = (
     email: string,
     password: string,
-    status = 200,
-    response = userData.response,
+    status: number = 200,
+    response: any = userData.response,
   ) => {
     cy.intercept('POST', apiPath, {
       statusCode: status,
       body: response,
     }).as('loginRequest')
 
-    cy.get('input#email').type(email)
-    cy.get('input#password').type(password)
+    cy.get('input#email').clear().type(email)
+    cy.get('input#password').clear().type(password)
     cy.get('button#loginBtn').click()
     cy.wait('@loginRequest')
   }
 
+  // Success case
   it('logs in successfully with valid credentials', () => {
     loginWithIntercept(userData.email, userData.password)
-
     cy.url().should('include', '/user/home')
-
     cy.window().then((win) => {
       expect(win.localStorage.getItem('userToken')).to.eq('mocked-jwt-token')
-      expect(win.sessionStorage.getItem('emailId')).to.eq(userData.email)
-      expect(win.sessionStorage.getItem('userName')).to.eq(
-        userData.response.userName,
-      )
-      expect(win.sessionStorage.getItem('customerId')).to.eq(
-        userData.response.customerId.toString(),
+      expect(win.sessionStorage.getItem('userId')).to.eq(
+        userData.response.userId.toString(),
       )
     })
   })
 
+  // Logout case
   it('logs out and redirects to login page', () => {
-    // Reuse login logic
     loginWithIntercept(userData.email, userData.password)
-
-    cy.url().should('include', '/user/home')
     cy.get('img#logoutTriggerBtn').click()
     cy.get('div[role="menu"] #logoutBtn').click()
-
     cy.url().should('include', '/login')
     cy.window().then((win) => {
       expect(win.localStorage.getItem('userToken')).to.be.null
     })
   })
 
-  it('shows error on invalid login attempt', () => {
-    cy.intercept('POST', apiPath, {
-      statusCode: 406,
-      body: {
-        message: {
-          accesstoken: null,
-          login_Attempt: 1,
-        },
-      },
-    }).as('failedLogin')
-
-    cy.get('input#email').type('wronguser@example.com')
-    cy.get('input#password').type('WrongPassword!')
-    cy.get('button#loginBtn').click()
-    cy.wait('@failedLogin')
-
+  // Error cases
+  it('shows error for invalid credentials (406)', () => {
+    loginWithIntercept('wrong@example.com', 'WrongPassword', 406, {
+      message: 'Invalid credentials',
+    })
     cy.contains('Invalid credentials').should('be.visible')
   })
 
+  it('shows error when user not found (404)', () => {
+    loginWithIntercept('ghost@example.com', 'SomePass123!', 404, {
+      message: 'User not found',
+    })
+    cy.contains('User not found').should('be.visible')
+  })
+
+  it('shows error for too many login attempts (403)', () => {
+    loginWithIntercept(userData.email, userData.password, 403, {
+      message: 'Too many login attempts',
+    })
+    cy.contains('Too many login attempts').should('be.visible')
+  })
+
+  it('shows generic error for server crash (500)', () => {
+    loginWithIntercept(userData.email, userData.password, 500, {
+      message: 'Something went wrong',
+    })
+    cy.contains('Something went wrong').should('be.visible')
+  })
+
+  it('shows fallback error if API returns unexpected format', () => {
+    loginWithIntercept(userData.email, userData.password, 400, {})
+    cy.contains('Login failed').should('be.visible')
+  })
+
+  // Form validation
   it('does not allow login with empty fields', () => {
     cy.get('button#loginBtn').click()
     cy.get('input#email:invalid').should('exist')
     cy.get('input#password:invalid').should('exist')
   })
 
-  it('shows error for invalid email format', () => {
+  it('validates email format before submission', () => {
     cy.get('input#email').type('invalid-email')
     cy.get('input#password').type('ValidPass123')
     cy.get('button#loginBtn').click()
     cy.get('input#email:invalid').should('exist')
   })
 
+  // UI/UX
   it('disables login button and shows loader while logging in', () => {
     cy.intercept('POST', apiPath, (req) => {
       return new Promise((resolve) => {
@@ -133,6 +142,18 @@ describe('Login Page', () => {
     cy.wait('@delayedLogin')
   })
 
+  it('submits form on Enter key press', () => {
+    cy.intercept('POST', apiPath, {
+      statusCode: 200,
+      body: { accesstoken: 'mocked-jwt-token' },
+    }).as('loginEnter')
+
+    cy.get('input#email').type(userData.email)
+    cy.get('input#password').type(`${userData.password}{enter}`)
+    cy.wait('@loginEnter')
+    cy.url().should('include', '/user/home')
+  })
+
   it('navigates to signup page when Sign Up clicked', () => {
     cy.get('button#signUpBtn').click()
     cy.url().should('include', '/signup')
@@ -147,16 +168,42 @@ describe('Login Page', () => {
     cy.get('input#password').should('have.attr', 'type', 'password')
   })
 
-  it('submits form on Enter key press', () => {
-    cy.intercept('POST', apiPath, {
-      statusCode: 200,
-      body: { accesstoken: 'mocked-jwt-token' },
-    }).as('loginEnter')
+  // Persistence
+  it('preserves login state after page refresh', () => {
+    loginWithIntercept(userData.email, userData.password)
+    cy.reload()
+    cy.url().should('include', '/user/home')
+    cy.window().then((win) => {
+      expect(win.localStorage.getItem('userToken')).to.eq('mocked-jwt-token')
+    })
+  })
+
+  // Security
+  it('sends encrypted password instead of plain text', () => {
+    cy.intercept('POST', apiPath, (req) => {
+      expect(req.body.password).to.not.eq(userData.password)
+      expect(req.body.password).to.match(
+        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/,
+      )
+      req.reply({ statusCode: 200, body: { accesstoken: 'mocked-jwt-token' } })
+    }).as('secureLogin')
 
     cy.get('input#email').type(userData.email)
-    cy.get('input#password').type(`${userData.password}{enter}`)
-    cy.wait('@loginEnter')
+    cy.get('input#password').type(userData.password)
+    cy.get('button#loginBtn').click()
+    cy.wait('@secureLogin')
+  })
 
-    cy.url().should('include', '/user/home')
+  it('does not store raw password in localStorage or sessionStorage', () => {
+    loginWithIntercept(userData.email, userData.password)
+    cy.window().then((win) => {
+      const allStorage = {
+        ...win.localStorage,
+        ...win.sessionStorage,
+      }
+      Object.values(allStorage).forEach((value) => {
+        expect(value).to.not.contain(userData.password)
+      })
+    })
   })
 })

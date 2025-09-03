@@ -454,6 +454,7 @@ function SettingsPopover({
                     {rangeTypes.map((type) => (
                         <Button
                             key={type}
+                            value={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
                             onClick={() => onRangeTypeChange(type)}
                             className="justify-start text-sm"

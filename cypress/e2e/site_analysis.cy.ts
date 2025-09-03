@@ -115,12 +115,12 @@ describe('Site Analysis Page', () => {
       .should('exist')
   })
 
-  it('renders daily generation chart for Demo Site 1', () => {
+  it('renders daily generation chart for the selected site', () => {
     // validate chart rendered
     validateChartRendered()
   })
 
-  it('changes chart type to Specific Yield and validates rendering', () => {
+  it('renders chart when switching metric to Specific Yield', () => {
     // select Specific Yield
     selectMetric('specific_yield', 'Specific Yield')
 
@@ -128,7 +128,7 @@ describe('Site Analysis Page', () => {
     validateChartRendered()
   })
 
-  it('changes to Active Power, unselects equipment, and validates chart again', () => {
+  it('updates chart when metric is Active Power and equipment is unselected', () => {
     // select Active Power
     selectMetric('active_power', 'Active Power')
 
@@ -143,7 +143,7 @@ describe('Site Analysis Page', () => {
     validateChartRendered()
   })
 
-  it('changes to analysis tab and renders chart by choosing inverter and parameter', () => {
+  it('renders inverter chart in Analysis tab when parameter is selected', () => {
     switchToAnalysisTab()
     selectEquipment('Inverters', ['INV-01', 'INV-02'])
     selectParameter('cat-0', 'Inverters|ActivePower (W)')
@@ -152,7 +152,7 @@ describe('Site Analysis Page', () => {
     validateChartRendered()
   })
 
-  it('changes to analysis tab and renders chart by choosing meter and parameter', () => {
+  it('renders meter chart in Analysis tab when parameter is selected', () => {
     switchToAnalysisTab()
     selectEquipment('Meters', ['DG-Meter-1', 'Grid-Meter-1'])
     selectParameter('cat-1', 'Meters|ActivePower (W)')
@@ -161,7 +161,7 @@ describe('Site Analysis Page', () => {
     validateChartRendered()
   })
 
-  it('when moved to previous and next date chart should be rendered if it has data', () => {
+  it('renders chart correctly when changing date navigation', () => {
     selectMetric('specific_yield', 'Specific Yield')
     validateChartRendered()
 
@@ -172,7 +172,21 @@ describe('Site Analysis Page', () => {
     validateChartRendered()
   })
 
-  it('When chosen a site with no data, chart should not be rendered', () => {
+  it('renders chart when a preset date range is applied', () => {
+    cy.get('[aria-label="Select Range Type"]').click()
+    cy.contains('button', 'Last 7 Days').click()
+
+    validateChartRendered()
+  })
+
+  it('renders chart when a custom date range is applied', () => {
+    cy.get('[aria-label="Pick Custom Date"]').click()
+    cy.contains('button', '1').click()
+
+    validateChartRendered()
+  })
+
+  it('displays "No Data Available" for sites without data', () => {
     cy.get('[aria-label="siteSelecttrigger"]').click()
     cy.get('#2').click()
     cy.get('[aria-label="siteSelecttrigger"]')
@@ -180,5 +194,22 @@ describe('Site Analysis Page', () => {
       .should('exist')
 
     cy.contains('No Data Available').should('exist')
+  })
+
+  it('displays warning if no equipment is selected in Analysis tab', () => {
+    switchToAnalysisTab()
+
+    cy.contains('Please select at least one equipment and parameter').should(
+      'exist',
+    )
+  })
+
+  it('displays warning if no parameter is selected in Analysis tab', () => {
+    switchToAnalysisTab()
+    selectEquipment('Inverters', ['INV-01', 'INV-02'])
+
+    cy.contains('Please select at least one equipment and parameter').should(
+      'exist',
+    )
   })
 })

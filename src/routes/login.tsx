@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -52,7 +53,8 @@ function LoginPage() {
         console.error('Invalid login response: no token found');
       }
     } catch (error: any) {
-      console.error('Login error:', error.message || error);
+      toast.error(error.message);
+      console.error('Login error:', error);
     } finally {
       setLoading(false);
     }

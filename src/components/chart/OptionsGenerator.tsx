@@ -60,7 +60,7 @@ function generateOptions({
   yAxisNames = [],
   title = '',
   stacked = false,
-  bottomPad = 120
+  bottomPad = 140
 }: OptionsGeneratorProps): EChartsOption {
 
   const gridBottom = bottomPad;
