@@ -154,7 +154,7 @@ function onUpdate(data: FtpUpdateDTO): void {
   const payload: FtpUpdateDTO = {
     fileType: data.fileType,
     fileFrequency: data.fileFrequency,
-    createdBy: User,
+    createdBy: Number(User),
     siteId: data.siteId,
     siteCode: data.siteCode,
     modeOfTransfer:data.modeOfTransfer,
@@ -321,11 +321,11 @@ function onUpdate(data: FtpUpdateDTO): void {
     fileType:fileType.map((type)=>type.fileType||"")
   };
 
-  const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
+   const formStyles = {
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
