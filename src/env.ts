@@ -17,7 +17,7 @@ export const env = createEnv({
     VITE_REPORT_SERVICE: z.url(),
     VITE_API_COMMON: z.url(),
     VITE_DATACOLLECTION_API: z.url(),
-    VITE_WEBDYN_DATALOGGER:z.url(),
+   VITE_FTP_SERVICE:z.url(),
     VITE_DATASTREAM_DATACOLLECTION:z.url(),
     VITE_ENERPARC_SERVICE: z.url(),
 

@@ -428,10 +428,10 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
   };
 
   const formStyles = {
-  label: 'text-sm font-bold  dark:text-white dark:bg-gray-700 mb-1',
+  label: 'text-sm font-bold  dark:text-white  mb-1',
   container:
-    'flex items-center justify-center min-h-screen p-4 overflow-auto ',
-  form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-gray-800 max-h-[90vh] overflow-auto',
+    'flex items-center  justify-center min-h-screen p-4 overflow-auto ',
+  form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] max-h-[90vh] overflow-auto',
   submitButton:
     'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 dark:hover:bg-blue-400 hover:text-white',
   cancelButton:
