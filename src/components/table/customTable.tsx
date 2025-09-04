@@ -283,7 +283,7 @@ export const CustomTable = ({
       ) : selectedTab === "stringdata" ? (
         <div><TableCard row={rows} /></div>
       ) : (
-        <Card className="h-[70dvh] bg-white dark:bg-gray-900 dark:text-gray-100">
+        <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
               <Table key={pageName} className="dark:text-gray-100">

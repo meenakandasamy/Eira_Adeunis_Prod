@@ -15,6 +15,42 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
   component: QuickInsightsTable,
 });
 
+// Safe value => "-" for null/undefined/empty/NaN (number or "NaN" string)
+const safeValue = (val: any) => {
+  if (val === null || val === undefined) return "-";
+  if (typeof val === "number") {
+    if (!Number.isFinite(val)) return "-";
+    return val;
+  }
+  if (typeof val === "string") {
+    const s = val.trim().toLowerCase();
+    if (s === "" || s === "nan" || s === "null" || s === "undefined") return "-";
+    return val;
+  }
+  return val;
+};
+
+// Format timestamp EXACTLY as in API string (no timezone conversion):
+// Accepts forms like "2025-09-04T12:20:00.000+00:00" or "2025-09-04T12:35"
+// Output: "yy.mm.dd hh:mm" (e.g., "25.09.04 12:20")
+const formatTimestamp = (ts: any) => {
+  if (ts === null || ts === undefined) return "-";
+  const str = String(ts).trim();
+  if (str === "" || str.toLowerCase() === "nan") return "-";
+
+  // Extract YYYY, MM, DD, HH, mm directly from the string (no Date parsing)
+  const m = str.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if (!m) return "-";
+
+  const yy = m[1].slice(-2);
+  const mm = m[2];
+  const dd = m[3];
+  const hh = m[4];
+  const min = m[5];
+
+  return `${yy}.${mm}.${dd} ${hh}:${min}`;
+};
+
 export function QuickInsightsTable() {
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
@@ -91,33 +127,28 @@ export function QuickInsightsTable() {
 
       return {
         siteId: site.siteId,
-        siteName: <span className={statusClass}>{site.siteName}</span>,
-        totalportfoliocapacity: site.installationCapacity,
-        totalenergy: site.sumOfTotalEnergy,
-        sumOfTodayEnergy: site.sumOfTodayEnergy,
-        sumOfActivePower: site.sumOfActivePower,
-        totalGenYr: site.currentYearGen,
-        totalGenMonth: site.currentMonthGen,
+        siteName: <span className={statusClass}>{safeValue(site.siteName)}</span>,
+        totalportfoliocapacity: safeValue(site.installationCapacity),
+        totalenergy: safeValue(site.sumOfTotalEnergy),
+        sumOfTodayEnergy: safeValue(site.sumOfTodayEnergy),
+        sumOfActivePower: safeValue(site.sumOfActivePower),
+        totalGenYr: safeValue(site.currentYearGen),
+        totalGenMonth: safeValue(site.currentMonthGen),
         inverter: (
           <Badge variant="outline" className="dark:border-gray-600 dark:text-gray-200">
-            {`${site.activeInverterCount}/${site.inverterCount}`}
+            {`${safeValue(site.activeInverterCount)}/${safeValue(site.inverterCount)}`}
           </Badge>
         ),
-        irradiation: site.latestIrradiation,
-        performanceRatio: site.performanceRatio,
-        cuf: site.cuf,
-        specificYield: site.specificYield?.toFixed(2),
-        insolation: site.irradiance,
-        co2: site.co2,
-        lastUpdatedTimestamp: (() => {
-          const date = new Date(site.lastUpdatedTimestamp);
-          const yy = date.getFullYear().toString().slice(-2);
-          const mm = String(date.getMonth() + 1).padStart(2, "0");
-          const dd = String(date.getDate()).padStart(2, "0");
-          const hh = String(date.getHours()).padStart(2, "0");
-          const min = String(date.getMinutes()).padStart(2, "0");
-          return `${yy}-${mm}-${dd} ${hh}:${min}`;
-        })(),
+        irradiation: safeValue(site.latestIrradiation),
+        performanceRatio: safeValue(site.performanceRatio),
+        cuf: safeValue(site.cuf),
+        specificYield:
+          typeof site.specificYield === "number"
+            ? safeValue(site.specificYield.toFixed(2))
+            : safeValue(site.specificYield),
+        insolation: safeValue(site.irradiance),
+        co2: safeValue(site.co2),
+        lastUpdatedTimestamp: formatTimestamp(site.lastUpdatedTimestamp),
       };
     });
   }, [data, isLoading, isFetching]);
