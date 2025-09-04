@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import React, { useEffect } from 'react'
 import { SiteStatusCardPage } from '../../components/dashboard/SiteStatusCardPage'
 import { PlantMapCardPage } from './PlantMapCard'
-import { QuickInsightsTable } from './QuickInsightsTable'
+import {QuickInsightsTable}  from './QuickInsightsTable'
 import { useQueryClient } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/user/home')({

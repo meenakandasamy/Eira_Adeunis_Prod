@@ -61,8 +61,7 @@ const inverterHeadCells: HeadCell[] = [
   { id: 'todayEnergy', label: 'Today Energy (kWh)', defaultView: true, view: true, filterable: true },
   { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
   { id: 'peakPower', label: 'Peak Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'paramStatusName', label: 'Inverter State', defaultView: true, view: true, filterable: true },
-  { id: 'derivedStatusName', label: 'Status', defaultView: true, view: true, filterable: true },
+  { id: 'statussiteName', label: 'Status', defaultView: true, view: true, filterable: true },
   { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
 
@@ -227,6 +226,8 @@ const statueinverter = [
         todayEnergy: item.todayEnergy?.toFixed(2),
         performanceRatio: item.performanceRatio?.replace('%', '').trim(),
         energyLastUpdate: item.energyLastUpdate?.split('.')[0],
+        statussiteName:item.derivedStatusName,
+        siteStatus:item.derivedStatusName
       }));
       setInverter(formattedData);
     },

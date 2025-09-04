@@ -16,6 +16,7 @@ export const TableRowComponent = ({
   onCheckeddataChange,
   cellRenderers,
   selectedRowId
+
 }: {
   row: Row;
   selectedRowId:string
@@ -69,7 +70,13 @@ export const TableRowComponent = ({
                   headcell,
                 })
               )
-              : headcell.id === 'ackFlag' ? (
+              :headcell.id === 'statussiteName' ? (
+  <span
+    className={row.siteStatus === 'Active' ? 'text-green-600 font-semibold ' :row.siteStatus === 'offline' ?"text-gray-400 font-semibold" :row.siteStatus === 'down'? 'text-red-400 font-semibold':'text-gray-400 font-semibold '}
+  >
+    {row.statussiteName}
+  </span>
+): headcell.id === 'ackFlag' ? (
  <Switch
   checked={!!row.ackFlag} // force boolean
   onCheckedChange={(checked: boolean) => {

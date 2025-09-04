@@ -44,7 +44,7 @@ export default function Alarm(props: AlarmProps) {
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
-    { id: 'dcCapacity', label: 'Capacity', view: true, filterable: true },
+
     //{ id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ]
 
