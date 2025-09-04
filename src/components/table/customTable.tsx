@@ -35,6 +35,7 @@ export const CustomTable = ({
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
+  onDownloaddata,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -181,6 +182,9 @@ return [...rows].sort((a, b) => {
   function handleAcknowledgeChange(row: Row) {
     onAcknowledgeChange?.(row);
   }
+    function handleDownload(row: Row) {
+    onDownloaddata?.(row);
+  }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -299,6 +303,7 @@ return [...rows].sort((a, b) => {
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={onClick}
+                      Downloaddata={handleDownload}
                       clickableColumn={clickableColumn}
                     />
                   ))}

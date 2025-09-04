@@ -55,7 +55,7 @@ parameterName?: string;
   { id: 'parameterName', label: 'Parameter Name ', defaultView: true, view: true, filterable: true },
       { id: 'emailId', label: 'Mail Id ', defaultView: true, view: true, filterable: true },
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
+    { id: 'actiondownload', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
    const [tabvalue,setTabvalue]=useState<String>("siteReport")
 
@@ -505,6 +505,12 @@ console.log(value);
 setTabvalue(String(value))
 
   }
+         const handleDownload=(value:any)=>{
+console.log(value);
+
+
+  }
+  
    const Availabledata = formFields?.range !== "DGR" ? availableParameters : []
   return (
     <div className="m-2.5">
@@ -535,6 +541,7 @@ setTabvalue(String(value))
             uploadDownload:true,
             Delete:true,
           }}
+          onDownloaddata={handleDownload}
               onTabChange={handletabchange}
         />
     

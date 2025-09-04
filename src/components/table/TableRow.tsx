@@ -3,7 +3,7 @@ import type { HeadCell, Row, CellRenderer } from '@/types/table';
 import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
 import {Checkbox} from'@/components/ui/checkbox'
-import { Eye } from 'lucide-react';
+import { Eye,Download } from 'lucide-react';
 
 export const TableRowComponent = ({
   row,
@@ -16,13 +16,14 @@ export const TableRowComponent = ({
   onCheckeddataChange,
   cellRenderers,
   selectedRowId
-
+  ,Downloaddata
 }: {
   row: Row;
   selectedRowId:string
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
     optioneyePopup: (data: Row) => void;
+    Downloaddata?: (data: Row) => void;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
@@ -62,7 +63,17 @@ export const TableRowComponent = ({
           >
             {headcell.id === 'action'
               ? optionPopup(row)
-              :cellRenderers?.[headcell.id]
+              :headcell.id === "actiondownload"
+  ? (
+    <div className="flex items-center gap-2">
+      {optionPopup(row)} {/* 👈 keep your existing popup */}
+      <Download
+        className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
+        onClick={() => Downloaddata(row)} // call your existing popup handler
+      />
+    </div>
+  )
+  : cellRenderers?.[headcell.id]
               ? (
                 cellRenderers[headcell.id]({
                   row,

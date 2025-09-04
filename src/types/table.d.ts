@@ -54,6 +54,7 @@ export type TableProps = {
     buttonLabel?: string;
    disabled?:boolean;
      downloadlabel?: string;
+
    submitFunctionsdata?: (value: any) => void;
     initialValues?: Record<string, any>;
   rows: Array<Row>;
@@ -76,6 +77,8 @@ export type TableProps = {
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
   onAcknowledgeChange?: (val: any) => void;
+
+  onDownloaddata?:(val:any)=>void
   onCheckeddataChange?:(val: any) => void;
   onEyechange?:(val:Row)=>void
   clickableColumn?: string;
