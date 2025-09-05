@@ -295,7 +295,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
         <TooltipProvider>
             <div className={`flex items-center border rounded-md px-1 bg-background dark:bg-gray-900 border-gray-200 dark:border-gray-700 
                 shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
-                <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} disabled={ItemsDisabled?.disablePrevious} />
+                <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} disabled={ItemsDisabled?.disablePrevious || disabled} />
 
                 <Divider />
 
@@ -305,7 +305,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
 
                 <Divider />
 
-                <PrevNextButton direction="next" onClick={() => shiftRange("next")} disabled={isToday(endDate) || ItemsDisabled?.disableNext} />
+                <PrevNextButton direction="next" onClick={() => shiftRange("next")} disabled={isToday(endDate) || ItemsDisabled?.disableNext || disabled} />
 
                 <Divider />
 
@@ -314,7 +314,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                     onRangeTypeChange={handleRangeTypeChange}
                     isOpen={isPopoverOpen}
                     onOpenChange={setIsPopoverOpen}
-                    disabled={ItemsDisabled?.disablePreset}
+                    disabled={ItemsDisabled?.disablePreset || disabled}
                 />
 
                 <Divider />
@@ -323,6 +323,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                     customRange={customRange}
                     updateDates={(from, to) => updateDates(from, to, RANGE_TYPE.CUSTOM)}
                     setRangeType={setRangeType}
+                    disabled={ItemsDisabled?.disableCustom || disabled}
                 />
             </div>
         </TooltipProvider>
@@ -454,6 +455,7 @@ function SettingsPopover({
                     {rangeTypes.map((type) => (
                         <Button
                             key={type}
+                            value={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
                             onClick={() => onRangeTypeChange(type)}
                             className="justify-start text-sm"

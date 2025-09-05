@@ -122,7 +122,7 @@ export function generateSeriesData({
         name: config.name,
         type: config.type ?? ('line' as any),
         yAxisIndex: config.yAxisIndex ?? 0,
-        data: data.map((item) => item[config.key]),
+        data: data.map((item) => Number(item[config.key]).toFixed(2)),
         isAreaChart: config.isAreaChart,
         color: config.color,
       }),
@@ -180,7 +180,9 @@ export function generateSeriesData({
       }
 
       const seriesData = allTimestamps.map((ts) =>
-        timeMap.has(ts) ? timeMap.get(ts)![config.key] : null,
+        timeMap.has(ts)
+          ? Number(timeMap.get(ts)![config.key]).toFixed(2)
+          : null,
       )
 
       result.push(

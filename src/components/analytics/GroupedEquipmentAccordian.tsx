@@ -126,7 +126,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                                 <li key={eq} className='p-1'>
                                                     <label className="flex items-center gap-2">
                                                         <Checkbox
-                                                            id={eq}
+                                                            id={eq.replace(/\s/g, '-')}
                                                             checked={selectedEquipments.includes(eq)}
                                                             onCheckedChange={() => onToggleEquipment(eq)}
                                                         />
@@ -196,6 +196,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                         </label>
                                     </div>
                                     <AccordionTrigger
+                                        id={`cat-${idx}`}
                                         className="flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800"
                                     >
                                         {selectedCount > 0 && (
@@ -234,6 +235,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                         Total: {calculateTotalSelected()} / 40
                     </span>
                     <button
+                        id='accrodianApplyBtn'
                         className={`
                                 transition-all duration-300 ease-in-out
                                 ${calculateTotalSelected() > 40
@@ -252,7 +254,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                             ) : (
                                 <SendHorizonal className="h-4 w-4" />
                             )}
-                            <span className="text-sm text-black dark:text-white">
+                            <span className="text-sm text-white">
                                 {isApplying
                                     ? "Applying..."
                                     : calculateTotalSelected() > 40

@@ -16,7 +16,6 @@ import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdow
 import { ANALYTICS_QUERY, AnalyticsServices } from '@/integrations/Services/analyticsService';
 import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
 
@@ -482,6 +481,7 @@ export const Analytics = () => {
 
                             <div className="w-full md:w-auto">
                                 <Button
+                                    id='applyBtn'
                                     variant="default"
                                     className={`
                                         w-full md:w-auto flex items-center justify-center
