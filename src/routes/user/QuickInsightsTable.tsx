@@ -68,7 +68,7 @@ export function QuickInsightsTable() {
   });
 
   const headcells: Array<HeadCell> = [
-    { id: "siteName", label: "Site", defaultView: true, view: true, filterable: true },
+    { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
     { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
     { id: "totalenergy", label: "Total Gen", defaultView: true, view: true, filterable: true },
     { id: "sumOfTodayEnergy", label: "Today Gen", defaultView: true, view: true, filterable: true },
@@ -127,7 +127,8 @@ export function QuickInsightsTable() {
 
       return {
         siteId: site.siteId,
-        siteName: <span className={statusClass}>{safeValue(site.siteName)}</span>,
+        siteStatus: site.siteStatus,
+      statussiteName: safeValue(site.siteName),
         totalportfoliocapacity: safeValue(site.installationCapacity),
         totalenergy: safeValue(site.sumOfTotalEnergy),
         sumOfTodayEnergy: safeValue(site.sumOfTodayEnergy),
@@ -215,10 +216,10 @@ export function QuickInsightsTable() {
           customSelectOptions={null}
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
           onClick={handleSiteNameClick}
-          clickableColumn="siteName"
+          clickableColumn="statussiteName"
           hide={true}
         />
       </div>
     </div>
   );
-}
+}[]
