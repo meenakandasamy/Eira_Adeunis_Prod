@@ -81,6 +81,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     installationCapacity: '',
     fileType: '',
     ftpFolder: '',
+    status: '',
     alarm_Dir: '',
     bin_Dir: '',
     cert_Dir: '',
@@ -89,7 +90,6 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     site_Configurationid: '',
     modeOfTransfer: '',
     siteId: '',
-    status: 'Active',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -164,7 +164,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     const payload: FtpUpdateDTO = {
       fileType: data.fileType,
       fileFrequency: data.fileFrequency,
-      createdBy: User,
+      createdBy: Number(User),
       siteId: data.siteId,
       siteCode: data.siteCode,
       modeOfTransfer: data.modeOfTransfer,
@@ -208,7 +208,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'siteCode',
       label: 'Site Code',
       type: 'text',
-      placeholder: 'SE00001',
+      placeholder: 'site code',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -220,7 +220,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'fileFrequency',
       label: 'File Frequency',
       type: 'text',
-      placeholder: '5',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -233,7 +233,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'modeOfTransfer',
       label: 'Mode',
       type: 'select',
-      placeholder: 'FTP',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -245,7 +245,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'fileType',
       label: 'File Type',
       type: 'select',
-      placeholder: 'CSV',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -257,7 +257,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'ftpuserName',
       label: 'FTP User Name',
       type: 'text',
-      placeholder: 'User Name',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -269,7 +269,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'filepassword',
       label: 'FTP Password',
       type: 'text',
-      placeholder: 'Password',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -281,7 +281,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'ftphosturl',
       label: 'FTP Host Url',
       type: 'text',
-      placeholder: 'Host Url',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -293,7 +293,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'ftpFolder',
       label: 'FTP Folder Name',
       type: 'text',
-      placeholder: 'Folder Name',
+      placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
