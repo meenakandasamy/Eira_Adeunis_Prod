@@ -128,6 +128,16 @@ describe('Site Analysis Page', () => {
     validateChartRendered()
   })
 
+  it('renders chart when chart type is changed', () => {
+    cy.get('[id="Bar Chart view"]').click()
+
+    validateChartRendered()
+
+    cy.get('[id="Line Chart view"]').click()
+
+    validateChartRendered()
+  })
+
   it('updates chart when metric is Active Power and equipment is unselected', () => {
     // select Active Power
     selectMetric('active_power', 'Active Power')
