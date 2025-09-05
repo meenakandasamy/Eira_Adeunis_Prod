@@ -45,6 +45,19 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
     equipmentMakeName?: string
   }
 
+  // 📌 Form Styles (with dark mode)
+   const formStyles = {
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+  };
+
+
   // 📌 Table headers
   const headCells: Array<HeadCell> = [
     { id: 'equipmentType', label: 'Equipment Type', view: true, filterable: true },
@@ -111,15 +124,14 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   ])
 
   // Map status for table display
-useEffect(() => {
-  const modified = equipmentList.map((item) => ({
-    ...item,
-    status: item.status === 1 ? 'Active' : 'Inactive',
-    // Use the field from API directly if available
-    manufacture: item.manufacture || item.manufacturer || '', 
-  }))
-  setTableValue(modified)
-}, [equipmentList])
+  useEffect(() => {
+    const modified = equipmentList.map((item) => ({
+      ...item,
+      status: item.status === 1 ? 'Active' : 'Inactive',
+      manufacture: item.manufacture || item.manufacturer || '',
+    }))
+    setTableValue(modified)
+  }, [equipmentList])
 
   // 📌 Mutations
   const postMutation = useMutationFn(AddNewEquipmentType, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
@@ -200,14 +212,90 @@ useEffect(() => {
   }
 
   // 📌 Fields
-  const fields: Array<Field> = [
-    { name: 'equipmentType', label: 'Equipment Type *', type: 'text' },
-    { name: 'sectorName', label: 'Sector Name *', type: 'select', onChange: handleSectorChange },
-    { name: 'equipmentCategory', label: 'Equipment Category *', type: 'select', onChange: handleCategoryChange },
-    { name: 'manufacture', label: 'Manufacturer *', type: 'select', onChange: handleManufacturerChange },
-    { name: 'remarks', label: 'Remarks', type: 'text' },
-    { name: 'status', label: 'Status *', type: 'select' },
-  ]
+const fields: Array<Field> = [
+  {
+    name: 'equipmentType',
+    label: 'Equipment Type *',
+    type: 'text',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    },
+  },
+  {
+    name: 'sectorName',
+    label: 'Sector Name *',
+    type: 'select',
+    onChange: handleSectorChange,
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    },
+  },
+  {
+    name: 'equipmentCategory',
+    label: 'Equipment Category *',
+    type: 'select',
+    onChange: handleCategoryChange,
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    },
+  },
+  {
+    name: 'manufacture',
+    label: 'Manufacturer *',
+    type: 'select',
+    onChange: handleManufacturerChange,
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    },
+  },
+  {
+    name: 'remarks',
+    label: 'Remarks',
+    type: 'text',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    },
+  },
+  {
+    name: 'status',
+    label: 'Status *',
+    type: 'select',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    },
+  },
+];
+
 
   const options = {
     sectorName: sectorList.map((s) => s.sectorName || ''),
@@ -280,6 +368,7 @@ useEffect(() => {
               onClose={handleClose}
               fields={fields}
               options={options}
+              styles={formStyles}   // ✅ Pass dark-mode styles
               label={edit ? 'Update Equipment Type' : 'Add Equipment Type'}
               buttonLabel={edit ? 'Update' : 'Create'}
             />

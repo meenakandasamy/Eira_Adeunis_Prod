@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import {
     addDays,
+    addMonths,
     endOfMonth,
     endOfWeek,
     endOfYear,
@@ -225,7 +226,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 reference = addDays(startDate, 7 * factor)
                 break
             case RANGE_TYPE.THIS_MONTH:
-                reference = addDays(startOfMonth(startDate), 30 * factor)
+                reference = addMonths(startOfMonth(startDate), factor)
                 break
             case RANGE_TYPE.MONTHLY:
                 reference = addDays(startOfYear(startDate), 365 * factor)

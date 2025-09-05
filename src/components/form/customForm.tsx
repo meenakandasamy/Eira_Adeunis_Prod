@@ -57,13 +57,13 @@ export function CustomForm({
     wrapper: 'flex flex-col gap-1',
     label: 'text-sm font-medium text-gray-500',
     input:
-      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
+      'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
   }
   return (
     <div
       className={
         styles?.container ||
-        'flex items-center justify-center min-h-screen p-4 bg-gray-50 '
+        'flex items-center justify-center min-h-screen p-4 dark:bg-[var(--background)] '
       }
     >
       <form
@@ -74,16 +74,16 @@ export function CustomForm({
         }}
         className={
           styles?.form ||
-          'w-full max-w-2xl rounded-xl backdrop-blur-md shadow-xl bg-white flex flex-col '
+          'w-full max-w-2xl rounded-xl backdrop-blur-md dark:bg-[var(--background)] shadow-xl bg-white flex flex-col '
         }
         style={{ maxHeight: '90vh' }}
       >
-        <div className="flex justify-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5 pb-4 border-b dark:bg-[var(--background)] dark:text-[(--bg-secondary-foreground] border-gray-200 ">
+        <div className="flex justify-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5 pb-4 border-b dark:bg-[var(--background)]  border-gray-200 ">
           <label
             htmlFor={label}
             className={
               styles?.label ||
-              'text-2xl font-bold text-gray-800 dark:bg-[var(--background)] dark:text-white'
+              'text-2xl font-bold text-gray-800 d dark:text-white'
             }
           >
             {label}
@@ -91,7 +91,7 @@ export function CustomForm({
         </div>
 
         {/* Scrollable Form Fields */}
-        <div className="overflow-y-auto overflow-x-hidden dark:bg-[var(--background)] flex-1 p-4 md:p-6">
+        <div className="overflow-y-auto overflow-x-hidden  flex-1 p-4 md:p-6">
           <div
             className={
               styles?.grid ||
@@ -270,34 +270,34 @@ export function CustomForm({
         </div>
 
         {/* Fixed footer buttons */}
-        <div className=" bg-white pt-4 pb-2 border-t border-gray-200">
-          <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
-            <form.AppForm>
-              <form.buttonField
-                label="Cancel"
-                className={
-                  styles?.cancelButton ||
-                  'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
-                }
-                buttonType="reset"
-                onClick={() => {
-                  form.reset()
-                  onClose()
-                }}
-              />
-            </form.AppForm>
-            <form.AppForm>
-              <form.buttonField
-                label={buttonLabel || 'Submit'}
-                className={
-                  styles?.submitButton ||
-                  'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
-                }
-                buttonType="submit"
-              />
-            </form.AppForm>
+      <div className="  pt-4 pb-2 border-t  border-gray-200 ">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
+              <form.AppForm>
+                <form.buttonField
+                  label="Cancel"
+                  className={
+                    styles?.cancelButton ||
+                    'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
+                  }
+                  buttonType="reset"
+                  onClick={() => {
+                    form.reset();
+                    onClose();
+                  }}
+                />
+              </form.AppForm>
+              <form.AppForm>
+                <form.buttonField
+                  label={buttonLabel || 'Submit'}
+                  className={
+                    styles?.submitButton ||
+                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                  }
+                  buttonType="submit"
+                />
+              </form.AppForm>
+            </div>
           </div>
-        </div>
       </form>
     </div>
   )

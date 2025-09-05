@@ -13,9 +13,11 @@ import {
 } from "@/integrations/Services/dashboardService";
 import { useMutationFn } from "@/utils/common/queryUtils";
 
-export function SiteStatusCardPage() {
-  const userId = sessionStorage.getItem("userId") ?? "3";
-  const [globalSiteDetails, setGlobalSiteDetails] = useState<any>([]);
+// ---------------- PAGE COMPONENT ----------------
+export const SiteStatusCardPage = () => {
+  const userId = sessionStorage.getItem("userId");
+  const [globalSiteDetails, setGlobalSiteDetails] = useState<any>({});
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
 
   const {
     data,
@@ -25,7 +27,6 @@ export function SiteStatusCardPage() {
     queryKey: [DashboardQuery.GET_DASHBOARD_DETAILS, userId],
     queryFn: () => dashboardService.FetchDashboardDetailsByUserId(userId),
   });
-
   const postMutation = useMutationFn(
     FetchGlobalSiteDetails,
     DashboardQuery.GET_DASHBOARD_DETAILS
@@ -34,7 +35,7 @@ export function SiteStatusCardPage() {
   useEffect(() => {
     const today = new Date().toISOString().split("T")[0];
     const data = {
-      siteIds: [5, 6],
+      siteIds: [5, 6], // example IDs
       todayDate: today,
     };
 
@@ -47,7 +48,6 @@ export function SiteStatusCardPage() {
       }
     );
   }, []);
-
   const {
     data: siteParamData,
     isLoading: isSiteLoading,
@@ -72,16 +72,26 @@ export function SiteStatusCardPage() {
     totalTodayEnergy: data.totalTodayEnergy ?? "-",
     totalActivePower: data.totalActivePower ?? "-",
     co2: data.co2 ?? "-",
-    irradiation: globalSiteDetails.todayIrradition ?? "-",
+    irradiation: globalSiteDetails.todayIrradition
+      ? `${globalSiteDetails.todayIrradition} kWh/m²`
+      : "-",
     sumOfTotalEnergy: data.sumOfTotalEnergy ?? "-",
-    performanceRatio: globalSiteDetails.todayPR ?? "-",
-    specificYield: globalSiteDetails.todaySpecificYield ?? "-",
-    cuf: data.totalCuf ?? "-",
+    performanceRatio: globalSiteDetails.todayPR
+      ? `${globalSiteDetails.todayPR} %`
+      : "-",
+    specificYield: globalSiteDetails.todaySpecificYield
+      ? `${globalSiteDetails.todaySpecificYield} %`
+      : "-",
+    cuf: data.totalCuf?.replace("%", " %") ?? "-",
     totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-",
     totalYearlyEnergy: globalSiteDetails.currentYearGen ?? "-",
-    revenue: globalSiteDetails.currentMonthRev ?? "-",
+    revenue: globalSiteDetails.currentMonthRev
+      ? `${globalSiteDetails.currentMonthRev} k€`
+      : "-",
     alerts: data.alerts ?? "-",
-    totalportfoliocapacity: data.portfolioCapacity ?? "-",
+    totalportfoliocapacity: data.portfolioCapacity
+      ? `${data.portfolioCapacity} MWp`
+      : "-",
   };
 
   return (
@@ -89,28 +99,34 @@ export function SiteStatusCardPage() {
       <SiteStatusCard
         SiteStatistics={SiteStatistics}
         dashboardDetails={dashboardDetails}
+        selectedStatus={selectedStatus}
+        onStatusSelect={setSelectedStatus}
       />
     </div>
   );
-}
+};
 
+// ---------------- CARD COMPONENT ----------------
 function SiteStatusCard({
   SiteStatistics,
   dashboardDetails,
+  selectedStatus,
+  onStatusSelect,
 }: {
   SiteStatistics: any;
   dashboardDetails: any;
+  selectedStatus?: string | null;
+  onStatusSelect: (status: string) => void;
 }) {
   const isDark =
     typeof window !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  // base donut chart options
   const donutOptions = {
     ...getDonutChartOptions(SiteStatistics),
     chart: {
       ...getDonutChartOptions(SiteStatistics).chart,
-      backgroundColor: isDark ? "#111827" : "", // dark → gray-900, light → gray-500
+      backgroundColor: isDark ? "#111827" : "",
     },
   };
 
@@ -119,6 +135,11 @@ function SiteStatusCard({
     SiteStatistics.downCount +
     SiteStatistics.warningCount +
     SiteStatistics.offlineCount;
+
+  const handleStatusClick = (status: string) => {
+    console.log("Clicked status:", status);
+    onStatusSelect(status);
+  };
 
   return (
     <Card className="h-full w-full p-4 space-y-6 border dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100">
@@ -134,10 +155,30 @@ function SiteStatusCard({
               />
             </div>
             <div className="w-full lg:w-1/4 flex flex-col gap-2 px-2 text-sm">
-              <LegendItem label="Active" value={SiteStatistics.activeCount} color="bg-green-600" />
-              <LegendItem label="Down" value={SiteStatistics.downCount} color="bg-red-600" />
-              <LegendItem label="Warning" value={SiteStatistics.warningCount} color="bg-yellow-500" />
-              <LegendItem label="Offline" value={SiteStatistics.offlineCount} color="bg-gray-400" />
+              <LegendItem
+                onClick={handleStatusClick}
+                label="Active"
+                value={SiteStatistics.activeCount}
+                color="bg-green-600"
+              />
+              <LegendItem
+                onClick={handleStatusClick}
+                label="Down"
+                value={SiteStatistics.downCount}
+                color="bg-red-600"
+              />
+              <LegendItem
+                onClick={handleStatusClick}
+                label="Warning"
+                value={SiteStatistics.warningCount}
+                color="bg-yellow-500"
+              />
+              <LegendItem
+                onClick={handleStatusClick}
+                label="Offline"
+                value={SiteStatistics.offlineCount}
+                color="bg-gray-400"
+              />
             </div>
           </div>
 
@@ -149,43 +190,127 @@ function SiteStatusCard({
             <div className="text-2xl font-bold text-gray-900 dark:text-white">
               {totalSites}
             </div>
+            {selectedStatus && (
+              <div className="mt-2 text-sm text-blue-600 dark:text-blue-400">
+                Selected Status: {selectedStatus}
+              </div>
+            )}
           </div>
         </div>
 
         <Separator className="dark:bg-gray-700" />
 
-        {/* Energy Metrics Cards */}
+        {/* Energy Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          <EnergyCard value={dashboardDetails.totalportfoliocapacity} label="Total Portfolio Capacity" unit="MWp" bgColor="bg-red-100 dark:bg-red-900" textColor="text-red-800 dark:text-red-200" />
-          <EnergyCard value={dashboardDetails.sumOfTotalEnergy} label="Total Generation" bgColor="bg-cyan-100 dark:bg-cyan-900" textColor="text-cyan-800 dark:text-cyan-200" />
-          <EnergyCard value={dashboardDetails.totalTodayEnergy} label="Today Generation" bgColor="bg-sky-200 dark:bg-sky-900" textColor="text-blue-800 dark:text-blue-200" />
-          <EnergyCard value={dashboardDetails.totalActivePower} label="Active Power" bgColor="bg-indigo-100 dark:bg-indigo-900" textColor="text-indigo-800 dark:text-indigo-200" />
-          <EnergyCard value={dashboardDetails.totalYearlyEnergy} label="Total Generation current year" showFullValue bgColor="bg-teal-100 dark:bg-teal-900" textColor="text-teal-800 dark:text-teal-200" />
-          <EnergyCard value={dashboardDetails.totalMonthlyEnergy} label="Total Generation current month" showFullValue bgColor="bg-orange-100 dark:bg-orange-900" textColor="text-orange-800 dark:text-orange-200" />
-          <EnergyCard value={dashboardDetails.performanceRatio} label="PR" unit="%" bgColor="bg-pink-100 dark:bg-pink-900" textColor="text-pink-800 dark:text-pink-200" />
-          <EnergyCard value={dashboardDetails.cuf} label="CUF" bgColor="bg-purple-100 dark:bg-purple-900" textColor="text-purple-800 dark:text-purple-200" />
-          <EnergyCard value={dashboardDetails.specificYield} label="Specific Yield" unit="%" bgColor="bg-green-100 dark:bg-green-900" textColor="text-green-800 dark:text-green-200" />
-          <EnergyCard value={dashboardDetails.irradiation} label="Insolation" unit="kWh/m²" bgColor="bg-yellow-100 dark:bg-yellow-900" textColor="text-yellow-800 dark:text-yellow-200" />
-          <EnergyCard value={dashboardDetails.co2} label="CO₂ avoided" bgColor="bg-green-100 dark:bg-green-900" textColor="text-green-800 dark:text-green-200" />
-          <EnergyCard value={dashboardDetails.revenue} label="Revenue Generation" unit="€" bgColor="bg-lime-100 dark:bg-lime-900" textColor="text-lime-800 dark:text-lime-200" />
+          <EnergyCard
+            value={dashboardDetails.totalportfoliocapacity}
+            label="Total Portfolio Capacity"
+            bgColor="bg-red-100 dark:bg-red-900"
+            textColor="text-red-800 dark:text-red-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.sumOfTotalEnergy}
+            label="Total Generation"
+            bgColor="bg-cyan-100 dark:bg-cyan-900"
+            textColor="text-cyan-800 dark:text-cyan-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.totalTodayEnergy}
+            label="Today Generation"
+            bgColor="bg-sky-200 dark:bg-sky-900"
+            textColor="text-blue-800 dark:text-blue-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.totalActivePower}
+            label="Active Power"
+            bgColor="bg-indigo-100 dark:bg-indigo-900"
+            textColor="text-indigo-800 dark:text-indigo-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.totalYearlyEnergy}
+            label="Total Generation current year"
+            showFullValue
+            bgColor="bg-teal-100 dark:bg-teal-900"
+            textColor="text-teal-800 dark:text-teal-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.totalMonthlyEnergy}
+            label="Total Generation current month"
+            showFullValue
+            bgColor="bg-orange-100 dark:bg-orange-900"
+            textColor="text-orange-800 dark:text-orange-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.performanceRatio}
+            label="PR"
+            bgColor="bg-pink-100 dark:bg-pink-900"
+            textColor="text-pink-800 dark:text-pink-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.cuf}
+            label="CUF"
+            bgColor="bg-purple-100 dark:bg-purple-900"
+            textColor="text-purple-800 dark:text-purple-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.specificYield}
+            label="Specific Yield"
+            bgColor="bg-green-100 dark:bg-green-900"
+            textColor="text-green-800 dark:text-green-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.irradiation}
+            label="Insolation"
+            bgColor="bg-yellow-100 dark:bg-yellow-900"
+            textColor="text-yellow-800 dark:text-yellow-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.co2}
+            label="CO₂ avoided"
+            bgColor="bg-green-100 dark:bg-green-900"
+            textColor="text-green-800 dark:text-green-200"
+          />
+          <EnergyCard
+            value={dashboardDetails.revenue}
+            label="Revenue Generation"
+            bgColor="bg-lime-100 dark:bg-lime-900"
+            textColor="text-lime-800 dark:text-lime-200"
+          />
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function LegendItem({ label, value, color }: { label: string; value: number; color: string }) {
+// ---------------- LEGEND ITEM ----------------
+function LegendItem({
+  label,
+  value,
+  color,
+  onClick,
+}: {
+  label: string;
+  value: number;
+  color: string;
+  onClick?: (label: string) => void;
+}) {
   return (
-    <div className="flex items-center justify-between w-full min-w-0 text-sm">
+    <div
+      onClick={() => onClick?.(label)}
+      className="flex items-center justify-between w-full min-w-0 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 p-1 rounded cursor-pointer"
+    >
       <div className="flex items-center gap-2 overflow-hidden">
         <div className={`w-3 h-3 rounded-full ${color}`} />
         <span className="font-medium truncate dark:text-gray-300">{label}</span>
       </div>
-      <span className="font-bold text-gray-800 dark:text-gray-200">{value}</span>
+      <span className="font-bold text-gray-800 dark:text-gray-200">
+        {value}
+      </span>
     </div>
   );
 }
 
+// ---------------- ENERGY CARD ----------------
 function EnergyCard({
   label,
   value,
@@ -201,7 +326,9 @@ function EnergyCard({
   showFullValue?: boolean;
   unit?: string;
 }) {
-  let displayValue: string = typeof value === "number" ? value.toFixed(2) : value;
+  let displayValue: string =
+    typeof value === "number" ? value.toFixed(2) : (value as string);
+
   if (!showFullValue && typeof value === "number") {
     displayValue = value >= 100 ? value.toFixed(0) : value.toFixed(2);
   }

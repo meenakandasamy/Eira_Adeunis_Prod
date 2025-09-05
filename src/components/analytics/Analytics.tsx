@@ -81,8 +81,6 @@ export const Analytics = () => {
         setTheme(darkMode ? 'dark' : 'default');
     }, [darkMode]);
 
-    const isMobile = useIsMobile();
-
     const hasMounted = useRef(false);
 
     useEffect(() => {
@@ -534,7 +532,6 @@ export const Analytics = () => {
                                     rangeType={rangeType}
                                     axisMap={equipParamsMap}
                                     selectedParams={selectedParams}
-                                    isMobile={isMobile}
                                 />
                             )}
                         </div>

@@ -29,7 +29,7 @@ const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
 const [Sensorsdata,setSensorsdata]=useState<Array<Row>>([]);
  console.log(Sensorsdata);
  
-      const [siteIddata, setSiteIddata] = useState<number>(siteId || 0)
+      const [siteIddata, setSiteIddata] = useState<number>(siteId )
 const [selectedRole, setSelectedRole] = useState<string>(siteName || '');
 const [tabvalue,setTabvalue]=useState<String>("overview")
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([]);
@@ -61,8 +61,7 @@ const inverterHeadCells: HeadCell[] = [
   { id: 'todayEnergy', label: 'Today Energy (kWh)', defaultView: true, view: true, filterable: true },
   { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
   { id: 'peakPower', label: 'Peak Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'paramStatusName', label: 'Inverter State', defaultView: true, view: true, filterable: true },
-  { id: 'derivedStatusName', label: 'Status', defaultView: true, view: true, filterable: true },
+  { id: 'statussiteName', label: 'Status', defaultView: true, view: true, filterable: true },
   { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
 ];
 
@@ -136,7 +135,7 @@ const sensorsHeadCell: HeadCell[] = [
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
     id: siteIddata,
-       enabled:tabvalue === "Overview" && siteIddata !== undefined && siteIddata !== null,
+      
     },
      {
       queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
@@ -153,7 +152,7 @@ const sensorsHeadCell: HeadCell[] = [
 },
       
      id:siteIddata,
-enabled: tabvalue === "sensors" && siteIddata !== undefined && siteIddata !== null,
+
     },
        {
       queryKey: SiteoverviewQuery.GET_ALL_METER,
@@ -170,7 +169,7 @@ enabled: tabvalue === "sensors" && siteIddata !== undefined && siteIddata !== nu
 },
 
         id:siteIddata,
-       enabled: tabvalue === "meter" && siteIddata !== undefined && siteIddata !== null,
+     
     },
        
    
@@ -189,7 +188,7 @@ enabled: tabvalue === "sensors" && siteIddata !== undefined && siteIddata !== nu
   
     },
     id:siteIddata,
-     enabled: siteIddata !== null && siteIddata !== undefined,
+    
   },
        {
     queryKey: SiteoverviewQuery.GET_ALL_STRING,
@@ -209,7 +208,7 @@ console.log(enrichedData);
       setAllstring(enrichedData);
     },
      id:  equipmentIds ,
-  enabled: tabvalue === "stringdata" && !!equipmentIds,
+
   },
    
   ]
@@ -227,6 +226,8 @@ const statueinverter = [
         todayEnergy: item.todayEnergy?.toFixed(2),
         performanceRatio: item.performanceRatio?.replace('%', '').trim(),
         energyLastUpdate: item.energyLastUpdate?.split('.')[0],
+        statussiteName:item.derivedStatusName,
+        siteStatus:item.derivedStatusName
       }));
       setInverter(formattedData);
     },
@@ -289,7 +290,7 @@ setTabvalue(String(value))
     download: false,
     uploadDownload:true
   }}
-  // onClick={handlesiteNameClick} // Uncomment if needed
+  //onClick={handlesiteNameClick} // Uncomment if needed
   clickableColumn="siteName"
 />
   </div>

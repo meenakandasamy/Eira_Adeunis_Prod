@@ -20,21 +20,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Switch, Typography } from '@mui/material'
+import { Typography } from '@mui/material'
 
 export const CustomTable = ({
   headcells,
   rows,
   pageName,
   labeldata,
-  details,
   labeldatas,
+  details,
+  tablabel,
+  isdropdown,
   tabsData,
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
-  onCheckeddataChange,
-  onEyechange,
+  onDownloaddata,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -42,11 +43,8 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
 }: TableProps) => {
-  const {
-    addFn = () => {},
-    optionHandler = () => {},
-    handleDelete = () => {},
-  } = functions
+  const { addFn = () => {}, optionHandler = () => {} } = functions
+
   useEffect(() => {
     setHandledHeadCells(headcells)
   }, [headcells])
@@ -56,7 +54,6 @@ export const CustomTable = ({
   const [searchTerm, setSearchTerm] = React.useState('')
   const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value)
   const [handledHeadCells, setHandledHeadCells] = React.useState(headcells)
-  const [SelectedRowId, setSelectedRowId] = React.useState('')
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<
     Array<Row>
   >([])
@@ -77,10 +74,10 @@ export const CustomTable = ({
       const aValue = a[sortConfig.key]
       const bValue = b[sortConfig.key]
 
-      if (aValue === undefined || bValue === undefined) return 0
+      if (aValue == null || bValue == null) return 0 // covers both null and undefined
 
-      const aStr = aValue.toString().toLowerCase()
-      const bStr = bValue.toString().toLowerCase()
+      const aStr = String(aValue).toLowerCase()
+      const bStr = String(bValue).toLowerCase()
 
       if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1
       if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1
@@ -106,7 +103,6 @@ export const CustomTable = ({
       }),
     )
   }, [sortedRows, selectedTab, searchTerm, headcells])
-  console.log(filteredRows)
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
@@ -124,7 +120,6 @@ export const CustomTable = ({
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   )
-  console.log(downloadableRows)
 
   const totalPages = Math.ceil(
     filteredRowsByFilter.length > 0
@@ -167,7 +162,10 @@ export const CustomTable = ({
           </Button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end" className="w-32 cursor-pointer">
+        <DropdownMenuContent
+          align="end"
+          className="w-32 cursor-pointer bg-white dark:bg-gray-800 dark:text-gray-100"
+        >
           {editOptions.map((option, index) => {
             const isDelete = option === 'Delete'
             return (
@@ -176,8 +174,8 @@ export const CustomTable = ({
                 <DropdownMenuItem
                   className={
                     isDelete
-                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200'
-                      : 'cursor-pointer hover:bg-gray-50'
+                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200 dark:hover:bg-red-700'
+                      : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'
                   }
                   onClick={() => optionHandler(option, row)}
                 >
@@ -190,40 +188,33 @@ export const CustomTable = ({
       </DropdownMenu>
     )
   }
-  function handleoptioneyePopup(row: Row) {
-    console.log(row)
-    onEyechange?.(row)
-  }
 
   function handleAcknowledgeChange(row: Row) {
-    console.log(row)
     onAcknowledgeChange?.(row)
   }
-  function handlecheckboxchanges(row: Row) {
-    console.log(row)
-    setSelectedRowId(row?.defMasterId)
-    onCheckeddataChange?.(row)
+  function handleDownload(row: Row) {
+    onDownloaddata?.(row)
   }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value)
-    setCurrentPage(1)
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full text-gray-900 dark:text-gray-100">
       {pageName !== 'Quick Insights' && (
         <>
-          <Card>
+          {/* Header Card */}
+          <Card className="dark:bg-gray-800 dark:border-gray-500">
             <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
-              {/* pageName */}
+              {/* Page Name */}
               <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
                 {pageName}
               </div>
 
-              {/* customTabs */}
+              {/* Tabs */}
               {tabsData?.length > 0 && (
-                <div className="w-full flex justify-center md:w-auto">
+                <div className="w-full  flex justify-center md:w-auto">
                   <CustomTabs
                     tabItems={tabsData}
                     selectedTab={selectedTab}
@@ -235,34 +226,54 @@ export const CustomTable = ({
                 </div>
               )}
 
-              {/* label + select */}
               <div className="flex items-center gap-4 w-full md:w-auto">
+                {/* Label */}
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldata}
                 </Typography>
 
+                {/* First Dropdown */}
                 {Array.isArray(customSelectOptions?.options) && (
                   <select
                     value={customSelectOptions.selectedValue}
                     onChange={(e) =>
                       customSelectOptions.onChange(e.target.value)
                     }
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
                   >
                     {customSelectOptions.options.map((option, index) => (
-                      <option key={index} value={option}>
-                        {option}
-                      </option>
+                      <option>{option}</option>
                     ))}
+                  </select>
+                )}
+                <Typography className="text-sm whitespace-nowrap">
+                  {labeldatas}
+                </Typography>
+                {Array.isArray(customSelectOptions?.optionsdata) && (
+                  <select
+                    value={customSelectOptions?.selectedValuedata ?? ''}
+                    onChange={(e) =>
+                      customSelectOptions?.onChangedata?.(e.target.value)
+                    }
+                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
+                  >
+                    {customSelectOptions.optionsdata.map(
+                      (optionsdata, index) => (
+                        <option key={index} value={optionsdata}>
+                          {optionsdata}
+                        </option>
+                      ),
+                    )}
                   </select>
                 )}
               </div>
             </CardContent>
           </Card>
 
+          {/* Toolbar Card */}
           <div className="py-2">
             {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
-              <Card>
+              <Card className="dark:bg-gray-800 dark:border-gray-500">
                 <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
                   <SearchBar
                     searchTerm={searchTerm}
@@ -290,6 +301,7 @@ export const CustomTable = ({
         </>
       )}
 
+      {/* Table Area */}
       {selectedTab === 'overview' ? (
         <div>
           <Siteoverview details={details} />
@@ -299,7 +311,7 @@ export const CustomTable = ({
           <TableCard row={rows} />
         </div>
       ) : (
-        <Card className="h-[65vh]">
+        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500 bg-white  dark:text-gray-100">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div
               className={
@@ -308,7 +320,7 @@ export const CustomTable = ({
                   : 'overflow-visible'
               }
             >
-              <Table key={pageName}>
+              <Table key={pageName} className="dark:text-gray-100">
                 <TableHeader>
                   <TableHeaderRow
                     headcells={handledHeadCells}
@@ -325,6 +337,7 @@ export const CustomTable = ({
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={onClick}
+                      Downloaddata={handleDownload}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
                       optioneyePopup={function (data: Row): void {
@@ -338,7 +351,7 @@ export const CustomTable = ({
                 </TableBody>
               </Table>
 
-              {/* ✅ Pagination */}
+              {/* Pagination */}
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
