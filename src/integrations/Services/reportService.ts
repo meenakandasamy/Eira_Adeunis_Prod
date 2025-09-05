@@ -23,6 +23,7 @@ enum ReportsEndpoints {
   updateReports = import.meta.env.VITE_REPORT_UPDATE,
   addReports = import.meta.env.VITE_REPORT_SAVE,
     getBlockReports = import.meta.env. VITE_REPORT_BLOCK_GETALL,
+     getBlockReportdownload = import.meta.env.VITE_REPORT_DOWNLOAD,
    
 
   
@@ -31,6 +32,15 @@ const id = sessionStorage.getItem("userId");
 export const FetchAllReportss = async () => {
   try {
     const response = await reportUrl.get(`${ReportsEndpoints.getAllReports}/${id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Reportss:', error.message)
+    throw error
+  }
+}
+export const FetchReportDownload = async (Id:Number) => {
+  try {
+    const response = await reportUrl.get(`${ReportsEndpoints.getBlockReportdownload}/${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Reportss:', error.message)
@@ -104,6 +114,7 @@ export const Reportsservices = {
 FetchAllParameter,
   AddNewReports,
   UpdateReportsById,
-  FetchBlockReports
+  FetchBlockReports,
+  FetchReportDownload
 
 }

@@ -19,11 +19,11 @@ import { commonQuery, commonServices } from '@/integrations/Services/commonServi
 import {
 UpdateReportsById,
 AddNewReports
-} from '@/integrations/Services/ReportService';
+} from '@/integrations/Services/reportService';
 import {
  ReportsQuery,
   Reportsservices
-} from '@/integrations/Services/ReportService';
+} from '@/integrations/Services/reportService';
 
 export default function Statusconfig(): JSX.Element {
    const router = useRouter()
@@ -74,23 +74,20 @@ parameterName?: string;
     
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
-  console.log(formFields?.range, "formFields");
-  
   const [isOpen, setIsOpen] = useState(false);
    const [status, setStatus] = useState<Array<status>>([]);
+   const [reportId,setReportId]=useState<Number>(0);
     const [siteName, setSiteName] = useState<Array<siteName>>([]);
-  
+    const [reportdata,setReportdata]=useState<Array<Row>>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const [Parameter,setParameter]=useState<Array<Parameter>>([]);
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 const [availableParameters, setAvailableParameters] = useState<DraggableItem[]>([]);
-console.log(availableParameters, "availableParameters");
-
 const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>([]);
 const [currentReportId, setCurrentReportId] = useState<string>('');
-console.log(availableParameters, "availableParameters");
-console.log(selectedParameters, "selectedParameters");
+console.log(reportdata,"reportdata");
+
 useEffect(() => {
   if (Parameter.length > 0) {
     const mapped = Parameter.map(param => ({
@@ -138,10 +135,7 @@ useEffect(() => {
       api: Reportsservices.FetchAllReportss,
       setState: (data: Array<Row>) => {
     const modified = data.map((item) => {
-      // Map parameter IDs to parameter names for display
       let parameterName = item.parameterName || '';
-      
-      // If we have parameterIds and Parameter data, map them to names
       if (item.parameterIds && Array.isArray(item.parameterIds) && Parameter.length > 0) {
         const parameterNames = item.parameterIds
           .map(paramId => {
@@ -194,6 +188,12 @@ const StateCallQuery = [
       api: commonServices. FetchSiteList,
       setState: setSiteName,
         id:Id
+    },
+   {
+      queryKey: ReportsQuery. GET_ALL_PARAMETER,
+      api: Reportsservices. FetchReportDownload,
+      setState: setReportdata,
+        id:reportId
     },]
  useQueriesFnWithId(StateCallQuery)
 function onSubmit(data: ReportDTO): void {
@@ -506,7 +506,8 @@ setTabvalue(String(value))
 
   }
          const handleDownload=(value:any)=>{
-console.log(value);
+console.log(value?.reportId);
+setReportId(Number(value?.reportId))
 
 
   }
