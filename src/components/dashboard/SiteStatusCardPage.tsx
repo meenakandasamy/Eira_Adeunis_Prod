@@ -214,8 +214,9 @@ function SiteStatusCard({
 
           {/* Total Sites */}
           <div className="w-full text-center mt-2">
-            <h2 className="text-sm font-bold text-gray-800 dark:text-gray-300 mb-1">
+            <h2 className="text-sm font-bold text-gray-800 dark:text-gray-300 mb-1"     >
               Total Sites
+
             </h2>
             <div className="text-2xl font-bold text-gray-900 dark:text-white">
               {totalSites}

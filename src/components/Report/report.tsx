@@ -78,7 +78,7 @@ parameterName?: string;
    const [status, setStatus] = useState<Array<status>>([]);
    const [reportId,setReportId]=useState<Number>(0);
     const [siteName, setSiteName] = useState<Array<siteName>>([]);
-    const [reportdata,setReportdata]=useState<Array<Row>>([]);
+    const [reportdata,setReportdata]=useState<Array<any>>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const [Parameter,setParameter]=useState<Array<Parameter>>([]);
@@ -505,12 +505,31 @@ console.log(value);
 setTabvalue(String(value))
 
   }
-         const handleDownload=(value:any)=>{
-console.log(value?.reportId);
-setReportId(Number(value?.reportId))
-
-
+  console.log( console.log(reportdata,"reportdata"));
+  
+ const handleDownload = (value: any) => {
+  setReportId(Number(value.reportId));
+  console.log(reportdata,"reportdata");
+  
+  const pdfData = value.reportId;
+  const byteCharacters = atob(pdfData); 
+  const byteNumbers = new Array(byteCharacters.length);
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
   }
+  const byteArray = new Uint8Array(byteNumbers);
+
+  const blob = new Blob([byteArray], { type: "application/pdf" });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "report.pdf";
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+};
+
   
    const Availabledata = formFields?.range !== "DGR" ? availableParameters : []
   return (
