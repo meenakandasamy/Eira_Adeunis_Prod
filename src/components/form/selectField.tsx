@@ -45,10 +45,9 @@ export function SelectField({
   if (hidden) {
     return null
   }
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newValue = e.target.value
-    field.handleChange(newValue)
-    onChange?.(field.name, newValue)
+  const handleChange = (e: string) => {
+    field.handleChange(e)
+    onChange?.(field.name, e)
   }
 
   return (

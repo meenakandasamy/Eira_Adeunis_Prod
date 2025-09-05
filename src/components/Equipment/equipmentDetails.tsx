@@ -160,7 +160,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
     warrantyDate: '',
     remarks: '',
     serialNo: '',
-    status: 1,
+    status: 'Active',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -382,7 +382,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
       name: 'siteName',
       label: 'Site Name',
       type: 'select',
-      placeholder: 'siteName',
+      placeholder: 'Site Name',
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)

@@ -458,13 +458,13 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'customerName',
       label: 'Customer Name',
       type: 'select',
-      placeholder: 'Customer Name',
+      placeholder: '',
     },
     {
       name: 'alertsEmailId',
       label: 'Alert EmailId',
       type: 'toggletext',
-      placeholder: 'Site Name',
+      placeholder: '05t1znm60r@mailpwr.com',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -477,7 +477,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'subsEmailId',
       label: 'Subscription EmailId',
       type: 'toggletext',
-      placeholder: 'Site Name',
+      placeholder: '05t1znm60r@mailpwr.com',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -490,7 +490,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'mobileNumber',
       label: 'Mobile Number',
       type: 'toggletext',
-      placeholder: 'mobileNumber',
+      placeholder: '9876543210',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -503,7 +503,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'installationCapacity',
       label: 'InstallationCapacity',
       type: 'number',
-      placeholder: 'Description',
+      placeholder: '3500',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -515,7 +515,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'units',
       label: 'Units',
       type: 'select',
-      placeholder: 'Description',
+      placeholder: 'kWp',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -528,7 +528,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'latitude',
       label: 'Latitude',
       type: 'text',
-      placeholder: 'Description',
+      placeholder: '11.2356',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -540,7 +540,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'longitude',
       label: 'Longitude',
       type: 'number',
-      placeholder: 'Unit Price',
+      placeholder: '73.7805158',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -552,7 +552,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'timezoneName',
       label: 'Time Zone',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: '(UTC+05:30)India',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -564,7 +564,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'address',
       label: 'Address',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: 'Ekkatuthangal',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -576,7 +576,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'postalCode',
       label: 'Postal Code',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: '600032',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -589,7 +589,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'country',
       label: 'Country',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'India',
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -611,7 +611,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'state',
       label: 'State',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'Tamil nadu',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -623,7 +623,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'city',
       label: 'City',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: 'Chennai',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -635,7 +635,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'multipleController',
       label: 'Multi DataLogger',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -648,7 +648,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'combinedDataLogger',
       label: 'Combined Sites',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -660,7 +660,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'combinedSites',
       label: 'Combined Sensor',
       type: 'Select',
-      placeholder: 'Unit Price',
+      placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -672,7 +672,7 @@ export default function SiteConfiguration(): JSX.Element {
       name: 'status',
       label: 'Status',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'Active',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

@@ -1,26 +1,25 @@
-import { useEffect, useState } from 'react';
-import { CheckboxField } from '../form/Checkbox';
-import { validationSchema } from './validations';
-import type { Field } from '@/types/form';
-import { useAppForm } from '@/hooks/app.form';
-
+import { useEffect, useState } from 'react'
+import { CheckboxField } from '../form/Checkbox'
+import { validationSchema } from './validations'
+import type { Field } from '@/types/form'
+import { useAppForm } from '@/hooks/app.form'
 
 interface CustomFormProps {
-  initialValues: Record<string, any>;
-  submitFunction: (value: any) => void;
-  onClose: () => void;
-  onChange?: (name: string, value: any, updatedData: any, form: any) => void;
-  fields: Array<Field>;
-  options: Record<string, Array<string | number>>;
-  styles?: Record<string, string>;
-  label?: string;
-  checked?: boolean;
-  valuedata?: string;
+  initialValues: Record<string, any>
+  submitFunction: (value: any) => void
+  onClose: () => void
+  onChange?: (name: string, value: any, updatedData: any, form: any) => void
+  fields: Array<Field>
+  options: Record<string, Array<string | number>>
+  styles?: Record<string, string>
+  label?: string
+  checked?: boolean
+  valuedata?: string
 }
 type PermissionType = {
-  name: string;
-  label: string;
-};
+  name: string
+  label: string
+}
 export function CustomRole({
   initialValues,
   submitFunction,
@@ -33,61 +32,64 @@ export function CustomRole({
   styles,
   label,
 }: CustomFormProps) {
-  console.log(fields);
+  console.log(fields)
 
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: () => {
-      console.log('Submitted formData:', formData);
-      submitFunction(formData);
+      console.log('Submitted formData:', formData)
+      submitFunction(formData)
       // toast.success('Form submitted successfully!');
     },
-  });
+  })
 
-
-  const [formData, setFormData] = useState<Record<string, any>>(initialValues);
-  console.log(formData);
+  const [formData, setFormData] = useState<Record<string, any>>(initialValues)
+  console.log(formData)
 
   useEffect(() => {
-    setFormData(initialValues);
-  }, [initialValues]);
+    setFormData(initialValues)
+  }, [initialValues])
   const handleChange = (name: string, value: any) => {
-    console.log(name, value);
-    console.log(formData);
+    console.log(name, value)
+    console.log(formData)
 
-    const updatedData = { ...formData };
+    const updatedData = { ...formData }
 
     if (name === 'Select All') {
-      const changedKeys = Object.keys(value);
-      fields.forEach(field => {
+      const changedKeys = Object.keys(value)
+      fields.forEach((field) => {
         if (field.type === 'checkbox' && field.name !== 'Select All') {
-          const current = updatedData[field.name] || {};
-          changedKeys.forEach(key => {
-            current[key] = value[key];
-          });
+          const current = updatedData[field.name] || {}
+          changedKeys.forEach((key) => {
+            current[key] = value[key]
+          })
 
-          updatedData[field.name] = current;
+          updatedData[field.name] = current
         }
-      });
+      })
 
       updatedData[name] = {
         ...updatedData[name],
         ...value,
-      };
+      }
     } else {
-      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-        updatedData[name] = value;
+      if (
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean'
+      ) {
+        updatedData[name] = value
       } else {
         updatedData[name] = {
           ...updatedData[name],
           ...value,
-        };
+        }
       }
     }
 
-    setFormData(updatedData);
-    handleExternalChange?.(name, value, updatedData, form);
-  };
+    setFormData(updatedData)
+    handleExternalChange?.(name, value, updatedData, form)
+  }
 
   return (
     <div
@@ -113,9 +115,9 @@ export function CustomRole({
 
         <form
           onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            form.handleSubmit();
+            e.preventDefault()
+            e.stopPropagation()
+            form.handleSubmit()
           }}
         >
           <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
@@ -140,35 +142,34 @@ export function CustomRole({
                             placeholder={fieldItem.placeholder}
                             styles={fieldItem.styles}
                             onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value);
-                              form.setFieldValue(name, value);
-                              handleChange(name, value);
+                              fieldItem.onChange?.(name, value)
+                              form.setFieldValue(name, value)
+                              handleChange(name, value)
                             }}
                           />
-                        );
-                      }
-                      else if (fieldItem.type === 'select') {
+                        )
+                      } else if (fieldItem.type === 'select') {
                         return (
-                          <fieldProps.Select
+                          <fieldProps.SelectField
                             label={fieldItem.label}
                             values={options[fieldItem.name]}
                             placeholder={fieldItem.placeholder}
                             onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value, form);
-                              form.setFieldValue(name, value);
+                              fieldItem.onChange?.(name, value, form)
+                              form.setFieldValue(name, value)
                             }}
                             disabled={fieldItem.disabled}
                           />
-                        );
+                        )
                       }
-                      return null;
+                      return null
                     }}
                   </form.AppField>
                 </div>
               ))}
             </div>
           </div>
-          <div className='font-bold'>Screen and Permission</div>
+          <div className="font-bold">Screen and Permission</div>
           <div className="flex justify-center items-center">
             <div
               className="max-h-[45vh] overflow-y-auto overflow-x-hidden w-[55vw] p-8 rounded-xl backdrop-blur-md shadow-xl bg-white"
@@ -191,47 +192,50 @@ export function CustomRole({
                               {fieldItem.label}
                             </div>
                             <div className="flex flex-wrap flex-1">
-                              {fieldItem.values.map((checkboxOption: PermissionType) => {
-                                const checkboxName = `${fieldItem.name}.${checkboxOption.name}`;
-                                return (
-                                  <div
-                                    key={checkboxName}
-                                    className="flex-1 min-w-[30%]"
-                                  >
-                                    <CheckboxField
-                                      label={checkboxOption.label}
-                                      styles={fieldItem.styles}
-                                      disabled={fieldItem.disabled}
-                                      checked={
-                                        formData?.[fieldItem.name]?.[checkboxOption.name] ??
-                                        false
-                                      }
-                                      onChange={(name, value) => {
-                                        const updatedGroup = {
-                                          ...formData[fieldItem.name],
-                                          [checkboxOption.name]: value,
-                                        };
-                                        handleChange(fieldItem.name, updatedGroup);
-                                        fieldItem.onChange?.(name, value);
-                                      }}
-                                    />
-                                  </div>
-                                );
-                              })}
+                              {fieldItem.values.map(
+                                (checkboxOption: PermissionType) => {
+                                  const checkboxName = `${fieldItem.name}.${checkboxOption.name}`
+                                  return (
+                                    <div
+                                      key={checkboxName}
+                                      className="flex-1 min-w-[30%]"
+                                    >
+                                      <CheckboxField
+                                        label={checkboxOption.label}
+                                        styles={fieldItem.styles}
+                                        disabled={fieldItem.disabled}
+                                        checked={
+                                          formData?.[fieldItem.name]?.[
+                                            checkboxOption.name
+                                          ] ?? false
+                                        }
+                                        onChange={(name, value) => {
+                                          const updatedGroup = {
+                                            ...formData[fieldItem.name],
+                                            [checkboxOption.name]: value,
+                                          }
+                                          handleChange(
+                                            fieldItem.name,
+                                            updatedGroup,
+                                          )
+                                          fieldItem.onChange?.(name, value)
+                                        }}
+                                      />
+                                    </div>
+                                  )
+                                },
+                              )}
                             </div>
                           </div>
-                        );
+                        )
                       }
-                      return null;
+                      return null
                     }}
                   </form.AppField>
                 </div>
               ))}
             </div>
           </div>
-
-
-
 
           <div className="sticky bottom-0 bg-white pt-4 pb-2 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
@@ -244,8 +248,8 @@ export function CustomRole({
                   }
                   buttonType="reset"
                   onClick={() => {
-                    form.reset();
-                    onClose();
+                    form.reset()
+                    onClose()
                   }}
                 />
               </form.AppForm>
@@ -264,5 +268,5 @@ export function CustomRole({
         </form>
       </div>
     </div>
-  );
+  )
 }

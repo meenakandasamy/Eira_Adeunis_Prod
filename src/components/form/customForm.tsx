@@ -234,6 +234,7 @@ export function CustomForm({
                           fieldItem.onChange?.(`${fieldItem.name}Toggle`, value)
                         }}
                         disabled={fieldItem.disabled}
+                        placeholder={fieldItem.placeholder}
                       />
                     ) : fieldItem.type === 'file' ? (
                       <fieldProps.MultiPdfUploader
