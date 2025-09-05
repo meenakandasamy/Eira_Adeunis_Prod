@@ -39,28 +39,29 @@ export default function StringTable({ row }: { row: any[] }) {
   };
 
   return (
-    <Card className="w-full overflow-hidden">
-      <CardContent className="flex flex-col justify-between py-2 w-full overflow-hidden">
-        <div className="w-full overflow-auto">
-          <Table className="w-full table-fixed">
-            <TableHeader style={{ backgroundColor: "#D2D2D2" }}>
-              <TableRow>
-                <TableHead className="w-[100px]">Display Name</TableHead>
-                {row.map((item, idx) => (
-                 <TableHead
-  key={idx}
-  className="whitespace-normal break-words"
-  style={{ wordBreak: "break-word" }}
->
-  {item.displayName || `Inv-${idx + 1}`}
-</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
+    <Card className="w-full overflow-hidden dark:bg-gray-800  ">
+      <CardContent className="flex flex-col justify-between py-2 w-full overflow-hidden dark:bg-gray-800 dark:border-gray-100">
+        <div className="w-full overflow-auto ">
+          <Table className="w-full table-fixed ">
+         <TableHeader>
+  <TableRow className="dark:bg-gray-800">
+    <TableHead className="w-[100px] dark:bg-gray-500 ">Display Name</TableHead>
+    {row.map((item, idx) => (
+      <TableHead
+        key={idx}
+        className="whitespace-normal break-words dark:bg-gray-500"
+        style={{ wordBreak: "break-word" }}
+      >
+        {item.displayName || `Inv-${idx + 1}`}
+      </TableHead>
+    ))}
+  </TableRow>
+</TableHeader>
+
             <TableBody className="[&>tr>td]:py-0 [&>tr>td]:text-sm">
               {dataKeys.map((keyName) => (
                 <TableRow key={keyName}>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium dark:bg-gray-500">
                     {formatKeyName(keyName)}
                   </TableCell>
                   {row.map((item, idx) => {

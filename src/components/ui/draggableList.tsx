@@ -107,7 +107,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
 
   return (
     <div className="flex justify-center items-center min-h-screen p-4 
-                    bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                    bg-gray-50 dark:bg-[var(--background)] text-gray-900 dark:text-gray-100">
       <div className="flex flex-col md:flex-row gap-8 w-full max-w-4xl">
         <DndContext
           sensors={sensors}

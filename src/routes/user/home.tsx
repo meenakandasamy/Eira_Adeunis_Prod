@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import React, { useEffect } from 'react'
 import { SiteStatusCardPage } from '../../components/dashboard/SiteStatusCardPage'
 import { PlantMapCardPage } from './PlantMapCard'
-import { QuickInsightsTable } from './QuickInsightsTable'
+import {QuickInsightsTable}  from './QuickInsightsTable'
 import { useQueryClient } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/user/home')({
@@ -56,7 +56,7 @@ function HomePage() {
       </div>
 
       {/* Quick Insights Table */}
-      <div className="w-full bg-white dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
+      <div className="w-full  dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
         <QuickInsightsTable />
       </div>
     </div>
