@@ -1,18 +1,18 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { EllipsisVertical } from 'lucide-react';
-import { Table, TableBody, TableHeader } from '../ui/table';
-import type { Field } from '@/types/form';
-import { useAppForm } from '@/hooks/app.form';
-import { TableHeaderRow } from './TableHeader';
-import { TableRowComponent } from './TableRow';
-import { Pagination } from './Pagination';
-import { CustomTabs } from './CustomTab'; 
-import { ToolbarActions } from './ActionToolBar';
-import type { HeadCell, Row, TableProps } from '@/types/table';
-import { Button } from '@/components/ui/button';
-import TableCard from "@/components/table/stringTable";
-import { Siteoverview } from "../Site/siteoverview";
-import { Card, CardContent } from '@/components/ui/card';
+import React, { useState, useEffect, useMemo } from 'react'
+import { EllipsisVertical } from 'lucide-react'
+import { Table, TableBody, TableHeader } from '../ui/table'
+import type { Field } from '@/types/form'
+import { useAppForm } from '@/hooks/app.form'
+import { TableHeaderRow } from './TableHeader'
+import { TableRowComponent } from './TableRow'
+import { Pagination } from './Pagination'
+import { CustomTabs } from './CustomTab'
+import { ToolbarActions } from './ActionToolBar'
+import type { HeadCell, Row, TableProps } from '@/types/table'
+import { Button } from '@/components/ui/button'
+import TableCard from '@/components/table/stringTable'
+import { Siteoverview } from '../Site/siteoverview'
+import { Card, CardContent } from '@/components/ui/card'
 
 import {
   DropdownMenu,
@@ -20,10 +20,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/components/ui/dropdown-menu'
 
-import { toast } from 'sonner';
-import ExcelJS from 'exceljs';
+import { toast } from 'sonner'
+import ExcelJS from 'exceljs'
 
 export const LoggerTable = ({
   headcells,
@@ -56,89 +56,112 @@ export const LoggerTable = ({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      submitFunctionsdata?.(value);
+      submitFunctionsdata?.(value)
     },
-  });
+  })
 
-  const { addFn = () => {}, optionHandler = () => {}, ExcelUpload = () => {} } = functions;
+  const {
+    addFn = () => {},
+    optionHandler = () => {},
+    ExcelUpload = () => {},
+  } = functions
 
-  const [handledHeadCells, setHandledHeadCells] = useState<Array<HeadCell>>(headcells);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [searchTerm, _setSearchTerm] = useState('');
-  const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>([]);
+  const [handledHeadCells, setHandledHeadCells] =
+    useState<Array<HeadCell>>(headcells)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(10)
+  const [searchTerm, _setSearchTerm] = useState('')
+  const [filteredRowsByFilter, setFilteredRowsByFilter] = useState<Array<Row>>(
+    [],
+  )
 
   useEffect(() => {
-    setHandledHeadCells(headcells);
-  }, [headcells]);
+    setHandledHeadCells(headcells)
+  }, [headcells])
 
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  const [sortConfig, setSortConfig] = useState<{
+    key: string
+    direction: 'asc' | 'desc'
+  } | null>(null)
 
   const sortedRows = useMemo(() => {
-    if (!sortConfig) return rows;
+    if (!sortConfig) return rows
     return [...rows].sort((a, b) => {
-      const aValue = a[sortConfig.key];
-      const bValue = b[sortConfig.key];
-      if (aValue === undefined || bValue === undefined) return 0;
-      const aStr = aValue.toString().toLowerCase();
-      const bStr = bValue.toString().toLowerCase();
-      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1;
-      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1;
-      return 0;
-    });
-  }, [rows, sortConfig]);
+      const aValue = a[sortConfig.key]
+      const bValue = b[sortConfig.key]
+      if (aValue === undefined || bValue === undefined) return 0
+      const aStr = aValue.toString().toLowerCase()
+      const bStr = bValue.toString().toLowerCase()
+      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1
+      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1
+      return 0
+    })
+  }, [rows, sortConfig])
 
   const filteredRows = useMemo(() => {
-    let tempRows = sortedRows;
+    let tempRows = sortedRows
     if (selectedTab === 'active') {
-      tempRows = tempRows.filter((row) => row.status === 'Active');
+      tempRows = tempRows.filter((row) => row.status === 'Active')
     } else if (selectedTab === 'inactive') {
-      tempRows = tempRows.filter((row) => row.status === 'Inactive');
+      tempRows = tempRows.filter((row) => row.status === 'Inactive')
     }
     return tempRows.filter((row) =>
       headcells.some((headcell) => {
-        const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
-        return cellValue.includes(searchTerm.toLowerCase());
+        const cellValue = row[headcell.id]
+          ? row[headcell.id].toString().toLowerCase()
+          : ''
+        return cellValue.includes(searchTerm.toLowerCase())
       }),
-    );
-  }, [sortedRows, selectedTab, searchTerm, headcells]);
+    )
+  }, [sortedRows, selectedTab, searchTerm, headcells])
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
       if (prev?.key === columnId) {
-        return { key: columnId, direction: prev.direction === 'asc' ? 'desc' : 'asc' };
+        return {
+          key: columnId,
+          direction: prev.direction === 'asc' ? 'desc' : 'asc',
+        }
       }
-      return { key: columnId, direction: 'asc' };
-    });
-  };
+      return { key: columnId, direction: 'asc' }
+    })
+  }
 
-  const excludedDownloadColumns = ['bankDetails', 'panDetails'];
+  const excludedDownloadColumns = ['bankDetails', 'panDetails']
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
-  );
+  )
 
   const totalPages = Math.ceil(
-    (filteredRowsByFilter.length > 0 ? filteredRowsByFilter.length : filteredRows.length) / rowsPerPage,
-  );
+    (filteredRowsByFilter.length > 0
+      ? filteredRowsByFilter.length
+      : filteredRows.length) / rowsPerPage,
+  )
 
   const paginatedRows =
     filteredRowsByFilter.length > 0
-      ? filteredRowsByFilter.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
-      : filteredRows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
+      ? filteredRowsByFilter.slice(
+          (currentPage - 1) * rowsPerPage,
+          currentPage * rowsPerPage,
+        )
+      : filteredRows.slice(
+          (currentPage - 1) * rowsPerPage,
+          currentPage * rowsPerPage,
+        )
 
   const handleFilterTable = (filteredRow: Array<Row>) => {
-    setFilteredRowsByFilter(filteredRow);
-    setCurrentPage(1);
-  };
+    setFilteredRowsByFilter(filteredRow)
+    setCurrentPage(1)
+  }
 
   const goToPage = (page: number) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
+    if (page >= 1 && page <= totalPages) setCurrentPage(page)
+  }
 
   const handlePageSizeChange = (value: string | number) => {
-    setRowsPerPage(Number(value));
-    setCurrentPage(1);
-  };
+    setRowsPerPage(Number(value))
+    setCurrentPage(1)
+  }
 
   function optionPopup(row: Row) {
     return (
@@ -154,9 +177,12 @@ export const LoggerTable = ({
           </Button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end" className="w-32 cursor-pointer bg-white dark:bg-gray-800">
+        <DropdownMenuContent
+          align="end"
+          className="w-32 cursor-pointer bg-white dark:bg-gray-800"
+        >
           {editOptions?.map((option, index) => {
-            const isDelete = option === 'Delete';
+            const isDelete = option === 'Delete'
             return (
               <React.Fragment key={index}>
                 {isDelete && <DropdownMenuSeparator />}
@@ -171,14 +197,14 @@ export const LoggerTable = ({
                   {option}
                 </DropdownMenuItem>
               </React.Fragment>
-            );
+            )
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-    );
+    )
   }
 
-  const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' };
+  const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' }
 
   return (
     <div className="w-full dark:bg-gray-900 dark:text-gray-100">
@@ -196,12 +222,11 @@ export const LoggerTable = ({
                     tabItems={tabsData}
                     selectedTab={selectedTab}
                     onTabChange={(val) => {
-                      if (val) onTabChange(val as unknown as any);
+                      if (val) onTabChange(val as unknown as any)
                     }}
                   />
                 </div>
               )}
-
               <div>
                 <ToolbarActions
                   access={access}
@@ -216,10 +241,12 @@ export const LoggerTable = ({
                   handleFilter={handleFilterTable}
                   ExcelUpload={ExcelUpload}
                   onUploadFile={async (file) => {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const workbook = new ExcelJS.Workbook();
-                    await workbook.xlsx.load(arrayBuffer);
-                    toast.success(`Parsed ${workbook.worksheets[0].rowCount - 1} rows`);
+                    const arrayBuffer = await file.arrayBuffer()
+                    const workbook = new ExcelJS.Workbook()
+                    await workbook.xlsx.load(arrayBuffer)
+                    toast.success(
+                      `Parsed ${workbook.worksheets[0].rowCount - 1} rows`,
+                    )
                   }}
                 />
               </div>
@@ -228,16 +255,19 @@ export const LoggerTable = ({
 
           <form
             onSubmit={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              form.handleSubmit();
+              e.preventDefault()
+              e.stopPropagation()
+              form.handleSubmit()
             }}
           >
             <div className="py-2">
               <Card className="dark:bg-gray-800 dark:border-gray-500">
                 <CardContent className="flex flex-col gap-2 items-center sm:flex-row sm:items-center">
                   {fields?.map((fieldItem: Field) => (
-                    <div key={fieldItem.name} className="dark:text-gray-200  w-1/3">
+                    <div
+                      key={fieldItem.name}
+                      className="dark:text-gray-200  w-1/3"
+                    >
                       <form.AppField name={fieldItem.name} validators={{}}>
                         {(fieldProps) =>
                           fieldItem.type === 'text' ? (
@@ -245,11 +275,13 @@ export const LoggerTable = ({
                               label={fieldItem.label}
                               placeholder={fieldItem.placeholder}
                               styles={
-                          fieldItem.disabled ? disabledStyle : fieldItem.styles
-                        }
+                                fieldItem.disabled
+                                  ? disabledStyle
+                                  : fieldItem.styles
+                              }
                               onChange={(name, value) => {
-                                fieldItem.onChange?.(name, value);
-                                form.setFieldValue(name, value);
+                                fieldItem.onChange?.(name, value)
+                                form.setFieldValue(name, value)
                               }}
                               disabled={fieldItem.disabled}
                             />
@@ -257,10 +289,9 @@ export const LoggerTable = ({
                             <fieldProps.SelectField
                               label={fieldItem.label}
                               values={options?.[fieldItem.name] ?? []}
-                     
                               onChange={(name, value) => {
-                                fieldItem.onChange?.(name, value, form);
-                                form.setFieldValue(name, value);
+                                fieldItem.onChange?.(name, value, form)
+                                form.setFieldValue(name, value)
                               }}
                               disabled={fieldItem.disabled}
                             />
@@ -295,10 +326,20 @@ export const LoggerTable = ({
       ) : (
         <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500">
           <CardContent className="flex flex-col justify-between py-2 w-full">
-            <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
+            <div
+              className={
+                filteredRows.length > 10
+                  ? 'max-h-[600px] w-full overflow-auto'
+                  : 'overflow-visible'
+              }
+            >
               <Table key={pageName}>
                 <TableHeader>
-                  <TableHeaderRow headcells={handledHeadCells} sortConfig={sortConfig} onSort={handleSort} />
+                  <TableHeaderRow
+                    headcells={handledHeadCells}
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
+                  />
                 </TableHeader>
                 <TableBody>
                   {paginatedRows.map((row, idx) => (
@@ -310,6 +351,13 @@ export const LoggerTable = ({
                       optionPopup={optionPopup}
                       onClick={onClick}
                       clickableColumn={clickableColumn}
+                      selectedRowId={''}
+                      optioneyePopup={function (data: Row): void {
+                        throw new Error('Function not implemented.')
+                      }}
+                      onCheckeddataChange={function (row: Row): void {
+                        throw new Error('Function not implemented.')
+                      }}
                     />
                   ))}
                 </TableBody>
@@ -327,5 +375,5 @@ export const LoggerTable = ({
         </Card>
       )}
     </div>
-  );
-};
+  )
+}

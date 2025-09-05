@@ -7,7 +7,11 @@ import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
 import { z } from 'zod'
 
-import { useMutationFn, useQueriesFn, useQueriesFnWithId } from '@/utils/common/queryUtils'
+import {
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -31,7 +35,9 @@ import { EquipmentTypeQuery } from '@/integrations/Services/equipmentTypeService
 
 interface Equipment extends BaseProps {}
 
-export default function EquipmentTypeConfiguration(props: Equipment): JSX.Element {
+export default function EquipmentTypeConfiguration(
+  props: Equipment,
+): JSX.Element {
   interface Sector {
     sectorTypeId: number
     sectorName?: string
@@ -46,23 +52,32 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   }
 
   // 📌 Form Styles (with dark mode)
-   const formStyles = {
+  const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
+  }
 
   // 📌 Table headers
   const headCells: Array<HeadCell> = [
-    { id: 'equipmentType', label: 'Equipment Type', view: true, filterable: true },
+    {
+      id: 'equipmentType',
+      label: 'Equipment Type',
+      view: true,
+      filterable: true,
+    },
     { id: 'sectorName', label: 'Sector Name', view: true, filterable: true },
-    { id: 'equipmentCategory', label: 'Equipment Category', view: true, filterable: true },
+    {
+      id: 'equipmentCategory',
+      label: 'Equipment Category',
+      view: true,
+      filterable: true,
+    },
     { id: 'manufacture', label: 'Manufacturer', view: true, filterable: true },
     { id: 'remarks', label: 'Remarks', view: true, filterable: true },
     { id: 'status', label: 'Status', view: true, filterable: true },
@@ -76,7 +91,7 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
     equipmentCategory: '',
     manufacture: '',
     remarks: '',
-    status: 1,
+    status: 'Active',
   }
 
   // 📌 States
@@ -134,14 +149,24 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   }, [equipmentList])
 
   // 📌 Mutations
-  const postMutation = useMutationFn(AddNewEquipmentType, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
-  const putMutation = useMutationFn(UpdateEquipmentTypeById, EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES)
+  const postMutation = useMutationFn(
+    AddNewEquipmentType,
+    EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
+  )
+  const putMutation = useMutationFn(
+    UpdateEquipmentTypeById,
+    EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
+  )
 
   // 📌 Submit Handler
   function onSubmit(data: z.infer<typeof EquipmentTypeSaveSchema>): void {
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
-    const category = categoryList.find((v) => v.equipmentCategory === data.equipmentCategory)
-    const manufacturer = manufacturerList.find((v) => v.manufacture === data.manufacture)
+    const category = categoryList.find(
+      (v) => v.equipmentCategory === data.equipmentCategory,
+    )
+    const manufacturer = manufacturerList.find(
+      (v) => v.manufacture === data.manufacture,
+    )
 
     const payload: Partial<EquipmentTypeSaveDTO> = {
       equipmentType: data.equipmentType || '',
@@ -160,7 +185,9 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
           handleClose()
         },
         onError: (error: any) =>
-          toast.error(`Failed to add Equipment Type: ${error.message || error}`),
+          toast.error(
+            `Failed to add Equipment Type: ${error.message || error}`,
+          ),
       },
     )
   }
@@ -168,8 +195,12 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   // 📌 Update Handler
   function onUpdate(data: EquipmentTypeUpdateDTO): void {
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
-    const category = categoryList.find((v) => v.equipmentCategory === data.equipmentCategory)
-    const manufacturer = manufacturerList.find((v) => v.manufacture === data.manufacture)
+    const category = categoryList.find(
+      (v) => v.equipmentCategory === data.equipmentCategory,
+    )
+    const manufacturer = manufacturerList.find(
+      (v) => v.manufacture === data.manufacture,
+    )
 
     const payload: EquipmentTypeUpdateDTO = {
       ...data,
@@ -188,7 +219,9 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
           handleClose()
         },
         onError: (error: any) =>
-          toast.error(`Failed to update Equipment Type: ${error.message || error}`),
+          toast.error(
+            `Failed to update Equipment Type: ${error.message || error}`,
+          ),
       },
     )
   }
@@ -197,12 +230,19 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   const handleSectorChange = (name: string, value: string) => {
     const selectedSector = sectorList.find((s) => s.sectorName === value)
     setSectorId(selectedSector?.sectorTypeId || null)
-    setFormFields((prev: any) => ({ ...prev, [name]: value, equipmentCategory: '', manufacture: '' }))
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value,
+      equipmentCategory: '',
+      manufacture: '',
+    }))
     setCategoryId(null)
   }
 
   const handleCategoryChange = (name: string, value: string) => {
-    const selectedCategory = categoryList.find((c) => c.equipmentCategory === value)
+    const selectedCategory = categoryList.find(
+      (c) => c.equipmentCategory === value,
+    )
     setCategoryId(selectedCategory?.categoryId || null)
     setFormFields((prev: any) => ({ ...prev, [name]: value, manufacture: '' }))
   }
@@ -212,95 +252,100 @@ export default function EquipmentTypeConfiguration(props: Equipment): JSX.Elemen
   }
 
   // 📌 Fields
-const fields: Array<Field> = [
-  {
-    name: 'equipmentType',
-    label: 'Equipment Type *',
-    type: 'text',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        'bg-white dark:bg-gray-800 text-black dark:text-white',
+  const fields: Array<Field> = [
+    {
+      name: 'equipmentType',
+      label: 'Equipment Type *',
+      placeholder: 'Equipment Type',
+      type: 'text',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          'bg-white dark:bg-gray-800 text-black dark:text-white',
+      },
     },
-  },
-  {
-    name: 'sectorName',
-    label: 'Sector Name *',
-    type: 'select',
-    onChange: handleSectorChange,
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    {
+      name: 'sectorName',
+      label: 'Sector Name *',
+      placeholder: 'Sector Name',
+      type: 'select',
+      onChange: handleSectorChange,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          'bg-white dark:bg-gray-800 text-black dark:text-white',
+      },
     },
-  },
-  {
-    name: 'equipmentCategory',
-    label: 'Equipment Category *',
-    type: 'select',
-    onChange: handleCategoryChange,
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    {
+      name: 'equipmentCategory',
+      label: 'Equipment Category *',
+      type: 'select',
+      placeholder: 'Equipment Category',
+      onChange: handleCategoryChange,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          'bg-white dark:bg-gray-800 text-black dark:text-white',
+      },
     },
-  },
-  {
-    name: 'manufacture',
-    label: 'Manufacturer *',
-    type: 'select',
-    onChange: handleManufacturerChange,
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    {
+      name: 'manufacture',
+      label: 'Manufacturer *',
+      type: 'select',
+      onChange: handleManufacturerChange,
+      placeholder: 'Manufacturer',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          'bg-white dark:bg-gray-800 text-black dark:text-white',
+      },
     },
-  },
-  {
-    name: 'remarks',
-    label: 'Remarks',
-    type: 'text',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    {
+      name: 'remarks',
+      label: 'Remarks',
+      type: 'text',
+      placeholder: 'Remarks',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          'bg-white dark:bg-gray-800 text-black dark:text-white',
+      },
     },
-  },
-  {
-    name: 'status',
-    label: 'Status *',
-    type: 'select',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        'bg-white dark:bg-gray-800 text-black dark:text-white',
+    {
+      name: 'status',
+      label: 'Status *',
+      type: 'select',
+      placeholder: 'Active',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
+          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          'bg-white dark:bg-gray-800 text-black dark:text-white',
+      },
     },
-  },
-];
-
+  ]
 
   const options = {
     sectorName: sectorList.map((s) => s.sectorName || ''),
     equipmentCategory: categoryList.map((c) => c.equipmentCategory || ''),
-    manufacture: manufacturerList.map((m) => m.equipmentMakeName  || ''),
+    manufacture: manufacturerList.map((m) => m.equipmentMakeName || ''),
     status: ['Active', 'Inactive'],
   }
 
@@ -326,9 +371,13 @@ const fields: Array<Field> = [
         ...row,
         equipmentTypeId: row.equipmentTypeId ?? row.id,
       })
-      const selectedSector = sectorList.find((s) => s.sectorName === row.sectorName)
+      const selectedSector = sectorList.find(
+        (s) => s.sectorName === row.sectorName,
+      )
       setSectorId(selectedSector?.sectorTypeId || null)
-      const selectedCategory = categoryList.find((c) => c.equipmentCategory === row.equipmentCategory)
+      const selectedCategory = categoryList.find(
+        (c) => c.equipmentCategory === row.equipmentCategory,
+      )
       setCategoryId(selectedCategory?.categoryId || null)
 
       setIsOpen(true)
@@ -356,7 +405,14 @@ const fields: Array<Field> = [
         functions={allFunctions}
         tabsData={[]}
         access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-        hide={{ add: false, filter: false, hidden: false, download: false, uploadDownload: false,Delete:true }}
+        hide={{
+          add: false,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: false,
+          Delete: true,
+        }}
       />
 
       {isOpen && (
@@ -364,11 +420,13 @@ const fields: Array<Field> = [
           <Modal open={isOpen} onClose={handleClose}>
             <CustomForm
               initialValues={formFields}
-              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
               onClose={handleClose}
               fields={fields}
               options={options}
-              styles={formStyles}   // ✅ Pass dark-mode styles
+              styles={formStyles} // ✅ Pass dark-mode styles
               label={edit ? 'Update Equipment Type' : 'Add Equipment Type'}
               buttonLabel={edit ? 'Update' : 'Create'}
             />

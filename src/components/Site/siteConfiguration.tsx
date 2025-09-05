@@ -441,7 +441,7 @@ export default function SiteConfiguration(): JSX.Element {
       },
     )
   }
-const fields: Array<Field> = [
+  const fields: Array<Field> = [
     {
       name: 'siteName',
       label: 'Site Name',
@@ -464,7 +464,7 @@ const fields: Array<Field> = [
       name: 'alertsEmailId',
       label: 'Alert EmailId',
       type: 'toggletext',
-      placeholder: 'Site Name',
+      placeholder: 'Support@eira.io',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -477,7 +477,7 @@ const fields: Array<Field> = [
       name: 'subsEmailId',
       label: 'Subscription EmailId',
       type: 'toggletext',
-      placeholder: 'Site Name',
+      placeholder: 'Support@eira.io',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -490,7 +490,7 @@ const fields: Array<Field> = [
       name: 'mobileNumber',
       label: 'Mobile Number',
       type: 'toggletext',
-      placeholder: 'mobileNumber',
+      placeholder: '9876543210',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -503,7 +503,7 @@ const fields: Array<Field> = [
       name: 'installationCapacity',
       label: 'InstallationCapacity',
       type: 'number',
-      placeholder: 'Description',
+      placeholder: '3500',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -515,7 +515,7 @@ const fields: Array<Field> = [
       name: 'units',
       label: 'Units',
       type: 'select',
-      placeholder: 'Description',
+      placeholder: 'kWp',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -528,7 +528,7 @@ const fields: Array<Field> = [
       name: 'latitude',
       label: 'Latitude',
       type: 'text',
-      placeholder: 'Description',
+      placeholder: '11.2356',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -540,7 +540,7 @@ const fields: Array<Field> = [
       name: 'longitude',
       label: 'Longitude',
       type: 'number',
-      placeholder: 'Unit Price',
+      placeholder: '73.7805158',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -552,7 +552,7 @@ const fields: Array<Field> = [
       name: 'timezoneName',
       label: 'Time Zone',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: '(UTC+05:30)India',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -564,7 +564,7 @@ const fields: Array<Field> = [
       name: 'address',
       label: 'Address',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: 'Ekkatuthangal',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -576,7 +576,7 @@ const fields: Array<Field> = [
       name: 'postalCode',
       label: 'Postal Code',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: '600032',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -589,7 +589,7 @@ const fields: Array<Field> = [
       name: 'country',
       label: 'Country',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'India',
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -611,7 +611,7 @@ const fields: Array<Field> = [
       name: 'state',
       label: 'State',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'Tamil nadu',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -623,7 +623,7 @@ const fields: Array<Field> = [
       name: 'city',
       label: 'City',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: 'Chennai',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -635,7 +635,7 @@ const fields: Array<Field> = [
       name: 'multipleController',
       label: 'Multi DataLogger',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -648,7 +648,7 @@ const fields: Array<Field> = [
       name: 'combinedDataLogger',
       label: 'Combined Sites',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -660,7 +660,7 @@ const fields: Array<Field> = [
       name: 'combinedSites',
       label: 'Combined Sensor',
       type: 'Select',
-      placeholder: 'Unit Price',
+      placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -672,7 +672,7 @@ const fields: Array<Field> = [
       name: 'status',
       label: 'Status',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'Active',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -697,15 +697,26 @@ const fields: Array<Field> = [
   }
 
   const formStyles = {
-    label: 'text-sm font-bold dark:text-white text-black mb-1',
+    label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
     container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
-     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+      'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
+    form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] ',
     submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
     cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
+  }
+  //   const formStyles = {
+  //   pageName: 'Vendor',
+  //   label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
+  //   container:
+  //     'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
+  //   form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] overflow-y-auto',
+  //   submitButton:
+  //     'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
+  //   cancelButton:
+  //     'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
+  // };
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -798,8 +809,8 @@ const fields: Array<Field> = [
             filter: false,
             hidden: false,
             download: false,
-            uploadDownload:true,
-            Delete:true,
+            uploadDownload: true,
+            Delete: true,
           }}
         />
       )}

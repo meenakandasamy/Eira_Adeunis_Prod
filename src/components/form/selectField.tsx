@@ -46,9 +46,8 @@ export function SelectField({
     return null
   }
   const handleChange = (e: string) => {
-   
     field.handleChange(e)
-    onChange?.(field.name,e)
+    onChange?.(field.name, e)
   }
 
   return (

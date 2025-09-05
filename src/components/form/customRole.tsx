@@ -1,26 +1,26 @@
-import { useEffect, useState } from 'react';
-import { CheckboxField } from '../form/Checkbox';
-import { validationSchema } from './validations';
-import type { Field } from '@/types/form';
-import { useAppForm } from '@/hooks/app.form';
+import { useEffect, useState } from 'react'
+import { CheckboxField } from '../form/Checkbox'
+import { validationSchema } from './validations'
+import type { Field } from '@/types/form'
+import { useAppForm } from '@/hooks/app.form'
 
 interface CustomFormProps {
-  initialValues: Record<string, any>;
-  submitFunction: (value: any) => void;
-  onClose: () => void;
-  onChange?: (name: string, value: any, updatedData: any, form: any) => void;
-  fields: Array<Field>;
-  options: Record<string, Array<string | number>>;
-  styles?: Record<string, string>;
-  label?: string;
-  checked?: boolean;
-  valuedata?: string;
+  initialValues: Record<string, any>
+  submitFunction: (value: any) => void
+  onClose: () => void
+  onChange?: (name: string, value: any, updatedData: any, form: any) => void
+  fields: Array<Field>
+  options: Record<string, Array<string | number>>
+  styles?: Record<string, string>
+  label?: string
+  checked?: boolean
+  valuedata?: string
 }
 
 type PermissionType = {
-  name: string;
-  label: string;
-};
+  name: string
+  label: string
+}
 
 export function CustomRole({
   initialValues,
@@ -37,46 +37,46 @@ export function CustomRole({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: () => {
-      submitFunction(formData);
+      submitFunction(formData)
     },
-  });
+  })
 
-  const [formData, setFormData] = useState<Record<string, any>>(initialValues);
+  const [formData, setFormData] = useState<Record<string, any>>(initialValues)
 
   useEffect(() => {
-    setFormData(initialValues);
-  }, [initialValues]);
+    setFormData(initialValues)
+  }, [initialValues])
 
   const handleChange = (name: string, value: any) => {
-    const updatedData = { ...formData };
+    const updatedData = { ...formData }
 
     if (name === 'Select All') {
-      const changedKeys = Object.keys(value);
+      const changedKeys = Object.keys(value)
       fields.forEach((field) => {
         if (field.type === 'checkbox' && field.name !== 'Select All') {
-          const current = updatedData[field.name] || {};
+          const current = updatedData[field.name] || {}
           changedKeys.forEach((key) => {
-            current[key] = value[key];
-          });
-          updatedData[field.name] = current;
+            current[key] = value[key]
+          })
+          updatedData[field.name] = current
         }
-      });
-      updatedData[name] = { ...updatedData[name], ...value };
+      })
+      updatedData[name] = { ...updatedData[name], ...value }
     } else {
       if (
         typeof value === 'string' ||
         typeof value === 'number' ||
         typeof value === 'boolean'
       ) {
-        updatedData[name] = value;
+        updatedData[name] = value
       } else {
-        updatedData[name] = { ...updatedData[name], ...value };
+        updatedData[name] = { ...updatedData[name], ...value }
       }
     }
 
-    setFormData(updatedData);
-    handleExternalChange?.(name, value, updatedData, form);
-  };
+    setFormData(updatedData)
+    handleExternalChange?.(name, value, updatedData, form)
+  }
 
   return (
     <div
@@ -96,7 +96,8 @@ export function CustomRole({
           <label
             htmlFor={label}
             className={
-              styles?.label || 'text-2xl font-bold text-gray-800 dark:text-gray-100'
+              styles?.label ||
+              'text-2xl font-bold text-gray-800 dark:text-gray-100'
             }
           >
             {label}
@@ -106,9 +107,9 @@ export function CustomRole({
         {/* Form */}
         <form
           onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            form.handleSubmit();
+            e.preventDefault()
+            e.stopPropagation()
+            form.handleSubmit()
           }}
         >
           {/* Fields */}
@@ -132,12 +133,12 @@ export function CustomRole({
                             placeholder={fieldItem.placeholder}
                             styles={fieldItem.styles}
                             onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value);
-                              form.setFieldValue(name, value);
-                              handleChange(name, value);
+                              fieldItem.onChange?.(name, value)
+                              form.setFieldValue(name, value)
+                              handleChange(name, value)
                             }}
                           />
-                        );
+                        )
                       } else if (fieldItem.type === 'select') {
                         return (
                           <fieldProps.SelectField
@@ -145,14 +146,14 @@ export function CustomRole({
                             values={options[fieldItem.name]}
                             placeholder={fieldItem.placeholder}
                             onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value, form);
-                              form.setFieldValue(name, value);
+                              fieldItem.onChange?.(name, value, form)
+                              form.setFieldValue(name, value)
                             }}
                             disabled={fieldItem.disabled}
                           />
-                        );
+                        )
                       }
-                      return null;
+                      return null
                     }}
                   </form.AppField>
                 </div>
@@ -188,7 +189,7 @@ export function CustomRole({
                             <div className="flex flex-wrap flex-1 ">
                               {fieldItem.values.map(
                                 (checkboxOption: PermissionType) => {
-                                  const checkboxName = `${fieldItem.name}.${checkboxOption.name}`;
+                                  const checkboxName = `${fieldItem.name}.${checkboxOption.name}`
                                   return (
                                     <div
                                       key={checkboxName}
@@ -207,23 +208,23 @@ export function CustomRole({
                                           const updatedGroup = {
                                             ...formData[fieldItem.name],
                                             [checkboxOption.name]: value,
-                                          };
+                                          }
                                           handleChange(
                                             fieldItem.name,
-                                            updatedGroup
-                                          );
-                                          fieldItem.onChange?.(name, value);
+                                            updatedGroup,
+                                          )
+                                          fieldItem.onChange?.(name, value)
                                         }}
                                       />
                                     </div>
-                                  );
-                                }
+                                  )
+                                },
                               )}
                             </div>
                           </div>
-                        );
+                        )
                       }
-                      return null;
+                      return null
                     }}
                   </form.AppField>
                 </div>
@@ -243,8 +244,8 @@ export function CustomRole({
                   }
                   buttonType="reset"
                   onClick={() => {
-                    form.reset();
-                    onClose();
+                    form.reset()
+                    onClose()
                   }}
                 />
               </form.AppForm>
@@ -263,5 +264,5 @@ export function CustomRole({
         </form>
       </div>
     </div>
-  );
+  )
 }

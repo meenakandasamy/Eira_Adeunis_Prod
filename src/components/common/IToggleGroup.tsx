@@ -70,6 +70,7 @@ export function IToggleGroup({
                 const button = (
                     <button
                         type="button"
+                        id={(item.tooltip || item.label || item.value) as string}
                         onClick={() => !isDisabled && onChange(item.value)}
                         disabled={isDisabled}
                         className={cn(

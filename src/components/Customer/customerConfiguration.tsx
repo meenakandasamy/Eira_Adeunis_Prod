@@ -463,29 +463,27 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (
-      
-    <CustomTable
-  headcells={headCells}
-  rows={tableValue}
-  pageName="Customer Configuartion"
-  functions={allFunctions}
-  access={{
-    hasCreateAccess: hasCreateAccess,
-    hasUpdateAccess: hasUpdateAccess,
-  }}
-     tabsData={tabs}
-  tablabel="Customer"
-  hide={{
-    filter: false,
-    hidden: false,
-    download: false,
-    uploadDownload:true,
-    Delete:true,
-  }}
-  labeldata={""} // ✅ Add this
-  isdropdown={false}     // ✅ Or false, depending on your use case
-/>
-        
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Customer Configuartion"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          tabsData={tabs}
+          tablabel="Customer"
+          hide={{
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+            Delete: true,
+          }}
+          labeldata={''} // ✅ Add this
+          isdropdown={false} // ✅ Or false, depending on your use case
+        />
       )}
     </div>
   )
