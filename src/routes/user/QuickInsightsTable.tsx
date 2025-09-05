@@ -15,7 +15,14 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
   component: QuickInsightsTable,
 });
 
-export function QuickInsightsTable() {
+
+  interface QuickInsightPageProps {
+    selectedStatus: string | null;
+  }
+  
+  export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
+    console.log(selectedStatus);
+    
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 

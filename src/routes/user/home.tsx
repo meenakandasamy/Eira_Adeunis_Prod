@@ -13,6 +13,8 @@ function HomePage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null) // 👈 Lifted here
+  console.log(selectedStatus,"selectedStatuss");
+  
 
   // ✅ Protect page
   useEffect(() => {
@@ -43,7 +45,8 @@ function HomePage() {
         <div className="w-full h-full">
           <div className="h-full bg-white dark:bg-gray-900 rounded-xl shadow p-4">
             {/* 👇 Pass setter */}
-            <SiteStatusCardPage onStatusSelect={setSelectedStatus} />
+            <SiteStatusCardPage   selectStatus={selectedStatus}
+      onSelectStatusChange={setSelectedStatus} />
           </div>
         </div>
 

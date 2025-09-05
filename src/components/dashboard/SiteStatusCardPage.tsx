@@ -14,11 +14,34 @@ import {
 import { useMutationFn } from "@/utils/common/queryUtils";
 
 // ---------------- PAGE COMPONENT ----------------
-export const SiteStatusCardPage = () => {
+
+type SiteStatusCardPageProps = {
+  selectStatus: string | null;
+  onSelectStatusChange: (status: string | null) => void;
+};
+
+
+export function SiteStatusCardPage({
+  selectStatus,
+  onSelectStatusChange,
+}: SiteStatusCardPageProps) {
   const userId = sessionStorage.getItem("userId");
   const [globalSiteDetails, setGlobalSiteDetails] = useState<any>({});
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
+  const [SelectedStatus, setSelectedStatus] = useState<string | null>(
+    selectStatus
+  );
 
+  // keep local state in sync with parent
+  useEffect(() => {
+    setSelectedStatus(selectStatus);
+  }, [selectStatus]);
+
+  // notify parent whenever local state changes
+  useEffect(() => {
+    onSelectStatusChange(SelectedStatus);
+  }, [SelectedStatus, onSelectStatusChange]);
+
+  // Fetch dashboard details
   const {
     data,
     isLoading,
@@ -27,6 +50,8 @@ export const SiteStatusCardPage = () => {
     queryKey: [DashboardQuery.GET_DASHBOARD_DETAILS, userId],
     queryFn: () => dashboardService.FetchDashboardDetailsByUserId(userId),
   });
+
+  // Mutation for global site details
   const postMutation = useMutationFn(
     FetchGlobalSiteDetails,
     DashboardQuery.GET_DASHBOARD_DETAILS
@@ -34,13 +59,13 @@ export const SiteStatusCardPage = () => {
 
   useEffect(() => {
     const today = new Date().toISOString().split("T")[0];
-    const data = {
+    const payload = {
       siteIds: [5, 6], // example IDs
       todayDate: today,
     };
 
     postMutation.mutate(
-      { data },
+      { data: payload },
       {
         onSuccess: (response) => {
           setGlobalSiteDetails(response);
@@ -48,6 +73,8 @@ export const SiteStatusCardPage = () => {
       }
     );
   }, []);
+
+  // Fetch site list for map
   const {
     data: siteParamData,
     isLoading: isSiteLoading,
@@ -61,6 +88,7 @@ export const SiteStatusCardPage = () => {
   if (isError || isSiteError || !data || !siteParamData)
     return <div>Error loading data.</div>;
 
+  // prepare stats
   const SiteStatistics = {
     activeCount: data.activeCount ?? 0,
     offlineCount: data.offlineCount ?? 0,
@@ -68,6 +96,7 @@ export const SiteStatusCardPage = () => {
     warningCount: data.warningCount ?? 0,
   };
 
+  // prepare dashboard details
   const dashboardDetails = {
     totalTodayEnergy: data.totalTodayEnergy ?? "-",
     totalActivePower: data.totalActivePower ?? "-",
@@ -99,12 +128,13 @@ export const SiteStatusCardPage = () => {
       <SiteStatusCard
         SiteStatistics={SiteStatistics}
         dashboardDetails={dashboardDetails}
-        selectedStatus={selectedStatus}
-        onStatusSelect={setSelectedStatus}
+        selectedStatus={SelectedStatus}
+        onStatusSelect={setSelectedStatus} // local setter
       />
     </div>
   );
-};
+}
+
 
 // ---------------- CARD COMPONENT ----------------
 function SiteStatusCard({
@@ -190,11 +220,6 @@ function SiteStatusCard({
             <div className="text-2xl font-bold text-gray-900 dark:text-white">
               {totalSites}
             </div>
-            {selectedStatus && (
-              <div className="mt-2 text-sm text-blue-600 dark:text-blue-400">
-                Selected Status: {selectedStatus}
-              </div>
-            )}
           </div>
         </div>
 
