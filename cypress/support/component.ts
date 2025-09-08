@@ -17,6 +17,7 @@
 import './commands'
 
 import { mount } from 'cypress/react'
+import 'cypress-real-events/support'
 
 // Augment the Cypress namespace to include type definitions for
 // your custom command.
