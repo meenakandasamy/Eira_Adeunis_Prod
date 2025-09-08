@@ -12,6 +12,7 @@ import type {
 } from '../analytics/AnalyticsConstants'
 import { ChartWrapper } from '../chart/ChartWrapper'
 import type { DateRange } from 'react-day-picker'
+import { useDarkMode } from '@/hooks/useDarkMode';
 import ReactECharts from 'echarts-for-react'
 import { toast } from 'sonner'
 import Loader from '@/utils/common/components/loader'
@@ -60,7 +61,8 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
     domain: item.domain,
     energyFlag: item.energyFlag,
   }))
-
+   const { darkMode } = useDarkMode();
+    const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
   const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE)
   const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY)
 
@@ -116,6 +118,11 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
       </div>
     </div>
   )
+    useEffect(() => {
+        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
+
+        setTheme(darkMode ? 'dark' : 'default');
+    }, [darkMode]);
 
   useEffect(() => {
     if (!selectedSite || !allequipment?.length) return
@@ -264,6 +271,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   data={activePowerData}
                   chartType={chartType}
                   rangeType={rangeType}
+                   theme={theme}
                   bottomPad={180}
                 />
               </Card>
@@ -274,6 +282,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
                   data={energyPerformanceData}
                   bottomPad={180}
+                   theme={theme}
                   chartType={CHART_TYPE.BAR}
                   rangeType={rangeType}
                 />

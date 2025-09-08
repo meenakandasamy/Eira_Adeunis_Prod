@@ -27,18 +27,21 @@ const getPinSVG = (color: string) => `
 `;
 
 // Main route
-export const Route = createFileRoute('/user/PlantMapCard')({
-  component: PlantMapCardPage,
-});
 
-export function PlantMapCardPage() {
+
+interface PlantMapCardPageProps {
+  selectedStatus: string | null;
+}
+export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
+  console.log(selectedStatus);
+  
   return (
     <div className="p-4 h-full">
       <Card className="rounded-lg shadow h-full flex flex-col">
         <CardContent className="p-0 h-full flex flex-col">
           {/* Map fills entire card dynamically */}
           <div className="w-full h-full flex-1">
-            <PlantMap />
+                     <PlantMap selectedStatus={selectedStatus} />
           </div>
         </CardContent>
       </Card>
@@ -46,7 +49,7 @@ export function PlantMapCardPage() {
   );
 }
 
-function PlantMap() {
+function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
   const userId = sessionStorage.getItem('userId') ?? '3';
@@ -92,7 +95,18 @@ function PlantMap() {
   }, []);
 
   useEffect(() => {
-    if (!leafletMapRef.current || !blockSiteData) return;
+    console.log(blockSiteData, 'Block Site Data');
+    console.log(selectedStatus, 'Selected Status');
+    
+      const filteredSites = selectedStatus
+      ? blockSiteData.filter(
+          (site: any) =>
+            site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
+        )
+      : blockSiteData;
+      console.log(filteredSites, 'Filtered Sites');
+      
+    if (!leafletMapRef.current || !filteredSites) return;
     const map = leafletMapRef.current;
 
     // Clear old markers
@@ -104,7 +118,7 @@ function PlantMap() {
 
     const markers = (L as any).markerClusterGroup();
 
-    blockSiteData.forEach((site: any) => {
+    filteredSites.forEach((site: any) => {
       if (!site.latitude || !site.longitude) return;
 
       const color =
@@ -144,7 +158,7 @@ function PlantMap() {
     if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
-  }, [blockSiteData, router]);
+  }, [blockSiteData,selectedStatus, router]);
 
   return (
     <div

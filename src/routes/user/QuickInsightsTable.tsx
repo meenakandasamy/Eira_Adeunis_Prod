@@ -51,7 +51,14 @@ const formatTimestamp = (ts: any) => {
   return `${yy}.${mm}.${dd} ${hh}:${min}`;
 };
 
-export function QuickInsightsTable() {
+
+  interface QuickInsightPageProps {
+    selectedStatus: string | null;
+  }
+  
+  export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
+    console.log(selectedStatus);
+    
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
@@ -171,7 +178,14 @@ export function QuickInsightsTable() {
   const handleAnalyticsClick = () => {
     router.navigate({ to: "/user/analytics" });
   };
-
+  const filteredSites = selectedStatus
+      ? rows.filter(
+          (site: any) =>
+            site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
+        )
+      : rows;
+      console.log(filteredSites, 'Filtered Sites');
+      
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       {/* Header */}
@@ -207,7 +221,7 @@ export function QuickInsightsTable() {
         <CustomTable
           pageName="Quick Insights"
           headcells={headcells}
-          rows={rows}
+          rows={filteredSites}
           labeldata=""
           tablabel="Sites"
           tabsData={[]}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { EllipsisVertical } from 'lucide-react';
+import { Edit } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
 import { SearchBar } from './SearchBar';
@@ -35,6 +35,7 @@ export const CustomTable = ({
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
+  onDownloaddata,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -137,49 +138,25 @@ return [...rows].sort((a, b) => {
     setCurrentPage(1);
   };
 
-  function optionPopup(row: Row) {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            disabled={!access.hasUpdateAccess}
-            size="icon"
-            className="cursor-pointer"
-          >
-            <EllipsisVertical />
-          </Button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          align="end"
-          className="w-32 cursor-pointer bg-white dark:bg-gray-800 dark:text-gray-100"
-        >
-          {editOptions.map((option, index) => {
-            const isDelete = option === 'Delete';
-            return (
-              <React.Fragment key={index}>
-                {isDelete && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  className={
-                    isDelete
-                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200 dark:hover:bg-red-700'
-                      : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'
-                  }
-                  onClick={() => optionHandler(option, row)}
-                >
-                  {option}
-                </DropdownMenuItem>
-              </React.Fragment>
-            );
-          })}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
+function optionPopup(row: Row) {
+  return (
+    <Button
+      variant="ghost"
+      disabled={!access.hasUpdateAccess}
+      size="icon"
+      className="cursor-pointer"
+      onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
+    >
+      <Edit className="w-4 h-4" />
+    </Button>
+  );
+}
 
   function handleAcknowledgeChange(row: Row) {
     onAcknowledgeChange?.(row);
+  }
+    function handleDownload(row: Row) {
+    onDownloaddata?.(row);
   }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -299,6 +276,7 @@ return [...rows].sort((a, b) => {
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={onClick}
+                      Downloaddata={handleDownload}
                       clickableColumn={clickableColumn}
                     />
                   ))}
