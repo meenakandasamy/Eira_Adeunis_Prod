@@ -165,7 +165,7 @@ export default function ErrorCode(): JSX.Element {
 
         console.log('Formatted Data:', datas)
 
-        return datas // Still returning this to update state
+        return datas 
       })
     }
   }

@@ -24,6 +24,7 @@ enum ReportsEndpoints {
   addReports = import.meta.env.VITE_REPORT_SAVE,
     getBlockReports = import.meta.env. VITE_REPORT_BLOCK_GETALL,
      getBlockReportdownload = import.meta.env.VITE_REPORT_DOWNLOAD,
+      basestart = import.meta.env.VITE_REPORT_SERVICE
    
 
   
@@ -40,13 +41,17 @@ export const FetchAllReportss = async () => {
 }
 export const FetchReportDownload = async (Id:Number) => {
   try {
-    const response = await reportUrl.get(`${ReportsEndpoints.getBlockReportdownload}/${Id}`)
-    return response.data
+      window.open(
+      `${ReportsEndpoints.basestart}${ReportsEndpoints.getBlockReportdownload}/${Id}`
+    );
+   
   } catch (error: any) {
     console.error('Error fetching Reportss:', error.message)
     throw error
   }
 }
+
+
 export const FetchBlockReports = async (Id:Number) => {
   try {
     const response = await reportUrl.get(`${ReportsEndpoints.getBlockReports}/${Id}`)

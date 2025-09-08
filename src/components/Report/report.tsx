@@ -66,14 +66,12 @@ parameterName?: string;
     emailId_CC: "",
     emailId: "",
     reportName: '',
-    range:''
-    
-    
-    
-
-    
+    range:'',
+    emailIdCC:''  
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
+  console.log(formFields,"formFields");
+  
   const [isOpen, setIsOpen] = useState(false);
    const [status, setStatus] = useState<Array<status>>([]);
    const [reportId,setReportId]=useState<Number>(0);
@@ -461,9 +459,20 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
       filteredValues[key] = row[key] ?? defaultValues[key]; 
     });
 
-      setFormFields(filteredValues);
-      
-      // Store the report ID for update
+        const siteId = siteName.find(site => site.siteId === row.siteId)?.siteName;
+    const statusLabel = status.find(s => s.value === row.status)?.label;
+  
+     const datas = {
+        ...filteredValues,
+         siteName: siteId,
+        status: statusLabel,
+       emailId_CC:filteredValues.emailIdCC,
+        
+        }
+        console.log(datas);
+        
+      setFormFields(datas);
+
       setCurrentReportId(row.reportId || row.id || '');
       
       // Populate selected parameters for editing
@@ -485,7 +494,6 @@ range:["DGR","Daily","Weekly","Monthly","Yearly"]
         }));
         setAvailableParameters(availableParams);
       }
-      
       setIsOpen(true);
       setEdit(true);
     }
@@ -511,27 +519,17 @@ setTabvalue(String(value))
   setReportId(Number(value.reportId));
   console.log(reportdata,"reportdata");
   
-  const pdfData = value.reportId;
-  const byteCharacters = atob(pdfData); 
-  const byteNumbers = new Array(byteCharacters.length);
-  for (let i = 0; i < byteCharacters.length; i++) {
-    byteNumbers[i] = byteCharacters.charCodeAt(i);
-  }
-  const byteArray = new Uint8Array(byteNumbers);
 
-  const blob = new Blob([byteArray], { type: "application/pdf" });
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "report.pdf";
-  document.body.appendChild(a);
-  a.click();
-  window.URL.revokeObjectURL(url);
-  document.body.removeChild(a);
 };
+console.log(formFields?.range,"formFields?.range");
 
-  
-   const Availabledata = formFields?.range !== "DGR" ? availableParameters : []
+const Availabledata =
+  formFields?.range !== "DGR"?availableParameters :formFields?.range.length === 0?
+    []
+    : [];
+console.log(Availabledata, "Availabledata");
+
+   
   return (
     <div className="m-2.5">
       {isLoading ? (

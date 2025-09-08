@@ -186,7 +186,7 @@ export default function Customizealert(): JSX.Element {
         const firstParam = item.parameters?.[0] || {}
         const secondParam = item.parameters?.[1] || {} // <-- corrected index and variable name
 
-        setSiteId(item.siteId)
+        // setSiteId(item.siteId)
         setdatalogger(Number(equipmentObj?.dataLoggerId))
 
         return {

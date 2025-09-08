@@ -1,255 +1,396 @@
-import { useState,useMemo ,useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react'
 
-import { toast } from 'sonner';
-import type { HeadCell, Row ,Tab} from '@/types/table';
+import { toast } from 'sonner'
+import type { HeadCell, Row, Tab } from '@/types/table'
 
 // import type { Field } from '@/types/form';
-import type { JSX } from 'react/jsx-runtime';
-import { useQueriesFn ,useQueriesFnWithId,useQueriesFnWithIdd} from '@/utils/common/queryUtils';
-import {CustomTable} from '@/components/table/customTable';
+import type { JSX } from 'react/jsx-runtime'
+import {
+  useQueriesFn,
+  useQueriesFnWithId,
+  useQueriesFnWithIdd,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
 
-import Loader from '@/utils/common/components/loader';
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import Loader from '@/utils/common/components/loader'
+import {
+  dropdownServices,
+  dropdownQuery,
+} from '@/integrations/Services/dropdownService'
 
-import { useSearch } from '@tanstack/react-router';
+import { useSearch } from '@tanstack/react-router'
 import { commonQuery } from '@/integrations/Services/commonService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
- SiteoverviewQuery,
+  SiteoverviewQuery,
   SiteOverviewService,
-
-} from '@/integrations/Services/Siteoverview';
-import {FetchSiteList} from '@/integrations/Services/commonService'
-import { id } from 'date-fns/locale';
+} from '@/integrations/Services/Siteoverview'
+import { FetchSiteList } from '@/integrations/Services/commonService'
+import { id } from 'date-fns/locale'
 
 export default function SitOverview(): JSX.Element {
-    const Id = sessionStorage.getItem("userId");
-const { siteName,siteId } = useSearch({ from: '/user/siteoverview' });
-const [siteDetails, setSiteDetails] = useState<Array<Row>>([]);
-const [Sensorsdata,setSensorsdata]=useState<Array<Row>>([]);
- console.log(Sensorsdata);
- 
-      const [siteIddata, setSiteIddata] = useState<number>(siteId )
-const [selectedRole, setSelectedRole] = useState<string>(siteName || '');
-const [tabvalue,setTabvalue]=useState<String>("overview")
-  const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([]);
-   const [celldata, setCelldata] = useState<HeadCell[]>([]);
-  
+  const Id = sessionStorage.getItem('userId')
+  const { siteName, siteId } = useSearch({ from: '/user/siteoverview' })
+  const [siteDetails, setSiteDetails] = useState<Array<Row>>([])
+  const [Sensorsdata, setSensorsdata] = useState<Array<Row>>([])
+  console.log(Sensorsdata)
 
-console.log(tabvalue);
+  const [siteIddata, setSiteIddata] = useState<number>(siteId)
+  const [selectedRole, setSelectedRole] = useState<string>(siteName || '')
+  const [tabvalue, setTabvalue] = useState<String>('overview')
+  const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([])
+  const [celldata, setCelldata] = useState<HeadCell[]>([])
+
+  console.log(tabvalue)
 
   interface Site {
     siteId: number
     siteName: string
   }
-   const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [meters, setMeter] = useState<Array<Row>>([]);
-    const [allString, setAllstring] = useState<Array<Row>>([]);
-    const [equipmentIds, setEquipmentIds] = useState("");
-    console.log(allString);
-    
-       const [allequipment, setAllEquipment] = useState<Array<Row>>([]);
-        const [inverter, setInverter] = useState<Array<Row>>([]);
-    
-    console.log(inverter);
-   
-console.log(allString);
-const inverterHeadCells: HeadCell[] = [
-  { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
-  { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
-  { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'todayEnergy', label: 'Today Energy (kWh)', defaultView: true, view: true, filterable: true },
-  { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
-  { id: 'peakPower', label: 'Peak Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'statussiteName', label: 'Status', defaultView: true, view: true, filterable: true },
-  { id: 'energyLastUpdate', label: 'Last Updated', defaultView: true, view: true, filterable: true },
-];
+  const [Sitedata, setSitedata] = useState<Array<Site>>([])
+  const [meters, setMeter] = useState<Array<Row>>([])
+  const [allString, setAllstring] = useState<Array<Row>>([])
+  const [equipmentIds, setEquipmentIds] = useState('')
+  console.log(allString)
 
-const defaultHeadCells: HeadCell[] = [
-  { id: 'displayName', label: 'Equipment Name', defaultView: true, view: true, filterable: true },
-  { id: 'activePower', label: 'Active Power (kW)', defaultView: true, view: true, filterable: true },
-  { id: 'reactivePower', label: 'Reactive Power (kWh)', defaultView: true, view: true, filterable: true },
-  { id: 'powerFactor', label: 'Power Factor', defaultView: true, view: true, filterable: true },
-  { id: 'importEnergy', label: 'Import Energy (kWh)', defaultView: true, view: true, filterable: true },
-  { id: 'exportEnergy', label: 'Export Energy', defaultView: true, view: true, filterable: true },
-  { id: 'peakPower', label: 'Peak Power', defaultView: true, view: true, filterable: true },
-  { id: 'lastUpdated', label: 'Last Updated', defaultView: true, view: true, filterable: true },
-];
-const sensorsHeadCell: HeadCell[] = [
-  { id: 'displayName', label: 'Sensor Name', defaultView: true, view: true, filterable: true },
-  { id: 'irradiation', label: 'Irradiance (Wh/m2)', defaultView: true, view: true, filterable: true },
-  { id: 'windDirection', label: 'Wind Direction(°)', defaultView: true, view: true, filterable: true },
-   { id: 'windSpeed', label: 'Wind Speed(m/s)', defaultView: true, view: true, filterable: true },
-  { id: 'ambientTemperature', label: 'Ambient Temperature (°C)', defaultView: true, view: true, filterable: true },
-  { id: 'moduleTemperature', label: 'Madule Temperature (°C)', defaultView: true, view: true, filterable: true },
-  { id: 'lastUpdated', label: 'Last Updatd', defaultView: true, view: true, filterable: true },
-  
-];
+  const [allequipment, setAllEquipment] = useState<Array<Row>>([])
+  const [inverter, setInverter] = useState<Array<Row>>([])
+
+  console.log(inverter)
+
+  console.log(allString)
+  const inverterHeadCells: HeadCell[] = [
+    {
+      id: 'displayName',
+      label: 'Equipment Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'performanceRatio',
+      label: 'PR (%)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'activePower',
+      label: 'Active Power (kW)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'todayEnergy',
+      label: 'Today Energy (kWh)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'specificYield',
+      label: 'Specific Yield',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'peakPower',
+      label: 'Peak Power (kW)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'statussiteName',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'energyLastUpdate',
+      label: 'Last Updated',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+
+  const defaultHeadCells: HeadCell[] = [
+    {
+      id: 'displayName',
+      label: 'Equipment Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'activePower',
+      label: 'Active Power (kW)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'reactivePower',
+      label: 'Reactive Power (kWh)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'powerFactor',
+      label: 'Power Factor',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'importEnergy',
+      label: 'Import Energy (kWh)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'exportEnergy',
+      label: 'Export Energy',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'peakPower',
+      label: 'Peak Power',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'lastUpdated',
+      label: 'Last Updated',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+  const sensorsHeadCell: HeadCell[] = [
+    {
+      id: 'displayName',
+      label: 'Sensor Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'irradiation',
+      label: 'Irradiance (Wh/m2)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'windDirection',
+      label: 'Wind Direction(°)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'windSpeed',
+      label: 'Wind Speed(m/s)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'ambientTemperature',
+      label: 'Ambient Temperature (°C)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'moduleTemperature',
+      label: 'Madule Temperature (°C)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'lastUpdated',
+      label: 'Last Updatd',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
   useEffect(() => {
-    
-      setHeadCelldata(inverterHeadCells);
-  
-      setCelldata(defaultHeadCells);
-    
-  }, [tabvalue]);
+    setHeadCelldata(inverterHeadCells)
+
+    setCelldata(defaultHeadCells)
+  }, [tabvalue])
 
   // Handle search parameters when they are provided
   useEffect(() => {
     if (siteName && siteId) {
-      setSelectedRole(siteName);
-      setSiteIddata(siteId);
+      setSelectedRole(siteName)
+      setSiteIddata(siteId)
     }
-  }, [siteName, siteId]);
-  const table=tabvalue==="inverter"?inverterHeadCells:tabvalue==="sensors"?sensorsHeadCell:defaultHeadCells
-  console.log(table,"table");
-  
-    const tabledata=tabvalue==="inverter"?inverter:tabvalue==="stringdata"?allString:tabvalue==="sensors"?Sensorsdata:meters
+  }, [siteName, siteId])
+  const table =
+    tabvalue === 'inverter'
+      ? inverterHeadCells
+      : tabvalue === 'sensors'
+        ? sensorsHeadCell
+        : defaultHeadCells
+  console.log(table, 'table')
 
+  const tabledata =
+    tabvalue === 'inverter'
+      ? inverter
+      : tabvalue === 'stringdata'
+        ? allString
+        : tabvalue === 'sensors'
+          ? Sensorsdata
+          : meters
 
-  const tabs:Array<Tab>=[
-   
-  { label: 'Overview', value: 'overview' },
-  { label: 'Inverters', value: 'inverter' },
-  { label: 'Strings', value: 'stringdata' },
-  { label: 'Meters', value: 'meter' },
+  const tabs: Array<Tab> = [
+    { label: 'Overview', value: 'overview' },
+    { label: 'Inverters', value: 'inverter' },
+    { label: 'Strings', value: 'stringdata' },
+    { label: 'Meters', value: 'meter' },
     { label: 'Sensors', value: 'sensors' },
-
   ]
 
   const StateCallQuery = [
-      {
-          queryKey: commonQuery.GET_USER_BASE_SITE,
-          api: FetchSiteList,
-          setState: (data: any) => {
-            setSitedata(data);
-            if (data && data.length > 0 && !selectedRole) {
-              const defaultSite = data[0];
-              setSelectedRole(defaultSite.siteName);
-              setSiteIddata(defaultSite.siteId);
-            }
-          },
-          id:Id
-        },
+    {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: FetchSiteList,
+      setState: (data: any) => {
+        setSitedata(data)
+        if (data && data.length > 0 && !selectedRole) {
+          const defaultSite = data[0]
+          setSelectedRole(defaultSite.siteName)
+          setSiteIddata(defaultSite.siteId)
+        }
+      },
+      id: Id,
+    },
     {
       queryKey: SiteoverviewQuery.GET_ALL_SITE_DETAILS,
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
-    id: siteIddata,
-      
+      id: siteIddata,
     },
-     {
+    {
       queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
       api: SiteOverviewService.FetchAllSensors,
-         setState: (data: any) => {
-  const formattedData = data.map((item: any) => ({
-    ...item,
-    ambientTemperature: item.ambientTemperature?.toFixed(2),
-    moduleTemperature: item.moduleTemperature?.toFixed(2),
-        irradiation: item.irradiation?.toFixed(2),
-    lastUpdated: item.lastUpdated?.split('.')[0],
-  }));
-  setSensorsdata(formattedData);
-},
-      
-     id:siteIddata,
+      setState: (data: any) => {
+        const formattedData = data.map((item: any) => ({
+          ...item,
+          ambientTemperature: item.ambientTemperature?.toFixed(2),
+          moduleTemperature: item.moduleTemperature?.toFixed(2),
+          irradiation: item.irradiation?.toFixed(2),
+          lastUpdated: item.lastUpdated?.split('.')[0],
+        }))
+        setSensorsdata(formattedData)
+      },
 
+      id: siteIddata,
     },
-       {
+    {
       queryKey: SiteoverviewQuery.GET_ALL_METER,
       api: SiteOverviewService.FetchAllMeter,
-   setState: (data: any) => {
-  const formattedData = data.map((item: any) => ({
-    ...item,
-    activePower: item.activePower ? (item.activePower / 1000).toFixed(2) : null,
-    reactivePower: item.reactivePower?.toFixed(2),
-    powerFactor: item.powerFactor?.toFixed(2),
-    lastUpdated: item.lastUpdated?.split('.')[0],
-  }));
-  setMeter(formattedData);
-},
-
-        id:siteIddata,
-     
-    },
-       
-   
-    {
-    queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
-    api: SiteOverviewService.FetchAllEquipement,
-    setState: (data:any) => {
-      setAllEquipment(data);
-      console.log(data);
-      
-      const ids = data
-    .filter((equip: any) => equip.equipmentCategory === "String Inverter")
-    .map((equip: any) => equip.equipmentId);
-
-  setEquipmentIds(ids);
-  
-    },
-    id:siteIddata,
-    
-  },
-       {
-    queryKey: SiteoverviewQuery.GET_ALL_STRING,
-    api: SiteOverviewService.FetchAllString,
-    setState: (data: any) => {
-      const enrichedData = data.map((item: any) => {
-        const matchingEquip = allequipment.find(
-          equip => equip.equipmentId === item.equipmentId
-        );
-        return {
+      setState: (data: any) => {
+        const formattedData = data.map((item: any) => ({
           ...item,
-          displayName: matchingEquip?.displayName || '', 
-        };
-      });
-console.log(enrichedData);
+          activePower: item.activePower
+            ? (item.activePower / 1000).toFixed(2)
+            : null,
+          reactivePower: item.reactivePower?.toFixed(2),
+          powerFactor: item.powerFactor?.toFixed(2),
+          lastUpdated: item.lastUpdated?.split('.')[0],
+        }))
+        setMeter(formattedData)
+      },
 
-      setAllstring(enrichedData);
+      id: siteIddata,
     },
-     id:  equipmentIds ,
 
-  },
-   
+    {
+      queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
+      api: SiteOverviewService.FetchAllEquipement,
+      setState: (data: any) => {
+        setAllEquipment(data)
+        const ids = data
+          .filter((equip: any) => equip.equipmentCategory === 'String Inverter')
+          .map((equip: any) => equip.equipmentId)
+
+        setEquipmentIds(ids)
+      },
+      id: siteIddata,
+    },
+    {
+      queryKey: SiteoverviewQuery.GET_ALL_STRING,
+      api: SiteOverviewService.FetchAllString,
+      setState: (data: any) => {
+        const enrichedData = data.map((item: any) => {
+          const matchingEquip = allequipment.find(
+            (equip) => equip.equipmentId === item.equipmentId,
+          )
+          return {
+            ...item,
+            displayName: matchingEquip?.displayName || '',
+          }
+        })
+        console.log(enrichedData)
+
+        setAllstring(enrichedData)
+      },
+      id: equipmentIds,
+    },
   ]
 
-  const { isLoading, isError } =useQueriesFnWithId( StateCallQuery )
-const statueinverter = [
-  {
-    queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
-    api: SiteOverviewService.FetchAllInverter,
-    setState: (data: any) => {
-      const formattedData = data.map((item: any) => ({
-        ...item,
-          activePower: item.activePower ? (item.activePower / 1000).toFixed(2) :"0:00",
-        irradiation: item.irradiation?.toFixed(2),
-        todayEnergy: item.todayEnergy?.toFixed(2),
-        performanceRatio: item.performanceRatio?.replace('%', '').trim(),
-        energyLastUpdate: item.energyLastUpdate?.split('.')[0],
-        statussiteName:item.derivedStatusName,
-        siteStatus:item.derivedStatusName
-      }));
-      setInverter(formattedData);
+  const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
+  const statueinverter = [
+    {
+      queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
+      api: SiteOverviewService.FetchAllInverter,
+      setState: (data: any) => {
+        const formattedData = data.map((item: any) => ({
+          ...item,
+          activePower: item.activePower
+            ? (item.activePower / 1000).toFixed(2)
+            : '0:00',
+          irradiation: item.irradiation?.toFixed(2),
+          todayEnergy: item.todayEnergy?.toFixed(2),
+          performanceRatio: item.performanceRatio?.replace('%', '').trim(),
+          energyLastUpdate: item.energyLastUpdate?.split('.')[0],
+          statussiteName: item.derivedStatusName,
+          siteStatus: item.derivedStatusName,
+        }))
+        setInverter(formattedData)
+      },
+      args: [siteIddata, siteDetails[0]?.irradiation],
     },
-    args:  [siteIddata, siteDetails[0]?.irradiation]
-  },
-];
+  ]
 
   useQueriesFnWithIdd(siteIddata > 0 ? statueinverter : [])
-  const handlechangeSite = (value:string) => {
+  const handlechangeSite = (value: string) => {
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
-console.log(SiteId);
+    console.log(SiteId)
 
     setSiteIddata(Number(SiteId?.siteId))
   }
 
-  const handletabchange=(value:any)=>{
-console.log(value);
-setTabvalue(String(value))
-
+  const handletabchange = (value: any) => {
+    console.log(value)
+    setTabvalue(String(value))
   }
-    
 
   return (
     <div className="m-2.5">
@@ -263,41 +404,37 @@ setTabvalue(String(value))
         </div>
       ) : (
         <div>
-     <CustomTable
-  headcells={table}
-  rows={tabledata}
-  details={siteDetails}
-  pageName="Site Summary"
-  access={{
-    hasCreateAccess: true,
-    hasUpdateAccess: true,
-  }}
-  tabsData={tabs}
-  onTabChange={handletabchange}
-  
-  customSelectOptions={{
-    options: Sitedata.map((x) => x.siteName),
-    selectedValue: selectedRole,
-    onChange: handlechangeSite,
-  }}
-  labeldata="Site:"
-  isdropdown={false}
-  tablabel="Site"
-  hide={{
-    add: false,
-    filter: false,
-    hidden: false,
-    download: false,
-    uploadDownload:true
-  }}
-  //onClick={handlesiteNameClick} // Uncomment if needed
-  clickableColumn="siteName"
-/>
-  </div>
-
-        
+          <CustomTable
+            headcells={table}
+            rows={tabledata}
+            details={siteDetails}
+            pageName="Site Summary"
+            access={{
+              hasCreateAccess: true,
+              hasUpdateAccess: true,
+            }}
+            tabsData={tabs}
+            onTabChange={handletabchange}
+            customSelectOptions={{
+              options: Sitedata.map((x) => x.siteName),
+              selectedValue: selectedRole,
+              onChange: handlechangeSite,
+            }}
+            labeldata="Site:"
+            isdropdown={false}
+            tablabel="Site"
+            hide={{
+              add: false,
+              filter: false,
+              hidden: false,
+              download: false,
+              uploadDownload: true,
+            }}
+            //onClick={handlesiteNameClick} // Uncomment if needed
+            clickableColumn="siteName"
+          />
+        </div>
       )}
-     
     </div>
-  );
+  )
 }
