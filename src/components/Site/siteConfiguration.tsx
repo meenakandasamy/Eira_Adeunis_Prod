@@ -13,6 +13,7 @@ import {
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
+import type { BaseProps } from '@/types/common'
 import {
   dropdownServices,
   dropdownQuery,
@@ -28,7 +29,9 @@ import {
 } from '@/integrations/Services/commonService'
 import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
 import type { Field } from '@/types/form'
-export default function SiteConfiguration(): JSX.Element {
+interface siteConfiguration extends BaseProps {}
+   export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
+    const { hasCreateAccess, hasUpdateAccess, session } = props;
   const router = useRouter()
 
   const companyId = sessionStorage.getItem('companyId')
@@ -799,13 +802,13 @@ export default function SiteConfiguration(): JSX.Element {
           pageName="Site Configuartion"
           functions={allFunctions}
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           tabsData={tabs}
           tablabel="Site"
           hide={{
-            add: false,
+            add:!hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

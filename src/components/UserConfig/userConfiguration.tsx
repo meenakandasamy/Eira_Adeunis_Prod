@@ -7,6 +7,7 @@ import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/q
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
+import type { JSX } from 'react/jsx-runtime'
 import { userServices, UserQuery } from '@/integrations/Services/userService';
 import { siteServices, SiteQuery } from '@/integrations/Services/siteService';
 import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
@@ -27,8 +28,9 @@ interface State {
   stateId: number;
   stateName?: string;
 }
-export default function UserConfiguration() {
-  // const { hasCreateAccess, hasUpdateAccess } = props;
+interface User extends BaseProps {}
+  export const UserConfiguration = (props: User): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
  const User=sessionStorage.getItem("userId")
   const companyId=sessionStorage.getItem("companyId")
   const customerId=sessionStorage.getItem("customerId")
@@ -363,8 +365,9 @@ const onUpdate = (data: UserUpdateDTO) => {
             pageName="User Configuration"
             tablabel="User"
             functions={allFunctions}
-            access={{ hasCreateAccess:true, hasUpdateAccess:true }}
-            hide={{ filter: false, hidden: false, download: false,uploadDownload:true ,Delete:true,}}
+            access={{ hasCreateAccess:hasCreateAccess, hasUpdateAccess:hasUpdateAccess }}
+            hide={{ add:!hasCreateAccess,
+              filter: false, hidden: false, download: false,uploadDownload:true ,Delete:true,}}
           />
         
       )}

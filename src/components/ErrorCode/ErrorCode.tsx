@@ -23,10 +23,12 @@ import {
   errorCodeServices,
   UpdateErrorById,
 } from '@/integrations/Services/errorcodeService'
+import type { JSX } from 'react/jsx-runtime'
 
-interface Props extends BaseProps {}
+interface Errorcode extends BaseProps {}
 
-export default function ErrorCode(): JSX.Element {
+  export const Errorcode = (props: Errorcode): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   const router = useRouter()
   interface Equipment {
     equipmentTypeId: number
@@ -545,8 +547,8 @@ export default function ErrorCode(): JSX.Element {
           pageName="Error Code"
           functions={allFunctions}
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           tabsData={tabs}
           isdropdown={true}
@@ -558,6 +560,7 @@ export default function ErrorCode(): JSX.Element {
             onChange: (value: any) => handleEquipmentTypeChange(value),
           }}
           hide={{
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

@@ -3,14 +3,16 @@ import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row ,Tab} from '@/types/table';
 import { useRouter } from '@tanstack/react-router';
+import type { BaseProps } from '@/types/common'
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import { equipmentMakeService, EquipmentMakeQuery } from '@/integrations/Services/manufactureService';
-
-export default function Manufacture(): JSX.Element {
+interface Manufacture extends BaseProps {}
+  export const Manufacture = (props: Manufacture): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   const router = useRouter();
 
   // ------------------ Table Columns ------------------
@@ -194,15 +196,15 @@ export default function Manufacture(): JSX.Element {
           pageName="Manufacture"
           functions={allFunctions}
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
              tabsData={tabs}
           labeldata={''}
           isdropdown={false}
           tablabel="Manufacture"
           hide={{
-            add: false,
+            add:!hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

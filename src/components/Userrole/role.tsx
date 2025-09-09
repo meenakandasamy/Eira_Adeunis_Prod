@@ -21,6 +21,7 @@ import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
 
 interface RoleProps extends BaseProps { }
 export default function RolePage(props: RoleProps): JSX.Element {
+    const { hasCreateAccess, hasUpdateAccess, session } = props;
     const Id = sessionStorage.getItem("customerId")
     const Idd=sessionStorage.getItem("companyId")
     const User=sessionStorage.getItem("userId")
@@ -368,10 +369,11 @@ console.log(filteredData);
           isdropdown={false}
           functions={allFunctions}
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           hide={{
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

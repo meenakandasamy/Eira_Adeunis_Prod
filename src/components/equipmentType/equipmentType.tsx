@@ -33,11 +33,10 @@ import type {
 } from '@/modal/equipmentTypeDTO'
 import { EquipmentTypeQuery } from '@/integrations/Services/equipmentTypeService'
 
-interface Equipment extends BaseProps {}
+interface EquipmentType extends BaseProps {}
 
-export default function EquipmentTypeConfiguration(
-  props: Equipment,
-): JSX.Element {
+  export const EquipmentType = (props: EquipmentType): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   interface Sector {
     sectorTypeId: number
     sectorName?: string
@@ -404,9 +403,9 @@ export default function EquipmentTypeConfiguration(
         pageName="Equipment Types"
         functions={allFunctions}
         tabsData={[]}
-        access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+        access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}
         hide={{
-          add: false,
+          add: !hasCreateAccess,
           filter: false,
           hidden: false,
           download: false,

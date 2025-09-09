@@ -154,8 +154,6 @@ interface Equipment extends BaseProps {}
   const [parameter, setParameter] = useState<any>([])
   const [siteId, setSiteId] = useState<number>(0)
   const [datalogger, setdatalogger] = useState<number>(0)
-  console.log(datalogger)
-
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)

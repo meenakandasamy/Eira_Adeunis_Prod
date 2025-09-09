@@ -40,7 +40,8 @@ import {
 } from '@/integrations/Services/CategoryService'
 
 interface Equipment extends BaseProps {}
-export default function EquipmentConfiguration(props: Equipment): JSX.Element {
+export default function EquipmentDetails(props: Equipment): JSX.Element {
+    const { hasCreateAccess, hasUpdateAccess, session } = props;
   interface Site {
     siteId: number
     siteName: string
@@ -608,8 +609,8 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
           tabsData={tabs}
           tablabel="Equipment"
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           customSelectOptions={{
             options: Sitedata.map((site) => site.siteName),
@@ -620,6 +621,7 @@ export default function EquipmentConfiguration(props: Equipment): JSX.Element {
           labeldata="Site:"
           details={[]}
           hide={{
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

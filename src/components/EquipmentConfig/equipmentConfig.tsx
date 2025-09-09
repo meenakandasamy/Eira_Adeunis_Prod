@@ -25,10 +25,13 @@ import { commonQuery } from '@/integrations/Services/commonService'
 import { FetchSiteList } from '@/integrations/Services/commonService'
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { string } from 'zod'
+import type { JSX } from 'react/jsx-runtime'
 
 interface Equipment extends BaseProps {}
 
-export default function EquipmentConfiguration(props: Equipment) {
+  export const EquipmentConfig = (props: Equipment): JSX.Element => {
+
+    const { hasCreateAccess, hasUpdateAccess, session } = props;
   interface Site {
     siteId: number
     siteName?: string
@@ -369,9 +372,9 @@ export default function EquipmentConfiguration(props: Equipment) {
             selectedValue: selectedRole,
             onChange: handlechangeSite,
           }}
-          access={{ hasCreateAccess: false, hasUpdateAccess: true }}
+          access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}
           hide={{
-            add: true,
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

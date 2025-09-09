@@ -31,7 +31,10 @@ import {
   standardparameterServices,
   standardparameterQuery,
 } from '@/integrations/Services/standardParameterService'
-export default function SiteConfiguration(): JSX.Element {
+interface Standardparameter extends BaseProps {}
+
+  export const Standardparameter = (props: Standardparameter): JSX.Element => {
+      const { hasCreateAccess, hasUpdateAccess, session } = props;
   const router = useRouter()
   const headCells: Array<HeadCell> = [
     {
@@ -347,15 +350,15 @@ export default function SiteConfiguration(): JSX.Element {
           pageName="Standard Parameter"
           functions={allFunctions}
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           tabsData={tabs}
           labeldata={''}
           isdropdown={false}
           tablabel="Site"
           hide={{
-            add: false,
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

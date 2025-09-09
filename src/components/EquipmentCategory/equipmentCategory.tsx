@@ -21,8 +21,9 @@ import {
   FetchAllSectorTypes,
 } from '@/integrations/Services/CategoryService'
 
-interface Equipment extends BaseProps {}
-export default function EquipmentCategory(props: Equipment): JSX.Element {
+interface Equipmentcategory extends BaseProps {}
+export default function EquipmentCategory(props: Equipmentcategory): JSX.Element {
+   const { hasCreateAccess, hasUpdateAccess, session } = props;
   interface Site {
     siteId: number
     siteName: string
@@ -253,11 +254,12 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
           rows={tableValue}
           pageName="Equipment Category"
           functions={allFunctions}
-          access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+          access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}
           isdropdown={true}
           tablabel="Equipment"
           tabsData={tabs}
-          hide={{ filter: false, hidden: false,Delete:true, download: false,uploadDownload:true }}
+          hide={{add: !hasCreateAccess,
+            filter: false, hidden: false,Delete:true, download: false,uploadDownload:true }}
           details={[]}
           labeldata=""
         />

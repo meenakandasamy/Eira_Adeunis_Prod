@@ -27,7 +27,10 @@ import {
 } from '@/integrations/Services/sitemapService'
 
 // interface userProps extends BaseProps { }
-export default function Statusconfig(): JSX.Element {
+interface site extends BaseProps {}
+
+  export const Sitemap = (props: site): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   const router = useRouter()
   const isOEM = String(sessionStorage.getItem('userTypeName')) === 'OEM'
   const companyId = Number(sessionStorage.getItem('companyId'))
@@ -406,8 +409,8 @@ export default function Statusconfig(): JSX.Element {
           functions={allFunctions}
           tablabel="Site Map"
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           labeldata="User:"
           labeldatas="Customer:"
@@ -422,6 +425,7 @@ export default function Statusconfig(): JSX.Element {
           onCheckeddataChange={handleCheckboxChange}
           tabsData={[]}
           hide={{
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

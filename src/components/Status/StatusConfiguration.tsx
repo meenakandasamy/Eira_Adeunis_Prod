@@ -26,7 +26,10 @@ import {
   statusServices
 } from '@/integrations/Services/statusService';
 
-export default function Statusconfig(): JSX.Element {
+interface status extends BaseProps {}
+
+  export const StatusConfiguration = (props: status): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
    const router = useRouter()
    const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
      const customerId = Number(sessionStorage.getItem("customerId"));
@@ -291,12 +294,12 @@ const fields: Array<Field> = [
           functions={allFunctions}
               tablabel="Status"
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
              tabsData={tabs}
           hide={{
-           
+           add:!hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,
