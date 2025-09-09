@@ -273,6 +273,7 @@ export interface FinalOptionsProps {
   yAxis?: Array<YAxisConfigItem>
   showOnlyTimeOnXAxis?: boolean
   groupByKey?: string;
+  allowParamsLabels?: boolean
   stacked?: boolean;
   useAxisMap?: boolean
   axisMap?: Record<string, Array<string>>
@@ -319,6 +320,7 @@ export function generateFinalOptions({
   yAxis = [],
   showOnlyTimeOnXAxis = false,
   groupByKey,
+  allowParamsLabels,
   stacked = false,
   useAxisMap = false,
   axisMap = {},
@@ -375,7 +377,7 @@ export function generateFinalOptions({
   /**
    * Generates an array of series data based on the given data and series config.
    */
-  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey, useAxisMap, axisMap, selectedParams });
+  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey, useAxisMap, axisMap, selectedParams, allowParamsLabels });
 
   /**
    * Generates the final echarts options based on the generated series data.
