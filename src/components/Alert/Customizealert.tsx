@@ -32,7 +32,9 @@ import {
 } from '@/integrations/Services/commonService'
 
 interface Equipment extends BaseProps {}
-export default function Customizealert(): JSX.Element {
+
+  export const Customizealert = (props: Equipment): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   interface Site {
     siteId: number
     siteName: string
@@ -704,10 +706,11 @@ export default function Customizealert(): JSX.Element {
           functions={allFunctions}
           tabsData={tabs}
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
           hide={{
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

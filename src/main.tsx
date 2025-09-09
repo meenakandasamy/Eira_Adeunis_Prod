@@ -8,7 +8,7 @@ import { routeTree } from './routeTree.gen';
 
 import reportWebVitals from './reportWebVitals.ts';
 
-// Import the global CSS file
+// import { Session } from './types/session.ts';
 import './styles.css';
 
 // Create a new router instance
@@ -17,6 +17,8 @@ const router = createRouter({
   history: createHashHistory(),
   context: {
     ...TanstackQuery.getContext(),
+    session:  JSON.parse(sessionStorage.getItem('session')!),
+
   },
   defaultPreload: 'intent',
   scrollRestoration: true,

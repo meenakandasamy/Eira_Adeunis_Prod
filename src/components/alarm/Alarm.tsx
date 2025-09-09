@@ -16,7 +16,7 @@ interface Site {
   siteName: string;
 }
 
-export default function Alarm(props: AlarmProps) {
+export default function Alarm() {
   const userId = sessionStorage.getItem('userId') || '';
   const [siteData, setSiteData] = useState<Site[]>([]);
   const [selectedSite, setSelectedSite] = useState('');

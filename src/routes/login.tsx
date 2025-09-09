@@ -37,10 +37,9 @@ function LoginPage() {
         const userData = data;
         console.log(userData);
 
-        // ✅ Local storage
+        
         localStorage.setItem('userToken', data.accesstoken);
-
-        // ✅ Session storage (added for guarded routes)
+        sessionStorage.setItem("session", JSON.stringify(userData));
         sessionStorage.setItem('jwtToken', data.accesstoken);
         sessionStorage.setItem('emailId', userData.emailId);
         sessionStorage.setItem('customerName', userData.customerName);

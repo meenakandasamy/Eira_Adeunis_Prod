@@ -31,7 +31,9 @@ import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
 interface customer extends BaseProps {}
 const User = sessionStorage.getItem('userId')
 const companyId = sessionStorage.getItem('userId')
-export default function CustomerConfiguration(props: customer): JSX.Element {
+
+  export const CustomerConfiguration = (props: customer): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   interface Subscription {
     subscriptionId: number
     subscriptionName: string
@@ -132,7 +134,6 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
     status: 'Active',
   }
 
-  const { hasCreateAccess, hasUpdateAccess } = props
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [isOpen, setIsOpen] = useState(false)
@@ -400,17 +401,6 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
     state: stateDropdown.map((state) => state.stateName || ''),
   }
 
-  // const formStyles = {
-  //   label: 'text-sm font-bold text-black mb-1',
-  //   container:
-  //     'flex items-center justify-center min-h-screen p-4 overflow-auto',
-  //   form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
-  //   submitButton:
-  //     'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
-  //   cancelButton:
-  //     'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  // };
-
   const formStyles = {
     label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
     container:
@@ -475,6 +465,7 @@ export default function CustomerConfiguration(props: customer): JSX.Element {
           tabsData={tabs}
           tablabel="Customer"
           hide={{
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,

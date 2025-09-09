@@ -7,3 +7,4 @@ function RouteComponent() {
 export const Route = createFileRoute('/user/alarm')({
   component: RouteComponent,
 })
+

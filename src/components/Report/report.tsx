@@ -24,8 +24,9 @@ import {
  ReportsQuery,
   Reportsservices
 } from '@/integrations/Services/reportService';
-
-export default function Statusconfig(): JSX.Element {
+interface Report extends BaseProps {}
+  export const Report = (props: Report): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
    const router = useRouter()
    const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
      const customerId = Number(sessionStorage.getItem("customerId"));
@@ -547,12 +548,12 @@ console.log(Availabledata, "Availabledata");
           functions={allFunctions}
               tablabel="Status"
           access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
           }}
            tabsData={[]}
           hide={{
-           
+           add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,
