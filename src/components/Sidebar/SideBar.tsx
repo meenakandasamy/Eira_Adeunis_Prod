@@ -78,6 +78,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   >
                     <div className="flex items-center gap-2">
                       {/* {item.icon} */}
+                       
                       {isOpen && <span className="truncate">{item.label}</span>}
                     </div>
                     {isOpen && (
@@ -91,7 +92,11 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   {/* Sub-menu */}
                   {isOpenSection && isOpen && (
                     <div className="ml-4 mt-1 space-y-1 text-sm">
-                      {item.items!.map((subItem, subIdx) => (
+                      {item.items!.map((subItem, subIdx) => {
+                          console.log(subItem); 
+                        
+                        return  (
+
                         <button
                           id={`${subItem.id}Btn`}
                           key={subIdx}
@@ -103,10 +108,10 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                           }}
                           className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition text-xs lg:text-sm"
                         >
-                          {/* {subItem.icon} */}
+                         {subItem.icon && <subItem.icon size={16} />}
                           <span className="truncate">{subItem.label}</span>
                         </button>
-                      ))}
+                      )})}
                     </div>
                   )}
                 </div>
