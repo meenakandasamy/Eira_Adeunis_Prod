@@ -32,8 +32,8 @@ interface customer extends BaseProps {}
 const User = sessionStorage.getItem('userId')
 const companyId = sessionStorage.getItem('userId')
 
-  export const CustomerConfiguration = (props: customer): JSX.Element => {
-  const { hasCreateAccess, hasUpdateAccess, session } = props;
+export const CustomerConfiguration = (props: customer): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Subscription {
     subscriptionId: number
     subscriptionName: string
@@ -122,15 +122,21 @@ const companyId = sessionStorage.getItem('userId')
   ]
 
   const defaultValues = {
+    state: '',
+    address: '',
+    country: '',
+    contactPerson: '',
     customerName: '',
+    logoName: '',
     subscriptionName: '',
     emailId: '',
     customerWebsite: '',
-    country: '',
-    state: '',
-    address: '',
-    contactPerson: '',
+    subscriptionId: '',
+    customerLogoPath: '',
+    customeradditionalfield: '',
     mobileNumber: '',
+    companyId: '',
+
     status: 'Active',
   }
 
@@ -198,16 +204,15 @@ const companyId = sessionStorage.getItem('userId')
     )
     console.log(subscription)
 
-    const { subscriptionName, ...restData } = data
     const payload: CustomerDTO = {
       ...data,
-      subscriptionId: subscription?.subscriptionId,
+      subscriptionId: Number(subscription?.subscriptionId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
       customerLogoPath: '',
       customeradditionalfield: [],
       companyId: String(companyId),
-      status: data.status === 'Active' ? 1 : 0,
+      status:String(data.status) === 'Active' ? 1 : 0,
     }
 
     console.log('Data before validation:', payload)
@@ -221,7 +226,9 @@ const companyId = sessionStorage.getItem('userId')
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`)
+          console.log(error);
+          
+          toast.error(`Failed to add Cutomer: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -237,13 +244,13 @@ const companyId = sessionStorage.getItem('userId')
 
     const payload: CustomerDTO = {
       ...data,
-      subscriptionId: subscription?.subscriptionId,
+      subscriptionId: Number(subscription?.subscriptionId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
       customerLogoPath: '',
       customeradditionalfield: [],
       companyId: '2',
-      status: data.status === 'Active' ? 1 : 0,
+      status: String(data.status) === 'Active' ? 1 : 0,
     }
     console.log('Data before validation:', payload)
 
@@ -426,12 +433,17 @@ const companyId = sessionStorage.getItem('userId')
     console.log(row)
 
     if (option === 'Edit') {
-      // const data={...row,status: row.status === 1 ? 'Active' : 'Inactive',}
+      const defaultKeys = Object.keys(defaultValues)
+
+      const datas = defaultKeys.reduce((acc: any, key) => {
+        acc[key] = row[key] ?? defaultValues[key]
+        return acc
+      }, {})
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
       setCountryId(countryId || 0)
-      setFormFields(row)
+      setFormFields(datas)
       setIsOpen(true)
       setEdit(true)
     }
@@ -463,7 +475,7 @@ const companyId = sessionStorage.getItem('userId')
             hasUpdateAccess: hasUpdateAccess,
           }}
           tabsData={tabs}
-          tablabel="Customer"
+          tablabel="Company"
           hide={{
             add: !hasCreateAccess,
             filter: false,
@@ -475,6 +487,30 @@ const companyId = sessionStorage.getItem('userId')
           labeldata={''} // ✅ Add this
           isdropdown={false} // ✅ Or false, depending on your use case
         />
+      )}
+
+      {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal
+            open={isOpen}
+            onClose={handleClose}
+            aria-labelledby="modal-modal-title"
+            aria-describedby="modal-modal-description"
+          >
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label={edit ? 'Update Customer Details' : 'Create New Customer'}
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </Modal>
+        </div>
       )}
     </div>
   )

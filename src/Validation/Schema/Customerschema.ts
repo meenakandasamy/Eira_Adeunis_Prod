@@ -1,24 +1,23 @@
 
 import { z } from 'zod';
 const BaseCustomerSchema = z.object({
- state: z.string(),
+  state: z.string(),
   address: z.string(),
   country: z.string(),
   contactPerson: z.string(),
   customerName: z.string().optional(),
-  lastUpdatedBy: z.string(), 
+  lastUpdatedBy: z.string().optional(),
   logoName: z.string().optional(),
-  customerLogoPath: z.string(), 
-  subscriptionId: z.number().optional(),
+  customerLogoPath: z.string().optional(),
+  subscriptionId: z.number(),
   customerWebsite: z.string(),
   mobileNumber: z.string(),
   emailId: z.string().email(),
- status: z.union([z.string(), z.number()]),
-  createdBy: z.string(),
+  status: z.number(),
+  createdBy: z.string().optional(),
   customeradditionalfield: z.array(z.any()),
   subscriptionName: z.string().optional(),
-  companyId:z.string(),
-
+  companyId: z.string(),
 });
 
 export const CustomerSaveSchema = BaseCustomerSchema;

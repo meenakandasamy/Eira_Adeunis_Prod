@@ -60,6 +60,10 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: KeyRound,
     items: [
       { to: '/user/customerConfiguration', label: 'Customer Configuration', id: 'customer_configuration', icon: Building },
+       { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'customer_configuration', icon: Building },
+
+
+      
       { to: '/user/siteConfiguration', label: 'Site Configuration', id: 'site_configuration', icon: MapPin  },
       { to: '/user/equipmentDetails', label: 'Equipment Details', id: 'equipment_details', icon: Cpu },
       { to: '/user/user-config', label: 'User Configuration', id: 'user_configuration', icon: Users  },
