@@ -72,6 +72,7 @@ function createSeriesOption({
  * @param {Array<Record<string, any>>} data The data to generate the series from.
  * @param {Array<SeriesConfigItem>} seriesConfig The series config items.
  * @param {string} [groupByKey] The key to group the data by.
+ * @param {boolean} [allowParamsLabels] Whether to allow parameter labels in the series names.
  * @param {string} [timestampKey] The key for the timestamp in the data.
  * @param {boolean} [useAxisMap] Whether to use the axis map for filtering.
  * @param {Record<string, Array<string>>} [axisMap] The axis map.
@@ -82,6 +83,7 @@ export function generateSeriesData({
   data,
   seriesConfig,
   groupByKey,
+  allowParamsLabels = true,
   timestampKey,
   useAxisMap = false,
   axisMap,
@@ -90,6 +92,7 @@ export function generateSeriesData({
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
   groupByKey?: string
+  allowParamsLabels?: boolean
   timestampKey?: string
   useAxisMap?: boolean
   axisMap?: Record<string, Array<string>> | null
@@ -187,7 +190,7 @@ export function generateSeriesData({
 
       result.push(
         createSeriesOption({
-          name: `${group} - ${config.name}`,
+          name: `${group} ${allowParamsLabels ? '- ' + config.name : ''}`,
           type: config.type ?? ('line' as any),
           yAxisIndex: config.yAxisIndex ?? 0,
           data: seriesData,

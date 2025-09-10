@@ -19,6 +19,7 @@ interface ChartConfig {
   xRotate?: number
   stacked?: boolean
   groupByKey?: string
+  allowParamsLabels?: boolean
   useAxisMap?: boolean
   axisMap?: Record<string, Array<string>>
 }
@@ -133,6 +134,7 @@ const chartConfigurations: Partial<
     title: 'Energy Performance',
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
+    allowParamsLabels: false,
   }),
 
   [METRIC_TYPE.DG_PV_GRID_MANAGEMENT]: ({ chartType }: ChartConfigParams) => {
@@ -175,6 +177,7 @@ const chartConfigurations: Partial<
     xAxisName: 'Time',
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
+    allowParamsLabels: false,
   }),
 
   [METRIC_TYPE.CO2_AVOIDANCE]: () => ({
