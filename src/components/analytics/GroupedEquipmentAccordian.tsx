@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, FolderClosed, FolderOpen, Loader, SendHorizonal, TriangleAlert } from 'lucide-react';
+import { ICheckbox } from '../common/ICheckBox';
 import { RightDrawer } from './RightDrawer';
 import type { GroupedCategoryMap } from './AnalyticsConstants';
 import {
     Accordion, AccordionContent, AccordionItem, AccordionTrigger
 } from '@/components/ui/accordion';
 import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 
 interface Props {
@@ -125,7 +125,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                             {items.map(eq => (
                                                 <li key={eq} className='p-1'>
                                                     <label className="flex items-center gap-2">
-                                                        <Checkbox
+                                                        <ICheckbox
                                                             id={eq.replace(/\s/g, '-')}
                                                             checked={selectedEquipments.includes(eq)}
                                                             onCheckedChange={() => onToggleEquipment(eq)}
@@ -182,7 +182,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                             >
                                 <div className="flex items-center justify-between p-2 w-full">
                                     <div className="flex items-center gap-2">
-                                        <Checkbox
+                                        <ICheckbox
                                             id={`select-all-${category}`}
                                             checked={allSelected}
                                             onCheckedChange={handleSelectAll}
@@ -212,7 +212,7 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                                         const paramKey = `${category}|${param}`;
                                         return (
                                             <div key={paramKey} className="flex items-center gap-2">
-                                                <Checkbox
+                                                <ICheckbox
                                                     id={paramKey}
                                                     checked={selectedParams.includes(paramKey)}
                                                     onCheckedChange={() => onToggleParam(category, param)}
