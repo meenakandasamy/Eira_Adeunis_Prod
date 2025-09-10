@@ -284,7 +284,7 @@ function optionPopup(row: Row) {
           <TableCard row={rows} />
         </div>
       ) : (
-        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500 bg-white  dark:text-gray-100">
+        <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div
               className={
