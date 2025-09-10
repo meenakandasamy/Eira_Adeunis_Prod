@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { SiteStatusCardPage } from '@/components/dashboard/SiteStatusCardPage'
-import { PlantMapCardPage } from '../user/PlantMapCard'
+import { PlantMapCardPage } from '../../components/maps/PlantMapCard'
 import { QuickInsightsTable } from '../user/QuickInsightsTable'
 
 function PublicDashboard() {
