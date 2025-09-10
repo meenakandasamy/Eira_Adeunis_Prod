@@ -23,6 +23,7 @@ import {
   UpdateCustomerById,
   AddNewCustomer,
   FetchAllsSubscription,
+  FetchCompanybyId
 } from '@/integrations/Services/customerService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { CustomerQuery } from '@/integrations/Services/customerService'
@@ -30,8 +31,6 @@ import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
 
 interface customer extends BaseProps {}
 const User = sessionStorage.getItem('userId')
-const companyId = sessionStorage.getItem('userId')
-
 export const CustomerConfiguration = (props: customer): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Subscription {
@@ -153,18 +152,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   console.log(tableValue)
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-      api: FetchAllCustomers,
-      setState: (res: any) => {
-        const data = Array.isArray(res) ? res : [res]
-        const modified = data.map((item) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-        }))
-        setTableValue(modified)
-      },
-    },
+
     {
       queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION,
       api: FetchAllsSubscription,
@@ -177,12 +165,26 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       setState: setCountrytype,
     },
   ])
+  
   const StateCallQuery = [
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
       setState: setStateDropdown,
       id: CountryId,
+    },
+     {
+      queryKey: CustomerQuery.GET_ALL_CUSTOMER,
+      api: session.userTypeName==='OEM'?FetchCompanybyId:FetchAllCustomers,
+      setState: (res: any) => {
+        const data = Array.isArray(res) ? res : [res]
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
+      id:session.userTypeName==='OEM'? session.companyId:session.customerId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -211,7 +213,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       lastUpdatedBy: String(User),
       customerLogoPath: '',
       customeradditionalfield: [],
-      companyId: String(companyId),
+      companyId: String(session.companyId),
       status:String(data.status) === 'Active' ? 1 : 0,
     }
 

@@ -18,6 +18,7 @@ export enum CustomerQuery {
 }
 enum CustomerEndpoints {
   getAllCustomer = import.meta.env.VITE_GETALL_CUSTOMER_CONFIGURATION,
+    getAllCompany = import.meta.env.VITE_GETALL_CUSTOMER_COMPANYID,
   getCustomerId = import.meta.env.VITE_GET_Customer_BY_ID,
   deleteCustomer = import.meta.env.VITE_DELETE_Customer_BY_ID,
   updateCustomer = import.meta.env.VITE_CUSTOMER_UPDATE,
@@ -25,11 +26,21 @@ enum CustomerEndpoints {
    getAllSubscription = import.meta.env.VITE_GETALL_SUBSCRIPTION,
 
 }
-const Id = sessionStorage.getItem("companyId");
 
-export const FetchAllCustomers = async () => {
+
+export const FetchAllCustomers = async (Id:any) => {
   try {
     const response = await baseUrl.get(`${CustomerEndpoints.getAllCustomer}/${Id}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Customers:', error.message);
+    throw error;
+  }
+};
+
+export const FetchCompanybyId = async (Id:any) => {
+  try {
+    const response = await baseUrl.get(`${CustomerEndpoints.getAllCompany}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Customers:', error.message);
@@ -120,5 +131,6 @@ export const customerServices = {
   AddNewCustomer,
   UpdateCustomerById,
   DeleteCustomerById,
+  FetchCompanybyId
 
 };
