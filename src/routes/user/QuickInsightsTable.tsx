@@ -15,14 +15,22 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
   component: QuickInsightsTable,
 });
 
+interface QuickInsightPageProps {
+  selectedStatus: string | null;
+}
 
-  interface QuickInsightPageProps {
-    selectedStatus: string | null;
+// Utility function → strip units and keep only numbers
+const stripUnits = (val: any) => {
+  if (val === null || val === undefined) return "-";
+  if (typeof val === "number") return val; // already numeric
+  if (typeof val === "string") {
+    const num = val.match(/[\d.]+/g); // extract numeric part
+    return num ? num.join("") : val;
   }
-  
-  export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
-    console.log(selectedStatus);
-    
+  return val;
+};
+
+export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
@@ -35,24 +43,25 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
     refetchOnWindowFocus: false,
-    staleTime: 0, // always fetch fresh data when refetch is called
+    staleTime: 0,
   });
 
+  // Table headers WITH UNITS
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
-    { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
-    { id: "totalenergy", label: "Total Gen", defaultView: true, view: true, filterable: true },
-    { id: "sumOfTodayEnergy", label: "Today Gen", defaultView: true, view: true, filterable: true },
-    { id: "sumOfActivePower", label: "Active Pwr", defaultView: true, view: true, filterable: true },
-    { id: "totalGenYr", label: "Year Gen", defaultView: true, view: true, filterable: true },
-    { id: "totalGenMonth", label: "Month Gen", defaultView: true, view: true, filterable: true },
+    { id: "totalportfoliocapacity", label: "Portfolio Cap ", defaultView: true, view: true, filterable: true },
+    { id: "totalenergy", label: "Total Gen (MWh)", defaultView: true, view: true, filterable: true },
+    { id: "sumOfTodayEnergy", label: "Today Gen (kWh)", defaultView: true, view: true, filterable: true },
+    { id: "sumOfActivePower", label: "Active Pwr (kW)", defaultView: true, view: true, filterable: true },
+    { id: "totalGenYr", label: "Year Gen (GWh)", defaultView: true, view: true, filterable: true },
+    { id: "totalGenMonth", label: "Month Gen (MWh)", defaultView: true, view: true, filterable: true },
     { id: "inverter", label: "Inverters", defaultView: true, view: true, filterable: true },
-    { id: "irradiation", label: "Irrad.", defaultView: true, view: true, filterable: true },
+    { id: "irradiation", label: "Irrad. (kWh/m²)", defaultView: true, view: true, filterable: true },
     { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
-    { id: "specificYield", label: "Spec. Yield", defaultView: true, view: true, filterable: true },
+    { id: "specificYield", label: "Spec. Yield ", defaultView: true, view: true, filterable: true },
     { id: "insolation", label: "Insolation", defaultView: true, view: true, filterable: true },
-    { id: "co2", label: "CO₂ Avoid", defaultView: true, view: true, filterable: true },
+    { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
 
@@ -78,54 +87,32 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
     }
 
     return data.map((site: any) => {
-      let statusClass = "";
-      switch (site.siteStatus?.toLowerCase()) {
-        case "active":
-          statusClass = "text-green-600 dark:text-green-400 font-semibold";
-          break;
-        case "offline":
-          statusClass = "text-gray-500 dark:text-gray-400 font-semibold";
-          break;
-        case "warning":
-          statusClass = "text-yellow-500 dark:text-yellow-400 font-semibold";
-          break;
-        case "down":
-          statusClass = "text-red-600 dark:text-red-400 font-semibold";
-          break;
-        default:
-          statusClass = "text-muted-foreground dark:text-gray-300";
-      }
-
       return {
         siteId: site.siteId,
         statussiteName: site.siteName,
-        totalportfoliocapacity: site.installationCapacity,
-        totalenergy: site.sumOfTotalEnergy,
-        sumOfTodayEnergy: site.sumOfTodayEnergy,
-        sumOfActivePower: site.sumOfActivePower,
-        totalGenYr: site.currentYearGen,
-        totalGenMonth: site.currentMonthGen,
+        totalportfoliocapacity: stripUnits(site.installationCapacity),
+        totalenergy: stripUnits(site.sumOfTotalEnergy),
+        sumOfTodayEnergy: stripUnits(site.sumOfTodayEnergy),
+        sumOfActivePower: stripUnits(site.sumOfActivePower),
+        totalGenYr: stripUnits(site.currentYearGen),
+        totalGenMonth: stripUnits(site.currentMonthGen),
         inverter: (
           <Badge variant="outline" className="dark:border-gray-600 dark:text-gray-200">
             {`${site.activeInverterCount}/${site.inverterCount}`}
           </Badge>
         ),
-        irradiation: site.latestIrradiation,
-        performanceRatio: site.performanceRatio,
-        cuf: site.cuf,
+        irradiation: stripUnits(site.latestIrradiation),
+        performanceRatio: stripUnits(site.performanceRatio),
+        cuf: stripUnits(site.cuf),
         siteStatus: site.siteStatus,
-        specificYield: site.specificYield?.toFixed(2),
-        insolation: site.irradiance,
-        co2: site.co2,
-        lastUpdatedTimestamp: (() => {
-          const date = new Date(site.lastUpdatedTimestamp);
-          const yy = date.getFullYear().toString().slice(-2);
-          const mm = String(date.getMonth() + 1).padStart(2, "0");
-          const dd = String(date.getDate()).padStart(2, "0");
-          const hh = String(date.getHours()).padStart(2, "0");
-          const min = String(date.getMinutes()).padStart(2, "0");
-          return `${yy}-${mm}-${dd} ${hh}:${min}`;
-        })(),
+        specificYield: site.specificYield ? stripUnits(site.specificYield.toFixed(2)) : "-",
+        insolation: stripUnits(site.irradiance),
+        co2: stripUnits(site.co2),
+        lastUpdatedTimestamp:
+          site.lastUpdatedTimestamp &&
+          !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
+            ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
+            : "-",
       };
     });
   }, [data, isLoading, isFetching]);
@@ -147,14 +134,14 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
   const handleAnalyticsClick = () => {
     router.navigate({ to: "/user/analytics" });
   };
+
   const filteredSites = selectedStatus
-      ? rows.filter(
-          (site: any) =>
-            site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
-        )
-      : rows;
-      console.log(filteredSites, 'Filtered Sites');
-      
+    ? rows.filter(
+        (site: any) =>
+          site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
+      )
+    : rows;
+
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       {/* Header */}
