@@ -64,9 +64,12 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                       closeSidebar();
                     }
                   }}
-                  className="w-full flex items-center gap-2 bg-[rgb(83,189,189)] text-white hover:bg-[rgb(73,169,169)] px-2 py-2 text-sm lg:text-base"
+                  className={`w-full flex items-center gap-2 
+                    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(83,189,189)] text-white'} 
+                    hover:bg-[rgb(73,169,169)] hover:text-white dark:hover:text-white 
+                    ${item.id === 'dashboard' ? 'dark:hover:bg-[rgb(73,169,169)]' : ''} 
+                    px-2 py-2 text-sm lg:text-base`}
                 >
-                  {/* {item.icon} */}
                   {isOpen && <span className="truncate">{item.label}</span>}
                 </Button>
               );
