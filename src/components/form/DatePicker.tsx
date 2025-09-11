@@ -53,7 +53,7 @@ export function DatePicker({
           <Button
             variant={'outline'}
             className={cn(
-              'w-full justify-start text-left font-normal  border-gray-200 dark:bg-[var(--background)]',
+              'w-full justify-start text-left font-normal  border-gray-200 dark:border-white dark:bg-[var(--background)]',
               !date && 'text-muted-foreground',
             )}
           >
