@@ -114,9 +114,9 @@ export function SiteStatusCardPage({
     cuf: data.totalCuf?.replace("%", " %") ?? "-",
     totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-",
     totalYearlyEnergy: globalSiteDetails.currentYearGen ?? "-",
-    revenue: globalSiteDetails.currentMonthRev
-      ? `${globalSiteDetails.currentMonthRev} k€`
-      : "-",
+  revenue: globalSiteDetails.currentMonthRev
+  ? `${(globalSiteDetails.currentMonthRev / 1000).toFixed(2)} k€`
+  : "-",
     alerts: data.alerts ?? "-",
     totalportfoliocapacity: data.portfolioCapacity
       ? `${data.portfolioCapacity} MWp`
@@ -297,7 +297,7 @@ function SiteStatusCard({
             textColor="text-green-800 dark:text-green-200"
           />
           <EnergyCard
-            value={dashboardDetails.revenue}
+            value={dashboardDetails.revenue }
             label="Revenue Generation"
             bgColor="bg-lime-100 dark:bg-lime-900"
             textColor="text-lime-800 dark:text-lime-200"
