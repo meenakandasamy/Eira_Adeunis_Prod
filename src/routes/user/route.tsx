@@ -58,7 +58,7 @@ function RouteComponent() {
           <button
             id="menuBtn"
             onClick={toggleSidebar}
-            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition hidden lg:flex"
+            className="text-white p-2 rounded dark:hover:bg-gray-700 hover:bg-white/20 hover:bg-opacity-20 transition hidden lg:flex"
           >
             <Menu size={20} />
           </button>
