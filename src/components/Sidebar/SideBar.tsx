@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronDown, X } from 'lucide-react';
-import { useNavigate, useRouterState } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { sidebarItems } from './MenuItems';
 import { Button } from '@/components/ui/button';
 
@@ -12,8 +12,6 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   const [openSections, setOpenSections] = React.useState<Record<string, boolean>>({});
   const navigate = useNavigate();
-  const routerState = useRouterState(); // get current route state
-  const currentPath = routerState.location.pathname; // active path
 
   // Toggle sub-menu sections
   const toggleSection = (label: string) => {
@@ -38,7 +36,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           <h2 className="text-lg font-semibold">Menu</h2>
           {isOpen && (
             <button
-              id="closeSidebarBtn"
+              id='closeSidebarBtn'
               type="button"
               onClick={closeSidebar}
               className="p-2 rounded-md hover:bg-gray-700 transition-colors"
@@ -52,7 +50,6 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
         <nav className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
           {sidebarItems.map((item, idx) => {
             if (item.type === 'link') {
-              const isActive = currentPath === item.to;
               return (
                 <Button
                   key={idx}
@@ -64,12 +61,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                       closeSidebar();
                     }
                   }}
-                  className={`w-full flex items-center gap-2 
-                    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(83,189,189)] text-white'} 
-                    hover:bg-[rgb(73,169,169)] hover:text-white dark:hover:text-white 
-                    ${item.id === 'dashboard' ? 'dark:hover:bg-[rgb(73,169,169)]' : ''} 
-                    px-2 py-2 text-sm lg:text-base`}
+                  className="w-full flex items-center gap-2 bg-[rgb(83,189,189)] text-white hover:bg-[rgb(73,169,169)] px-2 py-2 text-sm lg:text-base"
                 >
+                   {item.icon && <item.icon size={16} />}
                   {isOpen && <span className="truncate">{item.label}</span>}
                 </Button>
               );
@@ -99,24 +93,25 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   {isOpenSection && isOpen && (
                     <div className="ml-4 mt-1 space-y-1 text-sm">
                       {item.items!.map((subItem, subIdx) => {
-                        const isSubActive = currentPath === subItem.to;
-                        return (
-                          <button
-                            id={`${subItem.id}Btn`}
-                            key={subIdx}
-                            onClick={() => {
-                              navigate({ to: subItem.to });
-                              if (window.innerWidth < 1024) {
-                                closeSidebar();
-                              }
-                            }}
-                            className={`flex items-center gap-2 w-full text-left px-2 py-1 rounded transition text-xs lg:text-sm 
-                              ${isSubActive ? 'bg-teal-600 text-white' : 'hover:bg-teal-700'}`}
-                          >
-                            <span className="truncate">{subItem.label}</span>
-                          </button>
-                        );
-                      })}
+                          console.log(subItem); 
+                        
+                        return  (
+
+                        <button
+                          id={`${subItem.id}Btn`}
+                          key={subIdx}
+                          onClick={() => {
+                            navigate({ to: subItem.to });
+                            if (window.innerWidth < 1024) {
+                              closeSidebar();
+                            }
+                          }}
+                          className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-teal-700 transition text-xs lg:text-sm"
+                        >
+                         {subItem.icon && <subItem.icon size={16} />}
+                          <span className="truncate">{subItem.label}</span>
+                        </button>
+                      )})}
                     </div>
                   )}
                 </div>
