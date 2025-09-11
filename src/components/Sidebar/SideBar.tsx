@@ -63,7 +63,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   }}
                   className="w-full flex items-center gap-2 bg-[rgb(83,189,189)] text-white hover:bg-[rgb(73,169,169)] px-2 py-2 text-sm lg:text-base"
                 >
-                  {/* {item.icon} */}
+                   {item.icon && <item.icon size={16} />}
                   {isOpen && <span className="truncate">{item.label}</span>}
                 </Button>
               );
@@ -77,7 +77,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     className="flex w-full justify-between items-center px-2 py-2 bg-[rgb(83,189,189)] rounded hover:bg-[rgb(73,169,169)] transition text-sm lg:text-base"
                   >
                     <div className="flex items-center gap-2">
-                      {/* {item.icon} */}
+                      {item.icon && <item.icon size={16} />}
                        
                       {isOpen && <span className="truncate">{item.label}</span>}
                     </div>
