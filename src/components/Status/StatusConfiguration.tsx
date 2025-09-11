@@ -15,7 +15,8 @@ import { commonQuery, commonServices } from '@/integrations/Services/commonServi
 import {
 FetchAllstatuss,
 UpdatestatusById,
-AddNewstatus
+AddNewstatus,
+FetchCustomerId
 } from '@/integrations/Services/statusService';
 import {
 FetchAllCustomerr
@@ -77,7 +78,7 @@ label?: string;
  const StateCallQuery = [
     {
       queryKey: statusQuery. GET_ALL_STATUS,
-      api: FetchAllstatuss,
+      api: session.userTypeName==='OEM'?FetchAllstatuss:FetchCustomerId,
       setState: (data: Array<Row>) => {
     const modified = data.map((item) => ({
       ...item,
@@ -85,7 +86,7 @@ label?: string;
     }));
     setTableValue(modified);
   },
-  id:companyId,
+  id: session.userTypeName==='OEM'?session.companyId:session.customerId,
     },
      {
       queryKey: commonQuery. GET_ALL_CUSTOMER,

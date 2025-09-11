@@ -51,10 +51,10 @@ export function SelectField({
   }
 
   return (
-    <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[300px]'}>
+    <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[200px]'}>
       <label
         htmlFor={label}
-        className={styles?.label ?? 'text-sm font-medium text-gray-700'}
+        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-100'}
       >
         {label}
       </label>

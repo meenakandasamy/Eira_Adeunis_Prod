@@ -36,6 +36,9 @@ export const CustomTable = ({
   onTabChange = () => {},
   onAcknowledgeChange,
   onDownloaddata,
+  onCheckeddataChange,
+  onEyechange,
+  exceldata,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -168,7 +171,12 @@ function optionPopup(row: Row) {
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
   }
-
+ function handleChckbox(row: Row) {
+    onCheckeddataChange?.(row)
+  }
+  function handleEyechange(row: Row) {
+    onEyechange?.(row)
+  }
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value)
   }
@@ -313,12 +321,8 @@ function optionPopup(row: Row) {
                       Downloaddata={handleDownload}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
-                      optioneyePopup={function (data: Row): void {
-                        throw new Error('Function not implemented.')
-                      }}
-                      onCheckeddataChange={function (row: Row): void {
-                        throw new Error('Function not implemented.')
-                      }}
+                      optioneyePopup={handleEyechange}
+                      onCheckeddataChange={handleChckbox}
                     />
                   ))}
                 </TableBody>

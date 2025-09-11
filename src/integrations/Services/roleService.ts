@@ -16,14 +16,24 @@ export enum RoleQuery {
 }
 enum RoleEndpoints {
   getAllRole = import.meta.env.VITE_ROLE_LIST_CUSTOMERId,
+    getRolebycompanyid = import.meta.env.VITE_ROLE_LIST_COMPANYId,
   updateRole = import.meta.env.VITE_ROLE_UPDATE,
   addRole = import.meta.env.VITE_ROLE_ADD,
   getactivity = import.meta.env.VITE_GETALL_ROLE_ACTIVITY,
 }
-const id = sessionStorage.getItem('companyId')
-export const FetchAllRoles = async () => {
+
+export const FetchAllRoles = async (id:number) => {
   try {
     const response = await baseUrl.get(`${RoleEndpoints.getAllRole}/${id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Roles:', error.message)
+    throw error
+  }
+}
+export const FetchCompanyId = async (id:number) => {
+  try {
+    const response = await baseUrl.get(`${RoleEndpoints.getRolebycompanyid}/${id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Roles:', error.message)

@@ -40,7 +40,7 @@ export function TextField({
     <div className={styles.wrapper || 'mb-4'}>
       <label
         htmlFor={field.name}
-        className={styles.label || 'block mb-1 font-medium text-gray-700'}
+        className={styles.label || 'block mb-1 font-medium text-gray-700 '}
       >
         {label}
         {required && <span className="text-red-400"> *</span>}

@@ -77,6 +77,8 @@ interface site extends BaseProps {}
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
+  console.log(selectedRows);
+  
   const [selectedRole, setSelectedRole] = useState('')
   const [selectedCustomer, setSelectedCustomer] = useState('')
   const [status, setStatus] = useState<Array<status>>([])

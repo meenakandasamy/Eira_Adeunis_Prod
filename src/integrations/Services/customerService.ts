@@ -18,7 +18,7 @@ export enum CustomerQuery {
 }
 enum CustomerEndpoints {
   getAllCustomer = import.meta.env.VITE_GETALL_CUSTOMER_CONFIGURATION,
-    getAllCompany = import.meta.env.VITE_GETALL_CUSTOMER_COMPANYID,
+    getAllCompany = import.meta.env.VITE_GETALL_CUSTOMER_BY_COMPANYID,
   getCustomerId = import.meta.env.VITE_GET_Customer_BY_ID,
   deleteCustomer = import.meta.env.VITE_DELETE_Customer_BY_ID,
   updateCustomer = import.meta.env.VITE_CUSTOMER_UPDATE,
