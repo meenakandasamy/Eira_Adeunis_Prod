@@ -16,7 +16,7 @@ import {
   AlarmClock,
   FileText,
   Eye,
-  ToggleLeft, Users, Wrench, Upload, File,FolderKanban 
+  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 export type SidebarItem = {
@@ -45,7 +45,6 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: Eye,
     items: [
       { to: '/user/siteoverview', label: 'Site summary', id: 'site_summary', icon: ServerCog },
-
       { to: '/user/analytics', label: 'Site Analysis', id: 'site_analysis', icon: ChartBarBig  },
       { to: '/user/alarm', label: 'Alarms', id: 'alarm', icon: AlarmClock },
       { to: '/user/report', label: 'Report', id: 'report', icon: FileText  },
@@ -60,7 +59,7 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: KeyRound,
     items: [
       { to: '/user/customerConfiguration', label: 'Customer Configuration', id: 'customer_configuration', icon: Building },
-       { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'customer_configuration', icon: Building },
+       { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'customer_configuration', icon: Building2 },
 
 
       
