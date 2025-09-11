@@ -472,9 +472,7 @@ export const Analytics = () => {
                                 ItemsDisabled={{
                                     disablePrevious: false,
                                     disableNext: false,
-                                    disablePreset:
-                                        CHART_TYPE.LINE === chartType &&
-                                        selectedMetric === METRIC_TYPE.DAILY_GENERATION,
+                                    disablePreset: false,
                                     disableCustom: false,
                                 }}
                             />

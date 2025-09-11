@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import React, { useEffect } from 'react'
 import { SiteStatusCardPage } from '../../components/dashboard/SiteStatusCardPage'
-import { PlantMapCardPage } from './PlantMapCard'
-import {QuickInsightsTable}  from './QuickInsightsTable'
+import { PlantMapCardPage } from '../../components/maps/PlantMapCard'
+import { QuickInsightsTable } from './QuickInsightsTable'
 import { useQueryClient } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/user/home')({
@@ -13,8 +13,8 @@ function HomePage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null) // 👈 Lifted here
-  console.log(selectedStatus,"selectedStatuss");
-  
+  console.log(selectedStatus, "selectedStatuss");
+
 
   // ✅ Protect page
   useEffect(() => {
@@ -40,13 +40,13 @@ function HomePage() {
   }
 
   return (
-    <div className="p-2 space-y-4 text-gray-900 dark:text-gray-100">  
+    <div className="p-2 space-y-4 text-gray-900 dark:text-gray-100">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="w-full h-full">
           <div className="h-full bg-white dark:bg-gray-900 rounded-xl shadow p-4">
             {/* 👇 Pass setter */}
-            <SiteStatusCardPage   selectStatus={selectedStatus}
-      onSelectStatusChange={setSelectedStatus} />
+            <SiteStatusCardPage selectStatus={selectedStatus}
+              onSelectStatusChange={setSelectedStatus} />
           </div>
         </div>
 
@@ -54,7 +54,7 @@ function HomePage() {
         <div className="w-full h-full">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow p-1 h-full min-h-[300px]">
             {/* 👇 Pass selected value */}
-            <PlantMapCardPage selectedStatus={selectedStatus} /> 
+            <PlantMapCardPage selectedStatus={selectedStatus} />
           </div>
         </div>
       </div>
