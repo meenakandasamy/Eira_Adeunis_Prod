@@ -163,7 +163,7 @@ interface Standardparameter extends BaseProps {}
       { standard: [payload] },
       {
         onSuccess: () => {
-          toast.success('Standard Parameter added successfully!')
+          toast.success('Standard Parmeter added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },

@@ -31,6 +31,9 @@ import { id } from 'date-fns/locale'
 export default function SitOverview(): JSX.Element {
   const Id = sessionStorage.getItem('userId')
   const { siteName, siteId } = useSearch({ from: '/user/siteoverview' })
+  console.log(siteName,);
+  console.log(siteId);
+  
   const [siteDetails, setSiteDetails] = useState<Array<Row>>([])
   const [Sensorsdata, setSensorsdata] = useState<Array<Row>>([])
   console.log(Sensorsdata)

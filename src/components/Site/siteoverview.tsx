@@ -228,15 +228,19 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   label="Today Energy"
                   value={`${item.sumOfTodayEnergy} `}
                 />
-                <SummaryBox
-                  label="Module Temp"
-                  value={`${item.moduleTemperature} °C`}
+                              <SummaryBox label="CUF" value={`${item.cuf} `} />
+               
+  <SummaryBox
+                  label="Insolation"
+                  value={`${Number(item.irradiation).toFixed(2)} kWh/m²`}
                 />
-                <SummaryBox label="Co2" value={`${item.co2} `} />
-                <SummaryBox label="CUF" value={`${item.cuf} `} />
                 <SummaryBox
                   label="Specific Yield"
                   value={`${Number(item.specificYield).toFixed(2)} `}
+                />
+                  <SummaryBox
+                  label="Module Temp"
+                  value={`${item.moduleTemperature} °C`}
                 />
                 <SummaryBox
                   label="AC Capacity"
@@ -246,19 +250,17 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   label="Active Power"
                   value={`${item.sumOfActivePower} `}
                 />
+                <SummaryBox label="Co2" value={`${item.co2} `} />
+              
                 <SummaryBox
+                  label="Irradiance"
+                  value={`${Number(item.irradiance).toFixed(2)} W/m²`}
+                />
+                <SummaryBox label="PR" value={`${item.performanceRatio}`} />
+                 <SummaryBox
                   label="Ambient Temp"
                   value={`${item.ambientTemperature} °C`}
                 />
-                <SummaryBox
-                  label="Irradiation"
-                  value={`${Number(item.irradiation).toFixed(2)} kWh/m²`}
-                />
-                <SummaryBox
-                  label="Trees Planted"
-                  value={`${Number(item.treePlant).toFixed(2)}`}
-                />
-                <SummaryBox label="PR" value={`${item.performanceRatio}`} />
               </div>
             ))}
           </div>

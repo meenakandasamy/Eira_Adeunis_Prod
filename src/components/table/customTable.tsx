@@ -171,6 +171,11 @@ function optionPopup(row: Row) {
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
   }
+  function handleOnclick(row: Row) {
+    console.log(row);
+    
+    onClick?.(row)
+  }
  function handleChckbox(row: Row) {
     onCheckeddataChange?.(row)
   }
@@ -317,7 +322,8 @@ function optionPopup(row: Row) {
                       onAcknowledgeChange={handleAcknowledgeChange}
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
-                      onClick={onClick}
+                      onClick={handleOnclick}
+                      handlestatus={handleOnclick}
                       Downloaddata={handleDownload}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}

@@ -56,11 +56,11 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
     { id: "totalGenYr", label: "Year Gen (GWh)", defaultView: true, view: true, filterable: true },
     { id: "totalGenMonth", label: "Month Gen (MWh)", defaultView: true, view: true, filterable: true },
     { id: "inverter", label: "Inverters", defaultView: true, view: true, filterable: true },
-    { id: "irradiation", label: "Irrad. (kWh/m²)", defaultView: true, view: true, filterable: true },
     { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
     { id: "specificYield", label: "Spec. Yield ", defaultView: true, view: true, filterable: true },
-    { id: "insolation", label: "Insolation", defaultView: true, view: true, filterable: true },
+    { id: "insolation", label: "Insolation (kWh/m²)", defaultView: true, view: true, filterable: true },
+     { id: "irradia", label: "Irrad. (W/m²)", defaultView: true, view: true, filterable: true },
     { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
@@ -122,10 +122,12 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
   };
 
   const handleSiteNameClick = (row: any) => {
+    console.log(row);
+    
     router.navigate({
       to: "/user/siteoverview",
       search: {
-        siteName: row.siteName?.props?.children ?? "",
+        siteName: row.statussiteName?.props?.children ?? "",
         siteId: row.siteId,
       },
     });

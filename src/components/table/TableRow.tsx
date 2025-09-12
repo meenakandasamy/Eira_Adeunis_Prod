@@ -12,6 +12,7 @@ export const TableRowComponent = ({
   optioneyePopup,
   onClick,
   clickableColumn,
+  handlestatus,
   onAcknowledgeChange,
   onCheckeddataChange,
   cellRenderers,
@@ -23,6 +24,7 @@ export const TableRowComponent = ({
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
     optioneyePopup: (data: Row) => void;
+    handlestatus: (data: Row) => void;
     Downloaddata?: (data: Row) => void;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
@@ -83,7 +85,17 @@ export const TableRowComponent = ({
               )
               :headcell.id === 'statussiteName' ? (
   <span
-    className={row.siteStatus === 'Active' ? 'text-green-600 font-semibold ' :row.siteStatus === 'offline' ?"text-gray-400 font-semibold" :row.siteStatus === 'down'? 'text-red-400 font-semibold':'text-gray-400 font-semibold '}
+    className={
+  `${row.siteStatus === 'Active' 
+      ? 'text-green-600 font-semibold' 
+      : row.siteStatus === 'offline'
+        ? 'text-gray-400 font-semibold' 
+        : row.siteStatus === 'down'
+          ? 'text-red-400 font-semibold' 
+          : 'text-gray-400 font-semibold'
+  } cursor-pointer`
+}
+    onClick={() => handlestatus(row)} 
   >
     {row.statussiteName}
   </span>
