@@ -38,8 +38,12 @@ export default function SitOverview(): JSX.Element {
   const [Sensorsdata, setSensorsdata] = useState<Array<Row>>([])
   console.log(Sensorsdata)
 
-  const [siteIddata, setSiteIddata] = useState<number>(siteId)
-  const [selectedRole, setSelectedRole] = useState<string>(siteName || '')
+  // Initialize with values from localStorage if available, otherwise use values from URL
+  const storedSiteName = localStorage.getItem('selectedSiteName')
+  const storedSiteId = localStorage.getItem('selectedSiteId')
+  
+  const [siteIddata, setSiteIddata] = useState<number>(storedSiteId ? Number(storedSiteId) : siteId)
+  const [selectedRole, setSelectedRole] = useState<string>(storedSiteName || siteName || '')
   const [tabvalue, setTabvalue] = useState<String>('overview')
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([])
   const [celldata, setCelldata] = useState<HeadCell[]>([])
@@ -387,7 +391,14 @@ export default function SitOverview(): JSX.Element {
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
     console.log(SiteId)
 
-    setSiteIddata(Number(SiteId?.siteId))
+    const siteIdValue = Number(SiteId?.siteId)
+    setSiteIddata(siteIdValue)
+    
+    // Save selected site to localStorage for persistence across pages
+    if (SiteId) {
+      localStorage.setItem('selectedSiteName', value)
+      localStorage.setItem('selectedSiteId', String(siteIdValue))
+    }
   }
 
   const handletabchange = (value: any) => {

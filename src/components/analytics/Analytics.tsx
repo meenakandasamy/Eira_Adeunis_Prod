@@ -18,6 +18,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
+import { saveSelectedSite } from '@/utils/siteStorage';
 
 
 const metrics = [
@@ -91,7 +92,7 @@ export const Analytics = () => {
 
     useEffect(() => {
         if (hasMounted.current) {
-            if (dateRange.from && dateRange.to) {
+        if (dateRange.from && dateRange.to) {
                 handleApplyChange();
             }
         } else {
@@ -332,6 +333,7 @@ export const Analytics = () => {
 
     /**
      * Updates the selected site and resets selected equipments.
+     * Also saves the selected site to localStorage for persistence across pages.
      *
      * @param {string} siteId - The ID of the site to be selected.
      */
@@ -339,6 +341,12 @@ export const Analytics = () => {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
         setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
+        
+        // Save selected site to localStorage
+        const site = sites.find(site => site.siteId.toString() === siteId);
+        if (site) {
+            saveSelectedSite(site.siteName, site.siteId);
+        }
     }
 
     /**

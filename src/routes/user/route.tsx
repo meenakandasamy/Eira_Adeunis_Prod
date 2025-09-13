@@ -45,7 +45,8 @@ function RouteComponent() {
       {/* ----------- HEADER (Full Width) ----------- */}
       <header
         className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative bg-background text-foreground"
-        style={{ backgroundColor: 'rgb(83, 189, 189)' }}
+style={{ backgroundColor: 'rgb(5, 134, 142)' }}
+
       >
         <div className="flex items-center gap-4">
           {/* Mobile Menu Button */}
@@ -68,9 +69,9 @@ function RouteComponent() {
 
           {/* Logo */}
           <img
-            src={`${import.meta.env.BASE_URL}adeunis_white.png`}
+            src={`${import.meta.env.BASE_URL}green_logo.jpeg`}
             alt="Logo"
-            className="w-[200px] h-[201px]"
+           // className="w-[200px] h-[201px]"
           />
         </div>
 
