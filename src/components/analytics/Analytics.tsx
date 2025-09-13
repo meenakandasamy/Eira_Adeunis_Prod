@@ -91,7 +91,7 @@ export const Analytics = () => {
 
     useEffect(() => {
         if (hasMounted.current) {
-            if (dateRange.from && dateRange.to) {
+        if (dateRange.from && dateRange.to) {
                 handleApplyChange();
             }
         } else {

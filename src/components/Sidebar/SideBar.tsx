@@ -30,7 +30,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     <>
       {/* Sidebar */}
       <aside
-        className={`fixed lg:relative top-0 left-0 h-full z-999 bg-gray-800 text-white transition-all duration-300 flex flex-col
+        className={`fixed lg:relative top-0 left-0 h-full z-[999] bg-[#969696] text-white transition-all duration-300 flex flex-col
           ${isOpen ? 'w-64' : 'w-16'} 
           ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
@@ -66,7 +66,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     }
                   }}
                    className={`w-full flex items-center gap-2 
-                    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(83,189,189)] text-white'} 
+                    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)]  text-white'} 
                     hover:bg-[rgb(73,169,169)] hover:text-white dark:hover:text-white 
                     ${item.id === 'dashboard' ? 'dark:hover:bg-[rgb(73,169,169)]' : ''} 
                     px-2 py-2 text-sm lg:text-base`}
@@ -82,7 +82,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   <button
                     id={`${item.id}Btn`}
                     onClick={() => toggleSection(item.label)}
-                    className="flex w-full justify-between items-center px-2 py-2 bg-[rgb(83,189,189)] rounded hover:bg-[rgb(73,169,169)] transition text-sm lg:text-base"
+                    className="flex w-full justify-between items-center px-2 py-2 bg-[rgb(5,134,142)] rounded hover:bg-[rgb(4,114,121)] transition text-sm lg:text-base"
                   >
                     <div className="flex items-center gap-2">
                       {item.icon && <item.icon size={16} />}
