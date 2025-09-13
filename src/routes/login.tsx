@@ -63,9 +63,10 @@ function logoutUser() {
         sessionStorage.setItem('companyId', String(userData.companyId));
 
         navigate({ to: '/user/home' });
-      } else {
-        console.error('Invalid login response: no token found');
-      }
+        setTimeout(() => {
+  logoutUser();
+}, 30 * 60 * 1000);
+      } 
     } catch (error: any) {
       toast.error(error.message);
       console.error('Login error:', error);
