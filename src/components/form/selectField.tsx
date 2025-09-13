@@ -112,8 +112,9 @@ export function SelectField({
             )}
           </div>
         </SelectContent>
+         {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
       </Select>
-      {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
+    
     </div>
   )
 }

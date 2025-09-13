@@ -60,7 +60,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
     { id: "specificYield", label: "Spec. Yield ", defaultView: true, view: true, filterable: true },
     { id: "insolation", label: "Insolation (kWh/m²)", defaultView: true, view: true, filterable: true },
-     { id: "irradia", label: "Irrad. (W/m²)", defaultView: true, view: true, filterable: true },
+    
     { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
@@ -162,7 +162,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
           >
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
-          <Button
+          {/* <Button
             variant="outline"
             size="icon"
             onClick={handleAnalyticsClick}
@@ -170,7 +170,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
             className="dark:border-gray-600 dark:text-gray-200"
           >
             <BarChart3 className="h-4 w-4" />
-          </Button>
+          </Button> */}
         </div>
       </div>
 

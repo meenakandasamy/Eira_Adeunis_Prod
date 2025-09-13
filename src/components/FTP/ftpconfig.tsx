@@ -64,7 +64,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       filterable: true,
     },
     {
-      id: 'action',
+      id: 'ftpbutton',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -93,6 +93,8 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,'formFields');
+  
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState<Array<Mode>>([])
   const [fileType, setfileType] = useState<Array<fileType>>([])
@@ -130,24 +132,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   function onUpdate(data: FtpUpdateDTO): void {
     console.log(data)
 
-    const {
-      ftpuserName,
-      ftphosturl,
-      filepassword,
-      siteName,
-      ftpFolder,
-      ...filter
-    } = data
+
 
     const status = String(data?.status) === 'Active' ? 1 : 0
 
-    // ✅ Validate ftpFolder
-    if (!ftpFolder || typeof ftpFolder !== 'string' || !ftpFolder.trim()) {
-      toast.error('Invalid FTP folder path')
-      return
-    }
 
-    // ✅ Format ftpFolder
     let folderName = ftpFolder
     let beforeStr = folderName.replace(/\\/g, '\\\\')
     let fullPart = beforeStr.split('\\')
@@ -233,7 +222,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'modeOfTransfer',
       label: 'Mode',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'Mode',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -245,7 +234,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'fileType',
       label: 'File Type',
       type: 'select',
-      placeholder: 'Unit Price',
+      placeholder: 'File Type',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -257,7 +246,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'ftpuserName',
       label: 'FTP User Name',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: 'FTP User Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -269,7 +258,8 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'filepassword',
       label: 'FTP Password',
       type: 'text',
-      placeholder: 'Unit Price',
+      
+      placeholder: 'Password',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -331,31 +321,16 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     setFormFields(defaultValues)
   }
 
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Config') {
-      console.log(row)
-      const defaultKeys = Object.keys(defaultValues)
+  function handleOptionClick( option:any,row: any) {
+      const filteredValues: any = {};
+    Object.keys(defaultValues).forEach((key) => {
+      filteredValues[key] = row[key] ?? defaultValues[key]; 
+    });
 
-      const datas = defaultKeys.reduce((acc: any, key) => {
-        acc[key] = row[key] ?? defaultValues[key]
-        return acc
-      }, {})
-
-      const selectedTimezone = fileType.find(
-        (v) => v.timezoneName === datas.timezoneName,
-      )
-      const data = {
-        ...datas,
-
-        ftpuserName: 'eira_hs_qa',
-        ftphosturl: 'http://3.109.2.47',
-        filepassword: 'hs@123',
-      }
-
-      setFormFields(data)
+      setFormFields(filteredValues);
       setIsOpen(true)
       setEdit(true)
-    }
+  
   }
 
   const allFunctions = {

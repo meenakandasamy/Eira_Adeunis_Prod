@@ -13,6 +13,7 @@ export const TableRowComponent = ({
   onClick,
   clickableColumn,
   handlestatus,
+  ftpbutton,
   onAcknowledgeChange,
   onCheckeddataChange,
   cellRenderers,
@@ -26,9 +27,11 @@ export const TableRowComponent = ({
     optioneyePopup: (data: Row) => void;
     handlestatus: (data: Row) => void;
     Downloaddata?: (data: Row) => void;
+    ftpbutton: (data: Row) => void;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
+
   onCheckeddataChange: (row: Row) => void; 
   onCheckedChange?: (row: Row) => void; 
   onCheckboxChanges?:(row: Row) => void; 
@@ -68,7 +71,7 @@ export const TableRowComponent = ({
               :headcell.id === "actiondownload"
   ? (
     <div className="flex items-center gap-2">
-      {optionPopup(row)} {/* 👈 keep your existing popup */}
+
       <Download
         className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
         onClick={() => Downloaddata(row)} // call your existing popup handler
@@ -99,6 +102,17 @@ export const TableRowComponent = ({
   >
     {row.statussiteName}
   </span>
+):headcell.id === 'ftpbutton' ? (
+   <div className="flex items-center gap-2">
+    <button
+      className="px-3 py-2 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
+      onClick={() => ftpbutton(row)}
+    >
+      {row.isDirectoryCreated === 0 ? 'Config' : 'Edit'}
+    </button>
+  
+  </div>
+
 ): headcell.id === 'ackFlag' ? (
  <Switch
   checked={!!row.ackFlag} // force boolean

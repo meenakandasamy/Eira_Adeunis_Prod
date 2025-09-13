@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { forgotPassword } from '@/integrations/Services/auth'; // ✅ Import the function
-
+import { toast } from 'sonner'
 export const Route = createFileRoute('/forgotPassword')({
   component: ForgotPasswordPage,
 });
@@ -23,7 +23,9 @@ function ForgotPasswordPage() {
     setError(null);
 
     try {
-      const data = await forgotPassword(email); // ✅ Use the API wrapper
+      const data = await forgotPassword(email); 
+       toast.success('Your password has been reset successfully')
+       navigate({ to: '/login' });
       setMessage(data.message || 'Reset link sent to your email.');
     } catch (err: any) {
       setError(err.message || 'Failed to send reset link.');

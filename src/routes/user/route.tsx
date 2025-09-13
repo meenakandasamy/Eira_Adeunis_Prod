@@ -33,6 +33,9 @@ function RouteComponent() {
     navigate({ to: '/login' });
   };
 
+  const handleChangepassword=()=>{
+     navigate({ to: '/forgotPassword' });
+  }
   const handleRefresh = () => {
     setRefreshKey((prev) => prev + 1); // trigger re-render of all children
   };
@@ -115,6 +118,12 @@ function RouteComponent() {
                 >
                   Logout
                 </DropdownMenu.Item>
+                 <DropdownMenu.Item
+                                 className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
+                                 onSelect={handleChangepassword}
+                               >
+                                Forgot Password
+                               </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>

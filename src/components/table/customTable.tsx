@@ -171,6 +171,9 @@ function optionPopup(row: Row) {
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
   }
+   function handleftpbutton(row: Row) {
+    optionHandler?.('Edit',row)
+  }
   function handleOnclick(row: Row) {
     console.log(row);
     
@@ -325,6 +328,7 @@ function optionPopup(row: Row) {
                       onClick={handleOnclick}
                       handlestatus={handleOnclick}
                       Downloaddata={handleDownload}
+                      ftpbutton={handleftpbutton}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
                       optioneyePopup={handleEyechange}
