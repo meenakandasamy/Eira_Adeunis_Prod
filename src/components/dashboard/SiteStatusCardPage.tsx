@@ -213,7 +213,7 @@ function SiteStatusCard({
           </div>
 
           {/* Total Sites */}
-          <div className="w-full text-center mt-2">
+          <div className="w-full text-center mt-2 cursor-pointer"   onClick={() => handleStatusClick(null)}>
             <h2 className="text-sm font-bold text-gray-800 dark:text-gray-300 mb-1"     >
               Total Sites
 

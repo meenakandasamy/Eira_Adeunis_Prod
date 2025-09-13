@@ -136,14 +136,18 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
   const handleAnalyticsClick = () => {
     router.navigate({ to: "/user/analytics" });
   };
+console.log(selectedStatus,'selectedStatus');
 
-  const filteredSites = selectedStatus
-    ? rows.filter(
-        (site: any) =>
-          site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
-      )
+ const filteredSites =
+  rows && selectedStatus
+    ? selectedStatus?.toLowerCase() === null
+      ? rows
+      : rows.filter(
+          (site: any) =>
+            site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
+        )
     : rows;
-
+console.log("Filtered Sites:", filteredSites);
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       {/* Header */}
