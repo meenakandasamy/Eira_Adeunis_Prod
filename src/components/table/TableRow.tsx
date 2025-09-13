@@ -4,7 +4,7 @@ import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
 import {Checkbox} from'@/components/ui/checkbox'
 import { Eye,Download } from 'lucide-react';
-
+import { Badge } from "@/components/ui/badge";
 export const TableRowComponent = ({
   row,
   headcells,
@@ -101,6 +101,14 @@ export const TableRowComponent = ({
     onClick={() => handlestatus(row)} 
   >
     {row.statussiteName}
+  </span>
+):headcell.id === 'inverter' ? (
+  <span
+    
+  >
+    <Badge variant="outline" className="dark:border-gray-600 dark:text-gray-200">
+    {row.inverter}
+    </Badge>
   </span>
 ):headcell.id === 'ftpbutton' ? (
    <div className="flex items-center gap-2">

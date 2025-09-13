@@ -96,11 +96,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
         sumOfActivePower: stripUnits(site.sumOfActivePower),
         totalGenYr: stripUnits(site.currentYearGen),
         totalGenMonth: stripUnits(site.currentMonthGen),
-        inverter: (
-          <Badge variant="outline" className="dark:border-gray-600 dark:text-gray-200">
-            {`${site.activeInverterCount}/${site.inverterCount}`}
-          </Badge>
-        ),
+       inverter: `${site.activeInverterCount}/${site.inverterCount}`,
         irradiation: stripUnits(site.latestIrradiation),
         performanceRatio: stripUnits(site.performanceRatio),
         cuf: stripUnits(site.cuf),
