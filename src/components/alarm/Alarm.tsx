@@ -8,6 +8,7 @@ import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { AlarmService, AlarmQuery,UpdateAcknowledge } from '@/integrations/Services/alarmService';
+import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage';
 
 interface AlarmProps extends BaseProps {}
 
@@ -19,8 +20,8 @@ interface Site {
 export default function Alarm() {
   const userId = sessionStorage.getItem('userId') || '';
   const [siteData, setSiteData] = useState<Site[]>([]);
-  const [selectedSite, setSelectedSite] = useState('');
-  const [siteIdData, setSiteIdData] = useState<number | null>(null);
+  const [selectedSite, setSelectedSite] = useState(getSelectedSiteName());
+  const [siteIdData, setSiteIdData] = useState<number | null>(getSelectedSiteId());
 
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
@@ -63,13 +64,15 @@ export default function Alarm() {
   const rows = tabValue === 'activedata' ? activeData : tabValue === 'history' ? tableValue : userDefined;
   const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells :tabValue === 'history'? history:headCells;
 
-  // When siteData changes, set default selected site and siteIdData
+  // When siteData changes, set default selected site and siteIdData if not already set from localStorage
   useEffect(() => {
-    if (siteData.length > 0) {
+    if (siteData.length > 0 && (!selectedSite || !siteIdData)) {
       setSiteIdData(siteData[0].siteId);
       setSelectedSite(siteData[0].siteName);
+      // Save the default site to localStorage
+      saveSelectedSite(siteData[0].siteName, siteData[0].siteId);
     }
-  }, [siteData]);
+  }, [siteData, selectedSite, siteIdData]);
 
   const stateCallQuery = [
     {
@@ -142,6 +145,8 @@ export default function Alarm() {
     if (found) {
       setSelectedSite(value);
       setSiteIdData(found.siteId);
+      // Save the selected site to localStorage for persistence across pages
+      saveSelectedSite(value, found.siteId);
     }
   };
 

@@ -5,6 +5,7 @@ import type { HeadCell, Row, Tab } from '@/types/table'
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO'
 
 import type { BaseProps } from '@/types/common'
+import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage'
 import {
   useMutationFn,
   useQueriesFn,
@@ -103,10 +104,10 @@ interface Equipment extends BaseProps {}
   ]
 
   const [formFields, setFormFields] = useState<any>({})
-  const [siteId, setSiteId] = useState<number>(0)
+  const [siteId, setSiteId] = useState<number>(getSelectedSiteId() || 0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [selectedRole, setSelectedRole] = useState('')
+  const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -117,7 +118,22 @@ interface Equipment extends BaseProps {}
   )
   useEffect(() => {
     if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId)
+      // If there's a saved site in localStorage that exists in Sitedata, use it
+      const savedSiteName = getSelectedSiteName();
+      const savedSite = savedSiteName ? Sitedata.find(site => site.siteName === savedSiteName) : null;
+      
+      if (savedSite) {
+        setSiteIddata(savedSite.siteId);
+        setSelectedRole(savedSite.siteName || '');
+      } else {
+        // Otherwise use the first site as default
+        setSiteIddata(Sitedata[0].siteId);
+        setSelectedRole(Sitedata[0].siteName || '');
+        // Save the default site to localStorage
+        if (Sitedata[0].siteName) {
+          saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId);
+        }
+      }
     }
   }, [Sitedata])
   const putMutation = useMutationFn(
@@ -328,6 +344,8 @@ interface Equipment extends BaseProps {}
     if (found) {
       setSiteId(found.siteId)
       setSiteIddata(found.siteId)
+      // Save selected site to localStorage
+      saveSelectedSite(value, found.siteId)
     }
   }
   const allFunctions = {
