@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { loginUser } from '@/integrations/Services/auth';
 import { PassEncrypt } from '@/utils/security/PassEncrypt';
-
+import {
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { commonQuery,commonServices } from '@/integrations/Services/commonService'
 export const Route = createFileRoute('/login')({
   component: LoginPage,
 });
@@ -17,7 +20,7 @@ function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-
+const [Sitedata, setSitedata] = useState<Array<any>>([])
   const LoginMutation = useMutation({
     mutationFn: (data: any) => loginUser(data.email, data.password),
   });
@@ -25,7 +28,11 @@ function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
+function logoutUser() {
+  sessionStorage.clear();
+  localStorage.clear();
+ navigate({ to: '/login' });
+}
     try {
       const encrypted = PassEncrypt(password);
       const data = await LoginMutation.mutateAsync({
@@ -56,9 +63,10 @@ function LoginPage() {
         sessionStorage.setItem('companyId', String(userData.companyId));
 
         navigate({ to: '/user/home' });
-      } else {
-        console.error('Invalid login response: no token found');
-      }
+        setTimeout(() => {
+  logoutUser();
+}, 30 * 60 * 1000);
+      } 
     } catch (error: any) {
       toast.error(error.message);
       console.error('Login error:', error);
@@ -66,7 +74,24 @@ function LoginPage() {
       setLoading(false);
     }
   };
+  useEffect(() => {
+    if (Sitedata !== null) {
+      console.log(Sitedata);
 
+      localStorage.setItem("selectedSiteId", Sitedata[0]?.siteId?.toString());
+           localStorage.setItem("selectedSiteName", Sitedata[0]?.siteName?.toString());
+    }
+  }, [Sitedata]);
+     const StateCallQuery = [
+    
+       {
+         queryKey: commonQuery.GET_USER_BASE_SITE,
+         api: commonServices.FetchSiteList,
+         setState: setSitedata,
+         id: sessionStorage.getItem('userId'),
+       },
+      ]
+      useQueriesFnWithId(StateCallQuery)
   return (
     <div className="flex flex-col md:flex-row h-screen">
       {/* Left Image Section */}
