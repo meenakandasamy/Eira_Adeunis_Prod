@@ -25,7 +25,11 @@ function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
+function logoutUser() {
+  sessionStorage.clear();
+  localStorage.clear();
+ navigate({ to: '/login' });
+}
     try {
       const encrypted = PassEncrypt(password);
       const data = await LoginMutation.mutateAsync({
@@ -56,6 +60,9 @@ function LoginPage() {
         sessionStorage.setItem('companyId', String(userData.companyId));
 
         navigate({ to: '/user/home' });
+        setTimeout(() => {
+  logoutUser();
+}, 30 * 60 * 1000);
       } else {
         console.error('Invalid login response: no token found');
       }
