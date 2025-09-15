@@ -17,7 +17,7 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
-
+import { formatDateTimeDDMMYYYY } from "@/utils/Dateformat";
 import { useSearch } from '@tanstack/react-router'
 import { commonQuery } from '@/integrations/Services/commonService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
@@ -42,14 +42,11 @@ export default function SitOverview(): JSX.Element {
   const storedSiteName = localStorage.getItem('selectedSiteName')
   const storedSiteId = localStorage.getItem('selectedSiteId')
   
-  const [siteIddata, setSiteIddata] = useState<number>(storedSiteId ? Number(storedSiteId) : siteId)
+  const [siteIddata, setSiteIddata] = useState<number>()
   const [selectedRole, setSelectedRole] = useState<string>(storedSiteName || siteName || '')
   const [tabvalue, setTabvalue] = useState<String>('overview')
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([])
   const [celldata, setCelldata] = useState<HeadCell[]>([])
-
-  console.log(tabvalue)
-
   interface Site {
     siteId: number
     siteName: string
@@ -58,14 +55,14 @@ export default function SitOverview(): JSX.Element {
   const [meters, setMeter] = useState<Array<Row>>([])
   const [allString, setAllstring] = useState<Array<Row>>([])
   const [equipmentIds, setEquipmentIds] = useState('')
-  console.log(allString)
-
   const [allequipment, setAllEquipment] = useState<Array<Row>>([])
   const [inverter, setInverter] = useState<Array<Row>>([])
-
-  console.log(inverter)
-
-  console.log(allString)
+useEffect(() => {
+  const storedSiteId = localStorage.getItem("selectedSiteId");
+  if (storedSiteId) {
+    setSiteIddata(Number(storedSiteId));
+  }
+}, []);
   const inverterHeadCells: HeadCell[] = [
     {
       id: 'displayName',
@@ -193,7 +190,7 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'irradiation',
-      label: 'Irradiance (Wh/m2)',
+      label: 'irradiation (Wh/m2)',
       defaultView: true,
       view: true,
       filterable: true,
@@ -228,7 +225,7 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'lastUpdated',
-      label: 'Last Updatd',
+      label: 'Last Update',
       defaultView: true,
       view: true,
       filterable: true,
@@ -301,7 +298,7 @@ export default function SitOverview(): JSX.Element {
           ambientTemperature: item.ambientTemperature?.toFixed(2),
           moduleTemperature: item.moduleTemperature?.toFixed(2),
           irradiation: item.irradiation?.toFixed(2),
-          lastUpdated: item.lastUpdated?.split('.')[0],
+          lastUpdated:formatDateTimeDDMMYYYY(item.lastUpdated),
         }))
         setSensorsdata(formattedData)
       },
@@ -319,7 +316,7 @@ export default function SitOverview(): JSX.Element {
             : null,
           reactivePower: item.reactivePower?.toFixed(2),
           powerFactor: item.powerFactor?.toFixed(2),
-          lastUpdated: item.lastUpdated?.split('.')[0],
+          lastUpdated:formatDateTimeDDMMYYYY(item.lastUpdated),
         }))
         setMeter(formattedData)
       },
@@ -375,7 +372,7 @@ export default function SitOverview(): JSX.Element {
           irradiation: item.irradiation?.toFixed(2),
           todayEnergy: item.todayEnergy?.toFixed(2),
           performanceRatio: item.performanceRatio?.replace('%', '').trim(),
-          energyLastUpdate: item.energyLastUpdate?.split('.')[0],
+          energyLastUpdate: formatDateTimeDDMMYYYY(item.energyLastUpdate),
           statussiteName: item.derivedStatusName,
           siteStatus: item.derivedStatusName,
         }))

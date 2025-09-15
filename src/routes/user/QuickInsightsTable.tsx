@@ -5,6 +5,7 @@ import {
   dashboardService,
   SiteQuery,
 } from "@/integrations/Services/dashboardService";
+import { formatDateTimeDDMMYYYY } from "@/utils/Dateformat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomTable } from "@/components/table/customTable";
 import { Badge } from "@/components/ui/badge";
@@ -104,11 +105,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
         specificYield: site.specificYield ? stripUnits(site.specificYield.toFixed(2)) : "-",
         insolation: stripUnits(site.irradiance),
         co2: stripUnits(site.co2),
-        lastUpdatedTimestamp:
-          site.lastUpdatedTimestamp &&
-          !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
-            ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
-            : "-",
+        lastUpdatedTimestamp:formatDateTimeDDMMYYYY(site.lastUpdatedTimestamp)
       };
     });
   }, [data, isLoading, isFetching]);

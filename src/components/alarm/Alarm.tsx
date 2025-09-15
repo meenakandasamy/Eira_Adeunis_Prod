@@ -9,7 +9,7 @@ import Loader from '@/utils/common/components/loader';
 import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { AlarmService, AlarmQuery,UpdateAcknowledge } from '@/integrations/Services/alarmService';
 import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage';
-
+import { formatDateTimeDDMMYYYY,formatDate} from "@/utils/Dateformat";
 interface AlarmProps extends BaseProps {}
 
 interface Site {
@@ -52,7 +52,7 @@ export default function Alarm() {
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
+    { id: 'created', label: 'Created Date', view: true, filterable: true },
   ];
 
   const [tableValue, setTableValue] = useState<Row[]>([]);
@@ -60,11 +60,11 @@ export default function Alarm() {
   const [userDefined, setUserDefined] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('history');
 
-  // Choose rows and headCells based on current tab
+
   const rows = tabValue === 'activedata' ? activeData : tabValue === 'history' ? tableValue : userDefined;
   const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells :tabValue === 'history'? history:headCells;
 
-  // When siteData changes, set default selected site and siteIdData if not already set from localStorage
+
   useEffect(() => {
     if (siteData.length > 0 && (!selectedSite || !siteIdData)) {
       setSiteIdData(siteData[0].siteId);
@@ -90,7 +90,9 @@ export default function Alarm() {
           return {
             ...item,
             siteName: site?.siteName || '',
-               priority:item.priority===1?"Low":item.priority===2?"Medium":'Low'
+               priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
+               
+lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
           };
         });
         setTableValue(formattedData);
@@ -106,10 +108,9 @@ export default function Alarm() {
           const site = siteData.find((s) => s.siteId === item.siteId);
           return {
             ...item,
-           
-            
             siteName: site?.siteName || '',
-            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low'
+            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
+            lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
           };
         });
         setActiveAlarms(formattedData);
@@ -129,7 +130,8 @@ export default function Alarm() {
           const site = siteData.find((s) => s.siteId === item.siteId);
           return {
             ...item,
-            siteName: site?.siteName || '',
+            siteName: site?.siteName,
+         created:formatDate(item.createdDate)
           };
         });
         setUserDefined(formattedData);
@@ -145,7 +147,6 @@ export default function Alarm() {
     if (found) {
       setSelectedSite(value);
       setSiteIdData(found.siteId);
-      // Save the selected site to localStorage for persistence across pages
       saveSelectedSite(value, found.siteId);
     }
   };
@@ -221,9 +222,6 @@ function handleAcknowledgeChange(updatedRow: Row) {
     prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
   );
 }
-
-
-
   return (
     <div className="m-2.5">
       {isLoading ? (
