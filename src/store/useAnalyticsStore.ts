@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Site } from '@/components/analytics/AnalyticsConstants'
-import { getSelectedSiteId } from '@/utils/siteStorage'
 
 /**
  * The zustand store for analytics.
@@ -36,8 +35,8 @@ interface AnalyticsStore {
 export const useAnalyticsStore = create<AnalyticsStore>()(
   persist(
     (set) => ({
-      // The selected site. Uses value from localStorage if available, otherwise null.
-      selectedSite: getSelectedSiteId() ? String(getSelectedSiteId()) : null,
+      // The selected site. Null if no site is selected.
+      selectedSite: null,
 
       // Sets the currently selected site.
       setSelectedSite: (siteId) => set({ selectedSite: siteId }),
