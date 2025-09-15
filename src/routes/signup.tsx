@@ -43,8 +43,9 @@ function SignupPage() {
   >([]);
 
   const handleChange = (key: string, value: string | boolean) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  };
+  setForm((prev) => ({ ...prev, [key]: value }));
+};
+
 
   useEffect(() => {
     fetchUserTypes().then(setUserTypes).catch(console.error);
@@ -152,11 +153,12 @@ function SignupPage() {
           />
 
           <div className="flex items-center space-x-2 mt-2">
-            <Checkbox
-              id="terms"
-              checked={form.agreed}
-              onCheckedChange={(val) => handleChange('agreed', !!val)}
-            />
+          <Checkbox
+  id="terms"
+  checked={form.agreed}
+  onChange={(val) => handleChange('agreed', val)}
+/>
+
             <label
               htmlFor="terms"
               className="text-sm text-gray-700 hover:underline cursor-pointer"
@@ -186,12 +188,12 @@ function SignupPage() {
         <p className="text-center text-sm mt-4 text-gray-500">
           Copyright ©{' '}
           <a
-            href="https://inspire-ce.com"
+           // href="https://inspire-ce.com"
             className="text-blue-700 hover:underline"
             target="_blank"
             rel="noreferrer"
           >
-            Inspire-ce.com
+            Webdyn 
           </a>{' '}
           2025.
         </p>
