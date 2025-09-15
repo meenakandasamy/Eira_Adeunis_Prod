@@ -84,10 +84,14 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-        if (!selectedSite && sites.length > 0) {
-            setSelectedSite(sites[0].siteId as unknown as string);
-        }
-    }, [sites, selectedSite]);
+    const savedSiteId = localStorage.getItem('selectedSiteId');
+
+    if (savedSiteId) {
+        setSelectedSite(savedSiteId);
+    } else if (!selectedSite && sites.length > 0) {
+        setSelectedSite(sites[0].siteId.toString());
+    }
+}, [sites, selectedSite, setSelectedSite])
 
 
     useEffect(() => {
