@@ -29,6 +29,7 @@ interface ChartConfigParams {
   rangeType?: RANGE_TYPE
   axisMap?: EquipParamMap
   data?: Array<Record<string, any>>
+  numberOfDays?: number
 }
 
 // Helper function for x-axis name
@@ -84,9 +85,15 @@ const chartConfigurations: Partial<
   [METRIC_TYPE.SPECIFIC_YIELD]: ({
     chartType,
     rangeType,
+    numberOfDays,
   }: ChartConfigParams) => {
-    const timeBased =
-      chartType !== CHART_TYPE.LINE || rangeType !== RANGE_TYPE.DAILY
+    console.log({
+      chartType,
+      rangeType,
+      numberOfDays,
+      comd: numberOfDays! === 0,
+    })
+
     return {
       seriesConfig: [
         {
@@ -107,15 +114,23 @@ const chartConfigurations: Partial<
         { name: 'Energy Generation (kWh)', index: 0 },
         { name: 'Specific Yield', index: 1 },
       ],
-      xAxisKey: timeBased ? 'timeStamp' : 'equipmentName',
-      xAxisName: timeBased ? getXAxisName(chartType) : 'Equipment',
-      xRotate: timeBased ? 0 : 30,
+      xAxisKey:
+        chartType === CHART_TYPE.BAR ||
+        (rangeType !== RANGE_TYPE.DAILY &&
+          chartType === CHART_TYPE.LINE &&
+          numberOfDays! > 0)
+          ? 'timeStamp'
+          : 'equipmentName',
+      xAxisName:
+        chartType === CHART_TYPE.BAR ? getXAxisName(chartType) : 'Equipment',
+      xRotate: chartType === CHART_TYPE.BAR ? 0 : 30,
       title: 'Specific Yield',
       showOnlyTimeOnXAxis: false,
       groupByKey:
-        chartType === CHART_TYPE.LINE && rangeType !== RANGE_TYPE.DAILY
-          ? 'equipmentName'
-          : undefined,
+        (chartType === CHART_TYPE.LINE && numberOfDays! === 0) ||
+        chartType === CHART_TYPE.BAR
+          ? undefined
+          : 'equipmentName',
     }
   },
 
@@ -166,12 +181,12 @@ const chartConfigurations: Partial<
     seriesConfig: [
       {
         key: 'ActivePower',
-        name: 'Active Power (kWh)',
+        name: 'Active Power (kW)',
         type: CHART_TYPE.LINE,
         yAxisIndex: 0,
       },
     ],
-    yAxis: [{ name: 'Active Power (kWh)', index: 0 }],
+    yAxis: [{ name: 'Active Power (kW)', index: 0 }],
     xAxisKey: 'TimeStamp',
     title: 'Active Power',
     xAxisName: 'Time',
