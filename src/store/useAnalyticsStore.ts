@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import type { Site } from '@/components/analytics/AnalyticsConstants'
 
 /**
@@ -31,23 +32,37 @@ interface AnalyticsStore {
 /**
  * Creates and returns the analytics zustand store.
  */
-export const useAnalyticsStore = create<AnalyticsStore>((set) => ({
-  // Initialize from localStorage (if available)
-  selectedSite: localStorage.getItem('selectedSiteId'),
+export const useAnalyticsStore = create<AnalyticsStore>()(
+  persist(
+    (set) => ({
+      // The selected site. Null if no site is selected.
+      selectedSite: null,
 
-  // Sets the currently selected site and saves to localStorage
-  setSelectedSite: (siteId) => {
-    if (siteId) {
-      localStorage.setItem('selectedSiteId', siteId)
-    } else {
-      localStorage.removeItem('selectedSiteId')
-    }
-    set({ selectedSite: siteId })
-  },
+      // Sets the currently selected site.
+      setSelectedSite: (siteId) => set({ selectedSite: siteId }),
 
-  // The list of all sites.
-  sites: [],
+      // The list of all sites.
+      sites: [],
 
-  // Sets the list of all sites.
-  setSites: (sites) => set({ sites }),
-}))
+      // Sets the list of all sites.
+      setSites: (sites) => set({ sites }),
+    }),
+    {
+      // The name of the store.
+      name: 'analytics-store',
+
+      // The storage to use.
+      storage: {
+        // Gets an item from the storage.
+        getItem: (key) => JSON.parse(sessionStorage.getItem(key) ?? '{}'),
+
+        // Sets an item in the storage.
+        setItem: (key, value) =>
+          sessionStorage.setItem(key, JSON.stringify(value)),
+
+        // Removes an item from the storage.
+        removeItem: (key) => sessionStorage.removeItem(key),
+      },
+    },
+  ),
+)
