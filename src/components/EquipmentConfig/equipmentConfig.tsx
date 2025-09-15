@@ -269,6 +269,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.siteName,
       placeholder: 'Site Name',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'displayName',
@@ -276,6 +282,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.displayName,
       placeholder: 'Equipment Name',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'dailyGenBasedOn',
@@ -283,6 +295,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.dailyGenBasedOn,
       placeholder: 'Today Energy',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'serialNo',
@@ -300,6 +318,12 @@ interface Equipment extends BaseProps {}
       name: 'prodFlag',
       label: 'Production Flag',
       type: 'select',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
       options: options.prodFlag,
       placeholder: '1',
     },
@@ -310,6 +334,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.energyCounter,
       placeholder: 'no',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'controller',
@@ -322,12 +352,24 @@ interface Equipment extends BaseProps {}
       label: 'Data Logger',
       type: 'select',
       placeholder: 'Data Logger',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'statusMasterName',
       label: 'Status Master',
       type: 'select',
       placeholder: 'Status Master',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'status',
@@ -335,6 +377,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.status,
       placeholder: 'Active',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
   ]
 
