@@ -205,7 +205,7 @@ const chartConfigurations: Partial<
       },
       {
         key: 'co2',
-        name: 'CO2 Avoidance (Ton)',
+        name: 'CO2 Avoidance (T)',
         type: CHART_TYPE.LINE,
         yAxisIndex: 1,
       },
@@ -218,7 +218,7 @@ const chartConfigurations: Partial<
     ],
     yAxis: [
       { name: 'Energy Generation (kWh)', index: 0 },
-      { name: 'CO2 Avoidance (Ton)', index: 1 },
+      { name: 'CO2 Avoidance (T)', index: 1 },
       { name: 'Trees Planted', index: 2 },
     ],
     xAxisKey: 'timestamp',
