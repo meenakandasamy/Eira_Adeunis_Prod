@@ -9,7 +9,6 @@ import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, rangeMap, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
 import type { AnalyticsPayload, Equipment } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
-import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
 import { useQueryFn } from '@/utils/common/queryUtils';
 import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
@@ -55,18 +54,25 @@ const metrics = [
 export const Analytics = () => {
     const { sites, setSites } = useAnalyticsStore();
     const { selectedSite, setSelectedSite } = useAnalyticsStore();
-    const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
-    const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
-    const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
-    const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.BAR);
-    const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY);
+    const { selectedMetric, setSelectedMetric } = useAnalyticsStore();
+
+    const selectedEquipments = useAnalyticsStore(state => state.selectedEquipments);
+    const setSelectedEquipments = useAnalyticsStore(state => state.setSelectedEquipments);
+
+    const selectedParams = useAnalyticsStore(state => state.selectedParams);
+    const setSelectedParams = useAnalyticsStore(state => state.setSelectedParams);
+
+    const chartType = useAnalyticsStore(state => state.chartType);
+    const setChartType = useAnalyticsStore(state => state.setChartType);
+
+    const rangeType = useAnalyticsStore(state => state.rangeType);
+    const setRangeType = useAnalyticsStore(state => state.setRangeType);
+
+    const dateRange = useAnalyticsStore(state => state.dateRange);
+    const setDateRange = useAnalyticsStore(state => state.setDateRange);
+
 
     const [chartData, setChartData] = useState<Array<any>>([]);
-
-    const [dateRange, setDateRange] = useState<DateRange>({
-        from: new Date(),
-        to: new Date(),
-    })
 
     const [isApplying, setIsApplying] = useState(false);
 
@@ -122,6 +128,8 @@ export const Analytics = () => {
     }, [selectedSite, equipmentList, rangeType]);
 
     useEffect(() => {
+        console.log(selectedMetric);
+
         handleApplyChange();
     }, [selectedMetric]);
 
@@ -362,7 +370,6 @@ export const Analytics = () => {
     function handleSiteChange(siteId: string) {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
-        setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
     }
 
     /**
@@ -390,10 +397,10 @@ export const Analytics = () => {
                 'Central Inverter',
             ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName));
         } else if (metric === METRIC_TYPE.STRING_CURRENT) {
-            setSelectedEquipments(equipmentList.filter((e: Equipment) => [
+            setSelectedEquipments([equipmentList.filter((e: Equipment) => [
                 'String Inverter',
                 'Central Inverter',
-            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]);
+            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]]);
         } else if (metric === METRIC_TYPE.INVERTER_YIELD_RANKING) {
             setChartType(CHART_TYPE.BAR_RACE);
         }

@@ -93,7 +93,10 @@ function generateOptions({
 
 
   return {
-    title: { text: title, textStyle: { fontSize: getResponsiveTitleFontSize() } },
+    title: {
+      text: title, textStyle: { fontSize: getResponsiveTitleFontSize() },
+      left: 'center',
+    },
     tooltip: {
       trigger: 'axis',
       enterable: true,

@@ -6,6 +6,7 @@ import { METRIC_TYPE } from './AnalyticsConstants';
 import { GroupedEquipmentAccordion } from './GroupedEquipmentAccordian';
 import type { Equipment, EquipmentMaps, GroupedCategoryMap, Metric, Site } from './AnalyticsConstants';
 import type { EquipmentItem } from './EquipmentList';
+import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 
 interface MetricsTabsProps {
     sites: Array<Site>;
@@ -16,8 +17,8 @@ interface MetricsTabsProps {
     selectedEquipments: Array<string>;
     selectedParams: Array<string>;
     equipMaps: EquipmentMaps
-    setSelectedEquipments: React.Dispatch<React.SetStateAction<Array<string>>>;
-    setSelectedParams: React.Dispatch<React.SetStateAction<Array<string>>>
+    setSelectedEquipments: (equipments: Array<string>) => void;
+    setSelectedParams: (params: Array<string>) => void;
     onSiteChange: (siteId: string) => void;
     onMetricChange: (metric: METRIC_TYPE) => void;
     isApplying: boolean
@@ -69,17 +70,27 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     isApplying,
     handleApplyChange
 }) => {
-    const [activeTab, setActiveTab] = useState<string>('metrics');
+    const activeTab = useAnalyticsStore(state => state.activeTab);
+    const setActiveTab = useAnalyticsStore(state => state.setActiveTab);
+    const setDateRange = useAnalyticsStore(state => state.setDateRange);
 
     useEffect(() => {
         if (activeTab === 'analysis') {
-            onMetricChange(METRIC_TYPE.PARAMETER_COMPARISON);
+            if (selectedMetric !== METRIC_TYPE.PARAMETER_COMPARISON) onMetricChange(METRIC_TYPE.PARAMETER_COMPARISON);
+            if (selectedEquipments.length > 0 || selectedParams.length > 0) return
             setSelectedEquipments([]);
             setSelectedParams([]);
+
+            setDateRange({ from: new Date(), to: new Date() });
         } else if (activeTab === 'metrics') {
-            onMetricChange(METRIC_TYPE.DAILY_GENERATION);
-            setSelectedEquipments([]);
-            setSelectedParams([]);
+            if (selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON) onMetricChange(METRIC_TYPE.DAILY_GENERATION);
+            if (![METRIC_TYPE.ACTIVE_POWER,
+            METRIC_TYPE.STRING_CURRENT,
+            METRIC_TYPE.INVERTER_PERFORMANCE]
+                .includes(selectedMetric as METRIC_TYPE)) {
+                setSelectedEquipments([]);
+                setSelectedParams([]);
+            }
         }
     }, [activeTab]);
 
@@ -99,32 +110,39 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     const grouped = useMemo(() => groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
     const groupedParams = useMemo(() => groupCategories(equipMaps.categoryToParamsMap), [equipMaps]);
     const handleEquipmentToggle = (equipmentName: string) => {
-        setSelectedEquipments((prevSelected) =>
-            prevSelected.includes(equipmentName)
-                ? prevSelected.filter((name) => name !== equipmentName)
-                : [...prevSelected, equipmentName]
+        const currentEquipments = selectedEquipments;
+
+        setSelectedEquipments(
+            currentEquipments.includes(equipmentName)
+                ? currentEquipments.filter((name) => name !== equipmentName)
+                : [...currentEquipments, equipmentName]
         );
     };
 
     const handleToggleParam = (eq: string, param: string) => {
         const key = `${eq}|${param}`;
-        setSelectedParams(prev =>
-            prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+        const currentParams = selectedParams;
+
+        setSelectedParams(
+            currentParams.includes(key)
+                ? currentParams.filter(k => k !== key)
+                : [...currentParams, key]
         );
     };
 
     const handleToggleAllParams = (category: string) => {
         const params = groupedParams[category];
-
         const paramKeys = params.map(p => `${category}|${p}`);
-        const allSelected = paramKeys.every(k => selectedParams.includes(k));
+        const currentParams = selectedParams;
+        const allSelected = paramKeys.every(k => currentParams.includes(k));
 
-        setSelectedParams(prev =>
+        setSelectedParams(
             allSelected
-                ? prev.filter(k => !paramKeys.includes(k))
-                : [...prev, ...paramKeys.filter(k => !prev.includes(k))]
+                ? currentParams.filter(k => !paramKeys.includes(k))
+                : [...currentParams, ...paramKeys.filter(k => !currentParams.includes(k))]
         );
     };
+
 
 
 
