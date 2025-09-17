@@ -19,7 +19,7 @@ import {
 } from "lucide-react"
 import debounce from 'lodash-es/debounce';
 import { RANGE_TYPE } from "../analytics/AnalyticsConstants";
-import type { DateRange } from "react-day-picker"
+import type { DateRange, OnSelectHandler } from "react-day-picker"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -519,14 +519,53 @@ function CalendarPopover({
                     defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
                     selected={customRange}
-                    onSelect={(range) => {
-                        if (range?.from && range.to) {
-                            const today = new Date()
-                            const clampedTo = range.to > today ? today : range.to
-                            const clampedFrom = range.from > clampedTo ? clampedTo : range.from
-                            updateDates(clampedFrom, clampedTo)
-                            setRangeType(RANGE_TYPE.CUSTOM)
+                    onSelect={(range, triggerDate) => {
+                        if (!range?.from || !range.to) return;
+
+                        const today = new Date();
+                        const normalize = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+                        const selected = normalize(triggerDate);
+                        const normalizedToday = normalize(today);
+
+                        const prevFrom = normalize(customRange?.from ?? new Date());
+                        const prevTo = normalize(customRange?.to ?? new Date());
+
+                        const distFrom = Math.abs(selected.getTime() - prevFrom.getTime());
+                        const distTo = Math.abs(selected.getTime() - prevTo.getTime());
+
+                        let newFrom = prevFrom;
+                        let newTo = prevTo;
+
+                        // Special case: if selected equals either, update the other
+                        if (selected.getTime() === prevFrom.getTime()) {
+                            newTo = selected;
+                        } else if (selected.getTime() === prevTo.getTime()) {
+                            newFrom = selected;
+                        } else if (distFrom <= distTo) {
+                            newFrom = selected;
+                            if (newFrom > newTo) newTo = newFrom;
+                        } else {
+                            newTo = selected;
+                            if (newFrom > newTo) newFrom = newTo;
                         }
+
+                        // Clamp future dates
+                        if (newTo > normalizedToday) newTo = normalizedToday;
+                        if (newFrom > newTo) newFrom = newTo;
+
+                        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+                        if (triggerDate) {
+                            updateDates(newFrom, newTo);
+                            setRangeType(RANGE_TYPE.CUSTOM);
+                        }
+
+                    }}
+                    modifiers={{
+                        today: new Date(),
+                    }}
+                    modifiersClassNames={{
+                        today: "bg-blue-500 text-white rounded-md"
                     }}
                     numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}

@@ -8,6 +8,7 @@ import { generateRaceChartOption } from './RaceChartGenerator';
 import type { EChartsOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
+import type { DateRange } from 'react-day-picker';
 
 interface ChartWrapperProps {
     chartName: string | null
@@ -15,6 +16,7 @@ interface ChartWrapperProps {
     chartType: CHART_TYPE
     rangeType: RANGE_TYPE
     axisMap: EquipParamMap
+    dateRange?: DateRange
     selectedParams?: Array<string>
     bottomPad?: number
     theme?: string
@@ -41,7 +43,7 @@ export interface YAxisConfigItem {
  * @param theme - The theme to use for the chart.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, selectedParams, bottomPad, theme }) => {
+export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, dateRange, selectedParams, bottomPad, theme }) => {
 
 
     if (data.length === 0) {
@@ -109,8 +111,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         );
     }
 
+    const numberOfDays = dateRange?.to && dateRange.from ? dateRange.to.getDate() - dateRange.from.getDate() : 0;
+
     // Generate the final configuration
-    const config = chartBuilder({ chartType, rangeType, axisMap, data });
+    const config = chartBuilder({ chartType, rangeType, axisMap, data, numberOfDays });
 
     // Generate the final options using the final configuration
     renderOptions = generateFinalOptions({
@@ -118,9 +122,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         data,
         selectedParams,
         bottomPad,
+        mode: theme === "dark",
         ...config
     });
-
 
     return (
         <ReactECharts

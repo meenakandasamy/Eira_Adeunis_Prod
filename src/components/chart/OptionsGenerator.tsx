@@ -32,6 +32,7 @@ interface OptionsGeneratorProps {
   title?: string
   stacked?: boolean
   bottomPad?: number
+  mode?: boolean
 }
 
 /**
@@ -47,6 +48,7 @@ interface OptionsGeneratorProps {
  * - `title`: Optional. The title of the chart.
  * - `stacked`: Optional. Whether to stack the series.
  * - `bottomPad`: Optional. The padding at the bottom of the chart.
+ * -  `mode`: Optional. The theme mode of application
  *
  * The function returns an echarts options object.
  */
@@ -60,7 +62,8 @@ function generateOptions({
   yAxisNames = [],
   title = '',
   stacked = false,
-  bottomPad = 140
+  bottomPad = 140,
+  mode
 }: OptionsGeneratorProps): EChartsOption {
 
   const gridBottom = bottomPad;
@@ -82,18 +85,19 @@ function generateOptions({
     if (diffMin === 0) return 0;
 
     const stepsPerTick = tickEveryMinutes / diffMin;
-    console.log(stepsPerTick);
 
     return Math.max(0, Math.round(stepsPerTick) - 1);
   }
 
 
   const tickInterval = calculateTickInterval(originalDateTimeList);
-  console.log(xAxisData, calculateTickInterval(xAxisData));
 
 
   return {
-    title: { text: title, textStyle: { fontSize: getResponsiveTitleFontSize() } },
+    title: {
+      text: title, textStyle: { fontSize: getResponsiveTitleFontSize() },
+      left: 'center',
+    },
     tooltip: {
       trigger: 'axis',
       enterable: true,
@@ -206,6 +210,8 @@ function generateOptions({
       feature: {
         dataZoom: { yAxisIndex: 'none', },
         dataView: {
+          backgroundColor: mode ? "#100c2a" : "white",
+          textColor: mode ? "white" : "black",
           readOnly: false, optionToContent: (opt) => {
             return renderToString(<DataViewTable option={opt as EChartsOption} />);
           },
@@ -279,6 +285,7 @@ export interface FinalOptionsProps {
   axisMap?: Record<string, Array<string>>
   selectedParams?: Array<string>
   bottomPad?: number
+  mode?: boolean
 }
 
 /**
@@ -307,6 +314,7 @@ export interface FinalOptionsProps {
  * - `axisMap`: Optional, defaults to an empty object, the axis map.
  * - `selectedParams`: Optional, defaults to an empty array, the selected parameters to filter by.
  * - `bottomPad`: Optional, defaults to 120, the bottom padding of the chart.
+ * - `mode`: Optional, application theme.
  * The function returns an `EChartsOption` object.
  */
 export function generateFinalOptions({
@@ -325,7 +333,8 @@ export function generateFinalOptions({
   useAxisMap = false,
   axisMap = {},
   selectedParams,
-  bottomPad = 120
+  bottomPad = 120,
+  mode
 }: FinalOptionsProps): EChartsOption {
 
   /**
@@ -392,6 +401,7 @@ export function generateFinalOptions({
     xRotate,
     yAxisNames: yAxis.map((y) => y.name),
     stacked,
-    bottomPad
+    bottomPad,
+    mode
   })
 }

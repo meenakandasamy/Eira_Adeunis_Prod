@@ -129,21 +129,7 @@ function SignupPage() {
             </Select>
           </div>
 
-          <div className="w-full">
-            <Select
-              value={form.subscriptionId}
-              onValueChange={(val) => handleChange('subscriptionId', val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select Department" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="1">Ticketing</SelectItem>
-                <SelectItem value="2">Monitoring</SelectItem>
-                <SelectItem value="3">Ticketing and Monitoring</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        
 
           <Input
             placeholder="Customer Name"

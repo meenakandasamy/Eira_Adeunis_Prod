@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { DateRangeController } from '../common/DateRangerController';
@@ -9,7 +9,6 @@ import { MetricsTabs } from './MetricsTabs';
 import { CHART_TYPE, METRIC_TYPE, RANGE_TYPE, createPayloadFromState, rangeMap, transformData, useParameterComparisonMutation } from './AnalyticsConstants';
 import type { AnalyticsPayload, Equipment } from './AnalyticsConstants';
 import type { ToggleItem } from '../common/IToggleGroup';
-import type { DateRange } from 'react-day-picker';
 import { Card, CardContent } from '@/components/ui/card';
 import { useQueryFn } from '@/utils/common/queryUtils';
 import { dropdownQuery, dropdownServices } from '@/integrations/Services/dropdownService';
@@ -18,7 +17,6 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import { saveSelectedSite } from '@/utils/siteStorage';
 
 
 const metrics = [
@@ -56,28 +54,38 @@ const metrics = [
 export const Analytics = () => {
     const { sites, setSites } = useAnalyticsStore();
     const { selectedSite, setSelectedSite } = useAnalyticsStore();
-    const [selectedMetric, setSelectedMetric] = useState<string | null>(metrics[0].value);
-    const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>([]);
-    const [selectedParams, setSelectedParams] = useState<Array<string>>([]);
-    const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.BAR);
-    const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY);
+    const { selectedMetric, setSelectedMetric } = useAnalyticsStore();
+
+    const selectedEquipments = useAnalyticsStore(state => state.selectedEquipments);
+    const setSelectedEquipments = useAnalyticsStore(state => state.setSelectedEquipments);
+
+    const selectedParams = useAnalyticsStore(state => state.selectedParams);
+    const setSelectedParams = useAnalyticsStore(state => state.setSelectedParams);
+
+    const chartType = useAnalyticsStore(state => state.chartType);
+    const setChartType = useAnalyticsStore(state => state.setChartType);
+
+    const rangeType = useAnalyticsStore(state => state.rangeType);
+    const setRangeType = useAnalyticsStore(state => state.setRangeType);
+
+    const dateRange = useAnalyticsStore(state => state.dateRange);
+    const setDateRange = useAnalyticsStore(state => state.setDateRange);
+
 
     const [chartData, setChartData] = useState<Array<any>>([]);
-
-    const [dateRange, setDateRange] = useState<DateRange>({
-        from: new Date(),
-        to: new Date(),
-    })
 
     const [isApplying, setIsApplying] = useState(false);
 
     const { darkMode } = useDarkMode();
     const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
-    console.log(darkMode);
+
+    useIdleTimer({
+        onIdle: () => {
+            window.location.reload();
+        },
+    })
 
     useEffect(() => {
-        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
-
         setTheme(darkMode ? 'dark' : 'default');
     }, [darkMode]);
 
@@ -274,9 +282,10 @@ export const Analytics = () => {
         }
     }
 
+    const numberOfDays = useMemo(() => dateRange.to!.getDate() - dateRange.from!.getDate() || 1, [dateRange]);
+
     const handleApplyChange = async (type?: CHART_TYPE) => {
         const chartTypeView = type ? type : chartType;
-        console.log(sites, 'sites');
 
         try {
             const payload = createPayloadFromState({
@@ -318,9 +327,34 @@ export const Analytics = () => {
                 payload.range = isBarChartWithCustomMetric && payload.range === rangeMap[RANGE_TYPE.DAILY] ? RANGE_TYPE.CUSTOM : payload.range;
             }
 
-            if (selectedMetric === METRIC_TYPE.SPECIFIC_YIELD && chartTypeView === CHART_TYPE.LINE) {
+            if ([METRIC_TYPE.SPECIFIC_YIELD].includes(selectedMetric as METRIC_TYPE)
+                && chartTypeView === CHART_TYPE.LINE) {
                 payload.range = "daily";
             }
+
+
+            if ([
+                METRIC_TYPE.INVERTER_PERFORMANCE,
+                METRIC_TYPE.DG_PV_GRID_MANAGEMENT].includes(selectedMetric as METRIC_TYPE)
+                && chartTypeView === CHART_TYPE.LINE &&
+                [RANGE_TYPE.DAILY,
+                RANGE_TYPE.LAST_7_DAYS,
+                RANGE_TYPE.LAST_30_DAYS,
+                RANGE_TYPE.THIS_MONTH,
+                RANGE_TYPE.WEEKLY,
+                RANGE_TYPE.CUSTOM].includes(rangeType)
+            ) {
+                payload.range = "daily";
+            }
+
+            if ([
+                METRIC_TYPE.INVERTER_PERFORMANCE,
+                METRIC_TYPE.DG_PV_GRID_MANAGEMENT]
+                .includes(selectedMetric as METRIC_TYPE)
+                && [RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType) && chartTypeView !== CHART_TYPE.BAR) {
+                setChartType(CHART_TYPE.BAR)
+            }
+
 
             setIsApplying(true);
             let data = await analyticsApi(payload);
@@ -345,12 +379,6 @@ export const Analytics = () => {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
         setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
-        
-        // Save selected site to localStorage
-        const site = sites.find(site => site.siteId.toString() === siteId);
-        if (site) {
-            saveSelectedSite(site.siteName, site.siteId);
-        }
     }
 
     /**
@@ -378,10 +406,10 @@ export const Analytics = () => {
                 'Central Inverter',
             ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName));
         } else if (metric === METRIC_TYPE.STRING_CURRENT) {
-            setSelectedEquipments(equipmentList.filter((e: Equipment) => [
+            setSelectedEquipments([equipmentList.filter((e: Equipment) => [
                 'String Inverter',
                 'Central Inverter',
-            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]);
+            ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]]);
         } else if (metric === METRIC_TYPE.INVERTER_YIELD_RANKING) {
             setChartType(CHART_TYPE.BAR_RACE);
         }
@@ -410,15 +438,17 @@ export const Analytics = () => {
     ]
 
     const disableToggleForRange = [
+        RANGE_TYPE.LAST_30_DAYS,
         RANGE_TYPE.THIS_MONTH,
         RANGE_TYPE.MONTHLY,
         RANGE_TYPE.YEARLY
     ]
 
-    const disableToggle = isApplying ||
+    const disableToggle = isApplying || disableToggleForRange.includes(rangeType) ||
         disbaleToggoleForMetrics.includes(selectedMetric as METRIC_TYPE) ||
         selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ||
-        (disableToggleForRange.includes(rangeType) && selectedMetric === METRIC_TYPE.DAILY_GENERATION);
+        (disableToggleForRange.includes(rangeType) && selectedMetric === METRIC_TYPE.DAILY_GENERATION) ||
+        numberOfDays >= 30;
 
     return (
         <div className="pt-4 flex flex-col md:flex-row gap-4 h-full w-full overflow-hidden">
@@ -522,7 +552,7 @@ export const Analytics = () => {
 
                         {/* Chart Section */}
                         <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]">
-                            {isApplying && chartData.length === 0 ? (
+                            {isApplying ? (
                                 <div className="flex items-center justify-center flex-1 h-full">
                                     <Loader
                                         className="animate-spin"
@@ -538,6 +568,7 @@ export const Analytics = () => {
                                     theme={theme}
                                     chartName={selectedMetric}
                                     data={chartData}
+                                    dateRange={dateRange}
                                     chartType={chartType}
                                     rangeType={rangeType}
                                     axisMap={equipParamsMap}
