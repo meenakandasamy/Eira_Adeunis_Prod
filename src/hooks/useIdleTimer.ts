@@ -66,11 +66,11 @@ export interface UseIdleTimerOptions {
 }
 
 /**
- * useAdvancedIdleTimer is a hook that provides an advanced idle timer.
+ * useIdleTimer is a hook that provides an advanced idle timer.
  * It takes care of visibility changes, blur and focus events, and
  * provides a throttled activity handler.
  *
- * @param {UseAdvancedIdleTimerOptions} options
+ * @param {UseIdleTimerOptions} options
  * @param {number} options.timeout - The time in milliseconds until the user is considered idle (default: 5 minutes).
  * @param {number} options.warningTime - The time in milliseconds before the user is considered idle (default: 1 minute).
  * @param {function} options.onIdle - The function to be called when the user is considered idle.
