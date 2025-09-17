@@ -1,11 +1,6 @@
 import type { EChartsOption, SeriesOption } from 'echarts'
 import {
   Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from '@/components/ui/table'
 
 interface ShadcnDataViewProps {
@@ -34,30 +29,48 @@ export function DataViewTable({ option }: ShadcnDataViewProps) {
   const xAxisName = (option.xAxis as Array<any>)[0].name || 'Category'
 
   return (
-    <div style={{ maxHeight: '100%', overflowY: 'auto' }}>
+    <div className="max-h-full overflow-y-auto bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-700">
       <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{xAxisName}</TableHead>
+        <thead className="bg-gray-100 dark:bg-gray-800">
+          <tr>
+            <th className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100">
+              {xAxisName}
+            </th>
             {series.map((s) => (
-              <TableHead key={s.name}>{s.name}</TableHead>
+              <th
+                key={s.name}
+                className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100"
+              >
+                {s.name}
+              </th>
             ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+          </tr>
+        </thead>
+        <tbody>
           {xAxisData.map((category, index) => (
-            <TableRow key={index}>
-              <TableCell>{category}</TableCell>
+            <tr
+              key={index}
+              className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
+            >
+              <td className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">{category}</td>
               {series.map((s) => (
-                <TableCell key={s.name}>{(s.data as Array<any>)[index]}</TableCell>
+                <td
+                  key={s.name}
+                  className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300"
+                >
+                  {(s.data as Array<any>)[index]}
+                </td>
               ))}
-            </TableRow>
+            </tr>
           ))}
-        </TableBody>
+        </tbody>
       </Table>
     </div>
   )
 }
+
+
+
 
 export interface RaceChartData {
   timeStamp: string;
@@ -101,29 +114,40 @@ export function RaceChartDataViewTable({ data }: RaceDataViewProps) {
   const timestamps = Object.keys(grouped).sort();
 
   return (
-    <div style={{ maxHeight: '100%', overflowY: 'auto' }}>
+    <div className="max-h-full overflow-y-auto bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-700">
       <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Timestamp</TableHead>
-            <TableHead>Equipment Name</TableHead>
-            <TableHead>Specific Yield</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {timestamps.map(ts => (
+        <thead className="bg-gray-100 dark:bg-gray-800">
+          <tr>
+            <th className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100">
+              Timestamp
+            </th>
+            <th className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100">
+              Equipment Name
+            </th>
+            <th className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100">
+              Specific Yield
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {timestamps.map((ts) =>
             grouped[ts]
               .sort((a, b) => b.specificYield - a.specificYield)
               .map((item, idx) => (
-                <TableRow key={`${ts}-${idx}`}>
-                  <TableCell>{ts}</TableCell>
-                  <TableCell>{item.equipmentName}</TableCell>
-                  <TableCell>{item.specificYield}</TableCell>
-                </TableRow>
+                <tr
+                  key={`${ts}-${idx}`}
+                  className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
+                >
+                  <td className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">{ts}</td>
+                  <td className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">{item.equipmentName}</td>
+                  <td className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">{item.specificYield}</td>
+                </tr>
               ))
-          ))}
-        </TableBody>
+          )}
+        </tbody>
       </Table>
     </div>
   );
 }
+
+
