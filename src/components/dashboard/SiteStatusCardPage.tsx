@@ -115,7 +115,7 @@ export function SiteStatusCardPage({
     totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-",
     totalYearlyEnergy: globalSiteDetails.currentYearGen ?? "-",
   revenue: globalSiteDetails.currentMonthRev
-  ? `${(globalSiteDetails.currentMonthRev / 1000).toFixed(2)} k€`
+  ? `${globalSiteDetails.currentMonthRev}`
   : "-",
     alerts: data.alerts ?? "-",
     totalportfoliocapacity: data.portfolioCapacity
