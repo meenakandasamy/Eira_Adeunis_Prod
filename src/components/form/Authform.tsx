@@ -68,8 +68,7 @@ export function Authform({
           form.handleSubmit()
         }}
         className={
-          styles?.form ||
-          'w-full max-w-2xl rounded-xl backdrop-blur-md dark:bg-[var(--background)] shadow-xl bg-white flex flex-col '
+          ' backdrop-blur-md dark:bg-[var(--background)] shadow-xl bg-white p-8 rounded  max-w-md w-full flex flex-col '
         }
         style={{ maxHeight: '90vh' }}
       >
@@ -82,7 +81,7 @@ export function Authform({
   <label
     htmlFor={label}
     className={
-      styles?.label || 'text-2xl font-bold text-center mb-2'
+      'text-2xl font-bold text-center mb-2'
     }
   >
     {label}
@@ -107,6 +106,19 @@ export function Authform({
                   {(fieldProps) =>
                     fieldItem.type === 'text' ? (
                       <fieldProps.TextField
+                        label={fieldItem.label}
+                        placeholder={fieldItem.placeholder}
+                        styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
+                        }
+                        onChange={(name, value) => {
+                          fieldItem.onChange?.(name, value)
+                          form.setFieldValue(name, value)
+                        }}
+                        disabled={fieldItem.disabled}
+                      />
+                    ) :  fieldItem.type === 'textpassword' ? (
+                      <fieldProps.PasswordField
                         label={fieldItem.label}
                         placeholder={fieldItem.placeholder}
                         styles={
@@ -256,15 +268,15 @@ export function Authform({
         </div>
 
         {/* Fixed footer buttons */}
-      <div className="  pt-4 pb-2 border-t  ">
+      <div className="  pt-4 pb-2   ">
             <div className="flex flex-col sm:flex-row justify-center gap-3 px-4">
             
               <form.AppForm>
                 <form.buttonField
                   label={buttonLabel || 'Submit'}
                   className={
-                    styles?.submitButton ||
-                    'w-[500px] sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                 
+                    'w-full  p-2 h-full bg-blue-900 hover:bg-blue-800 text-white'
                   }
                   buttonType="submit"
                 />

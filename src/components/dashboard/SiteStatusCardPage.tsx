@@ -152,13 +152,29 @@ function SiteStatusCard({
     typeof window !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  const donutOptions = {
-    ...getDonutChartOptions(SiteStatistics),
-    chart: {
-      ...getDonutChartOptions(SiteStatistics).chart,
-      backgroundColor: isDark ? "#111827" : "",
+ const donutOptions = {
+  ...getDonutChartOptions(SiteStatistics),
+  chart: {
+    ...getDonutChartOptions(SiteStatistics).chart,
+    backgroundColor: isDark ? "#111827" : "",
+  },
+  plotOptions: {
+    ...getDonutChartOptions(SiteStatistics).plotOptions,
+    pie: {
+      ...getDonutChartOptions(SiteStatistics).plotOptions?.pie,
+      cursor: "pointer",
+      point: {
+        events: {
+          click: function () {
+            // `this.name` is usually the label of the slice ("Active", "Down", etc.)
+            handleStatusClick(this.name);
+          },
+        },
+      },
     },
-  };
+  },
+};
+
 
   const totalSites =
     SiteStatistics.activeCount +

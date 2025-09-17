@@ -105,7 +105,11 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
         specificYield: site.specificYield ? stripUnits(site.specificYield.toFixed(2)) : "-",
         insolation: stripUnits(site.irradiance),
         co2: stripUnits(site.co2),
-        lastUpdatedTimestamp:formatDateTimeDDMMYYYY(site.lastUpdatedTimestamp)
+       lastUpdatedTimestamp:
+          site.lastUpdatedTimestamp &&
+          !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
+            ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
+            : "-",
       };
     });
   }, [data, isLoading, isFetching]);

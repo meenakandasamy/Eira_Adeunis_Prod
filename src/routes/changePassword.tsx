@@ -1,17 +1,19 @@
 // src/routes/forgot-password.tsx
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { forgotPassword } from '@/integrations/Services/auth'; // ✅ Import the function
+import { PassEncrypt } from '@/utils/security/PassEncrypt';
 import { toast } from 'sonner'
+import {
+  useMutationFn,
+} from '@/utils/common/queryUtils'
+import { Authform } from '@/components/form/Authform';
+import { UpdateChangepassword,AlarmQuery } from '@/integrations/Services/changePassword'; // ✅ Import the function
 export const Route = createFileRoute('/changePassword')({
   component: changePasswordPage,
 });
-import { Authform } from '@/components/form/Authform';
+
 function changePasswordPage() {
   const navigate = useNavigate();
-const [edit, setEdit] = useState<boolean>(false)
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
@@ -37,9 +39,9 @@ const [edit, setEdit] = useState<boolean>(false)
       },
     },
     {
-      name: 'confirmPassword',
+      name: 'encryptedPassword',
       label: '',
-      type: 'text',
+      type: 'textpassword',
       placeholder: 'Confirm Password',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -53,14 +55,35 @@ const [edit, setEdit] = useState<boolean>(false)
   ]
   const defaultValues = {
  newPassword: '',
-    confirmPassword: '',
-    status: 'Active',
+    encryptedPassword: '',
     
   }
    const [formFields, setFormFields] = useState<any>(defaultValues)
+     const postMutation = useMutationFn(
+    UpdateChangepassword,
+   AlarmQuery.GET_CHNAGE_PASSWORD,
+  )
    function onSubmit(data: any): void {
     console.log(data,"data");
+    const encrypted = PassEncrypt(data.encryptedPassword);
+    const datas={
+encryptedPassword:encrypted,
+    }
     
+        postMutation.mutate(
+      { changepassword: datas ,changepasswordId:sessionStorage.getItem("userId")},
+      {
+        onSuccess: () => {
+          toast.success('Password Changed successfully!')
+          setFormFields(defaultValues)
+          navigate({ to: '/login' });
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to add error: ${error.message || error}`)
+          setFormFields(defaultValues)
+        },
+      },
+    )
    }
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
