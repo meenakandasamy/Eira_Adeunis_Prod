@@ -25,6 +25,8 @@ function ForgotPasswordPage() {
     try {
       const data = await forgotPassword(email); 
        toast.success('Your password has been reset successfully')
+       console.log();
+       
        navigate({ to: '/login' });
       setMessage(data.message || 'Reset link sent to your email.');
     } catch (err: any) {
@@ -33,7 +35,6 @@ function ForgotPasswordPage() {
       setLoading(false);
     }
   };
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded shadow max-w-md w-full">

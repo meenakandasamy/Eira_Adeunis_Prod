@@ -271,6 +271,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                 <ChartWrapper
                   chartName={METRIC_TYPE.ACTIVE_POWER}
                   data={activePowerData}
+                  
                   chartType={chartType}
                   rangeType={rangeType}
                    theme={theme}

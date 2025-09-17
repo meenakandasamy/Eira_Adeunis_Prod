@@ -28,7 +28,7 @@ import {
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { CustomerQuery } from '@/integrations/Services/customerService'
 import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
-
+import { formatDate,DateTimeformat} from "@/utils/Dateformat";
 interface customer extends BaseProps {}
 const User = sessionStorage.getItem('userId')
 export const CustomerConfiguration = (props: customer): JSX.Element => {
@@ -98,7 +98,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     },
 
     {
-      id: 'createdDate',
+      id: 'created',
       label: 'CreatedOn',
       defaultView: true,
       view: true,
@@ -181,6 +181,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
+        created:formatDate(item.createdDate)
         }))
         setTableValue(modified)
       },

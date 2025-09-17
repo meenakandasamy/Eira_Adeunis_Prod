@@ -238,12 +238,11 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
         const modified = data.map((item) => ({
           ...item,
           equipmentType: item.equipmentType || '',
-          installationDate: item.installationDate
-            ? new Date(item.installationDate).toLocaleDateString()
-            : '',
-          warrantyDate: item.warrantyDate
-            ? new Date(item.warrantyDate).toLocaleDateString()
-            : '',
+          // installationDate: item.installationDate
+          //  ,
+          // warrantyDate: item.warrantyDate
+          //   ? new Date(item.warrantyDate).toLocaleDateString()
+          //   : '',
           remarks: item.remarks || '',
           serialNo: item.serialNo || '',
           status: item.status === 1 ? 'Active' : 'Inactive',

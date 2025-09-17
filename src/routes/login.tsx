@@ -39,12 +39,13 @@ function logoutUser() {
         email,
         password: encrypted,
       });
+console.log(data?.isNewUser);
 
-      if (data?.accesstoken) {
+   if(data?.isNewUser ===true&& data?.first_Login === false){
+           navigate({ to: '/changePassword'})
+         sessionStorage.setItem('userId', String(data.userId))
+    }else if(data?.accesstoken) {
         const userData = data;
-        console.log(userData);
-
-        
         localStorage.setItem('userToken', data.accesstoken);
         sessionStorage.setItem("session", JSON.stringify(userData));
         sessionStorage.setItem('jwtToken', data.accesstoken);
@@ -66,7 +67,7 @@ function logoutUser() {
         setTimeout(() => {
   logoutUser();
 }, 30 * 60 * 1000);
-      } 
+      }
     } catch (error: any) {
       toast.error(error.message);
       console.error('Login error:', error);
