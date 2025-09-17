@@ -85,14 +85,12 @@ function generateOptions({
     if (diffMin === 0) return 0;
 
     const stepsPerTick = tickEveryMinutes / diffMin;
-    console.log(stepsPerTick);
 
     return Math.max(0, Math.round(stepsPerTick) - 1);
   }
 
 
   const tickInterval = calculateTickInterval(originalDateTimeList);
-  console.log(xAxisData, calculateTickInterval(xAxisData));
 
 
   return {

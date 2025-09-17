@@ -87,8 +87,6 @@ export const Analytics = () => {
     })
 
     useEffect(() => {
-        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
-
         setTheme(darkMode ? 'dark' : 'default');
     }, [darkMode]);
 
@@ -134,8 +132,6 @@ export const Analytics = () => {
     }, [selectedSite, equipmentList, rangeType]);
 
     useEffect(() => {
-        console.log(selectedMetric);
-
         handleApplyChange();
     }, [selectedMetric]);
 
