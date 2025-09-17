@@ -17,6 +17,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
+import { useIdleTimer } from '@/hooks/useIdleTimer';
 
 
 const metrics = [
@@ -78,7 +79,12 @@ export const Analytics = () => {
 
     const { darkMode } = useDarkMode();
     const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
-    console.log(darkMode);
+
+    useIdleTimer({
+        onIdle: () => {
+            window.location.reload();
+        },
+    })
 
     useEffect(() => {
         console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());

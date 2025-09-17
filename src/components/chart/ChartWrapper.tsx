@@ -122,10 +122,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         data,
         selectedParams,
         bottomPad,
+        mode: theme === "dark",
         ...config
     });
-
-    console.log({ config, renderOptions });
 
     return (
         <ReactECharts
