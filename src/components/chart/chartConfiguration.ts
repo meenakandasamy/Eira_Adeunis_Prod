@@ -153,10 +153,15 @@ const chartConfigurations: Partial<
   }),
 
   [METRIC_TYPE.DG_PV_GRID_MANAGEMENT]: ({ chartType }: ChartConfigParams) => {
+    const unit = chartType === CHART_TYPE.LINE ? '(kW)' : '(kWh)'
     const commonSeries = [
-      { key: 'gridMeter', name: 'Grid (kW)', color: '#808080b3' },
-      { key: 'solarMeter', name: 'Solar (kW)', color: '#ffa50080' },
-      { key: 'dgMeter', name: 'DG (kW)', color: '#1e90ffb3' },
+      {
+        key: 'gridMeter',
+        name: `Grid ${unit}`,
+        color: '#808080b3',
+      },
+      { key: 'solarMeter', name: `Solar ${unit}`, color: '#ffa50080' },
+      { key: 'dgMeter', name: `DG ${unit}`, color: '#1e90ffb3' },
     ]
 
     const seriesConfig = commonSeries.map((item) => ({
@@ -168,7 +173,12 @@ const chartConfigurations: Partial<
 
     return {
       seriesConfig,
-      yAxis: [{ name: 'Active Power (kW)', index: 0 }],
+      yAxis: [
+        {
+          name: `Active Power ${unit}`,
+          index: 0,
+        },
+      ],
       xAxisKey: 'timeStamp',
       xAxisName: getXAxisName(chartType),
       title: 'DG PV Grid Management',

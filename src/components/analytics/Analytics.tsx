@@ -333,15 +333,17 @@ export const Analytics = () => {
                 payload.range = "daily";
             }
 
+
             if ([
                 METRIC_TYPE.INVERTER_PERFORMANCE,
                 METRIC_TYPE.DG_PV_GRID_MANAGEMENT].includes(selectedMetric as METRIC_TYPE)
                 && chartTypeView === CHART_TYPE.LINE &&
                 [RANGE_TYPE.DAILY,
                 RANGE_TYPE.LAST_7_DAYS,
+                RANGE_TYPE.LAST_30_DAYS,
+                RANGE_TYPE.THIS_MONTH,
                 RANGE_TYPE.WEEKLY,
-                RANGE_TYPE.CUSTOM].includes(rangeType) &&
-                numberOfDays <= 30
+                RANGE_TYPE.CUSTOM].includes(rangeType)
             ) {
                 payload.range = "daily";
             }
@@ -350,7 +352,7 @@ export const Analytics = () => {
                 METRIC_TYPE.INVERTER_PERFORMANCE,
                 METRIC_TYPE.DG_PV_GRID_MANAGEMENT]
                 .includes(selectedMetric as METRIC_TYPE)
-                && numberOfDays >= 30) {
+                && [RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType) && chartTypeView !== CHART_TYPE.BAR) {
                 setChartType(CHART_TYPE.BAR)
             }
 

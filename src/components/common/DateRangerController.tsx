@@ -554,8 +554,12 @@ function CalendarPopover({
                         if (newTo > normalizedToday) newTo = normalizedToday;
                         if (newFrom > newTo) newFrom = newTo;
 
-                        updateDates(newFrom, newTo);
-                        setRangeType(RANGE_TYPE.CUSTOM);
+                        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+                        if (triggerDate) {
+                            updateDates(newFrom, newTo);
+                            setRangeType(RANGE_TYPE.CUSTOM);
+                        }
+
                     }}
                     modifiers={{
                         today: new Date(),
