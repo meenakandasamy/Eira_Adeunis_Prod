@@ -29,6 +29,7 @@ const bc =
  * @property {function} [onActive] - The function to be called when the user is considered active.
  * @property {function} [onWarning] - The function to be called when the user is approaching idle.
  * @property {number} [throttleDelay=500] - The time in milliseconds to throttle events.
+ * @property {string} [timerId] - The ID of the timer.
  */
 export interface UseIdleTimerOptions {
   /**
@@ -63,6 +64,11 @@ export interface UseIdleTimerOptions {
    * @default 500
    */
   throttleDelay?: number
+
+  /**
+   * The ID of the timer.
+   */
+  timerId?: string
 }
 
 /**
@@ -77,6 +83,7 @@ export interface UseIdleTimerOptions {
  * @param {function} options.onActive - The function to be called when the user is considered active.
  * @param {function} options.onWarning - The function to be called when the user is approaching idle.
  * @param {number} options.throttleDelay - The time in milliseconds to throttle events (default: 1 second).
+ * @param {string} options.timerId - The ID of the timer (default: 'default-idle-timer').
  * @returns {{ isIdle: boolean, lastActive: number }}
  */
 export function useIdleTimer({
@@ -86,42 +93,53 @@ export function useIdleTimer({
   onActive,
   onWarning,
   throttleDelay = 1000,
+  timerId = 'default-idle-timer',
 }: UseIdleTimerOptions) {
   const [isIdle, setIsIdle] = useState(false)
-  const [lastActive, setLastActive] = useState(Date.now())
+  const [lastActive, setLastActive] = useState(() => {
+    const stored = sessionStorage.getItem(`${timerId}:lastActive`)
+    return stored ? parseInt(stored, 10) : Date.now()
+  })
 
-  /**
-   * The idle timer. If null, the timer is not running.
-   */
   const idleTimer = useRef<NodeJS.Timeout | null>(null)
-
-  /**
-   * The warning timer. If null, the timer is not running.
-   */
   const warningTimer = useRef<NodeJS.Timeout | null>(null)
-
-  /**
-   * The last event time. Used for throttling events.
-   */
   const lastEventTime = useRef(0)
 
   /**
-   * The throttled activity handler.
-   * It will be called when an event is triggered.
-   * It will throttle the events and call the idle or active handlers.
+   * Saves the last active time to the session storage.
+   * @param {number} time - The last active time in milliseconds.
+   */
+  const saveLastActive = (time: number) => {
+    /**
+     * The key to store the last active time in the session storage.
+     * It is in the format of '${timerId}:lastActive'.
+     */
+    const key = `${timerId}:lastActive`
+    /**
+     * Saves the last active time to the session storage.
+     */
+    sessionStorage.setItem(key, time.toString())
+    /**
+     * Updates the last active time state.
+     */
+    setLastActive(time)
+  }
+
+  /**
+   * Handles activity events. It checks if the event is a visibility change,
+   * blur or focus event. If the event is a visibility change and the document
+   * is hidden, it triggers the idle timer. If the event is a blur or focus event,
+   * it triggers the idle timer. If the event is a focus event and the user is
+   * currently idle, it triggers the active timer.
+   *
    * @param {Event} e - The event object.
    */
   const handleActivity = (e: Event) => {
     const now = Date.now()
-
-    // Throttle events
-    // If the time difference between the last event and the current event
-    // is less than the throttle delay, return immediately.
     if (now - lastEventTime.current < throttleDelay) return
     lastEventTime.current = now
 
-    // Handle specific event types
-    // If the visibility state changes to 'hidden', mark the user as idle.
+    // If the event is a visibility change and the document is hidden, trigger the idle timer.
     if (
       e.type === 'visibilitychange' &&
       document.visibilityState === 'hidden'
@@ -130,33 +148,31 @@ export function useIdleTimer({
       return
     }
 
-    // If the event type is 'blur', mark the user as idle.
+    // If the event is a blur or focus event, trigger the idle timer.
     if (e.type === 'blur') {
       goIdle()
       return
     }
 
-    // If the event type is 'focus', mark the user as active.
-    if (e.type === 'focus') {
+    // If the event is a focus event and the user is currently idle, trigger the active timer.
+    if (e.type === 'focus' && isIdle) {
       goActive()
       return
     }
 
-    // If already idle, mark active
-    if (isIdle) {
-      goActive()
-    }
-
+    // Start the timers if they haven't been started yet.
     startTimers()
   }
 
   /**
-   * Marks the user as idle.
-   * This function will be called when the user is deemed to be idle.
-   * It will set the `isIdle` state to true and call the `onIdle` callback.
-   * It will also broadcast an 'idle' event to the channel.
+   * Sets the idle state to true and triggers the onIdle callback.
+   * Broadcasts an 'idle' event to the channel.
    */
   const goIdle = () => {
+    /**
+     * If the user is not currently idle, set the idle state to true,
+     * trigger the onIdle callback, and broadcast an 'idle' event.
+     */
     if (!isIdle) {
       setIsIdle(true)
       onIdle?.()
@@ -165,84 +181,82 @@ export function useIdleTimer({
   }
 
   /**
-   * Marks the user as active.
-   * This function will be called when the user is deemed to be active.
-   * It will set the `isIdle` state to false and call the `onActive` callback.
-   * It will also broadcast an 'active' event to the channel.
+   * Sets the idle state to false and triggers the onActive callback.
+   * Broadcasts an 'active' event to the channel.
    */
   const goActive = () => {
+    /**
+     * If the user is currently idle, set the idle state to false,
+     * trigger the onActive callback, and broadcast an 'active' event.
+     */
     if (isIdle) {
       setIsIdle(false)
-      /**
-       * The callback function for when the user is marked as active.
-       */
       onActive?.()
-      /**
-       * Broadcast an 'active' event to the channel.
-       */
       broadcast('active')
     }
   }
 
   /**
    * Broadcasts an event to the channel.
-   * @param {string} type The type of the event to broadcast.
+   * @param {string} type - The type of the event.
+   * @example
+   * broadcast('idle')
    */
   const broadcast = (type: string) => {
-    if (bc) {
-      /**
-       * The channel to which the event will be broadcast.
-       */
-      bc.postMessage({
-        /**
-         * The type of the event to broadcast.
-         */
-        type,
-        /**
-         * The timestamp of the event to broadcast.
-         */
-        timestamp: Date.now(),
-      })
+    /**
+     * The broadcast channel used by the useIdleTimer hook.
+     * @type {BroadcastChannel | null}
+     * @default null
+     */
+    const channel = bc
+
+    if (channel) {
+      channel.postMessage({ type, timestamp: Date.now() })
     }
   }
 
   /**
    * Starts the idle and warning timers.
-   * If the timers are already running, they will be cleared and restarted.
+   * Clears any existing timers and starts new ones.
    */
   const startTimers = () => {
     // Clear any existing timers
     if (idleTimer.current) clearTimeout(idleTimer.current)
     if (warningTimer.current) clearTimeout(warningTimer.current)
 
-    // Get the current timestamp
+    // Save the current time as the last active time
     const now = Date.now()
+    saveLastActive(now)
 
-    // Set the last active timestamp
-    setLastActive(now)
-
-    // Calculate the time to warning
+    // Calculate the time until the warning should be triggered
     const timeToWarning = timeout - warningTime
 
-    // If the warning time is greater than 0, start the warning timer
+    // If the warning time is greater than 0 and the time until the warning is greater than 0
     if (warningTime > 0 && timeToWarning > 0) {
+      // Set the warning timer to trigger the onWarning callback and broadcast a 'warning' event
       warningTimer.current = setTimeout(() => {
-        // Call the on warning callback
         onWarning?.()
-        // Broadcast a warning event
         broadcast('warning')
       }, timeToWarning)
     }
 
-    // Start the idle timer
+    // Set the idle timer to trigger the goIdle function and broadcast an 'idle' event
     idleTimer.current = setTimeout(() => {
-      // Mark the user as idle
       goIdle()
     }, timeout)
   }
 
-  // Attach all event listeners
+  // Attach listeners and calculate state on mount
   useEffect(() => {
+    const now = Date.now()
+    const timeSinceLastActive = now - lastActive
+
+    if (timeSinceLastActive >= timeout) {
+      goIdle()
+    } else {
+      startTimers()
+    }
+
     const events = [
       'mousemove',
       'mousedown',
@@ -258,9 +272,6 @@ export function useIdleTimer({
       window.addEventListener(event, handleActivity, true)
     })
 
-    // Kick off timers on mount
-    startTimers()
-
     return () => {
       events.forEach((event) => {
         window.removeEventListener(event, handleActivity, true)
@@ -269,9 +280,9 @@ export function useIdleTimer({
       if (warningTimer.current) clearTimeout(warningTimer.current)
       bc?.close()
     }
-  }, [])
+  }, []) // empty deps — only mount once
 
-  // Cross-tab listener
+  // Listen to other tabs
   useEffect(() => {
     if (!bc) return
 

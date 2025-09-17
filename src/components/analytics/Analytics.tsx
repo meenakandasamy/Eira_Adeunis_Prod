@@ -53,9 +53,21 @@ const metrics = [
  * @returns {ReactElement} The Analytics component.
  */
 export const Analytics = () => {
-    const { sites, setSites } = useAnalyticsStore();
-    const { selectedSite, setSelectedSite } = useAnalyticsStore();
-    const { selectedMetric, setSelectedMetric } = useAnalyticsStore();
+
+    // useIdleTimer({
+    //     onIdle: () => {
+    //         window.location.reload();
+    //     },
+    // })
+
+    const sites = useAnalyticsStore(state => state.sites);
+    const setSites = useAnalyticsStore(state => state.setSites);
+
+    const selectedSite = useAnalyticsStore(state => state.selectedSite);
+    const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
+
+    const selectedMetric = useAnalyticsStore(state => state.selectedMetric);
+    const setSelectedMetric = useAnalyticsStore(state => state.setSelectedMetric);
 
     const selectedEquipments = useAnalyticsStore(state => state.selectedEquipments);
     const setSelectedEquipments = useAnalyticsStore(state => state.setSelectedEquipments);
@@ -80,11 +92,6 @@ export const Analytics = () => {
     const { darkMode } = useDarkMode();
     const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
 
-    useIdleTimer({
-        onIdle: () => {
-            window.location.reload();
-        },
-    })
 
     useEffect(() => {
         setTheme(darkMode ? 'dark' : 'default');
