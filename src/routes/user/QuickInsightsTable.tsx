@@ -102,7 +102,9 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
         performanceRatio: stripUnits(site.performanceRatio),
         cuf: stripUnits(site.cuf),
         siteStatus: site.siteStatus,
-        specificYield: site.specificYield ? stripUnits(site.specificYield.toFixed(2)) : "-",
+specificYield: site.specificYield != null 
+  ? stripUnits(site.specificYield.toFixed(2)) 
+  : "-",
         insolation: stripUnits(site.irradiance),
         co2: stripUnits(site.co2),
        lastUpdatedTimestamp:
