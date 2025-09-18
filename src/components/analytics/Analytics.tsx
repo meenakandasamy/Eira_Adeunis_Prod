@@ -17,7 +17,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import {useIdleTimer} from '@/hooks/useIdleTimer'
+import { useIdleTimer } from '@/hooks/useIdleTimer';
 
 
 const metrics = [

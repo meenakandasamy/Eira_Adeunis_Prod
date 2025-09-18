@@ -26,12 +26,10 @@ const getPinSVG = (color: string) => `
   </svg>
 `;
 
-// Main route
-
-
 interface PlantMapCardPageProps {
   selectedStatus: string | null;
 }
+
 export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
   console.log(selectedStatus);
   
@@ -41,7 +39,7 @@ export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
         <CardContent className="p-0 h-full flex flex-col">
           {/* Map fills entire card dynamically */}
           <div className="w-full h-full flex-1">
-                     <PlantMap selectedStatus={selectedStatus} />
+            <PlantMap selectedStatus={selectedStatus} />
           </div>
         </CardContent>
       </Card>
@@ -52,6 +50,7 @@ export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
 function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
+  const clusterRef = useRef<any>(null); // ✅ Track marker cluster
   const userId = sessionStorage.getItem('userId') ?? '3';
   const router = useRouter();
 
@@ -95,28 +94,24 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
   }, []);
 
   useEffect(() => {
-    console.log(blockSiteData, 'Block Site Data');
-    console.log(selectedStatus, 'Selected Status');
-    
-      const filteredSites = selectedStatus
+    if (!leafletMapRef.current || !blockSiteData) return;
+    const map = leafletMapRef.current;
+
+    // ✅ Clear old cluster layer
+    if (clusterRef.current) {
+      clusterRef.current.clearLayers();
+      map.removeLayer(clusterRef.current);
+    }
+
+    const filteredSites = selectedStatus
       ? blockSiteData.filter(
           (site: any) =>
             site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
         )
       : blockSiteData;
-      console.log(filteredSites, 'Filtered Sites');
-      
-    if (!leafletMapRef.current || !filteredSites) return;
-    const map = leafletMapRef.current;
-
-    // Clear old markers
-    map.eachLayer(layer => {
-      if ((layer as any).options?.pane === 'markerPane') {
-        map.removeLayer(layer);
-      }
-    });
 
     const markers = (L as any).markerClusterGroup();
+    clusterRef.current = markers;
 
     filteredSites.forEach((site: any) => {
       if (!site.latitude || !site.longitude) return;
@@ -135,7 +130,7 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
 
       // ✅ Tooltip on hover (site name)
       marker.bindTooltip(site.siteName ?? 'Unknown Site', {
-        permanent: false,   // only show on hover
+        permanent: false,
         direction: 'top',
         offset: [0, -40],
       });
@@ -155,10 +150,11 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     });
 
     map.addLayer(markers);
+
     if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
-  }, [blockSiteData,selectedStatus, router]);
+  }, [blockSiteData, selectedStatus, router]);
 
   return (
     <div

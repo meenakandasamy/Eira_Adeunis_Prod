@@ -61,9 +61,14 @@ export default function SitOverview(): JSX.Element {
   const [equipmentIds, setEquipmentIds] = useState('')
   const [allequipment, setAllEquipment] = useState<Array<Row>>([])
   const [inverter, setInverter] = useState<Array<Row>>([])
+
+  // ✅ added refresh key
+  const [refreshKey, setRefreshKey] = useState(0)
+
   useEffect(() => {
-    if (storedSite) {
-      setSiteIddata(Number(storedSite));
+    const storedSiteId = localStorage.getItem("selectedSiteId");
+    if (storedSiteId) {
+      setSiteIddata(Number(storedSiteId));
     }
   }, []);
   const inverterHeadCells: HeadCell[] = [
@@ -274,7 +279,7 @@ export default function SitOverview(): JSX.Element {
 
   const StateCallQuery = [
     {
-      queryKey: commonQuery.GET_USER_BASE_SITE,
+      queryKey: [commonQuery.GET_USER_BASE_SITE, refreshKey],
       api: FetchSiteList,
       setState: (data: any) => {
         setSitedata(data)
@@ -287,13 +292,13 @@ export default function SitOverview(): JSX.Element {
       id: Id,
     },
     {
-      queryKey: SiteoverviewQuery.GET_ALL_SITE_DETAILS,
+      queryKey: [SiteoverviewQuery.GET_ALL_SITE_DETAILS, refreshKey],
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
       id: siteIddata,
     },
     {
-      queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
+      queryKey: [SiteoverviewQuery.GET_ALL_SENSORS, refreshKey],
       api: SiteOverviewService.FetchAllSensors,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
@@ -309,7 +314,7 @@ export default function SitOverview(): JSX.Element {
       id: siteIddata,
     },
     {
-      queryKey: SiteoverviewQuery.GET_ALL_METER,
+      queryKey: [SiteoverviewQuery.GET_ALL_METER, refreshKey],
       api: SiteOverviewService.FetchAllMeter,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
@@ -328,7 +333,7 @@ export default function SitOverview(): JSX.Element {
     },
 
     {
-      queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
+      queryKey: [SiteoverviewQuery.GET_ALL_EQUIPMENT, refreshKey],
       api: SiteOverviewService.FetchAllEquipement,
       setState: (data: any) => {
         setAllEquipment(data)
@@ -341,7 +346,7 @@ export default function SitOverview(): JSX.Element {
       id: siteIddata,
     },
     {
-      queryKey: SiteoverviewQuery.GET_ALL_STRING,
+      queryKey: [SiteoverviewQuery.GET_ALL_STRING, refreshKey],
       api: SiteOverviewService.FetchAllString,
       setState: (data: any) => {
         const enrichedData = data.map((item: any) => {
@@ -364,7 +369,7 @@ export default function SitOverview(): JSX.Element {
   const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   const statueinverter = [
     {
-      queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
+      queryKey: [SiteoverviewQuery.GET_ALL_INVERTER, refreshKey],
       api: SiteOverviewService.FetchAllInverter,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
@@ -386,6 +391,17 @@ export default function SitOverview(): JSX.Element {
   ]
 
   useQueriesFnWithIdd(siteIddata > 0 ? statueinverter : [])
+
+  // ✅ Auto refresh effect
+  useEffect(() => {
+    const interval = setInterval(() => {
+      console.log("♻️ Full page refresh at", new Date().toLocaleTimeString())
+      setRefreshKey((prev) => prev + 1)
+     }, 300000) // 5 mins
+
+    return () => clearInterval(interval)
+  }, [])
+
   const handlechangeSite = (value: string) => {
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
