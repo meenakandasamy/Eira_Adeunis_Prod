@@ -4,7 +4,6 @@ import type { DateRange } from 'react-day-picker'
 import type { Site } from '@/components/analytics/AnalyticsConstants'
 import {
   CHART_TYPE,
-  METRIC_TYPE,
   RANGE_TYPE,
 } from '@/components/analytics/AnalyticsConstants'
 
