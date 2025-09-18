@@ -14,6 +14,13 @@ export const Route = createFileRoute('/changePassword')({
 
 function changePasswordPage() {
   const navigate = useNavigate();
+    const defaultValues = {
+ newPassword: '',
+    encryptedPassword: '',
+    
+  }
+   const [formFields, setFormFields] = useState<any>(defaultValues)
+   const [tobackend,setTobackend]=useState<boolean>(false)
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
@@ -53,17 +60,13 @@ function changePasswordPage() {
  
 
   ]
-  const defaultValues = {
- newPassword: '',
-    encryptedPassword: '',
-    
-  }
-   const [formFields, setFormFields] = useState<any>(defaultValues)
+
      const postMutation = useMutationFn(
     UpdateChangepassword,
    AlarmQuery.GET_CHNAGE_PASSWORD,
   )
    function onSubmit(data: any): void {
+       setTobackend(true)
     console.log(data,"data");
     const encrypted = PassEncrypt(data.encryptedPassword);
     const datas={
@@ -74,9 +77,11 @@ encryptedPassword:encrypted,
       { changepassword: datas ,changepasswordId:sessionStorage.getItem("userId")},
       {
         onSuccess: () => {
+
           toast.success('Password Changed successfully!')
           setFormFields(defaultValues)
           navigate({ to: '/login' });
+          setTobackend(false)
         },
         onError: (error: any) => {
           toast.error(`Failed to add error: ${error.message || error}`)
@@ -94,10 +99,9 @@ encryptedPassword:encrypted,
                 }
                 extendeddata={'Welcome to a fresh start. Your new password is your ticket to a world of security and possibility.'}
                 fields={fields}
-             
                 styles={formStyles}
                 label={ 'Change Password'}
-                buttonLabel={ 'Submit'}
+                buttonLabel={ tobackend===true?'Submiting':'Submit'}
               />
     </div>
   );

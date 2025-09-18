@@ -270,20 +270,37 @@ export function CustomForm({
         </div>
 
         {/* Fixed footer buttons */}
- <div className="pt-4 pb-2 border-t border-gray-200">
-  <div className="flex flex-col sm:flex-row justify-center gap-3 px-4">
-    <form.AppForm>
-      <form.buttonField
-        label={buttonLabel || 'Submit'}
-        className={
-          styles?.submitButton ||
-          'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
-        }
-        buttonType="submit"
-      />
-    </form.AppForm>
-  </div>
-</div>
+      {/* Footer Buttons */}
+          <div className="bg-white pt-4 pb-2 border-t border-gray-200">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
+              <form.AppForm>
+                <form.buttonField
+                  label="Cancel"
+                  className={
+                    styles?.cancelButton ||
+                    'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
+                  }
+                  buttonType="reset"
+                  onClick={() => {
+                    form.reset();
+                    onClose();
+                  }}
+                />
+              </form.AppForm>
+              <form.AppForm>
+                <form.ParameterButton
+                  label={buttonLabel || 'Submit'}
+                  //  disabled={disabled}
+                  className={
+                   
+                    styles?.submitButton ||
+                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                  }
+                  buttonType="submit"
+                />
+              </form.AppForm>
+            </div>
+          </div>
       </form>
     </div>
   )

@@ -32,18 +32,7 @@ const metrics = [
     { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
     { label: 'Inverter Yield Ranking', value: METRIC_TYPE.INVERTER_YIELD_RANKING },
     { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
-    // { label: 'Specific Yield - Heatmap', value: METRIC_TYPE.SpecificYieldHeatmap },
-    // { label: 'Specific Yield vs Irradiation', value: METRIC_TYPE.SpecificYieldVsIrradiation },
-    // { label: 'Actual vs Expected', value: METRIC_TYPE.ActualVsExpected },
-    // { label: 'Fuel Consumption', value: METRIC_TYPE.FuelConsumption },
-    // { label: 'Capacity Utilization Factor', value: METRIC_TYPE.CapacityUtilizationFactor },
-    // { label: 'Deemed Generation', value: METRIC_TYPE.DeemedGeneration },
-    // { label: 'Set Point', value: METRIC_TYPE.SetPoint },
-    // { label: 'String Current - Heatmap', value: METRIC_TYPE.StringCurrentHeatmap },
-    // { label: 'String Current - Average', value: METRIC_TYPE.StringCurrentAverage },
-    // { label: 'Expected Deviation', value: METRIC_TYPE.ExpectedDeviation },
-    // { label: 'Export Total Energy', value: METRIC_TYPE.ExportTotalEnergy },
-    // { label: 'Daily Generation TEB', value: METRIC_TYPE.DailyGenerationTEB },
+   
 ]
 
 

@@ -85,7 +85,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     {
       id: 'contactPerson',
       label: 'Contact Person',
-      defaultView: true,
+      defaultView: false,
       view: true,
       filterable: true,
     },
@@ -99,7 +99,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
 
     {
       id: 'created',
-      label: 'CreatedOn',
+      label: 'Created On',
       defaultView: true,
       view: true,
       filterable: true,
