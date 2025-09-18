@@ -211,7 +211,7 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerIds: customerIdList?.map((item) => Number(item.customerId)) || [], // ✅ fixed
+      customerIds: session.userName==='OEM'? customerIdList?.map((item) => Number(item.customerId)) :[Number(session.customerId)],
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
@@ -269,7 +269,7 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeUpdateDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerId: Number(customerIdList[0]?.customerId), // ✅ fixed
+      customerId: session.userName==='OEM'?Number(customerIdList[0]?.customerId):Number(session.customerId),
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
@@ -397,18 +397,22 @@ interface Errorcode extends BaseProps {}
           'w-full h-9 px-3  py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'customerName',
-      label: 'Customer Name',
-      type: 'select',
-      placeholder: 'Customer Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+  ...(session.userTypeName === 'OEM'
+    ? [
+        {
+          name: 'customerName',
+          label: 'Customer Name',
+          type: 'select',
+          placeholder: 'Choose Customer',
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
+        },
+      ]
+    : []),
     {
       name: 'equipmentCategory',
       label: 'Equipment Category',

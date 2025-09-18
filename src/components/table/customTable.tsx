@@ -36,6 +36,9 @@ export const CustomTable = ({
   onTabChange = () => {},
   onAcknowledgeChange,
   onDownloaddata,
+  onCheckeddataChange,
+  onEyechange,
+  exceldata,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -168,7 +171,20 @@ function optionPopup(row: Row) {
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
   }
-
+   function handleftpbutton(row: Row) {
+    optionHandler?.('Edit',row)
+  }
+  function handleOnclick(row: Row) {
+    console.log(row);
+    
+    onClick?.(row)
+  }
+ function handleChckbox(row: Row) {
+    onCheckeddataChange?.(row)
+  }
+  function handleEyechange(row: Row) {
+    onEyechange?.(row)
+  }
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value)
   }
@@ -284,7 +300,7 @@ function optionPopup(row: Row) {
           <TableCard row={rows} />
         </div>
       ) : (
-        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500 bg-white  dark:text-gray-100">
+        <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div
               className={
@@ -309,16 +325,14 @@ function optionPopup(row: Row) {
                       onAcknowledgeChange={handleAcknowledgeChange}
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
-                      onClick={onClick}
+                      onClick={handleOnclick}
+                      handlestatus={handleOnclick}
                       Downloaddata={handleDownload}
+                      ftpbutton={handleftpbutton}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
-                      optioneyePopup={function (data: Row): void {
-                        throw new Error('Function not implemented.')
-                      }}
-                      onCheckeddataChange={function (row: Row): void {
-                        throw new Error('Function not implemented.')
-                      }}
+                      optioneyePopup={handleEyechange}
+                      onCheckeddataChange={handleChckbox}
                     />
                   ))}
                 </TableBody>

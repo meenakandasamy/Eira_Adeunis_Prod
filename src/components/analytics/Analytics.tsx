@@ -17,7 +17,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import { useIdleTimer } from '@/hooks/useIdleTimer';
+import {useIdleTimer} from '@/hooks/useIdleTimer'
 
 
 const metrics = [
@@ -100,15 +100,19 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-        if (!selectedSite && sites.length > 0) {
-            setSelectedSite(sites[0].siteId as unknown as string);
-        }
-    }, [sites, selectedSite]);
+    const savedSiteId = localStorage.getItem('selectedSiteId');
+
+    if (savedSiteId) {
+        setSelectedSite(savedSiteId);
+    } else if (!selectedSite && sites.length > 0) {
+        setSelectedSite(sites[0].siteId.toString());
+    }
+}, [sites, selectedSite, setSelectedSite])
 
 
     useEffect(() => {
         if (hasMounted.current) {
-            if (dateRange.from && dateRange.to) {
+        if (dateRange.from && dateRange.to) {
                 handleApplyChange();
             }
         } else {
@@ -375,12 +379,14 @@ export const Analytics = () => {
 
     /**
      * Updates the selected site and resets selected equipments.
+     * Also saves the selected site to localStorage for persistence across pages.
      *
      * @param {string} siteId - The ID of the site to be selected.
      */
     function handleSiteChange(siteId: string) {
         setSelectedSite(siteId);
         setSelectedEquipments([]);
+        setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
     }
 
     /**

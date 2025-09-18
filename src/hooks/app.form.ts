@@ -1,6 +1,7 @@
 import { createFormHook } from '@tanstack/react-form'
 import { fieldContext, formContext } from './app.form-context'
 import { TextField } from '@/components/form/TextField'
+import { PasswordField } from '@/components/form/PasswordTextfield'
 import { SelectField } from '@/components/form/selectField'
 import { TextArea } from '@/components/form/TextArea'
 import { DatePicker } from '@/components/form/DatePicker'
@@ -30,6 +31,7 @@ export const { useAppForm } = createFormHook({
     MultiPdfUploader,
     ToggleField,
     BottomtextFields,
+    PasswordField,
   },
   formComponents: {
     buttonField,

@@ -8,7 +8,8 @@ import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { AlarmService, AlarmQuery,UpdateAcknowledge } from '@/integrations/Services/alarmService';
-
+import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage';
+import { formatDateTimeDDMMYYYY,formatDate} from "@/utils/Dateformat";
 interface AlarmProps extends BaseProps {}
 
 interface Site {
@@ -19,8 +20,8 @@ interface Site {
 export default function Alarm() {
   const userId = sessionStorage.getItem('userId') || '';
   const [siteData, setSiteData] = useState<Site[]>([]);
-  const [selectedSite, setSelectedSite] = useState('');
-  const [siteIdData, setSiteIdData] = useState<number | null>(null);
+  const [selectedSite, setSelectedSite] = useState(getSelectedSiteName());
+  const [siteIdData, setSiteIdData] = useState<number | null>(getSelectedSiteId());
 
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
@@ -33,7 +34,6 @@ export default function Alarm() {
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
-    { id: 'dcCapacity', label: 'Capacity', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
@@ -52,7 +52,7 @@ export default function Alarm() {
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'createdDate', label: 'Created Date', view: true, filterable: true },
+    { id: 'created', label: 'Created Date', view: true, filterable: true },
   ];
 
   const [tableValue, setTableValue] = useState<Row[]>([]);
@@ -60,17 +60,19 @@ export default function Alarm() {
   const [userDefined, setUserDefined] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('history');
 
-  // Choose rows and headCells based on current tab
+
   const rows = tabValue === 'activedata' ? activeData : tabValue === 'history' ? tableValue : userDefined;
   const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells :tabValue === 'history'? history:headCells;
 
-  // When siteData changes, set default selected site and siteIdData
+
   useEffect(() => {
-    if (siteData.length > 0) {
+    if (siteData.length > 0 && (!selectedSite || !siteIdData)) {
       setSiteIdData(siteData[0].siteId);
       setSelectedSite(siteData[0].siteName);
+      // Save the default site to localStorage
+      saveSelectedSite(siteData[0].siteName, siteData[0].siteId);
     }
-  }, [siteData]);
+  }, [siteData, selectedSite, siteIdData]);
 
   const stateCallQuery = [
     {
@@ -88,7 +90,9 @@ export default function Alarm() {
           return {
             ...item,
             siteName: site?.siteName || '',
-               priority:item.priority===1?"Low":item.priority===2?"Medium":'Low'
+               priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
+               
+lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
           };
         });
         setTableValue(formattedData);
@@ -104,10 +108,9 @@ export default function Alarm() {
           const site = siteData.find((s) => s.siteId === item.siteId);
           return {
             ...item,
-           
-            
             siteName: site?.siteName || '',
-            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low'
+            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
+            lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
           };
         });
         setActiveAlarms(formattedData);
@@ -127,7 +130,8 @@ export default function Alarm() {
           const site = siteData.find((s) => s.siteId === item.siteId);
           return {
             ...item,
-            siteName: site?.siteName || '',
+            siteName: site?.siteName,
+         created:formatDate(item.createdDate)
           };
         });
         setUserDefined(formattedData);
@@ -143,6 +147,7 @@ export default function Alarm() {
     if (found) {
       setSelectedSite(value);
       setSiteIdData(found.siteId);
+      saveSelectedSite(value, found.siteId);
     }
   };
 
@@ -217,9 +222,6 @@ function handleAcknowledgeChange(updatedRow: Row) {
     prevRows.map((row) => (row.errorId === updatedRow.errorId ? updatedRow : row))
   );
 }
-
-
-
   return (
     <div className="m-2.5">
       {isLoading ? (

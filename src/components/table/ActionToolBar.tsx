@@ -73,26 +73,7 @@ export const ToolbarActions = ({
       </HeadCellsHandler>
     )}
 
-    {/* Filter */}
-    {!hide?.filter && (
-      <HandleTableFilter
-        headCells={headCells}
-        rows={downloadableRows}
-        handleFilter={handleFilter}
-        
-      >
-        <CustomTooltip
-          content="Filter"
-          
-          children={
-            <Filter className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer" />
-          }
-          
-        />
-        
-      </HandleTableFilter>
-    )}
-
+  
     {/* Download */}
     {!hide?.download && (
       <CustomTooltip

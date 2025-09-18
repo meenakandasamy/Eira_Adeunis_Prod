@@ -16,7 +16,7 @@ import {
   AlarmClock,
   FileText,
   Eye,
-  ToggleLeft, Users, Wrench, Upload, File,FolderKanban 
+  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 export type SidebarItem = {
@@ -45,11 +45,10 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: Eye,
     items: [
       { to: '/user/siteoverview', label: 'Site summary', id: 'site_summary', icon: ServerCog },
-
       { to: '/user/analytics', label: 'Site Analysis', id: 'site_analysis', icon: ChartBarBig  },
       { to: '/user/alarm', label: 'Alarms', id: 'alarm', icon: AlarmClock },
       { to: '/user/report', label: 'Report', id: 'report', icon: FileText  },
-      { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipment_category', icon: ServerCog  },
+    
 
     ],
   },
@@ -60,6 +59,10 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: KeyRound,
     items: [
       { to: '/user/customerConfiguration', label: 'Customer Configuration', id: 'customer_configuration', icon: Building },
+       { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'customer_configuration', icon: Building2 },
+
+
+      
       { to: '/user/siteConfiguration', label: 'Site Configuration', id: 'site_configuration', icon: MapPin  },
       { to: '/user/equipmentDetails', label: 'Equipment Details', id: 'equipment_details', icon: Cpu },
       { to: '/user/user-config', label: 'User Configuration', id: 'user_configuration', icon: Users  },
@@ -75,8 +78,9 @@ export const sidebarItems: Array<SidebarItem> = [
     items: [
       { to: '/user/FTPConfiguration', label: 'FTP Configuration', id: 'ftp_configuration', icon: ServerCog },
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipment_configuration', icon: Hammer },
-      { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standard_parameter', icon: SlidersHorizontal },
+        { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipment_category', icon: ServerCog  },
       { to: '/user/equipmentType', label: 'Equipment Type', id: 'equipment_type', icon: SlidersHorizontal},
+       { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standard_parameter', icon: SlidersHorizontal },
       { to: '/user/manufacture', label: 'Manufacture', id: 'manufacture', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'status_configuration', icon: ToggleLeft },
       { to: '/user/errorCode', label: 'Error Code', id: 'error_code', icon: Bug },

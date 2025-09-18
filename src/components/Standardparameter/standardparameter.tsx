@@ -152,8 +152,8 @@ interface Standardparameter extends BaseProps {}
 
     const payload: standardparameterDTO = {
       ...data,
-      status: statusdata?.value || 0,
-      customerId: customerr?.customerId || 0,
+      status: statusdata?.value,
+      customerId: session.userTypeName==='OEM'?customerr?.customerId:session.customerId ,
       createdBy: Number(User),
     }
 
@@ -163,7 +163,7 @@ interface Standardparameter extends BaseProps {}
       { standard: [payload] },
       {
         onSuccess: () => {
-          toast.success('Standard Parameter added successfully!')
+          toast.success('Standard Parmeter added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
@@ -184,8 +184,8 @@ interface Standardparameter extends BaseProps {}
 
     const payload: standardparameterUpdateDTO = {
       ...data,
-      status: statusdata?.value || 0,
-      customerId: customerr?.customerId || 0,
+      status: statusdata?.value ,
+      customerId: session.userTypeName==='OEM'?customerr?.customerId:session.customerId ,
       lastUpdatedBy: Number(User),
     }
 
@@ -208,68 +208,73 @@ interface Standardparameter extends BaseProps {}
       },
     )
   }
-  const fields: Array<Field> = [
-    {
-      name: 'stdParameterName',
-      label: 'Parameter Name',
-      type: 'text',
-      placeholder: 'ActivePower',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+const fields: Array<Field> = [
+  {
+    name: 'stdParameterName',
+    label: 'Parameter Name',
+    type: 'text',
+    placeholder: 'ActivePower',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'stdUom',
-      label: 'UOM',
-      type: 'text',
-      placeholder: 'V',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'stdUom',
+    label: 'UOM',
+    type: 'text',
+    placeholder: 'V',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'description',
-      label: 'Description',
-      type: 'text',
-      placeholder: 'Description',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  {
+    name: 'description',
+    label: 'Description',
+    type: 'text',
+    placeholder: 'Description',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'customerName',
-      label: 'Customer Name',
-      type: 'select',
-      placeholder: 'Choose Customer',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+  },
+  ...(session.userTypeName === 'OEM'
+    ? [
+        {
+          name: 'customerName',
+          label: 'Customer Name',
+          type: 'select',
+          placeholder: 'Choose Customer',
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
+        },
+      ]
+    : []),
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select',
+    placeholder: 'Active',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border dark:text-white dark:bg-gray-700 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
     },
-    {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'Active',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border dark:text-white dark:bg-gray-700 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-  ]
+  },
+];
+
   const options = {
     status: status.map((state) => state.label || ''),
     customerName: Customer.map((state) => state.customerName || ''),

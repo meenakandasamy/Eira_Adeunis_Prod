@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
 import Modal from '@mui/material/Modal';
 import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime';
@@ -14,6 +14,7 @@ import {
   AddNewRole,
   UpdateRoleById,
   RoleQuery,
+  FetchCompanyId
 } from '@/integrations/Services/roleService';
 import type { BaseProps } from '@/types/common';
 import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
@@ -64,17 +65,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: RoleQuery.GET_ALL_ROLE,
-      api: FetchAllRoles,
-   setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-    },
+
     {
       queryKey: RoleQuery.GET_ALL_ACTIVITY,
       api: FetchAllActivity,
@@ -94,7 +85,21 @@ export default function RolePage(props: RoleProps): JSX.Element {
     },
   ]);
 
-
+   const StateCallQuery = [
+        {
+      queryKey: RoleQuery.GET_ALL_ROLE,
+      api:  session.userTypeName==='OEM'?FetchCompanyId:FetchAllRoles,
+   setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
+   id:session.userTypeName==="OEM"?session.companyId:session.customerId
+    },
+   ]
+    useQueriesFnWithId(StateCallQuery);
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {

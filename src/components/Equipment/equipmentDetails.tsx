@@ -38,6 +38,7 @@ import {
   FetchAllCategories,
   categoryQuery,
 } from '@/integrations/Services/CategoryService'
+import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentDetails(props: Equipment): JSX.Element {
@@ -180,17 +181,20 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     Array<{ unitId: number; unitName: string }>
   >([])
 
-  const [siteIddata, setSiteIddata] = useState<number | null>(null)
+  const [siteIddata, setSiteIddata] = useState<number | null>(getSelectedSiteId())
   const [status, setStatus] = useState<Array<status>>([])
   const [selectedRole, setSelectedRole] = useState(
-    Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
+    getSelectedSiteName() || (Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '')
   )
   console.log(siteIddata)
   useEffect(() => {
-    if (Sitedata.length > 0) {
+    if (Sitedata.length > 0 && !siteIddata) {
       setSiteIddata(Sitedata[0].siteId)
+      setSelectedRole(Sitedata[0].siteName)
+      // Save the default site to localStorage
+      saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId)
     }
-  }, [Sitedata])
+  }, [Sitedata, siteIddata])
 
   useQueriesFn([
     {
@@ -234,12 +238,11 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
         const modified = data.map((item) => ({
           ...item,
           equipmentType: item.equipmentType || '',
-          installationDate: item.installationDate
-            ? new Date(item.installationDate).toLocaleDateString()
-            : '',
-          warrantyDate: item.warrantyDate
-            ? new Date(item.warrantyDate).toLocaleDateString()
-            : '',
+          // installationDate: item.installationDate
+          //  ,
+          // warrantyDate: item.warrantyDate
+          //   ? new Date(item.warrantyDate).toLocaleDateString()
+          //   : '',
           remarks: item.remarks || '',
           serialNo: item.serialNo || '',
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -262,8 +265,13 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   const handlechangeSite = (value: any) => {
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
-
-    setSiteIddata(Number(SiteId?.siteId))
+    
+    if (SiteId) {
+      const siteIdValue = Number(SiteId.siteId)
+      setSiteIddata(siteIdValue)
+      // Save selected site to localStorage for persistence across pages
+      saveSelectedSite(value, siteIdValue)
+    }
   }
   function onSubmit(data: z.infer<typeof EquipmentdetailsSaveSchema>): void {
     // Derive related values using optional fields

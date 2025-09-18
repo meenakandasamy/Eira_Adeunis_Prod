@@ -79,22 +79,8 @@ interface User extends BaseProps {}
   const [countrytype, setCountrytype] = useState<Country[]>([]);
 const [CountryId,setCountryId]=useState<number>(0);
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
-      api: userServices.FetchAllUsers,
-        setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-    },
-     {
-      queryKey: UserQuery.GET_ALL_USER_ROLE ,
-      api: userServices.FetchAllRole,
-      setState: setRole,
-    },
+
+   
     
     {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
@@ -103,6 +89,24 @@ const [CountryId,setCountryId]=useState<number>(0);
     },
   ]);
    const StateCallQuery = [
+        {
+      queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
+      api: session.userTypeName==='OEM'?userServices.FetchAllUsersByCompanyId:userServices.FetchAllUsers,
+        setState: (data: Array<Row>) => {
+    const modified = data.map((item) => ({
+      ...item,
+      status: item.status === 1 ? "Active" : "Inactive",
+    }));
+    setTableValue(modified);
+  },
+  id:session.userTypeName==="OEM"?session.companyId:session.customerId
+    },
+      {
+      queryKey: UserQuery.GET_ALL_USER_ROLE ,
+      api: userServices.FetchAllRole,
+      setState: setRole,
+      id:session.userTypeName==="OEM"?session.companyId:session.customerId
+    },
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,

@@ -42,7 +42,7 @@ import {
 import {
   ReportsQuery,
   Reportsservices,
-} from '@/integrations/Services/ReportService'
+} from '@/integrations/Services/reportService'
 import { Typography } from '@mui/material'
 
 export default function Datalogger(): JSX.Element {
@@ -640,10 +640,10 @@ export default function Datalogger(): JSX.Element {
         setFormFields((prev: any) => ({ [name]: value }))
       },
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
+        wrapper: 'flex flex-col gap-1 text-red-500 dark:text-gray-100',
+        label: 'text-sm font-medium  text-red-500 dark:text-gray-100',
         input:
-          'w-[100px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-[50px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {

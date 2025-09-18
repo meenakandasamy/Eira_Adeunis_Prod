@@ -2,20 +2,23 @@ import React from "react";
 
 interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
-  checked?: boolean; // explicitly allow checked
-  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void; // event callback
+  checked: boolean; // fully controlled
+  onChange: (checked: boolean) => void; // callback returns boolean
 }
 
-export const Checkbox: React.FC<CheckboxProps> = ({ label, checked, onChange, ...props }) => {
-  console.log(checked);
-  
+export const Checkbox: React.FC<CheckboxProps> = ({
+  label,
+  checked,
+  onChange,
+  ...props
+}) => {
   return (
     <label className="inline-flex items-center space-x-2 cursor-pointer select-none">
       <input
         type="checkbox"
-        className="peer hidden"
-        checked={checked}              
-        onChange={onChange}        
+        className="peer sr-only" // hidden visually, but still interactive
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)} // ✅ sync checked state
         {...props}
       />
       <span
@@ -35,7 +38,12 @@ export const Checkbox: React.FC<CheckboxProps> = ({ label, checked, onChange, ..
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={3}
+            d="M5 13l4 4L19 7"
+          />
         </svg>
       </span>
       {label && <span className="text-gray-700">{label}</span>}

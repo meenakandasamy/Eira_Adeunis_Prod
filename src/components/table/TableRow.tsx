@@ -4,7 +4,7 @@ import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
 import {Checkbox} from'@/components/ui/checkbox'
 import { Eye,Download } from 'lucide-react';
-
+import { Badge } from "@/components/ui/badge";
 export const TableRowComponent = ({
   row,
   headcells,
@@ -12,6 +12,8 @@ export const TableRowComponent = ({
   optioneyePopup,
   onClick,
   clickableColumn,
+  handlestatus,
+  ftpbutton,
   onAcknowledgeChange,
   onCheckeddataChange,
   cellRenderers,
@@ -23,10 +25,13 @@ export const TableRowComponent = ({
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
     optioneyePopup: (data: Row) => void;
+    handlestatus: (data: Row) => void;
     Downloaddata?: (data: Row) => void;
+    ftpbutton: (data: Row) => void;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
+
   onCheckeddataChange: (row: Row) => void; 
   onCheckedChange?: (row: Row) => void; 
   onCheckboxChanges?:(row: Row) => void; 
@@ -66,7 +71,7 @@ export const TableRowComponent = ({
               :headcell.id === "actiondownload"
   ? (
     <div className="flex items-center gap-2">
-      {optionPopup(row)} {/* 👈 keep your existing popup */}
+
       <Download
         className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
         onClick={() => Downloaddata(row)} // call your existing popup handler
@@ -83,10 +88,39 @@ export const TableRowComponent = ({
               )
               :headcell.id === 'statussiteName' ? (
   <span
-    className={row.siteStatus === 'Active' ? 'text-green-600 font-semibold ' :row.siteStatus === 'offline' ?"text-gray-400 font-semibold" :row.siteStatus === 'down'? 'text-red-400 font-semibold':'text-gray-400 font-semibold '}
+    className={
+  `${row.siteStatus === 'Active' 
+      ? 'text-green-600 font-semibold' 
+      : row.siteStatus === 'offline'
+        ? 'text-gray-400 font-semibold' 
+        : row.siteStatus === 'down'
+          ? 'text-red-400 font-semibold' 
+          : 'text-gray-400 font-semibold'
+  } cursor-pointer`
+}
+    onClick={() => handlestatus(row)} 
   >
     {row.statussiteName}
   </span>
+):headcell.id === 'inverter' ? (
+  <span
+    
+  >
+    <Badge variant="outline" className="dark:border-gray-600 dark:text-gray-200">
+    {row.inverter}
+    </Badge>
+  </span>
+):headcell.id === 'ftpbutton' ? (
+   <div className="flex items-center gap-2">
+    <button
+      className="px-3 py-2 text-sm font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600"
+      onClick={() => ftpbutton(row)}
+    >
+      {row.isDirectoryCreated === 0 ? 'Config' : 'Edit'}
+    </button>
+  
+  </div>
+
 ): headcell.id === 'ackFlag' ? (
  <Switch
   checked={!!row.ackFlag} // force boolean

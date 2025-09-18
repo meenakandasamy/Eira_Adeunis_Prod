@@ -18,6 +18,7 @@ export enum statusQuery {
 }
 enum statusEndpoints {
   getAllstatus = import.meta.env.VITE_GETALL_STATU_CONFIGURATION,
+    getStatuscustomer = import.meta.env.VITE_GETALL_STATUS_BY_CUSTOMERID,
   updatestatus = import.meta.env.VITE_STATUS_CONFIG_UPDATE,
   addstatus = import.meta.env.VITE_STATUS_CONFIG_SAVE,
     getAllStatusValues = import.meta.env.VITE_GET_ALL_STATUS_LIST,
@@ -34,7 +35,15 @@ export const FetchAllstatuss = async (id:number) => {
     throw error
   }
 }
-
+export const FetchCustomerId = async (id:number) => {
+  try {
+    const response = await baseUrl.get(`${statusEndpoints.getStatuscustomer}/${id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching statuss:', error.message)
+    throw error
+  }
+}
 export const FetchAllStatusValues = async () => {
   try {
     const response = await baseUrl.get(`${statusEndpoints.getAllStatusValues}`);

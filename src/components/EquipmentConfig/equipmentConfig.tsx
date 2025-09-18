@@ -5,6 +5,7 @@ import type { HeadCell, Row, Tab } from '@/types/table'
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO'
 
 import type { BaseProps } from '@/types/common'
+import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage'
 import {
   useMutationFn,
   useQueriesFn,
@@ -103,10 +104,10 @@ interface Equipment extends BaseProps {}
   ]
 
   const [formFields, setFormFields] = useState<any>({})
-  const [siteId, setSiteId] = useState<number>(0)
+  const [siteId, setSiteId] = useState<number>(getSelectedSiteId() || 0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [selectedRole, setSelectedRole] = useState('')
+  const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -117,7 +118,22 @@ interface Equipment extends BaseProps {}
   )
   useEffect(() => {
     if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId)
+      // If there's a saved site in localStorage that exists in Sitedata, use it
+      const savedSiteName = getSelectedSiteName();
+      const savedSite = savedSiteName ? Sitedata.find(site => site.siteName === savedSiteName) : null;
+      
+      if (savedSite) {
+        setSiteIddata(savedSite.siteId);
+        setSelectedRole(savedSite.siteName || '');
+      } else {
+        // Otherwise use the first site as default
+        setSiteIddata(Sitedata[0].siteId);
+        setSelectedRole(Sitedata[0].siteName || '');
+        // Save the default site to localStorage
+        if (Sitedata[0].siteName) {
+          saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId);
+        }
+      }
     }
   }, [Sitedata])
   const putMutation = useMutationFn(
@@ -253,6 +269,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.siteName,
       placeholder: 'Site Name',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'displayName',
@@ -260,6 +282,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.displayName,
       placeholder: 'Equipment Name',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'dailyGenBasedOn',
@@ -267,6 +295,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.dailyGenBasedOn,
       placeholder: 'Today Energy',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'serialNo',
@@ -284,6 +318,12 @@ interface Equipment extends BaseProps {}
       name: 'prodFlag',
       label: 'Production Flag',
       type: 'select',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
       options: options.prodFlag,
       placeholder: '1',
     },
@@ -294,6 +334,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.energyCounter,
       placeholder: 'no',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'controller',
@@ -306,12 +352,24 @@ interface Equipment extends BaseProps {}
       label: 'Data Logger',
       type: 'select',
       placeholder: 'Data Logger',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'statusMasterName',
       label: 'Status Master',
       type: 'select',
       placeholder: 'Status Master',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
     {
       name: 'status',
@@ -319,6 +377,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.status,
       placeholder: 'Active',
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
   ]
 
@@ -328,6 +392,8 @@ interface Equipment extends BaseProps {}
     if (found) {
       setSiteId(found.siteId)
       setSiteIddata(found.siteId)
+      // Save selected site to localStorage
+      saveSelectedSite(value, found.siteId)
     }
   }
   const allFunctions = {

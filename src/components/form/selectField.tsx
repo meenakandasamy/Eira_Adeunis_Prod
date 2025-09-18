@@ -51,10 +51,10 @@ export function SelectField({
   }
 
   return (
-    <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[300px]'}>
+    <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[200px]'}>
       <label
         htmlFor={label}
-        className={styles?.label ?? 'text-sm font-medium text-gray-700'}
+        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-100'}
       >
         {label}
       </label>
@@ -100,7 +100,7 @@ export function SelectField({
                   key={value}
                   value={value.toString()}
                   disabled={disabledOptions.includes(value.toString())}
-                  className="text-sm text-gray-900 dark:text-gray-100 px-2 py-1.5 hover:bg-blue-100 dark:hover:[color:var(--primary-foreground)] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                  className="text-sm text-gray-900 dark:text-white px-2 py-1.5 hover:bg-blue-100  disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
                 >
                   {value}
                 </SelectItem>
@@ -112,8 +112,9 @@ export function SelectField({
             )}
           </div>
         </SelectContent>
+         {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
       </Select>
-      {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
+    
     </div>
   )
 }

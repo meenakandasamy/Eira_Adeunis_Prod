@@ -10,26 +10,33 @@ export enum UserQuery {
 
 enum UserEndpoints {
   getAllUsers = import.meta.env.VITE_GETALL_USER_CONFIGURATION,
+    getCompanyById = import.meta.env.VITE_GETALL_USER_BY_COMPANYID,
     getAllRole = import.meta.env.VITE_USER_ROLE,
   saveUser = import.meta.env.VITE_USER_SAVE,
   updateUser = import.meta.env.VITE_USER_UPDATE,
 }
-
-const customerId = sessionStorage.getItem("customerId");
-
-
-export const FetchAllUsers = async () => {
+export const FetchAllUsers = async (Id:number) => {
   try {
-    const response = await baseUrl.get(`${UserEndpoints.getAllUsers}/${customerId}`);
+    const response = await baseUrl.get(`${UserEndpoints.getAllUsers}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Sites:', error.message);
     throw error;
   }
 };
-export const FetchAllRole = async () => {
+
+export const FetchAllUsersByCompanyId = async (Id:number) => {
   try {
-    const response = await baseUrl.get(`${UserEndpoints.getAllRole}/${customerId}`);
+    const response = await baseUrl.get(`${UserEndpoints.getCompanyById}/${Id}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message);
+    throw error;
+  }
+};
+export const FetchAllRole = async (Id:number) => {
+  try {
+    const response = await baseUrl.get(`${UserEndpoints.getAllRole}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Sites:', error.message);
@@ -83,4 +90,5 @@ export const userServices = {
   FetchAllRole,
   AddNewUser,
   UpdateUserById,
+  FetchAllUsersByCompanyId
 };

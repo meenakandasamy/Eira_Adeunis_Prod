@@ -22,6 +22,7 @@ import {
   FetchAllSites,
   AddNewSite,
   UpdateSiteById,
+  FetchSitebycompanyId
 } from '@/integrations/Services/siteService'
 import {
   commonQuery,
@@ -245,17 +246,7 @@ interface siteConfiguration extends BaseProps {}
   console.log(formFields)
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: SiteQuery.GET_ALL_SITE,
-      api: FetchAllSites,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-        }))
-        setTableValue(modified)
-      },
-    },
+ 
     {
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
@@ -300,6 +291,18 @@ interface siteConfiguration extends BaseProps {}
       api: commonServices.FetchAllCustomerr,
       setState: setCustomer,
       id: companyId,
+    },
+       {
+      queryKey: SiteQuery.GET_ALL_SITE,
+      api: session.userTypeName==="OEM"?FetchSitebycompanyId:FetchAllSites,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
+      id:session.userTypeName==="OEM"?session.companyId:session.customerId
     },
   ]
   useQueriesFnWithId(StateCallQuery)

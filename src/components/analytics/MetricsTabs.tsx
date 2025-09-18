@@ -155,10 +155,10 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                         <label className="text-sm font-medium text-muted-foreground dark:text-gray-400">Site</label>
                         <ISelect
                             ID={"siteSelect"}
-                            options={sites.map((s) => ({ label: s.siteName, value: s.siteId }))}
+                            options={sites.map((s) => ({ label: s.siteName, value: String(s.siteId) }))}
                             placeholder="Select a site"
                             onChange={onSiteChange}
-                            value={selectedSite as unknown as string}
+                            value={String(selectedSite)}
                         />
                     </div>
 

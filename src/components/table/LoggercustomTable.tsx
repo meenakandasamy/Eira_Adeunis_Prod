@@ -274,11 +274,11 @@ export const LoggerTable = ({
                             <fieldProps.TextField
                               label={fieldItem.label}
                               placeholder={fieldItem.placeholder}
-                              styles={
-                                fieldItem.disabled
-                                  ? disabledStyle
-                                  : fieldItem.styles
-                              }
+                              // styles={
+                              //   fieldItem.disabled
+                              //     ? disabledStyle
+                              //     : fieldItem.styles
+                              // }
                               onChange={(name, value) => {
                                 fieldItem.onChange?.(name, value)
                                 form.setFieldValue(name, value)

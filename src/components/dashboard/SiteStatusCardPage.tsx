@@ -114,9 +114,9 @@ export function SiteStatusCardPage({
     cuf: data.totalCuf?.replace("%", " %") ?? "-",
     totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-",
     totalYearlyEnergy: globalSiteDetails.currentYearGen ?? "-",
-    revenue: globalSiteDetails.currentMonthRev
-      ? `${globalSiteDetails.currentMonthRev} k€`
-      : "-",
+  revenue: globalSiteDetails.currentMonthRev
+  ? `${globalSiteDetails.currentMonthRev}`
+  : "-",
     alerts: data.alerts ?? "-",
     totalportfoliocapacity: data.portfolioCapacity
       ? `${data.portfolioCapacity} MWp`
@@ -152,13 +152,29 @@ function SiteStatusCard({
     typeof window !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  const donutOptions = {
-    ...getDonutChartOptions(SiteStatistics),
-    chart: {
-      ...getDonutChartOptions(SiteStatistics).chart,
-      backgroundColor: isDark ? "#111827" : "",
+ const donutOptions = {
+  ...getDonutChartOptions(SiteStatistics),
+  chart: {
+    ...getDonutChartOptions(SiteStatistics).chart,
+    backgroundColor: isDark ? "#111827" : "",
+  },
+  plotOptions: {
+    ...getDonutChartOptions(SiteStatistics).plotOptions,
+    pie: {
+      ...getDonutChartOptions(SiteStatistics).plotOptions?.pie,
+      cursor: "pointer",
+      point: {
+        events: {
+          click: function () {
+            // `this.name` is usually the label of the slice ("Active", "Down", etc.)
+            handleStatusClick(this.name);
+          },
+        },
+      },
     },
-  };
+  },
+};
+
 
   const totalSites =
     SiteStatistics.activeCount +
@@ -213,7 +229,7 @@ function SiteStatusCard({
           </div>
 
           {/* Total Sites */}
-          <div className="w-full text-center mt-2">
+          <div className="w-full text-center mt-2 cursor-pointer"   onClick={() => handleStatusClick(null)}>
             <h2 className="text-sm font-bold text-gray-800 dark:text-gray-300 mb-1"     >
               Total Sites
 
@@ -297,7 +313,7 @@ function SiteStatusCard({
             textColor="text-green-800 dark:text-green-200"
           />
           <EnergyCard
-            value={dashboardDetails.revenue}
+            value={dashboardDetails.revenue }
             label="Revenue Generation"
             bgColor="bg-lime-100 dark:bg-lime-900"
             textColor="text-lime-800 dark:text-lime-200"

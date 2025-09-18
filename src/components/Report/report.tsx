@@ -419,7 +419,7 @@ const fields: Array<Field> = [
   },
 ];
 
-  const options = {
+  const  options = {
    status: status.map((state) => state.label ),
      siteName:siteName.map((v)=>v.siteName),
 range:["DGR","Daily","Weekly","Monthly","Yearly"]
