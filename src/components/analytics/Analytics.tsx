@@ -305,7 +305,7 @@ export const Analytics = () => {
                 selectedMetric,
                 selectedParams,
                 rangeType,
-                categoryToParamsMap: equipMaps?.categoryToParamsMap as Record<string, Array<string>>
+                categoryToParamsMap: equipMaps.categoryToParamsMap
             });
 
             if (!payload) return;
@@ -486,12 +486,7 @@ export const Analytics = () => {
                             setSelectedParams={setSelectedParams}
                             // Map and Data fetching Related props
                             equipMaps={
-                                equipMaps || {
-                                    catgoryAndEquipmap: {},
-                                    dataloggerIdToParamsMap: {},
-                                    dataloggerIdToequipMap: {},
-                                    categoryToParamsMap: {},
-                                }
+                                equipMaps
                             }
                             isApplying={isApplying}
                             handleApplyChange={handleApplyChange}
