@@ -77,10 +77,9 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     useEffect(() => {
         if (activeTab === 'analysis') {
             if (selectedMetric !== METRIC_TYPE.PARAMETER_COMPARISON) onMetricChange(METRIC_TYPE.PARAMETER_COMPARISON);
-            if (selectedEquipments.length > 0 || selectedParams.length > 0) return
+            if (selectedEquipments.length > 0 && selectedParams.length > 0) return
             setSelectedEquipments([]);
             setSelectedParams([]);
-
             setDateRange({ from: new Date(), to: new Date() });
         } else if (activeTab === 'metrics') {
             if (selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON) onMetricChange(METRIC_TYPE.DAILY_GENERATION);
