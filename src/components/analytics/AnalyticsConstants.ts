@@ -248,10 +248,10 @@ const createPayloadFromState = ({
       (site) => site.siteId === Number(selectedSite),
     )
 
-    // if (!selectedSiteData) {
-    //   toast.warning(`No site data found for selected site: ${selectedSite}`)
-    //   return null
-    // }
+    if (!selectedSiteData) {
+      toast.warning(`No site data found for selected site.`)
+      return null
+    }
 
     // Determine equipment IDs
     let selectedEquipmentIds: Array<number> = []

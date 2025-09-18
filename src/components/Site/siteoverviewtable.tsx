@@ -27,21 +27,25 @@ import {
 } from '@/integrations/Services/Siteoverview'
 import { FetchSiteList } from '@/integrations/Services/commonService'
 import { id } from 'date-fns/locale'
+import { useAnalyticsStore } from '@/store/useAnalyticsStore'
 
 export default function SitOverview(): JSX.Element {
   const Id = sessionStorage.getItem('userId')
   const { siteName, siteId } = useSearch({ from: '/user/siteoverview' })
   console.log(siteName,);
   console.log(siteId);
-  
+
   const [siteDetails, setSiteDetails] = useState<Array<Row>>([])
   const [Sensorsdata, setSensorsdata] = useState<Array<Row>>([])
   console.log(Sensorsdata)
 
   // Initialize with values from localStorage if available, otherwise use values from URL
-  const storedSiteName = localStorage.getItem('selectedSiteName')
+  const storedSite = useAnalyticsStore(state => state.selectedSite) || 0;
+  const storedSiteList = useAnalyticsStore(state => state.sites);
+  const storedSiteName = storedSiteList.find(site => site.siteId === +storedSite)?.siteName;
+  const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
   const storedSiteId = localStorage.getItem('selectedSiteId')
-  
+
   const [siteIddata, setSiteIddata] = useState<number>()
   const [selectedRole, setSelectedRole] = useState<string>(storedSiteName || siteName || '')
   const [tabvalue, setTabvalue] = useState<String>('overview')
@@ -57,12 +61,11 @@ export default function SitOverview(): JSX.Element {
   const [equipmentIds, setEquipmentIds] = useState('')
   const [allequipment, setAllEquipment] = useState<Array<Row>>([])
   const [inverter, setInverter] = useState<Array<Row>>([])
-useEffect(() => {
-  const storedSiteId = localStorage.getItem("selectedSiteId");
-  if (storedSiteId) {
-    setSiteIddata(Number(storedSiteId));
-  }
-}, []);
+  useEffect(() => {
+    if (storedSite) {
+      setSiteIddata(Number(storedSite));
+    }
+  }, []);
   const inverterHeadCells: HeadCell[] = [
     {
       id: 'displayName',
@@ -298,7 +301,7 @@ useEffect(() => {
           ambientTemperature: item.ambientTemperature?.toFixed(2),
           moduleTemperature: item.moduleTemperature?.toFixed(2),
           irradiation: item.irradiation?.toFixed(2),
-          lastUpdated:formatDateTimeDDMMYYYY(item.lastUpdated),
+          lastUpdated: formatDateTimeDDMMYYYY(item.lastUpdated),
         }))
         setSensorsdata(formattedData)
       },
@@ -316,7 +319,7 @@ useEffect(() => {
             : null,
           reactivePower: item.reactivePower?.toFixed(2),
           powerFactor: item.powerFactor?.toFixed(2),
-          lastUpdated:formatDateTimeDDMMYYYY(item.lastUpdated),
+          lastUpdated: formatDateTimeDDMMYYYY(item.lastUpdated),
         }))
         setMeter(formattedData)
       },
@@ -390,12 +393,8 @@ useEffect(() => {
 
     const siteIdValue = Number(SiteId?.siteId)
     setSiteIddata(siteIdValue)
-    
-    // Save selected site to localStorage for persistence across pages
-    if (SiteId) {
-      localStorage.setItem('selectedSiteName', value)
-      localStorage.setItem('selectedSiteId', String(siteIdValue))
-    }
+    setSelectedSite(siteIdValue.toString())
+
   }
 
   const handletabchange = (value: any) => {
