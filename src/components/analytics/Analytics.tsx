@@ -17,7 +17,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import {useIdleTimer} from '@/hooks/useIdleTimer'
+import { useIdleTimer } from '@/hooks/useIdleTimer'
 
 
 const metrics = [
@@ -100,19 +100,19 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-    const savedSiteId = localStorage.getItem('selectedSiteId');
+        const savedSiteId = localStorage.getItem('selectedSiteId');
 
-    if (savedSiteId) {
-        setSelectedSite(savedSiteId);
-    } else if (!selectedSite && sites.length > 0) {
-        setSelectedSite(sites[0].siteId.toString());
-    }
-}, [sites, selectedSite, setSelectedSite])
+        if (savedSiteId) {
+            setSelectedSite(savedSiteId);
+        } else if (!selectedSite && sites.length > 0) {
+            setSelectedSite(sites[0].siteId.toString());
+        }
+    }, [sites, selectedSite, setSelectedSite])
 
 
     useEffect(() => {
         if (hasMounted.current) {
-        if (dateRange.from && dateRange.to) {
+            if (dateRange.from && dateRange.to) {
                 handleApplyChange();
             }
         } else {
@@ -133,7 +133,7 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
-    const { maps: equipMaps } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+    const { maps: equipMaps, loading: equipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
     const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
     useEffect(() => {
@@ -309,6 +309,7 @@ export const Analytics = () => {
             });
 
             if (!payload) return;
+            console.log(payload, equipMaps, equipmentList);
 
             const analyticsApi = getAnalyticsApi(selectedMetric as string, chartTypeView, payload.timeperiod);
 
@@ -559,8 +560,8 @@ export const Analytics = () => {
                         </div>
 
                         {/* Chart Section */}
-                        <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]">
-                            {isApplying ? (
+                        <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh] relative">
+                            {isApplying && equipMapLoading ? (
                                 <div className="flex items-center justify-center flex-1 h-full">
                                     <Loader
                                         className="animate-spin"
