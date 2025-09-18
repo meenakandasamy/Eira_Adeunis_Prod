@@ -481,9 +481,21 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     },
     {
       name: 'warrantyDate',
-      label: 'Warranty Date',
+      label: 'Warranty Expiry Date',
       type: 'date',
-      placeholder: 'Warranty Date',
+      placeholder: 'Warranty Expiry Date',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+        {
+      name: 'serialNo',
+      label: 'Serial Number',
+      type: 'text',
+      placeholder: 'Serial No',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -503,18 +515,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'serialNo',
-      label: 'Serial Number',
-      type: 'text',
-      placeholder: 'Serial No',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+
     {
       name: 'status',
       label: 'Status',

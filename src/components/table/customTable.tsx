@@ -61,6 +61,7 @@ export const CustomTable = ({
     Array<Row>
   >([])
 
+
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
     setHandledHeadCells(modifiedHeadcells)
   }
@@ -120,10 +121,22 @@ export const CustomTable = ({
   }
 
   const excludedDownloadColumns = ['bankDetails', 'panDetails']
-  const downloadableRows = filteredRows.filter(
-    (row) => !excludedDownloadColumns.some((column) => column in row),
-  )
+ const visibleColumns = handledHeadCells
+  .filter(cell => cell.view)
+  .map(cell => cell.id);
 
+// 2. Filter rows to only include keys in visibleColumns
+const downloadableRows = filteredRows.map(row => {
+  const filteredRow: Record<string, any> = {};
+  visibleColumns.forEach(col => {
+    if (col in row) {
+      filteredRow[col] = row[col];
+    }
+  });
+  return filteredRow;
+});
+
+console.log(downloadableRows, "downloadableRows");
   const totalPages = Math.ceil(
     filteredRowsByFilter.length > 0
       ? filteredRowsByFilter.length / rowsPerPage
