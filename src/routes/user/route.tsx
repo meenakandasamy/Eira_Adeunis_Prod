@@ -8,7 +8,6 @@ import Sidebar from '@/components/Sidebar/SideBar';
 import { Menu, Sun, Moon, RefreshCw } from 'lucide-react';
 import { useSidebar } from '@/hooks/useSidebar';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import { useIdleTimer } from '@/hooks/useIdleTimer';
 
 // ✅ Protect the whole /user/* route tree
 export const Route = createFileRoute('/user')({

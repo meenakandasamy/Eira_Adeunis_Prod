@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
+import { useIdleTimer } from 'react-idle-timer';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
@@ -17,7 +18,6 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import { useIdleTimer } from '@/hooks/useIdleTimer'
 
 
 const metrics = [
@@ -32,7 +32,7 @@ const metrics = [
     { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
     { label: 'Inverter Yield Ranking', value: METRIC_TYPE.INVERTER_YIELD_RANKING },
     { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
-   
+
 ]
 
 
@@ -43,11 +43,13 @@ const metrics = [
  */
 export const Analytics = () => {
 
-    // useIdleTimer({
-    //     onIdle: () => {
-    //         window.location.reload();
-    //     },
-    // })
+    useIdleTimer({
+        onIdle: () => {
+            window.location.reload();
+        },
+        timeout: 3_00_000, // 5 minutes in milliseconds
+        throttle: 500
+    })
 
     const sites = useAnalyticsStore(state => state.sites);
     const setSites = useAnalyticsStore(state => state.setSites);

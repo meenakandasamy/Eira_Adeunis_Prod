@@ -1,5 +1,6 @@
 import { Outlet, createRootRouteWithContext, useRouterState } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { useIdleTimer } from 'react-idle-timer'
 import TanstackQueryLayout from '../integrations/tanstack-query/layout';
 import type { QueryClient } from '@tanstack/react-query'
 import { Toaster } from '@/components/form/Toast';
@@ -12,7 +13,7 @@ import type { NavItem } from '@/types/session';
 import { useRestoreSession } from '@/hooks/useSessionRestore';
 import { SetSessionCookie } from '@/utils/common/cookieHandler';
 import { altSession } from '@/utils/common/sessionAltWay';
-import { useIdleTimer } from '@/hooks/useIdleTimer';
+
 interface MyRouterContext {
   queryClient: QueryClient
   session: Session;
@@ -43,6 +44,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     return;
   },
   component: () => {
+
     const routerState = useRouterState();
     const currentPath = routerState.location.pathname;
     useRestoreSession();
