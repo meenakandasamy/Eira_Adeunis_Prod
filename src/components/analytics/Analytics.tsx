@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
+import { useIdleTimer } from 'react-idle-timer';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
@@ -17,7 +18,6 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import { useIdleTimer } from '@/hooks/useIdleTimer';
 
 
 const metrics = [
@@ -32,7 +32,7 @@ const metrics = [
     { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
     { label: 'Inverter Yield Ranking', value: METRIC_TYPE.INVERTER_YIELD_RANKING },
     { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
-   
+
 ]
 
 
@@ -43,11 +43,13 @@ const metrics = [
  */
 export const Analytics = () => {
 
-    // useIdleTimer({
-    //     onIdle: () => {
-    //         window.location.reload();
-    //     },
-    // })
+    useIdleTimer({
+        onIdle: () => {
+            window.location.reload();
+        },
+        timeout: 3_00_000, // 5 minutes in milliseconds
+        throttle: 500
+    })
 
     const sites = useAnalyticsStore(state => state.sites);
     const setSites = useAnalyticsStore(state => state.setSites);
@@ -89,19 +91,19 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-    const savedSiteId = localStorage.getItem('selectedSiteId');
+        const savedSiteId = localStorage.getItem('selectedSiteId');
 
-    if (savedSiteId) {
-        setSelectedSite(savedSiteId);
-    } else if (!selectedSite && sites.length > 0) {
-        setSelectedSite(sites[0].siteId.toString());
-    }
-}, [sites, selectedSite, setSelectedSite])
+        if (savedSiteId) {
+            setSelectedSite(savedSiteId);
+        } else if (!selectedSite && sites.length > 0) {
+            setSelectedSite(sites[0].siteId.toString());
+        }
+    }, [sites, selectedSite, setSelectedSite])
 
 
     useEffect(() => {
         if (hasMounted.current) {
-        if (dateRange.from && dateRange.to) {
+            if (dateRange.from && dateRange.to) {
                 handleApplyChange();
             }
         } else {
@@ -122,7 +124,7 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
-    const { maps: equipMaps } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+    const { maps: equipMaps, loading: equipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
     const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
     useEffect(() => {
@@ -294,10 +296,11 @@ export const Analytics = () => {
                 selectedMetric,
                 selectedParams,
                 rangeType,
-                categoryToParamsMap: equipMaps?.categoryToParamsMap as Record<string, Array<string>>
+                categoryToParamsMap: equipMaps.categoryToParamsMap
             });
 
             if (!payload) return;
+            console.log(payload, equipMaps, equipmentList);
 
             const analyticsApi = getAnalyticsApi(selectedMetric as string, chartTypeView, payload.timeperiod);
 
@@ -474,12 +477,7 @@ export const Analytics = () => {
                             setSelectedParams={setSelectedParams}
                             // Map and Data fetching Related props
                             equipMaps={
-                                equipMaps || {
-                                    catgoryAndEquipmap: {},
-                                    dataloggerIdToParamsMap: {},
-                                    dataloggerIdToequipMap: {},
-                                    categoryToParamsMap: {},
-                                }
+                                equipMaps
                             }
                             isApplying={isApplying}
                             handleApplyChange={handleApplyChange}
@@ -548,8 +546,8 @@ export const Analytics = () => {
                         </div>
 
                         {/* Chart Section */}
-                        <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh]">
-                            {isApplying ? (
+                        <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh] relative">
+                            {isApplying && equipMapLoading ? (
                                 <div className="flex items-center justify-center flex-1 h-full">
                                     <Loader
                                         className="animate-spin"

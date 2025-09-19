@@ -62,11 +62,11 @@ function generateOptions({
   yAxisNames = [],
   title = '',
   stacked = false,
-  bottomPad = 140,
+  // bottomPad = 140,
   mode
 }: OptionsGeneratorProps): EChartsOption {
 
-  const gridBottom = bottomPad;
+  const gridBottom = 80;
 
   function calculateTickInterval(Data: Array<string>, tickEveryMinutes = 240): number {
     if (Data.length < 2) return 0;
@@ -131,7 +131,8 @@ function generateOptions({
 
 
     legend: {
-      type: 'plain',
+      type: 'scroll',
+      orient: 'horizontal',
       itemGap: 10,
       pageIconSize: 12,
       pageTextStyle: { color: '#999' },

@@ -1,7 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { DateRange } from 'react-day-picker'
-import type { Site } from '@/components/analytics/AnalyticsConstants'
+import type {
+  EquipmentMaps,
+  Site,
+} from '@/components/analytics/AnalyticsConstants'
 import {
   CHART_TYPE,
   RANGE_TYPE,
@@ -54,6 +57,17 @@ interface AnalyticsStore {
    * @param {Array<string>} equipments - The array of equipment IDs to set.
    */
   setSelectedEquipments: (equipments: Array<string>) => void
+
+  /**
+   * An object mapping equipment categories to their corresponding parameters.
+   */
+  equipMaps: EquipmentMaps
+
+  /**
+   * Sets the object mapping equipment categories to their corresponding parameters.
+   * @param {Record<string, Array<string>>} equipMaps - The object mapping equipment categories to their corresponding parameters.
+   */
+  setEquipMaps: (equipMaps: EquipmentMaps) => void
 
   /**
    * An array of the IDs of the currently selected parameters.
@@ -174,6 +188,22 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
         set({ selectedEquipments: equipments }),
 
       /**
+       * An object mapping equipment categories to their corresponding parameters.
+       */
+      equipMaps: {
+        categoryToParamsMap: {},
+        catgoryAndEquipmap: {},
+        dataloggerIdToequipMap: {},
+        dataloggerIdToParamsMap: {},
+      },
+
+      /**
+       * Sets the object mapping equipment categories to their corresponding parameters.
+       * @param {Record<string, Array<string>>} equipMaps The object mapping equipment categories to their corresponding parameters.
+       */
+      setEquipMaps: (equipMaps) => set({ equipMaps }),
+
+      /**
        * The currently selected parameters.
        */
       selectedParams: [],
@@ -243,6 +273,12 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
           sites,
           selectedMetric: null,
           selectedEquipments: [],
+          equipMaps: {
+            categoryToParamsMap: {},
+            catgoryAndEquipmap: {},
+            dataloggerIdToequipMap: {},
+            dataloggerIdToParamsMap: {},
+          },
           selectedParams: [],
           chartType: CHART_TYPE.BAR,
           rangeType: RANGE_TYPE.DAILY,

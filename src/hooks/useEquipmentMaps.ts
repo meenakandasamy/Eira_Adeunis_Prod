@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import type {
   Equipment,
-  EquipmentMaps,
   Param,
 } from '@/components/analytics/AnalyticsConstants'
+import { useAnalyticsStore } from '@/store/useAnalyticsStore'
 
 export function useEquipmentMaps(
   equipmentList: Array<Equipment> | undefined,
@@ -11,7 +11,8 @@ export function useEquipmentMaps(
     dataloggerId: Array<number>
   }) => Promise<Array<Param> | null>,
 ) {
-  const [maps, setMaps] = useState<EquipmentMaps | null>(null)
+  const maps = useAnalyticsStore((state) => state.equipMaps)
+  const setMaps = useAnalyticsStore((state) => state.setEquipMaps)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown>(null)
 

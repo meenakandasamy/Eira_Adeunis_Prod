@@ -26,6 +26,8 @@ function RouteComponent() {
   const { darkMode, toggleDarkMode } = useDarkMode();
   const [refreshKey, setRefreshKey] = useState(0);
 
+
+
   const handleLogout = () => {
     // ✅ clear both localStorage and sessionStorage to fully log out
     localStorage.removeItem('userToken');
@@ -33,8 +35,8 @@ function RouteComponent() {
     navigate({ to: '/login' });
   };
 
-  const handleChangepassword=()=>{
-     navigate({ to: '/forgotPassword' });
+  const handleChangepassword = () => {
+    navigate({ to: '/forgotPassword' });
   }
   const handleRefresh = () => {
     setRefreshKey((prev) => prev + 1); // trigger re-render of all children
@@ -45,7 +47,7 @@ function RouteComponent() {
       {/* ----------- HEADER (Full Width) ----------- */}
       <header
         className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative bg-background text-foreground"
-style={{ backgroundColor: 'rgb(5, 134, 142)' }}
+        style={{ backgroundColor: 'rgb(5, 134, 142)' }}
 
       >
         <div className="flex items-center gap-4">
@@ -71,7 +73,7 @@ style={{ backgroundColor: 'rgb(5, 134, 142)' }}
           <img
             src={`${import.meta.env.BASE_URL}green_logo.jpeg`}
             alt="Logo"
-           // className="w-[200px] h-[201px]"
+          // className="w-[200px] h-[201px]"
           />
         </div>
 
@@ -119,12 +121,12 @@ style={{ backgroundColor: 'rgb(5, 134, 142)' }}
                 >
                   Logout
                 </DropdownMenu.Item>
-                 <DropdownMenu.Item
-                                 className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
-                                 onSelect={handleChangepassword}
-                               >
-                                Forgot Password
-                               </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
+                  onSelect={handleChangepassword}
+                >
+                  Forgot Password
+                </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
