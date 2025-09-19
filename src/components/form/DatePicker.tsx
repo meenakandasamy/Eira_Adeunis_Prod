@@ -22,6 +22,7 @@ export function DatePicker({
   label: string;
   styles?: any;
   disabled?: boolean;
+   required?:boolean
   onChange?: (name: string, value: any) => void;
 }) {
   const field = useFieldContext<string>();

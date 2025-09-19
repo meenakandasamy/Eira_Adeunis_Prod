@@ -20,6 +20,7 @@ export function SelectField({
   disabled,
   hidden,
   placeholder,
+   required,
   onChange,
   disabledOptions = [],
 }: {
@@ -28,6 +29,7 @@ export function SelectField({
   styles?: any
   hidden?: boolean
   disabled?: boolean
+    required?:boolean
   placeholder?: string
   onChange?: (name: string, value: any) => void
   disabledOptions?: Array<string>
@@ -53,10 +55,11 @@ export function SelectField({
   return (
     <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[200px]'}>
       <label
-        htmlFor={label}
+        // htmlFor={label}
         className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-100'}
       >
         {label}
+                {required && <span className="text-red-400"> *</span>}
       </label>
       <Select
         onValueChange={handleChange}

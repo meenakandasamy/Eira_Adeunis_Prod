@@ -166,6 +166,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
@@ -287,27 +288,25 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     // Construct payload with available fields in the schema
     const payload: Partial<EquipmentdetailsDTO> = {
       equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
-      acCapacity: Number(data.acCapacity) || 0,
-      dcCapacity: Number(data.dcCapacity) || 0,
-      remarks: data.remarks || '',
+      acCapacity: Number(data.acCapacity),
+      dcCapacity: Number(data.dcCapacity),
+      remarks: data.remarks,
       status: statusItem
         ? Number(statusItem.value)
         : typeof data.status === 'number'
           ? data.status
           : 1,
-      displayName: data.displayName || '',
-      serialNo: data.serialNo || '',
+      displayName: data.displayName,
       installationDate: data.installationDate
         ? new Date(data.installationDate).toISOString().split('T')[0]
         : '',
       warrantyDate: data.warrantyDate
         ? new Date(data.warrantyDate).toISOString().split('T')[0]
         : '',
-      siteId: site ? Number(site.siteId) : 0,
-      equipmentCategoryId: category ? Number(category.categoryId) : 0,
-      equipmentTypeId: equipmentTypeObj
-        ? Number(equipmentTypeObj.equipmentTypeId)
-        : 0,
+      siteId:  Number(site?.siteId) ,
+      equipmentCategoryId: Number(category?.categoryId),
+      equipmentTypeId:  Number(equipmentTypeObj?.equipmentTypeId)
+        
       // createdBy is not in EquipmentdetailsDTO, so do not include it here
     }
 
@@ -346,9 +345,9 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     const payload: EquipmentdetailsUpdateDTO = {
       ...filteredData,
       equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
-      equipmentCategoryId: categoryIdObj ? categoryIdObj.categoryId : 0,
-      equipmentTypeId: equipmentTypeObj ? equipmentTypeObj.equipmentTypeId : 0,
-      siteId: siteIdObj ? siteIdObj.siteId : 0,
+      equipmentCategoryId: Number(categoryIdObj?.categoryId) ,
+      equipmentTypeId: Number( equipmentTypeObj?.equipmentTypeId),
+      siteId: Number(siteIdObj?.siteId),
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
       warrantyDate: data.warrantyDate
         ? new Date(data.warrantyDate).toISOString().split('T')[0]
@@ -358,11 +357,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
         : '',
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
-      status: statusdata
-        ? Number(statusdata.value)
-        : typeof data.status === 'number'
-          ? data.status
-          : 1,
+      status: Number(statusdata?.value)
+        
     }
 
     console.log('UPDATE PAYLOAD ===>', payload)
@@ -392,6 +388,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Site Name',
       type: 'select',
       placeholder: 'Site Name',
+      required:true,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)
@@ -412,6 +409,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Name',
       type: 'text',
       placeholder: 'Equipment Name',
+      disabled:edit,
+         required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -424,6 +423,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
+            required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -436,6 +436,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Type',
       type: 'select',
       placeholder: 'Equipment Type',
+         required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -448,23 +449,25 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'AC Capacity',
       type: 'number',
       placeholder: 'AC Capacity',
+         required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
       },
     },
     {
       name: 'dcCapacity',
       label: 'DC Capacity',
       type: 'number',
+         required:true,
       placeholder: 'DC Capacity',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
       },
     },
     {
@@ -472,6 +475,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Installation Date',
       type: 'date',
       placeholder: 'Installation Date',
+         required:false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -483,6 +487,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       name: 'warrantyDate',
       label: 'Warranty Expiry Date',
       type: 'date',
+         required:false,
       placeholder: 'Warranty Expiry Date',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -495,6 +500,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       name: 'serialNo',
       label: 'Serial Number',
       type: 'text',
+         required:false,
       placeholder: 'Serial No',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -507,6 +513,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       name: 'remarks',
       label: 'Remark',
       type: 'text',
+         required:false,
       placeholder: 'Remarks',
       styles: {
         wrapper: 'flex flex-col gap-1',

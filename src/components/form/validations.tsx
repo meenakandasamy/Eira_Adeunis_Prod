@@ -2,6 +2,7 @@ export function validationSchema(field: {
   label: string;
   name: string;
   disabled?: boolean;
+    required?: boolean 
 }) {
   return {
     onBlur: ({ value }: { value: string }) => {
@@ -9,7 +10,7 @@ export function validationSchema(field: {
 
       const trimmedValue = typeof value !== 'string' ? value : value.trim();
 
-      if (!trimmedValue && typeof value === 'string') {
+      if (field.required &&!trimmedValue && typeof value === 'string') {
         return `${field.label || field.name} is required`;
       }
 

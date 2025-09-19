@@ -2,6 +2,7 @@ export type Field = {
   name: string;
   label: string;
   type: string;
+   required?: boolean 
   placeholder?: string;
   value?: string | Array<string | number>;
   disabled?: boolean;

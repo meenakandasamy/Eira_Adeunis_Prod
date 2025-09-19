@@ -116,6 +116,7 @@ export function CustomForm({
                           fieldItem.onChange?.(name, value)
                           form.setFieldValue(name, value)
                         }}
+                         required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'number' ? (
@@ -130,6 +131,7 @@ export function CustomForm({
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
                         }}
+                          required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'select' ? (
@@ -144,6 +146,7 @@ export function CustomForm({
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
                         }}
+                          required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'date' ? (
@@ -156,6 +159,7 @@ export function CustomForm({
                           fieldItem.onChange?.(fieldItem.name, date, form)
                           form.setFieldValue(fieldItem.name, date)
                         }}
+                        required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'time' ? (

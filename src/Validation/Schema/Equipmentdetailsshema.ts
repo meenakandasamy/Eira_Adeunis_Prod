@@ -10,12 +10,12 @@ const BaseEquipmentdetailsSchema = z.object({
   dcUnits: z.string().min(1, 'DC Units is required'),
 
   siteId: z.number(),
-  remarks: z.string(),
+  remarks:  z.string().optional(),
   status: z.number(),
   displayName: z.string(),
   installationDate: z.string().optional(),
   warrantyDate: z.string().optional(),
-  serialNo: z.string(),
+  serialNo:z.string().optional(),
 
   equipmentId: z.number().optional(),
   equipmentCategory: z.string().optional(),
