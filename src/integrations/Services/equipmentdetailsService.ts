@@ -40,65 +40,47 @@ export const FetchAllUnits = async () => {
   return res.data;
 };
 
-export const AddNewEquipmentdetails = async (data: { equipmentDetails: EquipmentdetailsDTO }) => {
-  console.log(data, 'equipmentDetaqmqmqmils');
-  // Provide required defaults for validation if UI didn't supply them
-  const normalized: EquipmentdetailsDTO = {
-    ...data.equipmentDetails,
-    acUnits: (data.equipmentDetails as any)?.acUnits || 'kw',
-    dcUnits: (data.equipmentDetails as any)?.dcUnits || 'kwp',
-    createdBy:
-      (data.equipmentDetails as any)?.createdBy ??
-      (Number(sessionStorage.getItem('userId')) || 0),
-    remarks: (data.equipmentDetails as any)?.remarks ?? '',
-    serialNo: (data.equipmentDetails as any)?.serialNo ?? '',
-    displayName: (data.equipmentDetails as any)?.displayName ?? '',
-  } as any;
 
-  const parsedData = Validator.parse(EquipmentdetailsSaveSchema, normalized);
-  if (!parsedData.success) throw new Error(JSON.stringify(parsedData.error));
-
-  const response = await baseUrl.post(
-    `${EquipmentdetailsEndpoints.addEquipmentdetails}`,
-    [parsedData.data], // must be in array
-  );
-  return response.data;
+export const AddNewEquipmentdetails = async (data: {equipmentDetails: EquipmentdetailsDTO}) => {
+  try {
+    const parsedData = Validator.parse(EquipmentdetailsSaveSchema, data.equipmentDetails);
+    if (!parsedData.success) {
+      throw new Error(parsedData.error);
+    }
+    const response = await baseUrl.post(
+      `${EquipmentdetailsEndpoints.addEquipmentdetails}`,
+      [parsedData.data],
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('Error adding Site:', error.message);
+    throw error;
+  }
 };
 
 export const UpdateEquipmentdetailsById = async (data: {
   EquipmentdetailsId: string
-  Equipmentdetails: EquipmentdetailsUpdateDTO
+   Equipmentdetails: EquipmentdetailsUpdateDTO
 }) => {
-  console.log('🟡 Final payload before validation:', data.Equipmentdetails)
-
+ 
+  console.log(data);
+  
   try {
-    // Best-effort defaults
-    const normalized: EquipmentdetailsUpdateDTO = {
-      ...data.Equipmentdetails,
-      acUnits: (data.Equipmentdetails as any)?.acUnits || 'kw',
-      dcUnits: (data.Equipmentdetails as any)?.dcUnits || 'kwp',
-    } as any;
-
-    const parsedData = Validator.parse(EquipmentdetailsUpdateSchema, normalized)
-
+    const parsedData = Validator.parse(EquipmentdetailsUpdateSchema, data.Equipmentdetails);
     if (!parsedData.success) {
-      console.error('❌ Equipment Validation Error:', parsedData.error)
-      throw new Error('Validation failed')
+      throw new Error(parsedData.error);
     }
-
-    const id = data.EquipmentdetailsId || (parsedData.data as any)?.equipmentId?.toString() || ''
-
     const response = await baseUrl.put(
-      `${EquipmentdetailsEndpoints.updateEquipmentdetails}/${id}`,
-      parsedData.data as any,
-    )
-
-    return response.data
+      `${EquipmentdetailsEndpoints.updateEquipmentdetails}/${data.EquipmentdetailsId}`,
+      parsedData.data,
+    );
+    return response.data;
   } catch (error: any) {
-    console.error('❌ Failed to update Equipment:', error.message || error)
-    throw error
+    console.error('Error updating Equipmentdetails:', error.message);
+    throw error;
   }
-}
+};
+
 
 export const EquipmentService = {
   FetchAllEquipmentdetailss,

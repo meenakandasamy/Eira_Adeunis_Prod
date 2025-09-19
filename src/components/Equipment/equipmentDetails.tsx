@@ -38,11 +38,15 @@ import {
   FetchAllCategories,
   categoryQuery,
 } from '@/integrations/Services/CategoryService'
-import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage'
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentDetails(props: Equipment): JSX.Element {
-    const { hasCreateAccess, hasUpdateAccess, session } = props;
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Site {
     siteId: number
     siteName: string
@@ -166,7 +170,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields,"formFields");
+  console.log(formFields, 'formFields')
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
@@ -182,17 +186,21 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     Array<{ unitId: number; unitName: string }>
   >([])
 
-  const [siteIddata, setSiteIddata] = useState<number | null>(getSelectedSiteId())
+  const [siteIddata, setSiteIddata] = useState<number | null>(
+    getSelectedSiteId(),
+  )
   const [status, setStatus] = useState<Array<status>>([])
   const [selectedRole, setSelectedRole] = useState(
-    getSelectedSiteName() || (Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '')
+    getSelectedSiteName() ||
+      (Array.isArray(Sitedata) && Sitedata.length > 0
+        ? Sitedata[0].siteName
+        : ''),
   )
   console.log(siteIddata)
   useEffect(() => {
     if (Sitedata.length > 0 && !siteIddata) {
       setSiteIddata(Sitedata[0].siteId)
       setSelectedRole(Sitedata[0].siteName)
-      // Save the default site to localStorage
       saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId)
     }
   }, [Sitedata, siteIddata])
@@ -261,12 +269,12 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   )
   const postMutation = useMutationFn(
     AddNewEquipmentdetails,
-    EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
+    EquipmentdetailsQuery.GET_ALL_UNIT_LIST,
   )
   const handlechangeSite = (value: any) => {
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
-    
+
     if (SiteId) {
       const siteIdValue = Number(SiteId.siteId)
       setSiteIddata(siteIdValue)
@@ -274,62 +282,76 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       saveSelectedSite(value, siteIdValue)
     }
   }
-  function onSubmit(data: z.infer<typeof EquipmentdetailsSaveSchema>): void {
-    // Derive related values using optional fields
-    const site = Sitedata.find((v) => v.siteName === data.siteName)
-    const category = equipmentcatrgory.find(
+
+  function onSubmit(data: EquipmentdetailsDTO): void {
+    const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName)
+    const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
     const equipmentTypeObj = equipmentdata.find(
       (v) => v.equipmentType === data.equipmentType,
     )
-    const statusItem = status.find((v) => v.label === String(data.status))
+    const statusdata = status.find((v) => v.label === String(data.status))
+    const {
+      equipmentType,
+      equipmentCategory,
+      equipmentId,
+      siteName,
+      serialNo,
+      ...rest
+    } = data
 
-    // Construct payload with available fields in the schema
-    const payload: Partial<EquipmentdetailsDTO> = {
+    const filteredData = {
+      ...rest,
+      ...(serialNo && serialNo.length > 0 ? { serialNo } : {}), // ✅ keep only if length > 0
+    }
+    console.log(filteredData, 'filteredData')
+
+    //const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
+    const payload: EquipmentdetailsDTO = {
+      ...filteredData,
       equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
-      acCapacity: Number(data.acCapacity),
-      dcCapacity: Number(data.dcCapacity),
-      remarks: data.remarks,
-      status: statusItem
-        ? Number(statusItem.value)
-        : typeof data.status === 'number'
-          ? data.status
-          : 1,
-      displayName: data.displayName,
-      installationDate: data.installationDate
-        ? new Date(data.installationDate).toISOString().split('T')[0]
-        : '',
+      equipmentCategoryId: Number(categoryIdObj?.categoryId),
+      equipmentTypeId: Number(equipmentTypeObj?.equipmentTypeId),
+      siteId: Number(siteIdObj?.siteId),
+      createdBy: Number(sessionStorage.getItem('userId')),
       warrantyDate: data.warrantyDate
         ? new Date(data.warrantyDate).toISOString().split('T')[0]
         : '',
-      siteId:  Number(site?.siteId) ,
-      equipmentCategoryId: Number(category?.categoryId),
-      equipmentTypeId:  Number(equipmentTypeObj?.equipmentTypeId)
-        
-      // createdBy is not in EquipmentdetailsDTO, so do not include it here
+      acUnits: 'kw',
+      dcUnits: 'kwp',
+      installationDate: data.installationDate
+        ? new Date(data.installationDate).toISOString().split('T')[0]
+        : '',
+      acCapacity: Number(data.acCapacity) || 0,
+      dcCapacity: Number(data.dcCapacity) || 0,
+      status: Number(statusdata?.value),
     }
-
-    console.log('Payload:', payload)
-
     postMutation.mutate(
       { equipmentDetails: payload },
       {
         onSuccess: () => {
           toast.success('Equipment Detail added successfully!')
           setIsOpen(false)
+          const siteId = Number(siteIdObj?.siteId)
+          const siteName = String(siteIdObj?.siteName)
+          console.log(siteId)
+          setSelectedRole(siteName)
+          saveSelectedSite(siteName, siteId)
+          setSiteIddata(siteId)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
+          console.log(error, 'error')
+
           toast.error(
-            `Failed to add equipment details: ${error.message || error}`,
+            `Failed to add equipment details: ${error.response.data.statusDescription || error}`,
           )
           setFormFields(defaultValues)
         },
       },
     )
   }
-
   function onUpdate(data: EquipmentdetailsUpdateDTO): void {
     const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName)
     const categoryIdObj = equipmentcatrgory.find(
@@ -345,8 +367,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     const payload: EquipmentdetailsUpdateDTO = {
       ...filteredData,
       equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
-      equipmentCategoryId: Number(categoryIdObj?.categoryId) ,
-      equipmentTypeId: Number( equipmentTypeObj?.equipmentTypeId),
+      equipmentCategoryId: Number(categoryIdObj?.categoryId),
+      equipmentTypeId: Number(equipmentTypeObj?.equipmentTypeId),
       siteId: Number(siteIdObj?.siteId),
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
       warrantyDate: data.warrantyDate
@@ -357,8 +379,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
         : '',
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
-      status: Number(statusdata?.value)
-        
+      status: Number(statusdata?.value),
     }
 
     console.log('UPDATE PAYLOAD ===>', payload)
@@ -388,7 +409,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Site Name',
       type: 'select',
       placeholder: 'Site Name',
-      required:true,
+      required: true,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)
@@ -409,8 +430,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Name',
       type: 'text',
       placeholder: 'Equipment Name',
-      disabled:edit,
-         required:true,
+      disabled: edit,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -423,7 +444,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
-            required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -436,7 +457,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Type',
       type: 'select',
       placeholder: 'Equipment Type',
-         required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -449,19 +470,19 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'AC Capacity',
       type: 'number',
       placeholder: 'AC Capacity',
-         required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-      input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
       },
     },
     {
       name: 'dcCapacity',
       label: 'DC Capacity',
       type: 'number',
-         required:true,
+      required: true,
       placeholder: 'DC Capacity',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -475,7 +496,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Installation Date',
       type: 'date',
       placeholder: 'Installation Date',
-         required:false,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -487,7 +508,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       name: 'warrantyDate',
       label: 'Warranty Expiry Date',
       type: 'date',
-         required:false,
+      required: false,
       placeholder: 'Warranty Expiry Date',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -496,11 +517,11 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-        {
+    {
       name: 'serialNo',
       label: 'Serial Number',
       type: 'text',
-         required:false,
+      required: false,
       placeholder: 'Serial No',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -513,7 +534,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       name: 'remarks',
       label: 'Remark',
       type: 'text',
-         required:false,
+      required: false,
       placeholder: 'Remarks',
       styles: {
         wrapper: 'flex flex-col gap-1',

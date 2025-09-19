@@ -6,9 +6,8 @@ const BaseEquipmentdetailsSchema = z.object({
   acCapacity: z.number(),
   dcCapacity: z.number(),
   createdBy: z.number().optional(),
-  acUnits: z.string().min(1, 'AC Units is required'),
-  dcUnits: z.string().min(1, 'DC Units is required'),
-
+  acUnits: z.string(),
+  dcUnits: z.string(),
   siteId: z.number(),
   remarks:  z.string().optional(),
   status: z.number(),
@@ -16,12 +15,10 @@ const BaseEquipmentdetailsSchema = z.object({
   installationDate: z.string().optional(),
   warrantyDate: z.string().optional(),
   serialNo:z.string().optional(),
-
   equipmentId: z.number().optional(),
   equipmentCategory: z.string().optional(),
   equipmentType: z.string().optional(),
   siteName: z.string().optional(),
-
   equipmentCategoryId: z.number().optional(),
   equipmentTypeId: z.number().optional(),
   lastUpdatedBy: z.number().optional(),   
