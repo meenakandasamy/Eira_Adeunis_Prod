@@ -377,6 +377,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       installationDate: data.installationDate
         ? new Date(data.installationDate).toISOString().split('T')[0]
         : '',
+        acUnits: 'kw',
+      dcUnits: 'kwp',
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
