@@ -18,6 +18,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
+import { saveSelectedSite } from '@/utils/siteStorage';
 
 
 const metrics = [
@@ -371,11 +372,13 @@ export const Analytics = () => {
 
     /**
      * Updates the selected site and resets selected equipments.
-     * Also saves the selected site to localStorage for persistence across pages.
+     * Also saves the selected site to session storage for persistence across pages.
      *
      * @param {string} siteId - The ID of the site to be selected.
      */
     function handleSiteChange(siteId: string) {
+        const siteName = sites.find((site) => site.siteId === +siteId)?.siteName || "";
+        saveSelectedSite(siteName, +siteId);
         setSelectedSite(siteId);
         setSelectedEquipments([]);
         setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
