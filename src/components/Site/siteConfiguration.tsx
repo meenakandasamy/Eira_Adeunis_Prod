@@ -44,6 +44,7 @@ interface siteConfiguration extends BaseProps {}
     stateId: number
     stateName?: string
   }
+
   interface country {
     countryId: number
     countryName?: string
@@ -77,14 +78,14 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       id: 'alertsEmailId',
-      label: 'Alert EmailId',
+      label: 'Alerts Email Id',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
       id: 'subsEmailId',
-      label: 'Subscription EmailId',
+      label: 'Subscription Alerts Email Id',
       defaultView: true,
       view: true,
       filterable: true,
@@ -105,7 +106,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       id: 'units',
-      label: 'Units',
+      label: 'Unit',
       defaultView: true,
       view: true,
       filterable: true,
@@ -168,7 +169,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       id: 'multipleController',
-      label: 'Multi DataLogger',
+      label: 'Multiple DataLogger',
       defaultView: true,
       view: true,
       filterable: true,
@@ -242,6 +243,7 @@ interface siteConfiguration extends BaseProps {}
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
 
+
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   console.log(formFields)
 
@@ -257,7 +259,7 @@ interface siteConfiguration extends BaseProps {}
       api: commonServices.FetchStatusList,
       setState: setStatus,
     },
-
+   
     {
       queryKey: SiteQuery.GET_ALL_TIME_ZONE,
       api: siteServices.FetchAllTimeZone,
@@ -468,7 +470,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       name: 'alertsEmailId',
-      label: 'Alert EmailId',
+      label: 'Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
       styles: {
@@ -481,7 +483,7 @@ interface siteConfiguration extends BaseProps {}
 
     {
       name: 'subsEmailId',
-      label: 'Subscription EmailId',
+      label: 'Subscription Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
       styles: {
@@ -507,7 +509,7 @@ interface siteConfiguration extends BaseProps {}
 
     {
       name: 'installationCapacity',
-      label: 'InstallationCapacity',
+      label: 'Installation Capacity',
       type: 'number',
       placeholder: '3500',
       styles: {
@@ -639,7 +641,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       name: 'multipleController',
-      label: 'Multi DataLogger',
+      label: ' Multiple DataLogger',
       type: 'select',
       placeholder: 'No',
       styles: {
@@ -652,7 +654,7 @@ interface siteConfiguration extends BaseProps {}
 
     {
       name: 'combinedDataLogger',
-      label: 'Combined Sites',
+      label: 'Combined DataLogger',
       type: 'select',
       placeholder: 'No',
       styles: {
@@ -665,7 +667,7 @@ interface siteConfiguration extends BaseProps {}
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
-      type: 'Select',
+      type: 'select',
       placeholder: 'No',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -700,6 +702,7 @@ interface siteConfiguration extends BaseProps {}
     siteType: sitetype.map((type) => type.siteType),
     timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
     country: countrytype.map((country) => country.countryName),
+
   }
 
   const formStyles = {

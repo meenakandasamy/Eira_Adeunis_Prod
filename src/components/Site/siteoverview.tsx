@@ -40,6 +40,7 @@ import {
   SiteoverviewQuery,
   SiteOverviewService,
 } from '@/integrations/Services/Siteoverview'
+import { FetchAllSensors } from '@/integrations/Services/Siteoverview'
 export const Siteoverview = ({ details }: { details: any[] }) => {
   const Id = sessionStorage.getItem('userId')
   const [dateRange, setDateRange] = useState<DateRange>({
@@ -90,6 +91,22 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
       setState: setAllEquipment,
       id: selectedSite,
     },
+    //  {
+    //       queryKey: [SiteoverviewQuery.GET_ALL_SENSORS, refreshKey],
+    //       api: SiteOverviewService.FetchAllSensors,
+    //       setState: (data: any) => {
+    //         const formattedData = data.map((item: any) => ({
+    //           ...item,
+    //           ambientTemperature: item.ambientTemperature?.toFixed(2),
+    //           moduleTemperature: item.moduleTemperature?.toFixed(2),
+    //           irradiation: item.irradiation?.toFixed(2),
+    //           lastUpdated: formatDateTimeDDMMYYYY(item.lastUpdated),
+    //         }))
+    //         setSensorsdata(formattedData)
+    //       },
+    
+    //       id: siteIddata,
+    //     },
   ]
   const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>(

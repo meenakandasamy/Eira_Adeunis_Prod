@@ -12,12 +12,23 @@ import { userServices, UserQuery } from '@/integrations/Services/userService';
 import { siteServices, SiteQuery } from '@/integrations/Services/siteService';
 import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
 import type { UserDTO, UserUpdateDTO } from '@/modal/userDTO';
+import { fetchUserTypes } from '@/integrations/Services/auth';
+import { FetchAllCustomerr } from '@/integrations/Services/commonService';
+import { commonServices, commonQuery } from '@/integrations/Services/commonService';
 
 interface UserProps extends BaseProps {}
 
 interface Country {
   countryId: number;
   countryName?: string;
+}
+interface UserType {
+  userTypeId: number;
+  userTypeName?: string;
+}
+interface customer{
+  customerId:number;
+  customerName?:string;
 }
 interface Role {
   roleName: number;
@@ -44,6 +55,8 @@ interface User extends BaseProps {}
     { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
     { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
     { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
+    { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
+  { id: 'userTypeName', label: 'User Type', defaultView: true, view: true, filterable: true },
     { id: 'designation', label: 'Designation', defaultView: true, view: true, filterable: true },
     { id: 'customerName', label: 'Customer', defaultView: true, view: true, filterable: true },
     { id: 'userTypeName', label: 'User Type', defaultView: true, view: true, filterable: true },
@@ -70,6 +83,9 @@ interface User extends BaseProps {}
 
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [stateDropdown,setStateDropdown]=useState<State[]>([]);
+  const [userTypes, setUserTypes] = useState<UserType[]>([]);
+  const [customerName, setCustomerName] = useState<customer[]>([]);
+
   console.log(stateDropdown);
   
   const [isOpen, setIsOpen] = useState(false);
@@ -107,7 +123,20 @@ const [CountryId,setCountryId]=useState<number>(0);
       setState: setRole,
       id:session.userTypeName==="OEM"?session.companyId:session.customerId
     },
-    {
+     {
+    queryKey: 'FETCH_USER_TYPES',
+    api: fetchUserTypes,
+    setState: setUserTypes,
+    id:  userTypeId,
+
+  },
+  {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api: commonServices.FetchAllCustomerr,
+      setState: setCustomerName,
+      id: companyId,
+    },  
+      {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
       setState: setStateDropdown,
@@ -239,6 +268,33 @@ const onUpdate = (data: UserUpdateDTO) => {
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       }, },
+     { 
+  name: 'userTypeName', 
+  label: 'User Type', 
+  type: 'select', 
+  placeholder: 'Select User Type',
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+},
+
+
+  { 
+    name: 'customerName', 
+    label: 'Customer Name', 
+    type: 'select', 
+    placeholder: 'Select Customer',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+
        { name: 'country', label: 'Country', type: 'select', placeholder: 'Select Country', 
        onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
@@ -304,6 +360,8 @@ const onUpdate = (data: UserUpdateDTO) => {
     status: ['Active', 'Inactive'],
     state: stateDropdown.map((state) => state.stateName || ''),
     roleName: role.map((role) => role.roleName || ''),
+  userTypeName: userTypes?.map((u) => u.userTypeName) || [], // ✅ fixed spelling
+  customerName: customerName?.map((c) => c.customerName) || [], // ✅ fixed spelling
     
   };
 

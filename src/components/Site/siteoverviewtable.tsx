@@ -198,7 +198,7 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'irradiation',
-      label: 'irradiation (Wh/m2)',
+      label: 'Irradiation (Wh/m2)',
       defaultView: true,
       view: true,
       filterable: true,
@@ -226,7 +226,7 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'moduleTemperature',
-      label: 'Madule Temperature (°C)',
+      label: 'Module Temperature (°C)',
       defaultView: true,
       view: true,
       filterable: true,
