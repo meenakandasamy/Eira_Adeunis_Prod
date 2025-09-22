@@ -92,11 +92,7 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-        const savedSiteId = localStorage.getItem('selectedSiteId');
-
-        if (savedSiteId) {
-            setSelectedSite(savedSiteId);
-        } else if (!selectedSite && sites.length > 0) {
+        if (!selectedSite && sites.length > 0) {
             setSelectedSite(sites[0].siteId.toString());
         }
     }, [sites, selectedSite, setSelectedSite])
