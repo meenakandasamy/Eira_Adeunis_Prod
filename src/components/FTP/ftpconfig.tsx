@@ -28,6 +28,7 @@ import {
 } from '@/integrations/Services/FTPService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { FtpQuery, Ftpervices } from '@/integrations/Services/FTPService'
+import { Typography } from '@mui/material'
 
 interface ftpProps extends BaseProps {}
 export default function FtpConfiguration(props: ftpProps): JSX.Element {
@@ -93,7 +94,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields,'formFields');
+  console.log(formFields?.ftpFolder,'formFields');
   
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState<Array<Mode>>([])
@@ -132,23 +133,18 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   function onUpdate(data: FtpUpdateDTO): void {
     console.log(data)
 
+    // let folderName = data?.ftpFolder
+    // let beforeStr = folderName.replace(/\\/g, '\\\\')
+    // let fullPart = beforeStr.split('\\')
+    // let firstPart = fullPart[0].toLowerCase()
 
+    // if (firstPart === 'ice' || firstPart === 'enerparc') {
+    //   fullPart[0] = './'
+    // }
 
-    const status = String(data?.status) === 'Active' ? 1 : 0
-
-
-    let folderName = ftpFolder
-    let beforeStr = folderName.replace(/\\/g, '\\\\')
-    let fullPart = beforeStr.split('\\')
-    let firstPart = fullPart[0].toLowerCase()
-
-    if (firstPart === 'ice' || firstPart === 'enerparc') {
-      fullPart[0] = './'
-    }
-
-    beforeStr = fullPart.join('\\')
-    const returnableStr = beforeStr.replace(/\\\\/g, '\\')
-    console.log(returnableStr, 'returnableStr')
+    // beforeStr = fullPart.join('\\')
+    // const returnableStr = beforeStr.replace(/\\\\/g, '\\')
+    // console.log(returnableStr, 'returnableStr')
 
     const payload: FtpUpdateDTO = {
       fileType: data.fileType,
@@ -158,7 +154,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       siteCode: data.siteCode,
       modeOfTransfer: data.modeOfTransfer,
 
-      ftpFolder: returnableStr,
+      // ftpFolder: returnableStr,
     }
 
     console.log(payload)
@@ -185,6 +181,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       label: 'Site Name',
       type: 'text',
       placeholder: 'Site Name',
+           required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -197,6 +194,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'siteCode',
       label: 'Site Code',
       type: 'text',
+           required: true,
       placeholder: 'site code',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -209,6 +207,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'fileFrequency',
       label: 'File Frequency',
       type: 'text',
+           required: true,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -223,6 +222,10 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       label: 'Mode',
       type: 'select',
       placeholder: 'Mode',
+         onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -235,6 +238,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       label: 'File Type',
       type: 'select',
       placeholder: 'File Type',
+           hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -247,6 +251,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       label: 'FTP User Name',
       type: 'text',
       placeholder: 'FTP User Name',
+         hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -258,7 +263,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       name: 'filepassword',
       label: 'FTP Password',
       type: 'text',
-      
+         hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       placeholder: 'Password',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -272,6 +277,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       label: 'FTP Host Url',
       type: 'text',
       placeholder: 'Unit Price',
+         hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -284,6 +290,22 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       label: 'FTP Folder Name',
       type: 'text',
       placeholder: 'Unit Price',
+         hidden:formFields?.modeOfTransfer==="FTP"?false:true,
+onChange: (name: string, value: string) => {
+  // Split the input by backslash (\)
+  const segments = value.split("\\");
+  
+  // Take only the last segment and add ./\
+  const folderPath = `./\\${segments[segments.length - 1]}`;
+
+  console.log(folderPath); // -> ./\data
+
+  // Update the form state
+  setFormFields((prev: any) => ({ 
+    ...prev, 
+    [name]: folderPath 
+  }));
+},
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -376,19 +398,28 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
             aria-labelledby="modal-modal-title"
             aria-describedby="modal-modal-description"
           >
+            <div>
+             
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) => (edit ? onUpdate(data) : '')}
               onClose={handleClose}
               fields={fields}
               options={options}
+              folderPath={formFields?.folderPath}
               styles={formStyles}
               label={edit ? 'Update FTP Config' : 'Create FTP Config'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
+
+      
+        
+      </div>
+    
           </Modal>
         </div>
       )}
     </div>
   )
 }
+

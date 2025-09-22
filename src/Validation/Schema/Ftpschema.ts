@@ -1,24 +1,13 @@
 import { z } from 'zod';
 
 export const FtpPayloadSchema = z.object({
-  alarm_Dir: z.string(),
-  config_Dir: z.string(),
-  bin_Dir: z.string(),
-  cert_Dir: z.string(),
-  cmd_Dir: z.string(),
-  data_Dir: z.string(),
-  log_Dir: z.string(),
-  script_Dir: z.string(),
-  def_Dir: z.string(),
-
-  modeOfDataTransfer: z.string(), 
-  fileType: z.string(),           
-  fileFrequency: z.number(),      
-
-  lastUpdatedBy: z.number(),      
-  siteId: z.number(),            
-  site_Configurationid: z.number(),
-  ftpFolder: z.string(),        
+       siteId: z.number(),
+  siteCode: z.string(),
+  fileType: z.enum(["CSV", "XLSX", "JSON"]),
+  modeOfTransfer: z.enum(["FTP", "API"]), 
+  fileFrequency: z.number(), 
+  createdBy: z.number(),
+  ftpFolder: z.string(),
 });
 
 

@@ -19,6 +19,7 @@ interface CustomFormProps {
   buttonLabel?: string
   validators?: Record<string, any>
   // Add draggable list props
+  folderPath?:string
   availableItems?: DraggableItem[]
   selectedItems?: DraggableItem[]
   onSelectedChange?: (items: DraggableItem[]) => void
@@ -34,6 +35,7 @@ export function CustomForm({
   options,
   styles,
   label,
+  folderPath,
   buttonLabel,
   availableItems = [],
   selectedItems = [],
@@ -47,7 +49,8 @@ export function CustomForm({
     },
   })
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-  console.log(formData)
+  console.log(formData?.ftpFolder)
+console.log(formData);
 
   useEffect(() => {
     setFormData(initialValues)
@@ -59,6 +62,8 @@ export function CustomForm({
     input:
       'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
   }
+  console.log(folderPath);
+  
   return (
     <div
       className={
@@ -112,6 +117,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
+                          hidden={fieldItem.hidden}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value)
                           form.setFieldValue(name, value)
@@ -139,6 +145,7 @@ export function CustomForm({
                         label={fieldItem.label}
                         values={options[fieldItem.name]}
                         placeholder={fieldItem.placeholder}
+                        hidden={fieldItem.hidden}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
@@ -256,6 +263,20 @@ export function CustomForm({
               </div>
             ))}
           </div>
+
+{label==="Update FTP Config"&&formData?.modeOfTransfer==="FTP"&&(
+              <div className="mt-6">
+          <div className="grid grid-cols-2 gap-1 items-center">
+            <div className="dark:bg-[var(--background)]">CONFIG</div>
+            <div>SolarSquare\{formData?.ftpFolder}\CONFIG</div>
+
+            <div className="dark:bg-[var(--background)]">DEF</div>
+            <div>SolarSquare\{formData?.ftpFolder}\DEF</div>
+
+            <div className="dark:bg-[var(--background)]">DATA</div>
+            <div>SolarSquare\{formData?.ftpFolder}\DATA</div>
+          </div>
+        </div>)}
           {availableItems.length > 0 && (
             <div>
               {' '}
@@ -271,6 +292,9 @@ export function CustomForm({
               />
             </div>
           )}
+        
+
+          
         </div>
 
         {/* Fixed footer buttons */}
