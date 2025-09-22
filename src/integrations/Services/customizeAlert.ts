@@ -59,6 +59,8 @@ export const UpdateCustomizeAlertById = async (data: {
 
 
 export const AddNewCustomizeAlert = async (data: { alert: CustomizeAlertDTO}) => {
+  console.log(data,"data");
+  
   try {
     const parsedData = Validator.parse(CustomizeAlertSaveSchema, data.alert);
     if (!parsedData.success) {

@@ -62,9 +62,6 @@ export const UpdateEquipmentdetailsById = async (data: {
   EquipmentdetailsId: string
    Equipmentdetails: EquipmentdetailsUpdateDTO
 }) => {
- 
-  console.log(data);
-  
   try {
     const parsedData = Validator.parse(EquipmentdetailsUpdateSchema, data.Equipmentdetails);
     if (!parsedData.success) {

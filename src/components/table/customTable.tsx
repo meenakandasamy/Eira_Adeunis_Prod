@@ -46,7 +46,7 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
 }: TableProps) => {
-  const { addFn = () => {}, optionHandler = () => {} } = functions
+  const { addFn = () => {}, optionHandler = () => {},handleDelete=()=>{} } = functions
 
   useEffect(() => {
     setHandledHeadCells(headcells)
@@ -193,6 +193,8 @@ function optionPopup(row: Row) {
     onClick?.(row)
   }
  function handleChckbox(row: Row) {
+  console.log(row);
+  
     onCheckeddataChange?.(row)
   }
   function handleEyechange(row: Row) {
@@ -292,6 +294,7 @@ function optionPopup(row: Row) {
                     headCells={headcells}
                     handleHeadCellsFromActions={handleHeadCellsFromTable}
                     handleFilter={handleFilterTable}
+                    handleDelete={handleDelete}
                     ExcelUpload={function (): void {
                       throw new Error('Function not implemented.')
                     }}

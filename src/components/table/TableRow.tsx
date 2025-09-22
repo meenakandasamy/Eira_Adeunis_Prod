@@ -137,7 +137,7 @@ export const TableRowComponent = ({
 <Checkbox
      checked={row.check}
     onChange={(e) => { 
-        const checked = e.target.checked;
+        const checked = e;
         onCheckeddataChange?.({ ...row, check: checked });
         
        

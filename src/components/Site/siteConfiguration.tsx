@@ -316,9 +316,13 @@ interface siteConfiguration extends BaseProps {}
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
+     console.log(timezone,data.timezoneName);
+     const onlyTimezone = data.timezoneName.split(')')[1]?.trim();
     const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === data.timezoneName,
+      (v) => v.timezoneName === onlyTimezone,
     )
+   
+    
     const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
 
     const energyGenBasedOnValue =
@@ -767,7 +771,6 @@ interface siteConfiguration extends BaseProps {}
       setCountryId(countryIdd)
       const value = {
         ...datas,
-
         sectorType: selectedSector?.sectorName || '',
         timezoneName: selectedTimezone?.timezoneName || '',
         siteType: selectedSite?.siteType || '',
