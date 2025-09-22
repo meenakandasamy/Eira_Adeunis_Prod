@@ -241,6 +241,7 @@ interface siteConfiguration extends BaseProps {}
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
+  const [Userlist,setUserlist]=useState<Array<any>>([])
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   console.log(formFields)
@@ -292,6 +293,12 @@ interface siteConfiguration extends BaseProps {}
       setState: setCustomer,
       id: companyId,
     },
+      {
+          queryKey: commonQuery.GET_ALL_USER,
+          api: commonServices.FetchAllUser,
+          setState: setUserlist,
+          id: companyId,
+        },
        {
       queryKey: SiteQuery.GET_ALL_SITE,
       api: session.userTypeName==="OEM"?FetchSitebycompanyId:FetchAllSites,
@@ -322,7 +329,11 @@ interface siteConfiguration extends BaseProps {}
       (v) => v.timezoneName === onlyTimezone,
     )
    
-    
+       const matchedSites = Userlist
+      .filter((site) => formFields.userName.includes(site.userName))
+      .map((site) => site.userId)
+      console.log(matchedSites);
+      
     const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
 
     const energyGenBasedOnValue =
@@ -366,6 +377,7 @@ interface siteConfiguration extends BaseProps {}
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
+      userIds:matchedSites
     }
 
     console.log('Payload for submission:', payload)
@@ -675,8 +687,25 @@ interface siteConfiguration extends BaseProps {}
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
-      type: 'Select',
+      type: 'select',
       placeholder: 'No',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'userName',
+      label: 'user Name',
+         type: 'multiSelect',
+      placeholder: 'Adeunis',
+        onChange: (_: any, value: string[]) => {
+    console.log("Selected siteName values:", value);
+    setFormFields({ ...formFields, userName: value });
+  },
+  value: formFields.userName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -708,6 +737,7 @@ interface siteConfiguration extends BaseProps {}
     units: unitdata.map((unit) => unit.units),
     sectorType: sectortype.map((vendor) => vendor.sectorName),
     siteType: sitetype.map((type) => type.siteType),
+    userName:Userlist.map((type)=>type.userName),
     timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
     country: countrytype.map((country) => country.countryName),
   }
