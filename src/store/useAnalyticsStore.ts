@@ -39,13 +39,13 @@ interface AnalyticsStore {
   /**
    * The currently selected metric, or null if no metric is selected.
    */
-  selectedMetric: string | null
+  selectedMetric: string
 
   /**
    * Sets the currently selected metric.
-   * @param {string | null} metric - The metric to select, or null to deselect.
+   * @param {string} metric - The metric to select, or null to deselect.
    */
-  setSelectedMetric: (metric: string | null) => void
+  setSelectedMetric: (metric: string) => void
 
   /**
    * An array of the IDs of the currently selected equipment.
@@ -167,7 +167,7 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
       /**
        * The currently selected metric.
        */
-      selectedMetric: null,
+      selectedMetric: 'daily_generation',
 
       /**
        * Sets the currently selected metric.
@@ -271,7 +271,7 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
         const resetState: Partial<AnalyticsStore> = {
           selectedSite,
           sites,
-          selectedMetric: null,
+          selectedMetric: 'daily_generation',
           selectedEquipments: [],
           equipMaps: {
             categoryToParamsMap: {},

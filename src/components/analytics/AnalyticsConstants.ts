@@ -13,7 +13,7 @@ enum METRIC_TYPE {
   SPECIFIC_YIELD = 'specific_yield',
   SPECIFIC_YIELD_HEATMAP = 'specific_yield_heatmap',
   SPECIFIC_YIELD_VS_IRRADIATION = 'specific_yield_vs_irradiation',
-  INVERTER_PERFORMANCE = 'inverter_performance',
+  INVERTER_EFFICIENCY = 'inverter_efficiency',
   ACTUAL_VS_EXPECTED = 'actual_vs_expected',
   CO2_AVOIDANCE = 'co2_avoidance',
   DG_PV_GRID_MANAGEMENT = 'dg_pv_grid_management',
@@ -373,7 +373,7 @@ const transformData = ({
 }) => {
   const allowDirectEqupMap = [
     METRIC_TYPE.SPECIFIC_YIELD,
-    METRIC_TYPE.INVERTER_PERFORMANCE,
+    METRIC_TYPE.INVERTER_EFFICIENCY,
     METRIC_TYPE.ACTIVE_POWER,
     METRIC_TYPE.PARAMETER_COMPARISON,
     METRIC_TYPE.STRING_CURRENT,

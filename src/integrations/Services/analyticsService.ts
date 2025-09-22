@@ -27,7 +27,7 @@ enum analyticsEndpoints {
   getTotalActivePower = env.VITE_GET_TOTAL_ACTIVE_POWER as unknown as number,
   getCummulativeGeneration = env.VITE_GET_CUMMULATIVE_GENERATION as unknown as number,
   getSpecificYield = env.VITE_GET_SPECIFIC_YIELD_DATA as unknown as number,
-  getEnergyPerformance = env.VITE_GET_ENERGY_PERFORMANCE as unknown as number,
+  getInverterEfficiency = env.VITE_GET_INVERTER_EFFICIENCY as unknown as number,
   getDgPvData = env.VITE_GET_DG_PV_DATA as unknown as number,
   getParameterComparisonData = env.VITE_GET_PARAMETER_COMPARISON_DATA as unknown as number,
   getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
@@ -81,10 +81,10 @@ const fetchSpecificYield = async (payload: AnalyticsPayload) => {
   }
 }
 
-const fetchEnergyPerformance = async (payload: AnalyticsPayload) => {
+const fetchInverterEfficiency = async (payload: AnalyticsPayload) => {
   try {
     const response = await analyticsBaseUrl.post(
-      `${analyticsEndpoints.getEnergyPerformance}`,
+      `${analyticsEndpoints.getInverterEfficiency}`,
       payload,
     )
     return response.data
@@ -204,7 +204,7 @@ export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
   fetchSpecificYield,
-  fetchEnergyPerformance,
+  fetchInverterEfficiency,
   fetchDgPvData,
   fetchParameterComparisonData,
   fetchCo2Data,
