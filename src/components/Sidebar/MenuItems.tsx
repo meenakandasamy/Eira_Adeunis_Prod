@@ -23,6 +23,7 @@ export type SidebarItem = {
   type: 'link' | 'section';
   to?: string;
   label: string;
+  sublabel:string;
   id: string;
   icon: LucideIcon;
   items?: Array<Omit<SidebarItem, 'items' | 'type'>>;
@@ -67,7 +68,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentDetails', label: 'Equipment Details', id: 'equipment_details', icon: Cpu },
       { to: '/user/user-config', label: 'User Configuration', id: 'user_configuration', icon: Users  },
       { to: '/user/userRole', label: 'User Role', id: 'user_role', icon: ShieldCheck },
-      { to: '/user/CustomizeAlert', label: 'Customized Alarms Configuration', id: 'customize_alarms_configuration', icon: OctagonAlert },
+      { to: '/user/CustomizeAlert', label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customize_alarms_configuration', icon: OctagonAlert },
     ],
   },
   {

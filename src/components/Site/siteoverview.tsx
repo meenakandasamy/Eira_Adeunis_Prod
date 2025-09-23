@@ -273,7 +273,7 @@ console.log(Object);
   return (
     <div
       key={index}
-      className={`grid grid-cols-1  md:grid-cols-2 lg:grid-cols-${lgCols} gap-4`}
+      className={`grid grid-cols-1  md:grid-cols-${Number(lgCols)} lg:grid-cols-${lgCols} gap-4`}
     >
       {/* Fixed fields */}
       <SummaryBox label="DC Capacity" datalabel="Ac Capacity"  datavalue={combined.invertersCapacity} value={`${combined.installationCapacity} kWp`} />
