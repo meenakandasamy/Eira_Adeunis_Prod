@@ -18,13 +18,28 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
+
 import type { UserDTO, UserUpdateDTO } from '@/modal/userDTO'
+import { fetchUserTypes } from '@/integrations/Services/auth'
+import { FetchAllCustomerr } from '@/integrations/Services/commonService'
+import {
+  commonServices,
+  commonQuery,
+} from '@/integrations/Services/commonService'
 
 interface UserProps extends BaseProps {}
 
 interface Country {
   countryId: number
   countryName?: string
+}
+interface UserType {
+  userTypeId: number
+  userTypeName?: string
+}
+interface customer {
+  customerId: number
+  customerName?: string
 }
 interface Role {
   roleName: number
@@ -159,6 +174,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [tableValue, setTableValue] = useState<Row[]>([])
   const [role, setRole] = useState<Role[]>([])
   const [sitelist, setSitelist] = useState<any[]>([])
+  const [userTypes, setUserTypes] = useState<UserType[]>([])
+  const [customerName, setCustomerName] = useState<customer[]>([])
   const [countrytype, setCountrytype] = useState<Country[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
   const { isLoading, isError } = useQueriesFn([
@@ -193,6 +210,18 @@ export const UserConfiguration = (props: User): JSX.Element => {
         session.userTypeName === 'OEM' ? session.companyId : session.customerId,
     },
     {
+      queryKey: 'FETCH_USER_TYPES',
+      api: fetchUserTypes,
+      setState: setUserTypes,
+      id: userTypeId,
+    },
+    {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api: commonServices.FetchAllCustomerr,
+      setState: setCustomerName,
+      id: companyId,
+    },
+    {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
       setState: setStateDropdown,
@@ -219,10 +248,10 @@ export const UserConfiguration = (props: User): JSX.Element => {
 
   const onSubmit = (data: UserDTO) => {
     const selectRolre = role.find((r) => r.roleName === data.roleName)
-  const matchedSites = sitelist
+    const matchedSites = sitelist
       .filter((site) => formFields.siteName.includes(site.siteName))
       .map((site) => site.siteId)
-      console.log(matchedSites);
+    console.log(matchedSites)
     const { customerName, userTypeName, roleName, ...filteredData } = data
 
     const payload: UserDTO = {
@@ -233,10 +262,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
       companyId: Number(companyId),
       customerId: Number(customerId),
       roleId: selectRolre?.roleId,
-      siteIds:matchedSites,
+      siteIds: matchedSites,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
-      
     }
     console.log(payload)
 
@@ -250,8 +278,10 @@ export const UserConfiguration = (props: User): JSX.Element => {
         },
         onError: (err: any) =>
           // console.log(err.response.data.statusDescription,"err")
-          
-           toast.error(`Failed to add user: ${err.message}  ${err.response.data.statusDescription}`),
+
+          toast.error(
+            `Failed to add user: ${err.message}  ${err.response.data.statusDescription}`,
+          ),
       },
     )
   }
@@ -362,11 +392,44 @@ export const UserConfiguration = (props: User): JSX.Element => {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+
+    {
+      name: 'userTypeName',
+      label: 'User Type',
+      type: 'select',
+      placeholder: 'Select User Type',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Select Customer',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
     {
       name: 'country',
       label: 'Country',
       type: 'select',
       placeholder: 'Select Country',
+         styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -376,12 +439,6 @@ export const UserConfiguration = (props: User): JSX.Element => {
         if (!countryId) return
         setCountryId(countryId)
         setFormFields((prev) => ({ ...prev, [name]: value }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -447,16 +504,16 @@ export const UserConfiguration = (props: User): JSX.Element => {
           'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-       {
+    {
       name: 'siteName',
       label: 'Site Name',
       type: 'multiSelect',
       placeholder: 'Site Name',
-         onChange: (_: any, value: string[]) => {
-    console.log("Selected siteName values:", value);
-    setFormFields({ ...formFields, siteName: value });
-  },
-  value: formFields.siteName,
+      onChange: (_: any, value: string[]) => {
+        console.log('Selected siteName values:', value)
+        setFormFields({ ...formFields, siteName: value })
+      },
+      value: formFields.siteName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -484,6 +541,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     state: stateDropdown.map((state) => state.stateName || ''),
     roleName: role.map((role) => role.roleName || ''),
     siteName: sitelist.map((site) => site.siteName),
+    userTypeName: userTypes?.map((u) => u.userTypeName) || [], // ✅ fixed spelling
+    customerName: customerName?.map((c) => c.customerName) || [], // ✅ fixed spelling
   }
 
   const formStyles = {
