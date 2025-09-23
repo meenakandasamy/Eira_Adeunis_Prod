@@ -191,6 +191,8 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                                 const colorPalette = (option.color || ['#000']) as Array<string>;
                                 const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
                                 const backgroundColor = colorPalette[wrappedIndex] || '#000';
+                                const currentSeries = chartSeries.find(s => s.name === series.name);
+
 
                                 return (
                                     <div
@@ -201,10 +203,21 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                                             : 'bg-gray-50 dark:bg-gray-900 opacity-50'
                                             }`}
                                     >
-                                        <div
-                                            className="w-3 h-3 rounded-full mr-2"
-                                            style={{ backgroundColor }}
-                                        />
+                                        {currentSeries?.type === 'line' ? (
+                                            <div
+                                                className="w-4 h-0.5 mr-2"
+                                                style={{
+                                                    backgroundColor,
+                                                    borderRadius: '1px',
+                                                }}
+                                            />
+                                        ) : (
+                                            <div
+                                                className="w-3 h-3 rounded-full mr-2"
+                                                style={{ backgroundColor }}
+                                            />
+                                        )}
+
                                         <span className="truncate">{series.name}</span>
                                     </div>
                                 );
