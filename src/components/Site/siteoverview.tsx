@@ -1,3 +1,5 @@
+
+
 import React, { useState, useEffect } from 'react'
 import { StackItems } from '@/components/Stackitem/StackItem'
 import BoltIcon from '@mui/icons-material/Bolt'
@@ -12,17 +14,13 @@ import type {
 } from '../analytics/AnalyticsConstants'
 import { ChartWrapper } from '../chart/ChartWrapper'
 import type { DateRange } from 'react-day-picker'
-import { useDarkMode } from '@/hooks/useDarkMode';
+import { useDarkMode } from '@/hooks/useDarkMode'
 import ReactECharts from 'echarts-for-react'
 import { toast } from 'sonner'
 import Loader from '@/utils/common/components/loader'
-import { useQueriesFn, useQueriesFnWithId } from '@/utils/common/queryUtils'
+import { useQueriesFnWithId } from '@/utils/common/queryUtils'
 import { FetchSiteList } from '@/integrations/Services/commonService'
 import { commonQuery } from '@/integrations/Services/commonService'
-import {
-  dropdownQuery,
-  dropdownServices,
-} from '@/integrations/Services/dropdownService'
 import {
   ANALYTICS_QUERY,
   AnalyticsServices,
@@ -35,11 +33,13 @@ import {
   RANGE_TYPE,
   transformData,
 } from '../analytics/AnalyticsConstants'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
   SiteoverviewQuery,
   SiteOverviewService,
+  FetchAllSensors,
 } from '@/integrations/Services/Siteoverview'
+
 export const Siteoverview = ({ details }: { details: any[] }) => {
   const Id = sessionStorage.getItem('userId')
   const [dateRange, setDateRange] = useState<DateRange>({
@@ -56,13 +56,13 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
     installationCapacity: item.installationCapacity,
     latitude: item.latitude,
     longitude: item.longitude,
-
     sldImagePath: item.sldImagePath,
     domain: item.domain,
     energyFlag: item.energyFlag,
   }))
-   const { darkMode } = useDarkMode();
-    const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
+
+  const { darkMode } = useDarkMode()
+  const [theme, setTheme] = useState(darkMode ? 'dark' : 'default')
   const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE)
   const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY)
 
@@ -76,7 +76,26 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
   const [activePowerData, setActivePowerData] = useState<any[]>([])
   const [energyPerformanceData, setEnergyPerformanceData] = useState([])
   const [allequipment, setAllEquipment] = useState<Array<Equipment>>([])
-console.log(activePowerData,"activePowerData");
+  const [sensorsData, setSensorsData] = useState<any[]>([])
+const ignoredKeys = [
+  "displayName",
+  "serialNo",
+  "ambientTemperature",
+  "moduleTemperature",
+  "irradiation",
+  "irradiance",
+  "equipmentId",
+  "lastUpdated",
+];
+
+const filteredData = sensorsData.map(({ ...rest }) => {
+  ignoredKeys.forEach((key) => {
+    delete rest[key];
+  });
+  return rest;
+});
+console.log(filteredData);
+
 
   const StateCallQuery = [
     {
@@ -91,15 +110,22 @@ console.log(activePowerData,"activePowerData");
       setState: setAllEquipment,
       id: selectedSite,
     },
+    {
+      queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
+      api: FetchAllSensors,
+      setState: (data: any) => setSensorsData(data || []),
+      id: selectedSite,
+    },
   ]
+
   const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>(
     [],
   )
+
   const activePowerMutation = useParameterComparisonMutation(
     ANALYTICS_QUERY.GET_ACTIVE_POWER,
   )
-  console.log(activePowerMutation)
 
   const energyPerformanceMutation = useMutation({
     mutationFn: (payload: AnalyticsPayload) => {
@@ -111,19 +137,22 @@ console.log(activePowerData,"activePowerData");
     },
   })
 
-  const SummaryBox = ({ label, value }: { label: string; value: string }) => (
+  const SummaryBox = ({ label,datalabel,datavalue ,value }: { label: string;datalabel:string; value: string ,datavalue:string}) => (
     <div className="text-center">
       <div className="text-xs text-gray-500 dark:text-white">{label}</div>
-      <div className="text-base font-semibold text-gray-800 dark:text-white">
+      <div className="text-base font-semibold text-gray-800 dark:text-white mb-7">
         {value}
+      </div>
+       <div className="text-xs text-gray-500 dark:text-white">{datalabel}</div>
+      <div className="text-base font-semibold text-gray-800 dark:text-white">
+        {datavalue}
       </div>
     </div>
   )
-    useEffect(() => {
-        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
 
-        setTheme(darkMode ? 'dark' : 'default');
-    }, [darkMode]);
+  useEffect(() => {
+    setTheme(darkMode ? 'dark' : 'default')
+  }, [darkMode])
 
   useEffect(() => {
     if (!selectedSite || !allequipment?.length) return
@@ -135,22 +164,10 @@ console.log(activePowerData,"activePowerData");
       .map((e: Equipment) => e.displayName)
 
     setSelectedEquipments(selected)
-    console.log(selected);
-    
 
     const fetchChart = async () => {
       const selectedMetric = METRIC_TYPE.ACTIVE_POWER
       const selectedMetrics = METRIC_TYPE.INVERTER_EFFICIENCY
-
-      const isBarChartWithCustomMetric =
-        chartType === CHART_TYPE.BAR &&
-        [
-          METRIC_TYPE.DAILY_GENERATION,
-          METRIC_TYPE.SPECIFIC_YIELD,
-          METRIC_TYPE.INVERTER_EFFICIENCY,
-          METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
-          METRIC_TYPE.DEEMED_GENERATION,
-        ].includes(selectedMetrics)
 
       const payloadActivePower = createPayloadFromState({
         dateRange,
@@ -178,7 +195,6 @@ console.log(activePowerData,"activePowerData");
 
       if (!payloadActivePower || !payloadInverterPerformance) return
 
-      // ✅ Apply conditional range override
       payloadInverterPerformance.range = 'custom'
 
       try {
@@ -198,7 +214,6 @@ console.log(activePowerData,"activePowerData");
           metric: selectedMetrics,
           equipmentList: allequipment,
         })
-console.log(transformedActivePower);
 
         setActivePowerData(transformedActivePower)
         setEnergyPerformanceData(transformedEnergy)
@@ -210,6 +225,30 @@ console.log(transformedActivePower);
     fetchChart()
   }, [dateRange, rangeType, allequipment, selectedSite, sitess, chartType])
 
+  // Excluded and static keys
+  const excludedKeys = [
+    'ambientTemperature',
+    'displayName',
+    'equipmentId',
+    'irradiance',
+    'lastUpdated',
+    'serialNo',
+  ]
+  const staticKeys = [
+    'installationCapacity',
+    'sumOfTodayEnergy',
+    'cuf',
+    'irradiation',
+    'specificYield',
+    'moduleTemperature',
+    'invertersCapacity',
+    'sumOfActivePower',
+    'co2',
+    'performanceRatio',
+    'ambientTemperature',
+    'irradiance',
+  ]
+
   return (
     <div>
       {isLoading ? (
@@ -218,56 +257,54 @@ console.log(transformedActivePower);
         toast.error('Failed to load data!')
       ) : (
         <div>
-          <div className="bg-gray-200	dark:bg-gray-500 rounded-xl shadow p-4">
-            {details?.map((item, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
-              >
-                <SummaryBox
-                  label="DC Capacity"
-                  value={`${item.installationCapacity} kWp`}
-                />
-                <SummaryBox
-                  label="Today Energy"
-                  value={`${item.sumOfTodayEnergy} `}
-                />
-                              <SummaryBox label="CUF" value={`${item.cuf} `} />
-               
-  <SummaryBox
-                  label="Insolation"
-                  value={`${Number(item.irradiation).toFixed(2)} kWh/m²`}
-                />
-                <SummaryBox
-                  label="Specific Yield"
-                  value={`${Number(item.specificYield).toFixed(2)} `}
-                />
-                  <SummaryBox
-                  label="Module Temp"
-                  value={`${item.moduleTemperature} °C`}
-                />
-                <SummaryBox
-                  label="AC Capacity"
-                  value={`${item.invertersCapacity} `}
-                />
-                <SummaryBox
-                  label="Active Power"
-                  value={`${item.sumOfActivePower} `}
-                />
-                <SummaryBox label="Co2" value={`${item.co2} `} />
-              
-                <SummaryBox
-                  label="Irradiance"
-                  value={`${Number(item.irradiance).toFixed(2)} W/m²`}
-                />
-                <SummaryBox label="PR" value={`${item.performanceRatio}`} />
-                 <SummaryBox
-                  label="Ambient Temp"
-                  value={`${item.ambientTemperature} °C`}
-                />
-              </div>
-            ))}
-          </div>
+    <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
+{details?.map((item, index) => {
+  const combined = { ...item, ...filteredData?.[index] };
+
+  // Determine the number of dynamic fields
+  const dynamicCount = filteredData?.length || 0;
+
+  // Determine the lg:grid-cols value
+  let lgCols = "6";
+  if (dynamicCount === 1) lgCols = "7";
+  else if (dynamicCount === 3) lgCols = "8";
+console.log(Object);
+
+  return (
+    <div
+      key={index}
+      className={`grid grid-cols-1  md:grid-cols-2 lg:grid-cols-${lgCols} gap-4`}
+    >
+      {/* Fixed fields */}
+      <SummaryBox label="DC Capacity" datalabel="Ac Capacity"  datavalue={combined.invertersCapacity} value={`${combined.installationCapacity} kWp`} />
+      <SummaryBox label="Today Energy" datalabel="Active Power"datavalue={`${combined.sumOfActivePower}`}  value={`${combined.sumOfTodayEnergy}`} />
+      <SummaryBox label="CUF" value={`${combined.cuf}`} datalabel="Co2" datavalue={`${combined.co2}`}/>
+      <SummaryBox label="Insolation" value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}datalabel="Irradiance" datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`} />
+      <SummaryBox label="Specific Yield" value={`${Number(combined.specificYield).toFixed(2)}`}datalabel="PR" datavalue={`${combined.performanceRatio}`} />
+      <SummaryBox label="Module Temp" value={`${combined.moduleTemperature} °C`}datalabel="Ambient Temp" datavalue={`${combined.ambientTemperature} °C`} />
+
+
+ {filteredData?.[index] && Object.entries(filteredData[index]).length > 0 && (() => {
+  const entries = Object.entries(filteredData[index]);
+  const [firstKey, firstValue] = entries[0];   // first pair → label/value
+  const [secondKey, secondValue] = entries[1]; // second pair → datalabel/datavalue
+
+  return (
+    <SummaryBox
+      label={firstKey.replace(/([A-Z])/g, " $1")}
+      value={`${firstValue}`}
+      datalabel={secondKey.replace(/([A-Z])/g, " $1")}
+      datavalue={`${secondValue}`}
+    />
+  )
+})()}
+    </div>
+  );
+})}
+
+</div>
+
+
 
           <div className="flex flex-col sm:flex-row gap-4 mt-4">
             <div className="flex-1">
@@ -275,10 +312,9 @@ console.log(transformedActivePower);
                 <ChartWrapper
                   chartName={METRIC_TYPE.ACTIVE_POWER}
                   data={activePowerData}
-                  
                   chartType={chartType}
                   rangeType={rangeType}
-                   theme={theme}
+                  theme={theme}
                   bottomPad={180}
                 />
               </Card>
@@ -289,7 +325,7 @@ console.log(transformedActivePower);
                   chartName={METRIC_TYPE.INVERTER_EFFICIENCY}
                   data={energyPerformanceData}
                   bottomPad={180}
-                   theme={theme}
+                  theme={theme}
                   chartType={CHART_TYPE.BAR}
                   rangeType={rangeType}
                 />
@@ -301,3 +337,6 @@ console.log(transformedActivePower);
     </div>
   )
 }
+
+
+
