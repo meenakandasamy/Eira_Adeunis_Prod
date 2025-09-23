@@ -44,7 +44,6 @@ interface siteConfiguration extends BaseProps {}
     stateId: number
     stateName?: string
   }
-
   interface country {
     countryId: number
     countryName?: string
@@ -66,161 +65,162 @@ interface siteConfiguration extends BaseProps {}
     siteName?: string
   }
   const headCells: Array<HeadCell> = [
-    {
-      id: 'siteName',
-      label: 'Site Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'customerName',
-      label: 'Customer Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'alertsEmailId',
-      label: 'Alerts Email Id',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'subsEmailId',
-      label: 'Subscription Alerts Email Id',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'mobileNumber',
-      label: 'Mobile Number',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'units',
-      label: 'Unit',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'latitude',
-      label: 'Latitude',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'longitude',
-      label: 'Longitude',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'timezoneName',
-      label: 'Time Zone',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'address',
-      label: 'Address',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'postalCode',
-      label: 'Postal Code',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'country',
-      label: 'Country',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'state',
-      label: 'State',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-    id: 'createdDate',
-    label: 'Created On',
+  {
+    id: 'siteName',
+    label: 'Site Name',
     defaultView: true,
     view: true,
     filterable: true,
   },
   {
-    id: 'lastUpdatedDate',
-    label: 'Updated On',
+    id: 'customerName',
+    label: 'Customer Name',
     defaultView: true,
     view: true,
     filterable: true,
   },
-    {
-      id: 'city',
-      label: 'City',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'multipleController',
-      label: 'Multiple DataLogger',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'combinedDataLogger',
-      label: 'Combined Sites',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'combinedSites',
-      label: 'Combined Sensor',
-      defaultView: false,
-      view: false,
-      filterable: true,
-    },
-    {
-      id: 'status',
-      label: 'Status',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'action',
-      label: 'Action',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-  ]
+  {
+    id: 'alertsEmailId',
+    label: 'Alert EmailId',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'subsEmailId',
+    label: 'Subscription EmailId',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'mobileNumber',
+    label: 'Mobile Number',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'installationCapacity',
+    label: 'Installation Capacity',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'units',
+    label: 'Unit',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'latitude',
+    label: 'Latitude',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'longitude',
+    label: 'Longitude',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'timezoneName',
+    label: 'Time Zone',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'address',
+    label: 'Address',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'postalCode',
+    label: 'Postal Code',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'country',
+    label: 'Country',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'state',
+    label: 'State',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'city',
+    label: 'City',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'multipleController',
+    label: 'Multi DataLogger',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'combinedDataLogger',
+    label: 'Combined Sites',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'combinedSites',
+    label: 'Combined Sensor',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'status',
+    label: 'Status',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'createdOn',
+    label: 'Created on',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'updatedOn',
+    label: 'Updated on',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'action',
+    label: 'Action',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+]
+
   const User = sessionStorage.getItem('userId')
   const CutomerId = sessionStorage.getItem('customerId')
   const defaultValues = {
@@ -264,7 +264,6 @@ interface siteConfiguration extends BaseProps {}
     const [sitelist,setSitelist ] = useState<Array<site>>([])
   const [Userlist,setUserlist]=useState<Array<any>>([])
 
-
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   console.log(formFields)
 
@@ -280,7 +279,7 @@ interface siteConfiguration extends BaseProps {}
       api: commonServices.FetchStatusList,
       setState: setStatus,
     },
-   
+
     {
       queryKey: SiteQuery.GET_ALL_TIME_ZONE,
       api: siteServices.FetchAllTimeZone,
@@ -501,30 +500,6 @@ interface siteConfiguration extends BaseProps {}
       },
     },
     {
-    name: 'createdDate',
-    label: 'Created On',
-    type: 'text',
-    placeholder: 'Auto-filled',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed',
-    },
-  },
-  {
-    name: 'lastUpdatedDate',
-    label: ' Updated On',
-    type: 'text',
-    placeholder: 'Auto-filled',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed',
-    },
-  },
-    {
       name: 'customerName',
       label: 'Customer Name',
       type: 'select',
@@ -546,12 +521,48 @@ interface siteConfiguration extends BaseProps {}
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-   
-    
+    {
+      name: 'alertsEmailId',
+      label: 'Alert EmailId',
+      type: 'toggletext',
+      placeholder: 'Support@eira.io',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
+    {
+      name: 'subsEmailId',
+      label: 'Subscription EmailId',
+      type: 'toggletext',
+      placeholder: 'Support@eira.io',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
+    {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'toggletext',
+      placeholder: '9876543210',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
 
     {
       name: 'installationCapacity',
-      label: 'Installation Capacity',
+      label: 'InstallationCapacity',
       type: 'number',
       placeholder: '3500',
       styles: {
@@ -683,7 +694,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       name: 'multipleController',
-      label: ' Multiple DataLogger',
+      label: 'Multi DataLogger',
       type: 'select',
       placeholder: 'No',
       styles: {
@@ -696,7 +707,7 @@ interface siteConfiguration extends BaseProps {}
 
     {
       name: 'combinedDataLogger',
-      label: 'Combined DataLogger',
+      label: 'Combined Sites',
       type: 'select',
       placeholder: 'No',
       styles: {

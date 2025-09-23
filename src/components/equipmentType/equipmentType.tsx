@@ -254,7 +254,7 @@ interface EquipmentType extends BaseProps {}
   const fields: Array<Field> = [
     {
       name: 'equipmentType',
-      label: 'Equipment Type *',
+      label: 'Equipment model number*',
       placeholder: 'Equipment Type',
       type: 'text',
       styles: {
