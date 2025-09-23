@@ -66,7 +66,7 @@ function generateOptions({
   mode
 }: OptionsGeneratorProps): EChartsOption {
 
-  const gridBottom = 80;
+  const gridBottom = 10;
 
   function calculateTickInterval(Data: Array<string>, tickEveryMinutes = 240): number {
     if (Data.length < 2) return 0;
@@ -131,14 +131,15 @@ function generateOptions({
 
 
     legend: {
-      type: 'scroll',
-      orient: 'horizontal',
-      itemGap: 10,
-      pageIconSize: 12,
-      pageTextStyle: { color: '#999' },
-      data: series.map((s) => s.name).filter((n): n is string => !!n),
-      bottom: 10,
-      left: 'center'
+      show: false,
+      // type: 'scroll',
+      // orient: 'horizontal',
+      // itemGap: 10,
+      // pageIconSize: 12,
+      // pageTextStyle: { color: '#999' },
+      // data: series.map((s) => s.name).filter((n): n is string => !!n),
+      // bottom: 10,
+      // left: 'center'
     },
 
     xAxis: {

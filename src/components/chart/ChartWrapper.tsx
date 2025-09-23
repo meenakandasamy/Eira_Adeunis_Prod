@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
+import { Loader } from 'lucide-react';
 import { CHART_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
-import type { EChartsOption } from 'echarts';
+import type { EChartsInstance } from 'echarts-for-react';
+import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { DateRange } from 'react-day-picker';
@@ -44,8 +46,6 @@ export interface YAxisConfigItem {
  * @returns A React component that renders a chart based on the given data and type.
  */
 export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, dateRange, selectedParams, bottomPad, theme }) => {
-
-
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -126,16 +126,93 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         ...config
     });
 
-    return (
-        <ReactECharts
-            key={chartName + chartType + rangeType + JSON.stringify(selectedParams) + theme}
-            option={renderOptions}
-            theme={theme}
-            style={{ height: '100%', width: '100%' }}
-            opts={{ renderer: 'canvas' }}
-            notMerge={true}
-            lazyUpdate={true}
-        />
+    const [visibleSeries, setVisibleSeries] = useState<Record<string, boolean>>({});
+    const [isChartReady, setIsChartReady] = useState(false);
+    const [chartInstance, setChartInstance] = useState<EChartsInstance | null>(null);
 
+    // Extract series names from renderOptions (or from `config` if available)
+    const seriesList = (renderOptions.series || []) as Array<any>;
+
+    useEffect(() => {
+        // Initialize visibility state once chart is loaded
+        const initialVisibility: Record<string, boolean> = {};
+        seriesList.forEach(series => {
+            initialVisibility[series.name] = true;
+        });
+        setVisibleSeries(initialVisibility);
+    }, [chartName, JSON.stringify(selectedParams)]);
+
+    // Toggle series visibility
+    const toggleSeries = (seriesName: string) => {
+        if (!chartInstance) return;
+
+        chartInstance.dispatchAction({
+            type: 'legendToggleSelect',
+            name: seriesName
+        });
+
+        setVisibleSeries(prev => ({
+            ...prev,
+            [seriesName]: !prev[seriesName]
+        }));
+    };
+
+    return (
+        <>
+            <ReactECharts
+                key={chartName + chartType + rangeType + JSON.stringify(selectedParams) + theme}
+                option={renderOptions}
+                theme={theme}
+                style={{ height: '80%', width: '100%' }}
+                opts={{ renderer: 'canvas' }}
+                notMerge={false}
+                lazyUpdate={true}
+                onChartReady={(_instance) => { setIsChartReady(true); setChartInstance(_instance); }}
+            />
+
+            {seriesList.length > 0 && (
+                <div className="mt-4 max-h-[15vh] w-full px-2 flex flex-col justify-center items-center overflow-hidden">
+                    {!isChartReady || !chartInstance ? (
+                        <div className="flex items-center justify-center w-full h-full">
+                            <Loader className="animate-spin" size={20} color="#3b82f6" />
+                        </div>
+                    ) : (
+                        <div
+                            className="flex flex-wrap gap-2 content-start h-[11dvh] justify-center"
+                            style={{
+                                overflowY: 'auto',
+                                alignContent: 'flex-start',
+                            }}
+                        >
+                            {seriesList.map(series => {
+                                const chartSeries = chartInstance.getOption().series as Array<SeriesOption>;
+                                const option = chartInstance.getOption();
+                                const chartIndex = chartSeries.findIndex(s => s.name === series.name);
+                                const colorPalette = (option.color || ['#000']) as Array<string>;
+                                const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
+                                const backgroundColor = colorPalette[wrappedIndex] || '#000';
+
+                                return (
+                                    <div
+                                        key={series.name}
+                                        onClick={() => toggleSeries(series.name)}
+                                        className={`flex items-center cursor-pointer px-3 py-1 rounded-md whitespace-nowrap transition-colors duration-200 text-sm ${visibleSeries[series.name]
+                                            ? 'bg-gray-100 dark:bg-gray-800'
+                                            : 'bg-gray-50 dark:bg-gray-900 opacity-50'
+                                            }`}
+                                    >
+                                        <div
+                                            className="w-3 h-3 rounded-full mr-2"
+                                            style={{ backgroundColor }}
+                                        />
+                                        <span className="truncate">{series.name}</span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            )}
+        </>
     );
 };
