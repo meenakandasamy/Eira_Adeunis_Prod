@@ -18,12 +18,13 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
+import { saveSelectedSite } from '@/utils/siteStorage';
 
 
 const metrics = [
     { label: 'Daily Generation', value: METRIC_TYPE.DAILY_GENERATION },
     { label: 'Specific Yield', value: METRIC_TYPE.SPECIFIC_YIELD },
-    { label: 'Inverter Performance', value: METRIC_TYPE.INVERTER_PERFORMANCE },
+    { label: 'Inverter Efficiency', value: METRIC_TYPE.INVERTER_EFFICIENCY },
     { label: 'Active Power', value: METRIC_TYPE.ACTIVE_POWER },
     { label: 'CO2 Avoidance', value: METRIC_TYPE.CO2_AVOIDANCE },
     { label: 'DG PV Grid Management', value: METRIC_TYPE.DG_PV_GRID_MANAGEMENT },
@@ -91,11 +92,7 @@ export const Analytics = () => {
     const hasMounted = useRef(false);
 
     useEffect(() => {
-        const savedSiteId = localStorage.getItem('selectedSiteId');
-
-        if (savedSiteId) {
-            setSelectedSite(savedSiteId);
-        } else if (!selectedSite && sites.length > 0) {
+        if (!selectedSite && sites.length > 0) {
             setSelectedSite(sites[0].siteId.toString());
         }
     }, [sites, selectedSite, setSelectedSite])
@@ -181,9 +178,9 @@ export const Analytics = () => {
         },
     })
 
-    const energyPerformanceMutation = useMutation({
+    const inverterEfficiencyMutation = useMutation({
         mutationFn: (payload: AnalyticsPayload) => {
-            return AnalyticsServices.fetchEnergyPerformance(payload);
+            return AnalyticsServices.fetchInverterEfficiency(payload);
         },
         mutationKey: [ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE],
         onError: (error: any) => {
@@ -258,8 +255,8 @@ export const Analytics = () => {
                 return type === CHART_TYPE.BAR ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
             case METRIC_TYPE.SPECIFIC_YIELD:
                 return specificYieldMutation.mutateAsync;
-            case METRIC_TYPE.INVERTER_PERFORMANCE:
-                return energyPerformanceMutation.mutateAsync;
+            case METRIC_TYPE.INVERTER_EFFICIENCY:
+                return inverterEfficiencyMutation.mutateAsync;
             case METRIC_TYPE.DG_PV_GRID_MANAGEMENT:
                 return dvgPvDataMutation.mutateAsync;
             case METRIC_TYPE.ACTIVE_POWER:
@@ -302,7 +299,7 @@ export const Analytics = () => {
             if (!payload) return;
             console.log(payload, equipMaps, equipmentList);
 
-            const analyticsApi = getAnalyticsApi(selectedMetric as string, chartTypeView, payload.timeperiod);
+            const analyticsApi = getAnalyticsApi(selectedMetric, chartTypeView, payload.timeperiod);
 
             if (payload.siteId !== Number(selectedSite) || !analyticsApi || !selectedMetric) return;
 
@@ -310,7 +307,7 @@ export const Analytics = () => {
                 [
                     METRIC_TYPE.DAILY_GENERATION,
                     METRIC_TYPE.SPECIFIC_YIELD,
-                    METRIC_TYPE.INVERTER_PERFORMANCE,
+                    METRIC_TYPE.INVERTER_EFFICIENCY,
                     METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
                     METRIC_TYPE.DEEMED_GENERATION
                 ].includes(selectedMetric as METRIC_TYPE);
@@ -334,7 +331,7 @@ export const Analytics = () => {
 
 
             if ([
-                METRIC_TYPE.INVERTER_PERFORMANCE,
+                METRIC_TYPE.INVERTER_EFFICIENCY,
                 METRIC_TYPE.DG_PV_GRID_MANAGEMENT].includes(selectedMetric as METRIC_TYPE)
                 && chartTypeView === CHART_TYPE.LINE &&
                 [RANGE_TYPE.DAILY,
@@ -348,7 +345,7 @@ export const Analytics = () => {
             }
 
             if ([
-                METRIC_TYPE.INVERTER_PERFORMANCE,
+                METRIC_TYPE.INVERTER_EFFICIENCY,
                 METRIC_TYPE.DG_PV_GRID_MANAGEMENT]
                 .includes(selectedMetric as METRIC_TYPE)
                 && [RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType) && chartTypeView !== CHART_TYPE.BAR) {
@@ -371,11 +368,13 @@ export const Analytics = () => {
 
     /**
      * Updates the selected site and resets selected equipments.
-     * Also saves the selected site to localStorage for persistence across pages.
+     * Also saves the selected site to session storage for persistence across pages.
      *
      * @param {string} siteId - The ID of the site to be selected.
      */
     function handleSiteChange(siteId: string) {
+        const siteName = sites.find((site) => site.siteId === +siteId)?.siteName || "";
+        saveSelectedSite(siteName, +siteId);
         setSelectedSite(siteId);
         setSelectedEquipments([]);
         setSelectedMetric(METRIC_TYPE.DAILY_GENERATION);
@@ -399,7 +398,7 @@ export const Analytics = () => {
     function handleMetricChange(metric: METRIC_TYPE) {
         setSelectedMetric(metric);
 
-        const getInvertersMetric = [METRIC_TYPE.INVERTER_PERFORMANCE, METRIC_TYPE.ACTIVE_POWER];
+        const getInvertersMetric = [METRIC_TYPE.INVERTER_EFFICIENCY, METRIC_TYPE.ACTIVE_POWER];
         if (getInvertersMetric.includes(metric)) {
             setSelectedEquipments(equipmentList.filter((e: Equipment) => [
                 'String Inverter',
@@ -466,7 +465,7 @@ export const Analytics = () => {
                             onSiteChange={handleSiteChange}
                             // Metric Related props
                             metrics={metrics}
-                            selectedMetric={selectedMetric as string}
+                            selectedMetric={selectedMetric}
                             onMetricChange={handleMetricChange}
                             // Equipment Related props
                             equipmentList={equipmentList}
