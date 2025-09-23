@@ -456,7 +456,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     },
     {
       name: 'equipmentType',
-      label: 'Equipment Type',
+      label: 'Equipment Modal Number',
       type: 'select',
       placeholder: 'Equipment Type',
       required: true,
