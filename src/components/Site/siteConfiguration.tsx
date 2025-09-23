@@ -83,22 +83,22 @@ interface siteConfiguration extends BaseProps {}
     {
       id: 'alertsEmailId',
       label: 'Alerts Email Id',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'subsEmailId',
       label: 'Subscription Alerts Email Id',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'mobileNumber',
       label: 'Mobile Number',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
@@ -118,78 +118,92 @@ interface siteConfiguration extends BaseProps {}
     {
       id: 'latitude',
       label: 'Latitude',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'longitude',
       label: 'Longitude',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'timezoneName',
       label: 'Time Zone',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'address',
       label: 'Address',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'postalCode',
       label: 'Postal Code',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'country',
       label: 'Country',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'state',
       label: 'State',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
+    id: 'createdDate',
+    label: 'Created On',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'lastUpdatedDate',
+    label: 'Updated On',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+    {
       id: 'city',
       label: 'City',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'multipleController',
       label: 'Multiple DataLogger',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'combinedDataLogger',
       label: 'Combined Sites',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
       id: 'combinedSites',
       label: 'Combined Sensor',
-      defaultView: true,
-      view: true,
+      defaultView: false,
+      view: false,
       filterable: true,
     },
     {
@@ -487,6 +501,30 @@ interface siteConfiguration extends BaseProps {}
       },
     },
     {
+    name: 'createdDate',
+    label: 'Created On',
+    type: 'text',
+    placeholder: 'Auto-filled',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed',
+    },
+  },
+  {
+    name: 'lastUpdatedDate',
+    label: ' Updated On',
+    type: 'text',
+    placeholder: 'Auto-filled',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed',
+    },
+  },
+    {
       name: 'customerName',
       label: 'Customer Name',
       type: 'select',
@@ -508,44 +546,8 @@ interface siteConfiguration extends BaseProps {}
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'alertsEmailId',
-      label: 'Alerts Email Id',
-      type: 'toggletext',
-      placeholder: 'Support@eira.io',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
-      name: 'subsEmailId',
-      label: 'Subscription Alerts Email Id',
-      type: 'toggletext',
-      placeholder: 'Support@eira.io',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
-      name: 'mobileNumber',
-      label: 'Mobile Number',
-      type: 'toggletext',
-      placeholder: '9876543210',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+   
+    
 
     {
       name: 'installationCapacity',
