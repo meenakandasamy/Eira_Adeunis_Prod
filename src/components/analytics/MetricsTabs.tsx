@@ -85,7 +85,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
             if (selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON) onMetricChange(METRIC_TYPE.DAILY_GENERATION);
             if (![METRIC_TYPE.ACTIVE_POWER,
             METRIC_TYPE.STRING_CURRENT,
-            METRIC_TYPE.INVERTER_PERFORMANCE]
+            METRIC_TYPE.INVERTER_EFFICIENCY]
                 .includes(selectedMetric as METRIC_TYPE)) {
                 setSelectedEquipments([]);
                 setSelectedParams([]);
@@ -101,7 +101,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
 
 
     const allowedMetrics = [
-        METRIC_TYPE.INVERTER_PERFORMANCE,
+        METRIC_TYPE.INVERTER_EFFICIENCY,
         METRIC_TYPE.ACTIVE_POWER,
         METRIC_TYPE.STRING_CURRENT
     ];

@@ -1,7 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { DateRange } from 'react-day-picker'
-import type { Site } from '@/components/analytics/AnalyticsConstants'
+import type {
+  EquipmentMaps,
+  Site,
+} from '@/components/analytics/AnalyticsConstants'
 import {
   CHART_TYPE,
   RANGE_TYPE,
@@ -36,13 +39,13 @@ interface AnalyticsStore {
   /**
    * The currently selected metric, or null if no metric is selected.
    */
-  selectedMetric: string | null
+  selectedMetric: string
 
   /**
    * Sets the currently selected metric.
-   * @param {string | null} metric - The metric to select, or null to deselect.
+   * @param {string} metric - The metric to select, or null to deselect.
    */
-  setSelectedMetric: (metric: string | null) => void
+  setSelectedMetric: (metric: string) => void
 
   /**
    * An array of the IDs of the currently selected equipment.
@@ -54,6 +57,17 @@ interface AnalyticsStore {
    * @param {Array<string>} equipments - The array of equipment IDs to set.
    */
   setSelectedEquipments: (equipments: Array<string>) => void
+
+  /**
+   * An object mapping equipment categories to their corresponding parameters.
+   */
+  equipMaps: EquipmentMaps
+
+  /**
+   * Sets the object mapping equipment categories to their corresponding parameters.
+   * @param {Record<string, Array<string>>} equipMaps - The object mapping equipment categories to their corresponding parameters.
+   */
+  setEquipMaps: (equipMaps: EquipmentMaps) => void
 
   /**
    * An array of the IDs of the currently selected parameters.
@@ -153,7 +167,7 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
       /**
        * The currently selected metric.
        */
-      selectedMetric: null,
+      selectedMetric: 'daily_generation',
 
       /**
        * Sets the currently selected metric.
@@ -172,6 +186,22 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
        */
       setSelectedEquipments: (equipments) =>
         set({ selectedEquipments: equipments }),
+
+      /**
+       * An object mapping equipment categories to their corresponding parameters.
+       */
+      equipMaps: {
+        categoryToParamsMap: {},
+        catgoryAndEquipmap: {},
+        dataloggerIdToequipMap: {},
+        dataloggerIdToParamsMap: {},
+      },
+
+      /**
+       * Sets the object mapping equipment categories to their corresponding parameters.
+       * @param {Record<string, Array<string>>} equipMaps The object mapping equipment categories to their corresponding parameters.
+       */
+      setEquipMaps: (equipMaps) => set({ equipMaps }),
 
       /**
        * The currently selected parameters.
@@ -241,8 +271,14 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
         const resetState: Partial<AnalyticsStore> = {
           selectedSite,
           sites,
-          selectedMetric: null,
+          selectedMetric: 'daily_generation',
           selectedEquipments: [],
+          equipMaps: {
+            categoryToParamsMap: {},
+            catgoryAndEquipmap: {},
+            dataloggerIdToequipMap: {},
+            dataloggerIdToParamsMap: {},
+          },
           selectedParams: [],
           chartType: CHART_TYPE.BAR,
           rangeType: RANGE_TYPE.DAILY,

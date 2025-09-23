@@ -201,5 +201,53 @@ export function generateSeriesData({
     }
   }
 
-  return result
+  const sortedResult = result.sort((a, b) => {
+    const [groupA, paramA] = extractGroupAndParam(a.name as string)
+    const [groupB, paramB] = extractGroupAndParam(b.name as string)
+
+    const groupCompare = naturalSort(groupA, groupB)
+    if (groupCompare !== 0) return groupCompare
+
+    return naturalSort(paramA, paramB)
+  })
+
+  return sortedResult
+}
+
+/**
+ * Helper: Natural sort for alphanumeric strings
+ * @param {string} a - string to compare
+ * @param {string} b - string to compare
+ * @returns {number} the result of the comparison
+ */
+const naturalSort = (a: string, b: string): number => {
+  // Compare strings using localeCompare with numeric sensitivity
+  // This will sort strings naturally (i.e. 1.0 before 1.00)
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  // Note: setting numeric to true will also sort numbers naturally
+  // Setting sensitivity to 'base' will sort strings in base manner (i.e. ignoring case and diacritics)
+}
+
+/**
+ * Helper: Extract group and param safely (tolerate missing space/dash/underscore)
+ * @param {string} name - name to extract group and param from
+ * @returns {[string, string]} - group and param extracted from the name
+ */
+const extractGroupAndParam = (name: string): [string, string] => {
+  /* Split the name into group and param using the following rules:
+   - If the name contains a " - ", "-", "_", etc. then split the name at the first occurrence of one of these characters
+   - If the name does not contain any of the above characters, then try splitting at the first numeric boundary
+   - If the name does not contain any numeric boundary, then return the name as the group and an empty string as the param
+   */
+  const parts = name.split(/\s*[-_]\s*/) // split on " - ", "-", "_", etc.
+  if (parts.length === 2) {
+    return [parts[0].trim(), parts[1].trim()]
+  } else {
+    // fallback: try splitting at first numeric boundary
+    const match = name.match(/^(.+?)(\d.*)$/)
+    if (match) {
+      return [match[1].trim(), match[2].trim()]
+    }
+    return [name.trim(), '']
+  }
 }

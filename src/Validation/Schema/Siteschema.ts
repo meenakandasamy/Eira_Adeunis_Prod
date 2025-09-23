@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { string, z } from 'zod';
 
 const SitePayloadSchema = z.object({
   address: z.string(),
@@ -38,6 +38,8 @@ const SitePayloadSchema = z.object({
   isAlertEmailActive: z.boolean(),
   isSubscriptionEmailActive: z.boolean(),
   isMobileAlertActive: z.boolean(),
+  userIds:z.array(z.number()),
+  siteImage:string().optional()
 });
 
 export const SiteSaveSchema = SitePayloadSchema;

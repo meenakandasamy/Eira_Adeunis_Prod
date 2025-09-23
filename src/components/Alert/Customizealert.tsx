@@ -33,8 +33,8 @@ import {
 
 interface Equipment extends BaseProps {}
 
-  export const Customizealert = (props: Equipment): JSX.Element => {
-  const { hasCreateAccess, hasUpdateAccess, session } = props;
+export const Customizealert = (props: Equipment): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Site {
     siteId: number
     siteName: string
@@ -137,15 +137,15 @@ interface Equipment extends BaseProps {}
     smsEnabled: '',
     parameter: '',
     logic: '',
+    emailId: '',
     errorMessage: '',
-    status: '',
+    status: 'Active',
     fromTime: '',
     toTime: '',
     priority: '',
     value: '',
     condition: '',
   }
-
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [rawAlerts, setRawAlerts] = useState<Array<any>>([])
@@ -158,14 +158,43 @@ interface Equipment extends BaseProps {}
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [status, setStatus] = useState<Array<status>>([])
-  console.log(tableValue)
-
-  console.log(siteIddata)
+  console.log(tableValue,"tableValue");
+  
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
     }
   }, [Sitedata])
+useEffect(() => {
+  if (equipmentdata.length > 0 && edit) {
+    const equipment = equipmentdata.find(
+      (v) => v.equipmentId === formFields?.equipmentId
+    )
+
+    if (equipment) {
+      console.log(equipment.displayName)
+
+      // ✅ use functional form of setFormFields to avoid stale state
+      setFormFields((prev:any) => ({
+        ...prev,
+        displayName: [equipment.displayName],
+      }))
+
+      setdatalogger(Number(equipment.dataLoggerId))
+       const data = { dataloggerId: [Number(equipment.dataLoggerId)] }
+
+      postdataloggerMutation.mutate(
+        { datalogger: data },
+        {
+          onSuccess: (response) => {
+            setParameter(response)
+          },
+        },
+      )
+    }
+  }
+}, [equipmentdata, edit, formFields?.equipmentId])
+
   useEffect(() => {
     if (rawAlerts.length > 0 && Sitedata.length > 0 && status.length > 0) {
       const modified = rawAlerts.map((item) => {
@@ -201,6 +230,7 @@ interface Equipment extends BaseProps {}
           toTime: item.toTime?.substring(0, 5),
           fromTime: item.fromTime?.substring(0, 5),
           condition,
+
           parameter1: secondParam.parameter,
           logic1: secondParam.logic,
           value1: secondParam.value,
@@ -251,7 +281,6 @@ interface Equipment extends BaseProps {}
     AddNewCustomizeAlert,
     CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
   )
-
   const postdataloggerMutation = useMutationFn(
     getParams,
     CustomizeAlertQuery.GET_ALL_PARAMETER,
@@ -263,7 +292,9 @@ interface Equipment extends BaseProps {}
     const equipmentId = equipmentdata.find(
       (v) => v.displayName === String(data.displayName),
     )
-
+    const matchedSites = equipmentdata
+      .filter((site) => data.displayName.includes(String(site.displayName)))
+      .map((site) => site.equipmentId)
     // Prepare parameter objects (1st line)
     const param1 = {
       parameter: data.parameter,
@@ -291,18 +322,16 @@ interface Equipment extends BaseProps {}
 
     const enable = String(data.smsEnabled) === 'Yes' ? true : false
     const payload: CustomizeAlertDTO = {
-      // ...data,
       parameters,
       conditions,
       siteId: Number(siteId?.siteId),
       createdBy: Number(sessionStorage.getItem('userId')),
-      equipmentId: Number(equipmentId?.equipmentId),
+      equipmentIds: matchedSites,
       status: Number(statusdata?.value),
       smsEnabled: enable,
-      fromTime: `${data.fromTime}:00`, // ensure HH:mm:ss format
+      fromTime: `${data.fromTime}:00`,
       toTime: `${data.toTime}:00`,
       errorMessage: data.errorMessage,
-      priority: data.priority,
       creationDate: new Date().toISOString(),
       userId: Number(sessionStorage.getItem('userId')),
     }
@@ -321,7 +350,7 @@ interface Equipment extends BaseProps {}
           toast.error(
             `Failed to add equipment Details: ${error.message || error}`,
           )
-          setFormFields(defaultValues)
+          // setFormFields(defaultValues)
         },
       },
     )
@@ -332,11 +361,9 @@ interface Equipment extends BaseProps {}
 
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
     const statusdata = status.find((v) => v.label === String(data.status))
-    const equipmentId = equipmentdata.find(
-      (v) => v.displayName === String(data.displayName),
-    )
-
-    // Prepare parameter objects (1st line)
+     const matchedSites = equipmentdata
+      .filter((site) => data.displayName.includes(String(site.displayName)))
+      .map((site) => site.equipmentId)
     const param1 = {
       parameter: data.parameter,
       logic: data.logic,
@@ -368,13 +395,12 @@ interface Equipment extends BaseProps {}
       conditions,
       siteId: Number(siteId?.siteId),
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentId: Number(equipmentId?.equipmentId),
+      equipmentIds: matchedSites,
       status: Number(statusdata?.value),
       smsEnabled: enable,
-      fromTime: `${data.fromTime}:00`, // ensure HH:mm:ss format
+      fromTime: `${data.fromTime}:00`,
       toTime: `${data.toTime}:00`,
       errorMessage: data.errorMessage,
-      priority: data.priority,
       creationDate: new Date().toISOString(),
       userId: Number(sessionStorage.getItem('userId')),
     }
@@ -405,6 +431,7 @@ interface Equipment extends BaseProps {}
       label: 'Site Name',
       type: 'select',
       placeholder: 'Site Name',
+      required: true,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)
@@ -414,6 +441,7 @@ interface Equipment extends BaseProps {}
 
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
+
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -422,10 +450,24 @@ interface Equipment extends BaseProps {}
       },
     },
     {
+      name: 'emailId',
+      label: 'Email Id',
+      type: 'text',
+      placeholder: 'emailId',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
       name: 'smsEnabled',
       label: 'Enable SMS',
       type: 'select',
       placeholder: 'Yes',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -438,6 +480,7 @@ interface Equipment extends BaseProps {}
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -448,34 +491,40 @@ interface Equipment extends BaseProps {}
     {
       name: 'displayName',
       label: 'Equipment',
-      type: 'select',
+      type: 'multiSelect',
       placeholder: 'Equipment Name',
-      disable: !formFields?.siteName,
-      onChange: (name: string, value: any) => {
-        const dataLoggerId = equipmentdata.find(
-          (site) => site.displayName === value,
-        )?.dataLoggerId
-        console.log(dataLoggerId)
+      required: true,
+      disabled: !formFields?.siteName,
+      onChange: (_: any, value: string[]) => {
+        setFormFields({ ...formFields, displayName: value })
 
-        setdatalogger(Number(dataLoggerId))
-        const data = {
-          dataloggerId: [Number(dataLoggerId)],
-        }
+        // Find matching dataLoggerIds for all selected displayNames
+        const dataLoggerIds = equipmentdata
+          .filter((site) => value.includes(String(site.displayName)))
+          .map((site) => site.dataLoggerId)
 
-        postdataloggerMutation.mutate(
-          { datalogger: data },
-          {
-            onSuccess: (response) => {
-              setParameter(response)
+        console.log('All DataLoggerIds:', dataLoggerIds)
+
+        // ✅ Only use the first selected index for API call
+        if (value.length === 1) {
+          const firstLoggerId = dataLoggerIds[0]
+          setdatalogger(Number(firstLoggerId))
+
+          const data = { dataloggerId: [Number(firstLoggerId)] }
+
+          postdataloggerMutation.mutate(
+            { datalogger: data },
+            {
+              onSuccess: (response) => {
+                setParameter(response)
+              },
             },
-          },
-        )
-
-        setFormFields((prev: any) => ({
-          ...prev,
-          [name]: value,
-        }))
+          )
+        }
       },
+
+      value: formFields.displayName,
+
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -488,6 +537,7 @@ interface Equipment extends BaseProps {}
       label: 'Error Message',
       type: 'text',
       placeholder: 'Error Message',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -499,6 +549,7 @@ interface Equipment extends BaseProps {}
       name: 'fromTime',
       label: 'From Time',
       type: 'time',
+      required: true,
       placeholder: 'Equipment Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -512,6 +563,7 @@ interface Equipment extends BaseProps {}
       name: 'toTime',
       label: 'To Time',
       type: 'time',
+      required: true,
       placeholder: 'toTime',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -521,23 +573,12 @@ interface Equipment extends BaseProps {}
       },
     },
     {
-      name: 'priority',
-      label: 'Priority',
-      type: 'select',
-      placeholder: 'High',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-
-    {
       name: 'parameter',
       label: 'Parameter',
       type: 'select',
       placeholder: 'Parameter',
+      disabled: !formFields?.displayName,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -550,6 +591,7 @@ interface Equipment extends BaseProps {}
       label: 'Logic',
       type: 'select',
       placeholder: 'Greater',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -562,6 +604,7 @@ interface Equipment extends BaseProps {}
       label: 'Value',
       type: 'text',
       placeholder: '150',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -573,6 +616,7 @@ interface Equipment extends BaseProps {}
       name: 'condition',
       label: 'Condition',
       type: 'select',
+      required: true,
       disable: { edit },
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
@@ -592,14 +636,21 @@ interface Equipment extends BaseProps {}
           name: `parameter${i}`,
           label: `Parameter`,
           type: 'select',
+          required: true,
           placeholder: `Parameter`,
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
         },
         {
           name: `logic${i}`,
           label: `Logic`,
           type: 'select',
           placeholder: `Greater`,
-
+          required: true,
           styles: {
             wrapper: 'flex flex-col gap-1',
             label: 'text-sm font-medium text-gray-500',
@@ -612,6 +663,7 @@ interface Equipment extends BaseProps {}
           label: `Value`,
           type: 'text',
           placeholder: `150`,
+          required: true,
           styles: {
             wrapper: 'flex flex-col gap-1',
             label: 'text-sm font-medium text-gray-500',
@@ -646,6 +698,7 @@ interface Equipment extends BaseProps {}
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
+    grid: 'grid grid-cols-1 sm:grid-cols-4 gap-4  md:gap-6 w-full',
   }
 
   const handleOpen = () => {
@@ -660,21 +713,23 @@ interface Equipment extends BaseProps {}
   }
 
   function handleOptionClick(option: string, row: any) {
+    console.log(row);
+    
+    setSiteId(row.siteId)
+    const equipmentId = equipmentdata.find(
+      (v) => v.equipmentId === row.equipmentId,
+    )
     if (option === 'Edit') {
-      setSiteId(row.siteId)
       const siteId = Sitedata.find((v) => v.siteId === row.siteId)
       const statusdata = status.find((v) => v.value === row.status)
-      const equipmentId = equipmentdata.find(
-        (v) => v.equipmentId === row.equipmentId,
-      )
-
       setdatalogger(Number(equipmentId?.dataLoggerId))
       const dtats = {
         ...row,
         siteName: siteId?.siteName,
-        displayName: equipmentId?.displayName,
         staus: statusdata?.label,
+        smsEnabled: row?.smsEnabled === true ? 'Yes' : 'No',
       }
+     
       setFormFields(dtats)
       setIsOpen(true)
       setEdit(true)

@@ -6,6 +6,7 @@ import { Validator } from '@/Validation/Schema/ValidatorData';
 export enum UserQuery {
   GET_USERS_BY_CUSTOMER_ID = 'getUsersByCustomerId',
   GET_ALL_USER_ROLE = 'getAllUserRole',
+  GET_ALL_SITE='getAllsiteList'
 }
 
 enum UserEndpoints {
@@ -13,6 +14,7 @@ enum UserEndpoints {
     getCompanyById = import.meta.env.VITE_GETALL_USER_BY_COMPANYID,
     getAllRole = import.meta.env.VITE_USER_ROLE,
   saveUser = import.meta.env.VITE_USER_SAVE,
+    getAllsiteList= import.meta.env.VITE_SITE_LIST_COMPANYID,
   updateUser = import.meta.env.VITE_USER_UPDATE,
 }
 export const FetchAllUsers = async (Id:number) => {
@@ -84,10 +86,20 @@ export const UpdateUserById = async (data: {
     throw error;
   }
 };
+export const FetchAllsiteList = async (companyId:number) => {
+  try {
+    const response = await baseUrl.get(`${UserEndpoints.getAllsiteList}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
 
 export const userServices = {
   FetchAllUsers,
   FetchAllRole,
+  FetchAllsiteList,
   AddNewUser,
   UpdateUserById,
   FetchAllUsersByCompanyId

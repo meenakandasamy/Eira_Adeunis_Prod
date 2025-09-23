@@ -134,19 +134,19 @@ const chartConfigurations: Partial<
     }
   },
 
-  [METRIC_TYPE.INVERTER_PERFORMANCE]: ({ chartType }: ChartConfigParams) => ({
+  [METRIC_TYPE.INVERTER_EFFICIENCY]: ({ chartType }: ChartConfigParams) => ({
     seriesConfig: [
       {
-        key: 'todayEnergy',
-        name: 'Energy Generation (kWh)',
+        key: 'inverterEfficiency',
+        name: 'Efficiency (%)',
         type: chartType === CHART_TYPE.LINE ? CHART_TYPE.LINE : CHART_TYPE.BAR,
         yAxisIndex: 0,
       },
     ],
-    yAxis: [{ name: 'Energy Generation (kWh)', index: 0 }],
+    yAxis: [{ name: 'Efficiency (%)', index: 0 }],
     xAxisKey: 'timeStamp',
     xAxisName: getXAxisName(chartType),
-    title: 'Energy Performance',
+    title: 'Inverter Efficiency',
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
     allowParamsLabels: false,

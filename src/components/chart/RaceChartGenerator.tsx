@@ -81,6 +81,9 @@ export function generateRaceChartOption(data?: Array<RaceChartData>): EChartsOpt
                 nameLocation: 'middle',
                 nameGap: 35,
             },
+            aria: {
+                enabled: true
+            },
             yAxis: {
                 name: 'Equipment Name',
                 type: 'category',
@@ -106,6 +109,8 @@ export function generateRaceChartOption(data?: Array<RaceChartData>): EChartsOpt
             ],
             animationDuration: 1000,
             animationDurationUpdate: 1000,
+            animationEasing: 'linear',
+            visualMap: undefined,
         },
 
         options: timestamps.map(ts => {

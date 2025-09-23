@@ -75,6 +75,8 @@ interface site extends BaseProps {}
     statusMasterId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields);
+  
   const [isOpen, setIsOpen] = useState(false)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   console.log(selectedRows);
@@ -88,7 +90,7 @@ interface site extends BaseProps {}
   const [userList, setUserlist] = useState<Array<Row>>([])
   const [Customerlist, setCustomerlist] = useState<Array<Row>>([])
 
-  console.log(selectedCustomer)
+  console.log(selectedRole)
 
   const result = tableValue.map((user) => ({
     //  ...tableValue,
@@ -176,9 +178,10 @@ interface site extends BaseProps {}
   useQueriesFnWithId(StateCallQuery)
 
   function onSubmit(data: SitemapDTO): void {
-    // Match siteIds properly
+  console.log(data);
+  
     const matchedSites = siteList
-      .filter((site) => data.siteName.includes(site.siteName))
+      .filter((site) => formFields.siteName.includes(site.siteName))
       .map((site) => site.siteId)
 
     // Get userId properly
@@ -227,22 +230,25 @@ interface site extends BaseProps {}
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'siteName',
-      label: 'Site Name',
-      type: 'multiSelect',
-      placeholder: 'Site Name',
-      required: true,
-      onChange: (_, value: any) =>
-        setFormFields({ ...formFields, siteName: value }),
-      value: formFields.siteName,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-100 placeholder:text-gray-400 ',
-      },
-    },
+  {
+  name: 'siteName',
+  label: 'Site Name',
+  type: 'multiSelect',
+  placeholder: 'Site Name',
+  required: true,
+  onChange: (_: any, value: string[]) => {
+    console.log("Selected siteName values:", value);
+    setFormFields({ ...formFields, siteName: value });
+  },
+  value: formFields.siteName || [],
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-100 placeholder:text-gray-400 ',
+  },
+}
+,
 
     {
       name: 'status',
@@ -295,8 +301,8 @@ interface site extends BaseProps {}
       {
         onSuccess: () => {
           toast.success('User Deleted successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
+              setSelectedRows([])
+       
         },
         onError: (error: any) => {
           toast.error(`Failed to delete User: ${error.message || error}`)
@@ -325,10 +331,12 @@ interface site extends BaseProps {}
       {
         onSuccess: () => {
           toast.success('Site Deleted successfully!')
+           setSelectedRows([])
         },
         onError: (error: any) => {
           toast.error(`Failed to delete Site: ${error.message || error}`)
           setFormFields(defaultValues)
+         
         },
       },
     )
@@ -386,6 +394,7 @@ interface site extends BaseProps {}
   const handlechangeUser = (value: string) => {
     setSelectedRole(value)
     setSelectedCustomer('')
+    setSelectedRows([])
   }
   const handlechangeCustomer = (value: string) => {
     setSelectedCustomer(value)

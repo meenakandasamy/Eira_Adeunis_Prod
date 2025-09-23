@@ -61,6 +61,10 @@ interface siteConfiguration extends BaseProps {}
     customerId?: number
     customerName?: string
   }
+    interface site {
+    siteId?: number
+    siteName?: string
+  }
   const headCells: Array<HeadCell> = [
     {
       id: 'siteName',
@@ -253,9 +257,12 @@ interface siteConfiguration extends BaseProps {}
   const [sitetype, setSitetype] = useState<Array<SiteType>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
+  const [customerId,setCustomerId]= useState<number>(0)
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
+    const [sitelist,setSitelist ] = useState<Array<site>>([])
+  const [Userlist,setUserlist]=useState<Array<any>>([])
 
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
@@ -302,12 +309,24 @@ interface siteConfiguration extends BaseProps {}
       setState: setStateDropdown,
       id: CountryId,
     },
+      {
+      queryKey: SiteQuery.GET_ALL_SITELIST,
+      api: siteServices.FetchSitebycustomerId,
+      setState: setSitelist,
+      id: customerId,
+    },
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: commonServices.FetchAllCustomerr,
       setState: setCustomer,
       id: companyId,
     },
+      {
+          queryKey: commonQuery.GET_ALL_USER,
+          api: commonServices.FetchAllUser,
+          setState: setUserlist,
+          id: companyId,
+        },
        {
       queryKey: SiteQuery.GET_ALL_SITE,
       api: session.userTypeName==="OEM"?FetchSitebycompanyId:FetchAllSites,
@@ -327,14 +346,20 @@ interface siteConfiguration extends BaseProps {}
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
 
   function onSubmit(data: SiteDTO): void {
-    console.log('Form Data:', data)
-
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
+     console.log(timezone,data.timezoneName);
+     const onlyTimezone = data.timezoneName.split(')')[1]?.trim();
     const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === data.timezoneName,
+      (v) => v.timezoneName === onlyTimezone,
     )
+   
+       const matchedSites = Userlist
+      .filter((site) => formFields.userName.includes(site.userName))
+      .map((site) => site.userId)
+      console.log(matchedSites);
+      
     const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
 
     const energyGenBasedOnValue =
@@ -375,13 +400,12 @@ interface siteConfiguration extends BaseProps {}
       createdBy: String(User),
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
+      siteImage:"",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
+      userIds:matchedSites
     }
-
-    console.log('Payload for submission:', payload)
-
     postMutation.mutate(
       { Site: payload },
       {
@@ -505,6 +529,22 @@ interface siteConfiguration extends BaseProps {}
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Customer Name',
+        onChange: (name: string, value: any) => {
+        const customerId = customer.find(
+          (country) => country.customerName === value,
+        )?.customerId
+        console.log(customerId)
+
+        if (!customerId) return
+        setCustomerId(customerId)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+         styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
     },
    
     
@@ -517,8 +557,8 @@ interface siteConfiguration extends BaseProps {}
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
       },
     },
     {
@@ -554,8 +594,8 @@ interface siteConfiguration extends BaseProps {}
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
       },
     },
     {
@@ -670,7 +710,25 @@ interface siteConfiguration extends BaseProps {}
       name: 'combinedSites',
       label: 'Combined Sensor',
       type: 'select',
-      placeholder: 'No',
+      placeholder: 'Site',
+      disabled:!formFields?.customerName,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+     {
+      name: 'userName',
+      label: 'user Name',
+         type: 'multiSelect',
+      placeholder: 'Adeunis',
+        onChange: (_: any, value: string[]) => {
+    console.log("Selected siteName values:", value);
+    setFormFields({ ...formFields, userName: value });
+  },
+  value: formFields.userName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -698,13 +756,13 @@ interface siteConfiguration extends BaseProps {}
     state: stateDropdown.map((state) => state.stateName),
     combinedDataLogger: ['yes', 'No'],
     multipleController: ['yes', 'No'],
-    combinedSites: ['yes', 'No'],
     units: unitdata.map((unit) => unit.units),
     sectorType: sectortype.map((vendor) => vendor.sectorName),
     siteType: sitetype.map((type) => type.siteType),
+    userName:Userlist.map((type)=>type.userName),
     timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
     country: countrytype.map((country) => country.countryName),
-
+    combinedSites:sitelist.map((site)=>site.siteName)
   }
 
   const formStyles = {
@@ -766,7 +824,6 @@ interface siteConfiguration extends BaseProps {}
       setCountryId(countryIdd)
       const value = {
         ...datas,
-
         sectorType: selectedSector?.sectorName || '',
         timezoneName: selectedTimezone?.timezoneName || '',
         siteType: selectedSite?.siteType || '',

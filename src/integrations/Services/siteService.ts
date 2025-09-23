@@ -17,7 +17,7 @@ export enum SiteQuery {
   GET_ALL_TIME_ZONE = 'getAllTimeZone',
   GET_ALL_COUNTRY = 'getAllCountry',
   GET_ALL_STATE = 'getAllState',
-
+GET_ALL_SITELIST='getsiteListcustomer',
   GET_Site_BY_ID = 'getSiteById',
   GET_ALL_CAPACITY_UNITS = 'getAllSiteCapacityUnits',
 }
@@ -33,6 +33,7 @@ enum SiteEndpoints {
   deleteSite = import.meta.env.VITE_DELETE_Site_BY_ID,
   updateSite = import.meta.env.VITE_SITE_UPDATE,
   addSite = import.meta.env.VITE_SITE_SAVE,
+  getsiteListcustomer=import.meta.env.VITE_SITE_LIST_BY_CUSTOMERID,
   getAllSiteCapacityUnits = import.meta.env.VITE_SITE_CAPASITY_UNITS,
 }
 const Id = sessionStorage.getItem("companyId");
@@ -48,6 +49,15 @@ export const FetchAllSites = async () => {
 export const FetchSitebycompanyId = async () => {
   try {
     const response = await baseUrl.get(`${SiteEndpoints.getCompanyById}/${Id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message)
+    throw error
+  }
+}
+export const FetchSitebycustomerId = async (Id:Number) => {
+  try {
+    const response = await baseUrl.get(`${SiteEndpoints.getsiteListcustomer}/${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Sites:', error.message)
@@ -176,4 +186,5 @@ export const siteServices = {
   AddNewSite,
   UpdateSiteById,
   DeleteSiteById,
+  FetchSitebycustomerId
 }

@@ -393,8 +393,8 @@ interface Errorcode extends BaseProps {}
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3  py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
       },
     },
   ...(session.userTypeName === 'OEM'
@@ -534,9 +534,9 @@ interface Errorcode extends BaseProps {}
   }
 
   const tabs: Array<Tab> = [
-    { label: 'Total StatusMaster', value: 'total' },
-    { label: 'Active StatusMaster', value: 'active' },
-    { label: 'Inactive StatusMaster', value: 'inactive' },
+    { label: 'Total Error', value: 'total' },
+    { label: 'Active Error', value: 'active' },
+    { label: 'Inactive Error', value: 'inactive' },
   ]
   return (
     <div className="m-4">
