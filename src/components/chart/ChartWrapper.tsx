@@ -44,6 +44,7 @@ export interface YAxisConfigItem {
  * @returns A React component that renders a chart based on the given data and type.
  */
 export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, dateRange, selectedParams, bottomPad, theme }) => {
+console.log(chartName, data, chartType, rangeType,theme,bottomPad);
 
 
     if (data.length === 0) {

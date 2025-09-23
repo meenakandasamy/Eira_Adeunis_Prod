@@ -12,13 +12,17 @@ import type {
 } from '../analytics/AnalyticsConstants'
 import { ChartWrapper } from '../chart/ChartWrapper'
 import type { DateRange } from 'react-day-picker'
-import { useDarkMode } from '@/hooks/useDarkMode'
+import { useDarkMode } from '@/hooks/useDarkMode';
 import ReactECharts from 'echarts-for-react'
 import { toast } from 'sonner'
 import Loader from '@/utils/common/components/loader'
-import { useQueriesFnWithId } from '@/utils/common/queryUtils'
+import { useQueriesFn, useQueriesFnWithId } from '@/utils/common/queryUtils'
 import { FetchSiteList } from '@/integrations/Services/commonService'
 import { commonQuery } from '@/integrations/Services/commonService'
+import {
+  dropdownQuery,
+  dropdownServices,
+} from '@/integrations/Services/dropdownService'
 import {
   ANALYTICS_QUERY,
   AnalyticsServices,
@@ -31,13 +35,11 @@ import {
   RANGE_TYPE,
   transformData,
 } from '../analytics/AnalyticsConstants'
-import { Card } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   SiteoverviewQuery,
   SiteOverviewService,
-  FetchAllSensors,
 } from '@/integrations/Services/Siteoverview'
-
 export const Siteoverview = ({ details }: { details: any[] }) => {
   const Id = sessionStorage.getItem('userId')
   const [dateRange, setDateRange] = useState<DateRange>({
@@ -54,13 +56,13 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
     installationCapacity: item.installationCapacity,
     latitude: item.latitude,
     longitude: item.longitude,
+
     sldImagePath: item.sldImagePath,
     domain: item.domain,
     energyFlag: item.energyFlag,
   }))
-
-  const { darkMode } = useDarkMode()
-  const [theme, setTheme] = useState(darkMode ? 'dark' : 'default')
+   const { darkMode } = useDarkMode();
+    const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
   const [chartType, setChartType] = useState<CHART_TYPE>(CHART_TYPE.LINE)
   const [rangeType, setRangeType] = useState<RANGE_TYPE>(RANGE_TYPE.DAILY)
 
@@ -74,7 +76,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
   const [activePowerData, setActivePowerData] = useState<any[]>([])
   const [energyPerformanceData, setEnergyPerformanceData] = useState([])
   const [allequipment, setAllEquipment] = useState<Array<Equipment>>([])
-  const [sensorsData, setSensorsData] = useState<any[]>([])
+console.log(activePowerData,"activePowerData");
 
   const StateCallQuery = [
     {
@@ -89,26 +91,19 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
       setState: setAllEquipment,
       id: selectedSite,
     },
-    {
-      queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
-      api: FetchAllSensors,
-      setState: (data: any) => setSensorsData(data || []),
-      id: selectedSite,
-    },
   ]
-
   const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   const [selectedEquipments, setSelectedEquipments] = useState<Array<string>>(
     [],
   )
-
   const activePowerMutation = useParameterComparisonMutation(
     ANALYTICS_QUERY.GET_ACTIVE_POWER,
   )
+  console.log(activePowerMutation)
 
   const energyPerformanceMutation = useMutation({
     mutationFn: (payload: AnalyticsPayload) => {
-      return AnalyticsServices.fetchEnergyPerformance(payload)
+      return AnalyticsServices.fetchInverterEfficiency(payload)
     },
     mutationKey: [ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE],
     onError: (error: any) => {
@@ -124,10 +119,11 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
       </div>
     </div>
   )
+    useEffect(() => {
+        console.log("Theme is", darkMode ? 'dark' : 'light', "at", new Date().toISOString());
 
-  useEffect(() => {
-    setTheme(darkMode ? 'dark' : 'default')
-  }, [darkMode])
+        setTheme(darkMode ? 'dark' : 'default');
+    }, [darkMode]);
 
   useEffect(() => {
     if (!selectedSite || !allequipment?.length) return
@@ -139,10 +135,22 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
       .map((e: Equipment) => e.displayName)
 
     setSelectedEquipments(selected)
+    console.log(selected);
+    
 
     const fetchChart = async () => {
       const selectedMetric = METRIC_TYPE.ACTIVE_POWER
-      const selectedMetrics = METRIC_TYPE.INVERTER_PERFORMANCE
+      const selectedMetrics = METRIC_TYPE.INVERTER_EFFICIENCY
+
+      const isBarChartWithCustomMetric =
+        chartType === CHART_TYPE.BAR &&
+        [
+          METRIC_TYPE.DAILY_GENERATION,
+          METRIC_TYPE.SPECIFIC_YIELD,
+          METRIC_TYPE.INVERTER_EFFICIENCY,
+          METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+          METRIC_TYPE.DEEMED_GENERATION,
+        ].includes(selectedMetrics)
 
       const payloadActivePower = createPayloadFromState({
         dateRange,
@@ -170,6 +178,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
 
       if (!payloadActivePower || !payloadInverterPerformance) return
 
+      // ✅ Apply conditional range override
       payloadInverterPerformance.range = 'custom'
 
       try {
@@ -189,6 +198,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
           metric: selectedMetrics,
           equipmentList: allequipment,
         })
+console.log(transformedActivePower);
 
         setActivePowerData(transformedActivePower)
         setEnergyPerformanceData(transformedEnergy)
@@ -200,30 +210,6 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
     fetchChart()
   }, [dateRange, rangeType, allequipment, selectedSite, sitess, chartType])
 
-  // Excluded and static keys
-  const excludedKeys = [
-    'ambientTemperature',
-    'displayName',
-    'equipmentId',
-    'irradiance',
-    'lastUpdated',
-    'serialNo',
-  ]
-  const staticKeys = [
-    'installationCapacity',
-    'sumOfTodayEnergy',
-    'cuf',
-    'irradiation',
-    'specificYield',
-    'moduleTemperature',
-    'invertersCapacity',
-    'sumOfActivePower',
-    'co2',
-    'performanceRatio',
-    'ambientTemperature',
-    'irradiance',
-  ]
-
   return (
     <div>
       {isLoading ? (
@@ -232,7 +218,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
         toast.error('Failed to load data!')
       ) : (
         <div>
-          <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
+          <div className="bg-gray-200	dark:bg-gray-500 rounded-xl shadow p-4">
             {details?.map((item, index) => (
               <div
                 key={index}
@@ -246,8 +232,9 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   label="Today Energy"
                   value={`${item.sumOfTodayEnergy} `}
                 />
-                <SummaryBox label="CUF" value={`${item.cuf} `} />
-                <SummaryBox
+                              <SummaryBox label="CUF" value={`${item.cuf} `} />
+               
+  <SummaryBox
                   label="Insolation"
                   value={`${Number(item.irradiation).toFixed(2)} kWh/m²`}
                 />
@@ -255,7 +242,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   label="Specific Yield"
                   value={`${Number(item.specificYield).toFixed(2)} `}
                 />
-                <SummaryBox
+                  <SummaryBox
                   label="Module Temp"
                   value={`${item.moduleTemperature} °C`}
                 />
@@ -268,39 +255,16 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                   value={`${item.sumOfActivePower} `}
                 />
                 <SummaryBox label="Co2" value={`${item.co2} `} />
+              
                 <SummaryBox
                   label="Irradiance"
                   value={`${Number(item.irradiance).toFixed(2)} W/m²`}
                 />
                 <SummaryBox label="PR" value={`${item.performanceRatio}`} />
-                <SummaryBox
+                 <SummaryBox
                   label="Ambient Temp"
                   value={`${item.ambientTemperature} °C`}
                 />
-
-                {/* ✅ Dynamic Summary Boxes from Sensors */}
-                {Array.isArray(sensorsData) &&
-                  sensorsData.map((sensor, sIndex) =>
-                    Object.entries(sensor).map(([key, value]) => {
-                      if (
-                        value !== null &&
-                        value !== undefined &&
-                        !excludedKeys.includes(key) &&
-                        !staticKeys.includes(key)
-                      ) {
-                        return (
-                          <SummaryBox
-                            key={`${sIndex}-${key}`}
-                            label={key
-                              .replace(/([A-Z])/g, ' $1')
-                              .replace(/^./, (str) => str.toUpperCase())}
-                            value={String(value)}
-                          />
-                        )
-                      }
-                      return null
-                    }),
-                  )}
               </div>
             ))}
           </div>
@@ -311,9 +275,10 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
                 <ChartWrapper
                   chartName={METRIC_TYPE.ACTIVE_POWER}
                   data={activePowerData}
+                  
                   chartType={chartType}
                   rangeType={rangeType}
-                  theme={theme}
+                   theme={theme}
                   bottomPad={180}
                 />
               </Card>
@@ -321,10 +286,10 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
             <div className="flex-1">
               <Card className="h-150 dark:bg-gray-800 dark:text-white">
                 <ChartWrapper
-                  chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
+                  chartName={METRIC_TYPE.INVERTER_EFFICIENCY}
                   data={energyPerformanceData}
                   bottomPad={180}
-                  theme={theme}
+                   theme={theme}
                   chartType={CHART_TYPE.BAR}
                   rangeType={rangeType}
                 />
