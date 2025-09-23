@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const FtpPayloadSchema = z.object({
        siteId: z.number(),
   siteCode: z.string(),
-  fileType: z.enum(["CSV", "XLSX", "JSON"]),
+  fileType: z.string(),
   modeOfTransfer: z.enum(["FTP", "API"]), 
   fileFrequency: z.number(), 
   createdBy: z.number(),

@@ -145,16 +145,17 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     // beforeStr = fullPart.join('\\')
     // const returnableStr = beforeStr.replace(/\\\\/g, '\\')
     // console.log(returnableStr, 'returnableStr')
+console.log(formFields);
 
     const payload: FtpUpdateDTO = {
       fileType: data.fileType,
-      fileFrequency: data.fileFrequency,
+      fileFrequency:Number(data.fileFrequency),
       createdBy: Number(User),
       siteId: data.siteId,
       siteCode: data.siteCode,
       modeOfTransfer: data.modeOfTransfer,
 
-      // ftpFolder: returnableStr,
+       ftpFolder: formFields.ftpFolder,
     }
 
     console.log(payload)
@@ -169,7 +170,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
         },
         onError: (error: any) => {
           toast.error(`Failed to add Product: ${error.message || error}`)
-          setFormFields(defaultValues)
+          // setFormFields(defaultValues)
         },
       },
     )
