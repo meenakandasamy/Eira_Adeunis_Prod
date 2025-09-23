@@ -60,6 +60,10 @@ interface siteConfiguration extends BaseProps {}
     customerId?: number
     customerName?: string
   }
+    interface site {
+    siteId?: number
+    siteName?: string
+  }
   const headCells: Array<HeadCell> = [
     {
       id: 'siteName',
@@ -238,9 +242,11 @@ interface siteConfiguration extends BaseProps {}
   const [sitetype, setSitetype] = useState<Array<SiteType>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
+  const [customerId,setCustomerId]= useState<number>(0)
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
+    const [sitelist,setSitelist ] = useState<Array<site>>([])
   const [Userlist,setUserlist]=useState<Array<any>>([])
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
@@ -287,6 +293,12 @@ interface siteConfiguration extends BaseProps {}
       setState: setStateDropdown,
       id: CountryId,
     },
+      {
+      queryKey: SiteQuery.GET_ALL_SITELIST,
+      api: siteServices.FetchSitebycustomerId,
+      setState: setSitelist,
+      id: customerId,
+    },
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: commonServices.FetchAllCustomerr,
@@ -318,8 +330,6 @@ interface siteConfiguration extends BaseProps {}
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
 
   function onSubmit(data: SiteDTO): void {
-    console.log('Form Data:', data)
-
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
@@ -374,14 +384,12 @@ interface siteConfiguration extends BaseProps {}
       createdBy: String(User),
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
+      siteImage:"",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds:matchedSites
     }
-
-    console.log('Payload for submission:', payload)
-
     postMutation.mutate(
       { Site: payload },
       {
@@ -481,6 +489,16 @@ interface siteConfiguration extends BaseProps {}
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Customer Name',
+        onChange: (name: string, value: any) => {
+        const customerId = customer.find(
+          (country) => country.customerName === value,
+        )?.customerId
+        console.log(customerId)
+
+        if (!customerId) return
+        setCustomerId(customerId)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
          styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -688,7 +706,8 @@ interface siteConfiguration extends BaseProps {}
       name: 'combinedSites',
       label: 'Combined Sensor',
       type: 'select',
-      placeholder: 'No',
+      placeholder: 'Site',
+      disabled:!formFields?.customerName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -733,13 +752,13 @@ interface siteConfiguration extends BaseProps {}
     state: stateDropdown.map((state) => state.stateName),
     combinedDataLogger: ['yes', 'No'],
     multipleController: ['yes', 'No'],
-    combinedSites: ['yes', 'No'],
     units: unitdata.map((unit) => unit.units),
     sectorType: sectortype.map((vendor) => vendor.sectorName),
     siteType: sitetype.map((type) => type.siteType),
     userName:Userlist.map((type)=>type.userName),
     timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
     country: countrytype.map((country) => country.countryName),
+    combinedSites:sitelist.map((site)=>site.siteName)
   }
 
   const formStyles = {
