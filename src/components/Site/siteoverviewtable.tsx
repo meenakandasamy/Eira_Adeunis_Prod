@@ -40,13 +40,13 @@ export default function SitOverview(): JSX.Element {
   console.log(Sensorsdata)
 
   // Initialize with values from localStorage if available, otherwise use values from URL
+  const storedSiteId = localStorage.getItem('selectedSiteId');
+  const storedSiteName = localStorage.getItem('selectedSiteName');
   const storedSite = useAnalyticsStore(state => state.selectedSite) || 0;
   const storedSiteList = useAnalyticsStore(state => state.sites);
-  const storedSiteName = storedSiteList.find(site => site.siteId === +storedSite)?.siteName;
   const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
-  const storedSiteId = localStorage.getItem('selectedSiteId')
 
-  const [siteIddata, setSiteIddata] = useState<number>()
+  const [siteIddata, setSiteIddata] = useState<number>(storedSiteId ? Number(storedSiteId) : undefined)
   const [selectedRole, setSelectedRole] = useState<string>(storedSiteName || siteName || '')
   const [tabvalue, setTabvalue] = useState<String>('overview')
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([])
