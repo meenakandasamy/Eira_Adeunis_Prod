@@ -1,3 +1,5 @@
+
+
 import React, { useState, useEffect } from 'react'
 import { StackItems } from '@/components/Stackitem/StackItem'
 import BoltIcon from '@mui/icons-material/Bolt'
@@ -75,6 +77,25 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
   const [energyPerformanceData, setEnergyPerformanceData] = useState([])
   const [allequipment, setAllEquipment] = useState<Array<Equipment>>([])
   const [sensorsData, setSensorsData] = useState<any[]>([])
+const ignoredKeys = [
+  "displayName",
+  "serialNo",
+  "ambientTemperature",
+  "moduleTemperature",
+  "irradiation",
+  "irradiance",
+  "equipmentId",
+  "lastUpdated",
+];
+
+const filteredData = sensorsData.map(({ ...rest }) => {
+  ignoredKeys.forEach((key) => {
+    delete rest[key];
+  });
+  return rest;
+});
+console.log(filteredData);
+
 
   const StateCallQuery = [
     {
@@ -108,7 +129,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
 
   const energyPerformanceMutation = useMutation({
     mutationFn: (payload: AnalyticsPayload) => {
-      return AnalyticsServices.fetchEnergyPerformance(payload)
+      return AnalyticsServices.fetchInverterEfficiency(payload)
     },
     mutationKey: [ANALYTICS_QUERY.GET_ENERGY_PERFORMANCE],
     onError: (error: any) => {
@@ -116,11 +137,15 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
     },
   })
 
-  const SummaryBox = ({ label, value }: { label: string; value: string }) => (
+  const SummaryBox = ({ label,datalabel,datavalue ,value }: { label: string;datalabel:string; value: string ,datavalue:string}) => (
     <div className="text-center">
       <div className="text-xs text-gray-500 dark:text-white">{label}</div>
-      <div className="text-base font-semibold text-gray-800 dark:text-white">
+      <div className="text-base font-semibold text-gray-800 dark:text-white mb-7">
         {value}
+      </div>
+       <div className="text-xs text-gray-500 dark:text-white">{datalabel}</div>
+      <div className="text-base font-semibold text-gray-800 dark:text-white">
+        {datavalue}
       </div>
     </div>
   )
@@ -142,7 +167,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
 
     const fetchChart = async () => {
       const selectedMetric = METRIC_TYPE.ACTIVE_POWER
-      const selectedMetrics = METRIC_TYPE.INVERTER_PERFORMANCE
+      const selectedMetrics = METRIC_TYPE.INVERTER_EFFICIENCY
 
       const payloadActivePower = createPayloadFromState({
         dateRange,
@@ -232,78 +257,54 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
         toast.error('Failed to load data!')
       ) : (
         <div>
-          <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
-            {details?.map((item, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
-              >
-                <SummaryBox
-                  label="DC Capacity"
-                  value={`${item.installationCapacity} kWp`}
-                />
-                <SummaryBox
-                  label="Today Energy"
-                  value={`${item.sumOfTodayEnergy} `}
-                />
-                <SummaryBox label="CUF" value={`${item.cuf} `} />
-                <SummaryBox
-                  label="Insolation"
-                  value={`${Number(item.irradiation).toFixed(2)} kWh/m²`}
-                />
-                <SummaryBox
-                  label="Specific Yield"
-                  value={`${Number(item.specificYield).toFixed(2)} `}
-                />
-                <SummaryBox
-                  label="Module Temp"
-                  value={`${item.moduleTemperature} °C`}
-                />
-                <SummaryBox
-                  label="AC Capacity"
-                  value={`${item.invertersCapacity} `}
-                />
-                <SummaryBox
-                  label="Active Power"
-                  value={`${item.sumOfActivePower} `}
-                />
-                <SummaryBox label="Co2" value={`${item.co2} `} />
-                <SummaryBox
-                  label="Irradiance"
-                  value={`${Number(item.irradiance).toFixed(2)} W/m²`}
-                />
-                <SummaryBox label="PR" value={`${item.performanceRatio}`} />
-                <SummaryBox
-                  label="Ambient Temp"
-                  value={`${item.ambientTemperature} °C`}
-                />
+    <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
+{details?.map((item, index) => {
+  const combined = { ...item, ...filteredData?.[index] };
 
-                {/* ✅ Dynamic Summary Boxes from Sensors */}
-                {Array.isArray(sensorsData) &&
-                  sensorsData.map((sensor, sIndex) =>
-                    Object.entries(sensor).map(([key, value]) => {
-                      if (
-                        value !== null &&
-                        value !== undefined &&
-                        !excludedKeys.includes(key) &&
-                        !staticKeys.includes(key)
-                      ) {
-                        return (
-                          <SummaryBox
-                            key={`${sIndex}-${key}`}
-                            label={key
-                              .replace(/([A-Z])/g, ' $1')
-                              .replace(/^./, (str) => str.toUpperCase())}
-                            value={String(value)}
-                          />
-                        )
-                      }
-                      return null
-                    }),
-                  )}
-              </div>
-            ))}
-          </div>
+  // Determine the number of dynamic fields
+  const dynamicCount = filteredData?.length || 0;
+
+  // Determine the lg:grid-cols value
+  let lgCols = "6";
+  if (dynamicCount === 1) lgCols = "7";
+  else if (dynamicCount === 3) lgCols = "8";
+console.log(Object);
+
+  return (
+    <div
+      key={index}
+      className={`grid grid-cols-1  md:grid-cols-${lgCols} lg:grid-cols-${lgCols} gap-4`}
+    >
+      {/* Fixed fields */}
+      <SummaryBox label="DC Capacity" datalabel="Ac Capacity"  datavalue={combined.invertersCapacity} value={`${combined.installationCapacity} kWp`} />
+      <SummaryBox label="Today Energy" datalabel="Active Power"datavalue={`${combined.sumOfActivePower}`}  value={`${combined.sumOfTodayEnergy}`} />
+      <SummaryBox label="CUF" value={`${combined.cuf}`} datalabel="Co2" datavalue={`${combined.co2}`}/>
+      <SummaryBox label="Insolation" value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}datalabel="Irradiance" datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`} />
+      <SummaryBox label="Specific Yield" value={`${Number(combined.specificYield).toFixed(2)}`}datalabel="PR" datavalue={`${combined.performanceRatio}`} />
+      <SummaryBox label="Module Temp" value={`${combined.moduleTemperature} °C`}datalabel="Ambient Temp" datavalue={`${combined.ambientTemperature} °C`} />
+
+
+ {filteredData?.[index] && Object.entries(filteredData[index]).length > 0 && (() => {
+  const entries = Object.entries(filteredData[index]);
+  const [firstKey, firstValue] = entries[0];   // first pair → label/value
+  const [secondKey, secondValue] = entries[1]; // second pair → datalabel/datavalue
+
+  return (
+    <SummaryBox
+      label={firstKey.replace(/([A-Z])/g, " $1")}
+      value={`${firstValue}`}
+      datalabel={secondKey.replace(/([A-Z])/g, " $1")}
+      datavalue={`${secondValue}`}
+    />
+  )
+})()}
+    </div>
+  );
+})}
+
+</div>
+
+
 
           <div className="flex flex-col sm:flex-row gap-4 mt-4">
             <div className="flex-1">
@@ -321,7 +322,7 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
             <div className="flex-1">
               <Card className="h-150 dark:bg-gray-800 dark:text-white">
                 <ChartWrapper
-                  chartName={METRIC_TYPE.INVERTER_PERFORMANCE}
+                  chartName={METRIC_TYPE.INVERTER_EFFICIENCY}
                   data={energyPerformanceData}
                   bottomPad={180}
                   theme={theme}
@@ -336,3 +337,6 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
     </div>
   )
 }
+
+
+

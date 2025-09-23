@@ -170,7 +170,7 @@ console.log(formData);
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'time' ? (
-                      <fieldProps.TimePicker
+                      <fieldProps.TimePickers
                         label={fieldItem.label}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles

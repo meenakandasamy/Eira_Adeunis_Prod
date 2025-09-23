@@ -87,13 +87,14 @@ export const Customizealert = (props: Equipment): JSX.Element => {
       view: true,
       filterable: true,
     },
-    {
-      id: 'emailId',
-      label: 'Email',
+       {
+      id: 'priority',
+      label: 'Priority',
       defaultView: true,
       view: true,
       filterable: true,
     },
+
     {
       id: 'errorMessage',
       label: 'Error Message',
@@ -217,6 +218,7 @@ useEffect(() => {
 
         // setSiteId(item.siteId)
         setdatalogger(Number(equipmentObj?.dataLoggerId))
+console.log();
 
         return {
           ...item,
@@ -226,6 +228,12 @@ useEffect(() => {
           status: item.status === 1 ? 'Active' : 'Inactive',
           parameter: firstParam.parameter,
           logic: firstParam.logic,
+          // priority: item.priority:
+          //   item.priority === 1
+          //     ? 'Low'
+          //     : item.priority === 2
+          //       ? 'Medium'
+          //       : 'High',
           value: firstParam.value,
           toTime: item.toTime?.substring(0, 5),
           fromTime: item.fromTime?.substring(0, 5),
@@ -236,6 +244,7 @@ useEffect(() => {
           value1: secondParam.value,
         }
       })
+console.log(modified);
 
       setTableValue(modified)
     }
@@ -328,6 +337,8 @@ useEffect(() => {
       createdBy: Number(sessionStorage.getItem('userId')),
       equipmentIds: matchedSites,
       status: Number(statusdata?.value),
+         priority: 
+            data.priority ,
       smsEnabled: enable,
       fromTime: `${data.fromTime}:00`,
       toTime: `${data.toTime}:00`,
@@ -398,6 +409,8 @@ useEffect(() => {
       equipmentIds: matchedSites,
       status: Number(statusdata?.value),
       smsEnabled: enable,
+        priority: 
+            data.priority ,
       fromTime: `${data.fromTime}:00`,
       toTime: `${data.toTime}:00`,
       errorMessage: data.errorMessage,
@@ -450,10 +463,10 @@ useEffect(() => {
       },
     },
     {
-      name: 'emailId',
-      label: 'Email Id',
-      type: 'text',
-      placeholder: 'emailId',
+      name: 'priority',
+      label: 'priority',
+      type: 'select',
+      placeholder: 'Priority',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -681,9 +694,10 @@ useEffect(() => {
     smsEnabled: ['Yes', 'No'],
     parameter: parameter.map((state: any) => state.stdParameterName),
     parameter1: parameter.map((state: any) => state.stdParameterName),
-    priority: ['High', 'Medium', 'Low'],
+  
     logic: ['Equal', 'Greater', 'Less'],
     logic1: ['Equal', 'Greater', 'Less'],
+     priority: ['High', 'Medium', 'Low'],
     condition: ['AND (&&)', 'OR (||)', 'NONE'],
 
     siteName: Sitedata.map((site) => site.siteName),
@@ -727,7 +741,7 @@ useEffect(() => {
         ...row,
         siteName: siteId?.siteName,
         staus: statusdata?.label,
-        smsEnabled: row?.smsEnabled === true ? 'Yes' : 'No',
+        smsEnabled: row?.smsEnabled === "true" ? 'Yes' : 'No',
       }
      
       setFormFields(dtats)

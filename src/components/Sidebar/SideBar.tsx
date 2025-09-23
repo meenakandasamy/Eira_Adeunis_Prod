@@ -107,21 +107,26 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                         
                         return  (
 
-                        <button
-                          id={`${subItem.id}Btn`}
-                          key={subIdx}
-                          onClick={() => {
-                            navigate({ to: subItem.to });
-                            if (window.innerWidth < 1024) {
-                              closeSidebar();
-                            }
-                          }}
-                          className={`flex items-center gap-2 w-full text-left px-2 py-1 rounded transition text-xs lg:text-sm 
-                              ${isSubActive ? 'bg-teal-600 text-white' : 'hover:bg-teal-700'}`}
-                        >
-                         {subItem.icon && <subItem.icon size={16} />}
-                          <span className="truncate">{subItem.label}</span>
-                        </button>
+    <button
+  id={`${subItem.id}Btn`}
+  key={subIdx}
+  onClick={() => {
+    navigate({ to: subItem.to });
+    if (window.innerWidth < 1024) {
+      closeSidebar();
+    }
+  }}
+  className={`flex items-center gap-2 w-full text-left px-2 py-1 rounded transition text-xs lg:text-sm 
+      ${isSubActive ? 'bg-teal-600 text-white' : 'hover:bg-teal-700'}`}
+>
+  {subItem.icon && <subItem.icon size={16} />}
+  <div className="flex flex-col overflow-hidden">
+    <span className="truncate" title={subItem.label}>{subItem.label}</span>
+    <span className="truncate" title={subItem.sublabel}>{subItem.sublabel}</span>
+  </div>
+</button>
+
+
                       )})}
                     </div>
                   )}
