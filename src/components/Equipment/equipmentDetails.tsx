@@ -43,6 +43,7 @@ import {
   getSelectedSiteName,
   getSelectedSiteId,
 } from '@/utils/siteStorage'
+import { base64FromFiles } from '@/base64converter'
 
 interface Equipment extends BaseProps {}
 export default function EquipmentDetails(props: Equipment): JSX.Element {
@@ -482,6 +483,7 @@ useEffect(() => {
       label: 'Equipment Modal Number',
       type: 'select',
       placeholder: 'Equipment Type',
+      disabled:!formFields.equipmentCategory,
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

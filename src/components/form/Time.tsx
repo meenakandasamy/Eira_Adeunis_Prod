@@ -13,7 +13,7 @@ interface TimeFieldProps {
   };
   value?: string; // expected format: "HH:mm"
   disabled?: boolean;
-  required?:boolean
+  required?: boolean;
   onChange?: (name: string, value: string | null) => void;
 }
 
@@ -44,7 +44,16 @@ export function TimePickers({
   }, [field.state.value]);
 
   const handleTimeChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const newTime = e.target.value;
+    let newTime = e.target.value;
+
+    // Ensure 24-hour format "HH:mm"
+    if (newTime) {
+      const [h, m] = newTime.split(":");
+      const hours = String(h).padStart(2, "0");
+      const minutes = String(m).padStart(2, "0");
+      newTime = `${hours}:${minutes}`;
+    }
+
     setTimeValue(newTime);
     field.setValue(newTime);
     onChange?.(field.name, newTime);
@@ -55,16 +64,18 @@ export function TimePickers({
       {label && (
         <label className={styles.label || "block mb-1 font-medium"}>
           {label}
-            {required && <span className="text-red-400"> *</span>}
+          {required && <span className="text-red-400"> *</span>}
         </label>
       )}
       <input
-        type="time"
-        value={timeValue}
-        onChange={handleTimeChange}
-        disabled={disabled}
-        className={styles.input || "border rounded px-2 py-1 w-full"}
-      />
+  type="time"
+  value={timeValue}
+  step={60} // 1-minute steps
+  onChange={handleTimeChange}
+  disabled={disabled}
+  lang="en-GB" // ✅ Force 24-hour format
+  className={styles.input || "border rounded px-2 py-1 w-full"}
+/>
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
     </div>
   );
