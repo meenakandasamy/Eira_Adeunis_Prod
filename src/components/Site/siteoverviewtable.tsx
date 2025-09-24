@@ -67,9 +67,31 @@ export default function SitOverview(): JSX.Element {
 
   useEffect(() => {
     const storedSiteId = localStorage.getItem("selectedSiteId");
+    const storedSiteName = localStorage.getItem("selectedSiteName");
     if (storedSiteId) {
       setSiteIddata(Number(storedSiteId));
     }
+    if (storedSiteName) {
+      setSelectedRole(storedSiteName);
+    }
+  }, []);
+  
+  // Add event listener to detect localStorage changes from other pages
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === "selectedSiteId") {
+        setSiteIddata(Number(e.newValue));
+        setRefreshKey(prev => prev + 1); // Trigger data refresh
+      }
+      if (e.key === "selectedSiteName") {
+        setSelectedRole(e.newValue);
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
   const inverterHeadCells: HeadCell[] = [
     {
@@ -410,7 +432,13 @@ export default function SitOverview(): JSX.Element {
     const siteIdValue = Number(SiteId?.siteId)
     setSiteIddata(siteIdValue)
     setSelectedSite(siteIdValue.toString())
-
+    
+    // Update localStorage with new site selection
+    localStorage.setItem("selectedSiteId", siteIdValue.toString())
+    localStorage.setItem("selectedSiteName", value)
+    
+    // Trigger refresh
+    setRefreshKey(prev => prev + 1)
   }
 
   const handletabchange = (value: any) => {
