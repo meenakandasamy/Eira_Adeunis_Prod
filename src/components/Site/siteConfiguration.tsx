@@ -492,11 +492,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Site Name',
       type: 'text',
       placeholder: 'Site Name',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2  py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -504,6 +505,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Customer Name',
+       required:true,
         onChange: (name: string, value: any) => {
         const customerId = customer.find(
           (country) => country.customerName === value,
@@ -514,11 +516,11 @@ interface siteConfiguration extends BaseProps {}
         setCustomerId(customerId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-         styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -526,11 +528,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Alert EmailId',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-      styles: {
+       required:true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -539,11 +542,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Subscription EmailId',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-      styles: {
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -552,11 +556,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Mobile Number',
       type: 'toggletext',
       placeholder: '9876543210',
-      styles: {
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -565,11 +570,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'InstallationCapacity',
       type: 'number',
       placeholder: '3500',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-      input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -577,11 +583,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Units',
       type: 'select',
       placeholder: 'kWp',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -589,12 +596,13 @@ interface siteConfiguration extends BaseProps {}
       name: 'latitude',
       label: 'Latitude',
       type: 'text',
+       required:true,
       placeholder: '11.2356',
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -602,11 +610,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Longitude',
       type: 'number',
       placeholder: '73.7805158',
-      styles: {
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
-      input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]'
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -614,11 +623,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Time Zone',
       type: 'select',
       placeholder: '(UTC+05:30)India',
-      styles: {
+       required:true,
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -626,11 +636,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Address',
       type: 'text',
       placeholder: 'Ekkatuthangal',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -638,11 +649,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Postal Code',
       type: 'text',
       placeholder: '600032',
-      styles: {
+      required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -651,6 +663,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Country',
       type: 'select',
       placeholder: 'India',
+      required:true,
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -661,11 +674,11 @@ interface siteConfiguration extends BaseProps {}
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -673,11 +686,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'State',
       type: 'select',
       placeholder: 'Tamil nadu',
-      styles: {
+      required:true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -685,11 +699,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'City',
       type: 'text',
       placeholder: 'Chennai',
-      styles: {
+      required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -697,11 +712,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Multi DataLogger',
       type: 'select',
       placeholder: 'No',
-      styles: {
+      required:true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -710,11 +726,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Combined Sites',
       type: 'select',
       placeholder: 'No',
+      required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -722,12 +739,13 @@ interface siteConfiguration extends BaseProps {}
       label: 'Combined Sensor',
       type: 'select',
       placeholder: 'Site',
+      required:true,
       disabled:!formFields?.customerName,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
      {
@@ -735,6 +753,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'user Name',
          type: 'multiSelect',
       placeholder: 'Adeunis',
+      required:true,
+       required:true,
         onChange: (_: any, value: string[]) => {
     console.log("Selected siteName values:", value);
     setFormFields({ ...formFields, userName: value });
@@ -744,7 +764,7 @@ interface siteConfiguration extends BaseProps {}
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -752,11 +772,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ]

@@ -214,12 +214,13 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       name: 'companyName',
       label: 'Company Name',
       type: 'text',
-      placeholder: 'companyName',
-      styles: {
+      placeholder: 'Enter CompanyName',
+         required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   
@@ -227,19 +228,21 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       name: 'emailId',
       label: 'Email Id',
       type: 'text',
-      placeholder: 'emailId',
-      styles: {
+      placeholder: 'Enter EmailId',
+         required:true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'companyWebsite',
       label: 'Company Website',
       type: 'text',
-      placeholder: 'companyWebsite',
+         required:true,
+      placeholder: 'Enter CompanyWebsite',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -251,7 +254,8 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       name: 'country',
       label: 'Country',
       type: 'select',
-      placeholder: 'country',
+      placeholder: 'Enter Country',
+         required:true,
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -262,71 +266,75 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'state',
       label: 'State',
       type: 'select',
-      placeholder: 'state',
-      styles: {
+      placeholder: 'Enter State',
+         required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'address',
       label: 'Address',
       type: 'text',
-      placeholder: 'address',
+      placeholder: 'Enter Address',
+         required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'contactPerson',
       label: 'Contact Person',
       type: 'text',
-      placeholder: 'address',
-      styles: {
+      placeholder: 'Select ContactPerson',
+         required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'mobileNumber',
       label: 'Mobile Number',
       type: 'text',
-      placeholder: 'address',
-      styles: {
+      placeholder: 'Select Mobilenumber',
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'status',
       label: 'Status',
       type: 'select',
-      placeholder: 'address',
-      styles: {
+      placeholder: ' Select Status',
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ]
