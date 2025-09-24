@@ -257,52 +257,78 @@ console.log(filteredData);
         toast.error('Failed to load data!')
       ) : (
         <div>
-    <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
-{details?.map((item, index) => {
-  const combined = { ...item, ...filteredData?.[index] };
+  <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
+  {details?.map((item, index) => {
+    const combined = { ...item, ...filteredData?.[index] };
 
-  // Determine the number of dynamic fields
-  const dynamicCount = filteredData?.length || 0;
+    const isSingle = filteredData?.length === 1; // ✅ condition
 
-  // Determine the lg:grid-cols value
-  let lgCols = "6";
-  if (dynamicCount === 1) lgCols = "7";
-  else if (dynamicCount === 3) lgCols = "8";
-console.log(Object);
+    return (
+      <div
+        key={index}
+        className={`grid grid-cols-1 ${
+          isSingle ? "md:grid-cols-7 lg:grid-cols-7" : "md:grid-cols-6 lg:grid-cols-6"
+        } gap-4`}
+      >
+        {/* Fixed fields */}
+        <SummaryBox
+          label="DC Capacity"
+          datalabel="Ac Capacity"
+          datavalue={combined.invertersCapacity}
+          value={`${combined.installationCapacity} kWp`}
+        />
+        <SummaryBox
+          label="Today Energy"
+          datalabel="Active Power"
+          datavalue={`${combined.sumOfActivePower}`}
+          value={`${combined.sumOfTodayEnergy}`}
+        />
+        <SummaryBox
+          label="CUF"
+          value={`${combined.cuf}`}
+          datalabel="Co2"
+          datavalue={`${combined.co2}`}
+        />
+        <SummaryBox
+          label="Insolation"
+          value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}
+          datalabel="Irradiance"
+          datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
+        />
+        <SummaryBox
+          label="Specific Yield"
+          value={`${Number(combined.specificYield).toFixed(2)}`}
+          datalabel="PR"
+          datavalue={`${combined.performanceRatio}`}
+        />
+        <SummaryBox
+          label="Module Temp"
+          value={`${combined.moduleTemperature} °C`}
+          datalabel="Ambient Temp"
+          datavalue={`${combined.ambientTemperature} °C`}
+        />
 
-  return (
-    <div
-      key={index}
-      className={`grid grid-cols-1  md:grid-cols-${lgCols} lg:grid-cols-${lgCols} gap-4`}
-    >
-      {/* Fixed fields */}
-      <SummaryBox label="DC Capacity" datalabel="Ac Capacity"  datavalue={combined.invertersCapacity} value={`${combined.installationCapacity} kWp`} />
-      <SummaryBox label="Today Energy" datalabel="Active Power"datavalue={`${combined.sumOfActivePower}`}  value={`${combined.sumOfTodayEnergy}`} />
-      <SummaryBox label="CUF" value={`${combined.cuf}`} datalabel="Co2" datavalue={`${combined.co2}`}/>
-      <SummaryBox label="Insolation" value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}datalabel="Irradiance" datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`} />
-      <SummaryBox label="Specific Yield" value={`${Number(combined.specificYield).toFixed(2)}`}datalabel="PR" datavalue={`${combined.performanceRatio}`} />
-      <SummaryBox label="Module Temp" value={`${combined.moduleTemperature} °C`}datalabel="Ambient Temp" datavalue={`${combined.ambientTemperature} °C`} />
+        {filteredData?.[index] &&
+          Object.entries(filteredData[index]).length > 0 &&
+          (() => {
+            const entries = Object.entries(filteredData[index]);
+            const [firstKey, firstValue] = entries[0];
+            const [secondKey, secondValue] = entries[1];
 
-
- {filteredData?.[index] && Object.entries(filteredData[index]).length > 0 && (() => {
-  const entries = Object.entries(filteredData[index]);
-  const [firstKey, firstValue] = entries[0];   // first pair → label/value
-  const [secondKey, secondValue] = entries[1]; // second pair → datalabel/datavalue
-
-  return (
-    <SummaryBox
-      label={firstKey.replace(/([A-Z])/g, " $1")}
-      value={`${firstValue}`}
-      datalabel={secondKey.replace(/([A-Z])/g, " $1")}
-      datavalue={`${secondValue}`}
-    />
-  )
-})()}
-    </div>
-  );
-})}
-
+            return (
+              <SummaryBox
+                label={firstKey.replace(/([A-Z])/g, " $1")}
+                value={`${firstValue}`}
+                datalabel={secondKey.replace(/([A-Z])/g, " $1")}
+                datavalue={`${secondValue}`}
+              />
+            );
+          })()}
+      </div>
+    );
+  })}
 </div>
+
 
 
 

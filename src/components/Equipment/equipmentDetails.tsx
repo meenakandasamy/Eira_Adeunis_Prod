@@ -58,6 +58,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   interface EquipmentType {
     equipmentTypeId: number
     equipmentType?: string
+    categoryId?:number
   }
   interface status {
     value: number
@@ -170,11 +171,11 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields, 'formFields')
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
-  const [equipmentdata, setEquipmentType] = useState<Array<EquipmentType>>([])
+  const [equipmentType, setEquipmentType] = useState<Array<EquipmentType>>([])
+  const [equipmentdata, setEquipmentdata] = useState<Array<EquipmentType>>([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [siteId, setSiteId] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
@@ -185,6 +186,30 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   const [dcUnits, setDcUnits] = useState<
     Array<{ unitId: number; unitName: string }>
   >([])
+
+useEffect(() => {
+  if (
+    formFields?.equipmentCategory &&
+    equipmentcatrgory?.length &&
+    equipmentType?.length
+  ) {
+    const selectedCategory = equipmentcatrgory.find(
+      (data) => data.equipmentCategory === formFields?.equipmentCategory
+    );
+
+    if (selectedCategory?.categoryId) {
+   const selectedEquipment = equipmentType.filter(
+  (data) => data.categoryId === selectedCategory?.categoryId
+);
+
+      console.log("CategoryId:", selectedCategory.categoryId);
+      console.log("Matching Equipments:", selectedEquipment);
+
+       setEquipmentdata(selectedEquipment); // uncomment when needed
+    }
+  }
+}, [formFields?.equipmentCategory, equipmentcatrgory, equipmentType]);
+
 
   const [siteIddata, setSiteIddata] = useState<number | null>(
     getSelectedSiteId(),
@@ -246,14 +271,9 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       setState: (data: Array<Row>) => {
         const modified = data.map((item) => ({
           ...item,
-          equipmentType: item.equipmentType || '',
-          // installationDate: item.installationDate
-          //  ,
-          // warrantyDate: item.warrantyDate
-          //   ? new Date(item.warrantyDate).toLocaleDateString()
-          //   : '',
-          remarks: item.remarks || '',
-          serialNo: item.serialNo || '',
+          equipmentType: item.equipmentType,
+          remarks: item.remarks,
+          serialNo: item.serialNo,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
@@ -288,7 +308,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const equipmentTypeObj = equipmentdata.find(
+    const equipmentTypeObj = equipmentType.find(
       (v) => v.equipmentType === data.equipmentType,
     )
     const statusdata = status.find((v) => v.label === String(data.status))
@@ -357,7 +377,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const equipmentTypeObj = equipmentdata.find(
+    const equipmentTypeObj = equipmentType.find(
       (v) => v.equipmentType === data.equipmentType,
     )
     const statusdata = status.find((v) => v.label === String(data.status))
@@ -446,6 +466,9 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
+          onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
