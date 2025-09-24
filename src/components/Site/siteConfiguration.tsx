@@ -81,18 +81,18 @@ interface siteConfiguration extends BaseProps {}
   },
   {
     id: 'alertsEmailId',
-    label: 'Alert EmailId',
+    label: ' Alerts Email Id',
     defaultView: false,
     view: false,
     filterable: true,
   },
   {
     id: 'subsEmailId',
-    label: 'Subscription EmailId',
+    label: ' Subscription Alerts Email Id',
     defaultView: false,
     view: false,
     filterable: true,
-  },
+  }, 
   {
     id: 'mobileNumber',
     label: 'Mobile Number',
@@ -102,7 +102,7 @@ interface siteConfiguration extends BaseProps {}
   },
   {
     id: 'installationCapacity',
-    label: 'Installation Capacity',
+    label: ' Installation Capacity',
     defaultView: true,
     view: true,
     filterable: true,
@@ -172,7 +172,7 @@ interface siteConfiguration extends BaseProps {}
   },
   {
     id: 'multipleController',
-    label: 'Multi DataLogger',
+    label: 'Multiple DataLogger',
     defaultView: false,
     view: false,
     filterable: true,
@@ -199,14 +199,14 @@ interface siteConfiguration extends BaseProps {}
     filterable: true,
   },
   {
-    id: 'createdOn',
+    id: 'createdDate',
     label: 'Created on',
     defaultView: true,
     view: true,
     filterable: true,
   },
   {
-    id: 'updatedOn',
+    id: 'lastUpdatedDate',
     label: 'Updated on',
     defaultView: true,
     view: true,
@@ -492,7 +492,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Site Name',
       type: 'text',
       placeholder: 'Site Name',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -525,7 +525,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       name: 'alertsEmailId',
-      label: 'Alert EmailId',
+      label: ' Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
        required:true,
@@ -539,7 +539,7 @@ interface siteConfiguration extends BaseProps {}
 
     {
       name: 'subsEmailId',
-      label: 'Subscription EmailId',
+      label: 'Subscription Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
        required:true,
@@ -567,7 +567,7 @@ interface siteConfiguration extends BaseProps {}
 
     {
       name: 'installationCapacity',
-      label: 'InstallationCapacity',
+      label: ' Installation Capacity',
       type: 'number',
       placeholder: '3500',
        required:true,
@@ -580,7 +580,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       name: 'units',
-      label: 'Units',
+      label: 'Unit',
       type: 'select',
       placeholder: 'kWp',
        required:true,
