@@ -173,42 +173,65 @@ export default function RouteComponent(): JSX.Element {
       label: 'Status Code',
       type: 'text',
       placeholder: 'Status Name',
+       required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
       {
       name: 'derivedStatusName',
       label: 'Derived Status',
       type: 'select',
       placeholder: 'Derived Status',
-          styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
+   required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
     {
       name: 'statusMessage',
       label: 'Status Message',
       type: 'text',
       placeholder: 'Status Message',
+       required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
 {
       name: 'description',
       label: 'Description',
       type: 'text',
       placeholder: 'Status Message',
+       required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
     {
       name: 'status',
       label: 'Status',
       type: 'select',
       placeholder: 'Select Status',
-          styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
+       required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
   ]
 

@@ -13,6 +13,7 @@ interface TimeFieldProps {
   };
   value?: string; // expected format: "HH:mm"
   disabled?: boolean;
+  required?:boolean
   onChange?: (name: string, value: string | null) => void;
 }
 
@@ -22,6 +23,7 @@ export function TimePickers({
   value,
   disabled = false,
   onChange,
+  required,
 }: TimeFieldProps) {
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
@@ -53,6 +55,7 @@ export function TimePickers({
       {label && (
         <label className={styles.label || "block mb-1 font-medium"}>
           {label}
+            {required && <span className="text-red-400"> *</span>}
         </label>
       )}
       <input

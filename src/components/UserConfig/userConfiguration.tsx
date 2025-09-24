@@ -1,57 +1,141 @@
-import { useState } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type { BaseProps } from '@/types/common';
-import { useMutationFn, useQueriesFn,useQueriesFnWithId } from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
-import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row } from '@/types/table'
+import type { BaseProps } from '@/types/common'
+import {
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
 import type { JSX } from 'react/jsx-runtime'
-import { userServices, UserQuery } from '@/integrations/Services/userService';
-import { siteServices, SiteQuery } from '@/integrations/Services/siteService';
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
-import type { UserDTO, UserUpdateDTO } from '@/modal/userDTO';
+import { userServices, UserQuery } from '@/integrations/Services/userService'
+import { siteServices, SiteQuery } from '@/integrations/Services/siteService'
+import {
+  dropdownServices,
+  dropdownQuery,
+} from '@/integrations/Services/dropdownService'
+import type { UserDTO, UserUpdateDTO } from '@/modal/userDTO'
 
 interface UserProps extends BaseProps {}
 
 interface Country {
-  countryId: number;
-  countryName?: string;
+  countryId: number
+  countryName?: string
 }
 interface Role {
-  roleName: number;
-  roleId?: string;
+  roleName: number
+  roleId?: string
 }
 
 interface State {
-  stateId: number;
-  stateName?: string;
+  stateId: number
+  stateName?: string
 }
 interface User extends BaseProps {}
-  export const UserConfiguration = (props: User): JSX.Element => {
-  const { hasCreateAccess, hasUpdateAccess, session } = props;
- const User=sessionStorage.getItem("userId")
-  const companyId=sessionStorage.getItem("companyId")
-  const customerId=sessionStorage.getItem("customerId")
-  const userTypeId=sessionStorage.getItem("userTypeId")
+export const UserConfiguration = (props: User): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
+  const User = sessionStorage.getItem('userId')
+  const companyId = sessionStorage.getItem('companyId')
+  const customerId = sessionStorage.getItem('customerId')
+  const userTypeId = sessionStorage.getItem('userTypeId')
 
   const headCells: HeadCell[] = [
-    { id: 'firstName', label: 'First Name', defaultView: true, view: true, filterable: true },
-    { id: 'lastName', label: 'Last Name', defaultView: true, view: true, filterable: true },
-    { id: 'emailId', label: 'Email ID', defaultView: true, view: true, filterable: true },
-    { id: 'mobileNo', label: 'Mobile No', defaultView: true, view: true, filterable: true },
-    { id: 'city', label: 'City', defaultView: true, view: true, filterable: true },
-    { id: 'state', label: 'State', defaultView: true, view: true, filterable: true },
-    { id: 'country', label: 'Country', defaultView: true, view: true, filterable: true },
-    { id: 'designation', label: 'Designation', defaultView: true, view: true, filterable: true },
-    { id: 'customerName', label: 'Customer', defaultView: true, view: true, filterable: true },
-    { id: 'userTypeName', label: 'User Type', defaultView: true, view: true, filterable: true },
-    { id: 'roleName', label: 'Role', defaultView: true, view: true, filterable: true },
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-   { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-
-  ];
+    {
+      id: 'firstName',
+      label: 'First Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'lastName',
+      label: 'Last Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'emailId',
+      label: 'Email ID',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'mobileNo',
+      label: 'Mobile No',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'city',
+      label: 'City',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'state',
+      label: 'State',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'country',
+      label: 'Country',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'designation',
+      label: 'Designation',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'customerName',
+      label: 'Customer',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'userTypeName',
+      label: 'User Type',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'roleName',
+      label: 'Role',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
 
   const defaultValues = {
     firstName: '',
@@ -66,46 +150,48 @@ interface User extends BaseProps {}
     userTypeName: '',
     roleName: '',
     status: 'Active',
-  };
+  }
 
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  const [stateDropdown,setStateDropdown]=useState<State[]>([]);
-  console.log(stateDropdown);
-  
-  const [isOpen, setIsOpen] = useState(false);
-  const [edit, setEdit] = useState(false);
-  const [tableValue, setTableValue] = useState<Row[]>([]);
-  const [role, setRole] = useState<Role[]>([]);
-  const [countrytype, setCountrytype] = useState<Country[]>([]);
-const [CountryId,setCountryId]=useState<number>(0);
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [stateDropdown, setStateDropdown] = useState<State[]>([])
+  console.log(stateDropdown)
+
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState(false)
+  const [tableValue, setTableValue] = useState<Row[]>([])
+  const [role, setRole] = useState<Role[]>([])
+  const [countrytype, setCountrytype] = useState<Country[]>([])
+  const [CountryId, setCountryId] = useState<number>(0)
   const { isLoading, isError } = useQueriesFn([
-
-   
-    
     {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
-  ]);
-   const StateCallQuery = [
-        {
+  ])
+  const StateCallQuery = [
+    {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
-      api: session.userTypeName==='OEM'?userServices.FetchAllUsersByCompanyId:userServices.FetchAllUsers,
-        setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
-  id:session.userTypeName==="OEM"?session.companyId:session.customerId
+      api:
+        session.userTypeName === 'OEM'
+          ? userServices.FetchAllUsersByCompanyId
+          : userServices.FetchAllUsers,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
+      id:
+        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
     },
-      {
-      queryKey: UserQuery.GET_ALL_USER_ROLE ,
+    {
+      queryKey: UserQuery.GET_ALL_USER_ROLE,
       api: userServices.FetchAllRole,
       setState: setRole,
-      id:session.userTypeName==="OEM"?session.companyId:session.customerId
+      id:
+        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
     },
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
@@ -113,247 +199,318 @@ const [CountryId,setCountryId]=useState<number>(0);
       setState: setStateDropdown,
       id: CountryId,
     },
-  ];
-  useQueriesFnWithId(StateCallQuery);
-  console.log(CountryId);
-  
+  ]
+  useQueriesFnWithId(StateCallQuery)
+  console.log(CountryId)
 
-  const postMutation = useMutationFn(userServices.AddNewUser, UserQuery.GET_USERS_BY_CUSTOMER_ID);
-  const putMutation = useMutationFn(userServices.UpdateUserById, UserQuery.GET_USERS_BY_CUSTOMER_ID);
+  const postMutation = useMutationFn(
+    userServices.AddNewUser,
+    UserQuery.GET_USERS_BY_CUSTOMER_ID,
+  )
+  const putMutation = useMutationFn(
+    userServices.UpdateUserById,
+    UserQuery.GET_USERS_BY_CUSTOMER_ID,
+  )
 
   const onSubmit = (data: UserDTO) => {
-    const selectRolre = role.find((r) => r.roleName === data.roleName);
+    const selectRolre = role.find((r) => r.roleName === data.roleName)
 
-const { customerName, userTypeName, roleName, ...filteredData } = data;
+    const { customerName, userTypeName, roleName, ...filteredData } = data
 
-const payload: UserDTO = {
-  ...filteredData,
-  userTypeId: 1,
-  createdBy: Number(User),
-  lastUpdatedBy: Number(User),
-  companyId: Number(companyId),
-  customerId: Number(customerId),
-  roleId: selectRolre?.roleId,
-  status: data.status === 'Active' ? 1 : 0,
-  useradditionalfield: []
-};
-  console.log(payload);
-  
-    
+    const payload: UserDTO = {
+      ...filteredData,
+      userTypeId: 1,
+      createdBy: Number(User),
+      lastUpdatedBy: Number(User),
+      companyId: Number(companyId),
+      customerId: Number(customerId),
+      roleId: selectRolre?.roleId,
+      status: data.status === 'Active' ? 1 : 0,
+      useradditionalfield: [],
+    }
+    console.log(payload)
 
     postMutation.mutate(
       { user: payload },
       {
         onSuccess: () => {
-          toast.success('User added successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues);
+          toast.success('User added successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
         },
-        onError: (err: any) => toast.error(`Failed to add user: ${err.message}`),
-      }
-    );
-  };
-
-const onUpdate = (data: UserUpdateDTO) => {
-  const selectedRole = role.find((r) => r.roleName === data.roleName);
-  if (!selectedRole) {
-    console.warn(`Role not found for roleName: ${data.roleName}`);
+        onError: (err: any) =>
+          toast.error(`Failed to add user: ${err.message}`),
+      },
+    )
   }
 
-  const {
-    customerName,
-    userTypeName,
-    roleName,
-    accessType,
-    alertCount,
-    accesstoken,
-    attempt_Timestamp,
-    createdDate,
-    dashboardFlag,
-    deviceId,
-    encryptedPassword,
-    first_Login,
-    isNewUser,
-    login_Attempt,
-    ticketCount,
-    lastUpdatedDate,
-    ...filteredData
-  } = data;
-
-  const payload: UserDTO = {
-    ...filteredData,
-    userTypeId: Number(userTypeId), // ideally use a constant
-
- postalCode: data.postalCode?.toString() || '',
-    createdBy: Number(User),
-  lastUpdatedBy: Number(User),
-  companyId: Number(companyId),
-  customerId: Number(customerId),
-    roleId: selectedRole?.roleId || 0,
-    status: data.status === 'Active' ? 1 : 0,
-    useradditionalfield: [],
-  };
-
-  console.log(payload);
-
-  putMutation.mutate(
-    { userId: String(data.userId), user: payload },
-    {
-      onSuccess: () => {
-        toast.success('User updated successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (err: any) => {
-        toast.error(`Failed to update user: ${err.message}`);
-      },
+  const onUpdate = (data: UserUpdateDTO) => {
+    const selectedRole = role.find((r) => r.roleName === data.roleName)
+    if (!selectedRole) {
+      console.warn(`Role not found for roleName: ${data.roleName}`)
     }
-  );
-};
 
+    const {
+      customerName,
+      userTypeName,
+      roleName,
+      accessType,
+      alertCount,
+      accesstoken,
+      attempt_Timestamp,
+      createdDate,
+      dashboardFlag,
+      deviceId,
+      encryptedPassword,
+      first_Login,
+      isNewUser,
+      login_Attempt,
+      ticketCount,
+      lastUpdatedDate,
+      ...filteredData
+    } = data
 
+    const payload: UserDTO = {
+      ...filteredData,
+      userTypeId: Number(userTypeId), // ideally use a constant
 
+      postalCode: data.postalCode?.toString() || '',
+      createdBy: Number(User),
+      lastUpdatedBy: Number(User),
+      companyId: Number(companyId),
+      customerId: Number(customerId),
+      roleId: selectedRole?.roleId || 0,
+      status: data.status === 'Active' ? 1 : 0,
+      useradditionalfield: [],
+    }
+
+    console.log(payload)
+
+    putMutation.mutate(
+      { userId: String(data.userId), user: payload },
+      {
+        onSuccess: () => {
+          toast.success('User updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+        onError: (err: any) => {
+          toast.error(`Failed to update user: ${err.message}`)
+        },
+      },
+    )
+  }
 
   const fields = [
-    { name: 'firstName', label: 'First Name', type: 'text', placeholder: 'First Name',  styles: {
+    {
+      name: 'firstName',
+      label: 'First Name',
+      type: 'text',
+      placeholder: 'First Name',
+   required:true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },},
-    { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'Last Name',  styles: {
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'lastName',
+      label: 'Last Name',
+      type: 'text',
+      placeholder: 'Last Name',
+      required:true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },},
-    { name: 'emailId', label: 'Email ID', type: 'text', placeholder: 'Email',  styles: {
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'emailId',
+      label: 'Email ID',
+      type: 'text',
+      placeholder: 'Email',
+     required:true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      }, },
-    { name: 'mobileNo', label: 'Mobile No', type: 'text', placeholder: 'Mobile Number', styles: {
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'mobileNo',
+      label: 'Mobile No',
+      type: 'text',
+      placeholder: 'Mobile Number',
+     required:true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      }, },
-       { name: 'country', label: 'Country', type: 'select', placeholder: 'Select Country', 
-       onChange: (name: string, value: any) => {
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'country',
+      label: 'Country',
+      type: 'select',
+      placeholder: 'Select Country',
+      onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
-        )?.countryId;
-        console.log(countryId);
-        
-        if (!countryId) return;
-        setCountryId(countryId);
-        setFormFields((prev) => ({ ...prev, [name]: value }));
-      },  styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      }, },
-          { name: 'state', label: 'State', type: 'select', placeholder: 'State', styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },},
-   
-    { name: 'city', label: 'City', type: 'text', placeholder: 'City',  styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      }, },
+        )?.countryId
+        console.log(countryId)
 
-      { name: 'postalCode', label: 'Postal Code', type: 'text', placeholder: 'postalcode',  styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      }, },
-    { name: 'designation', label: 'Designation', type: 'text', placeholder: 'Designation',
+        if (!countryId) return
+        setCountryId(countryId)
+        setFormFields((prev) => ({ ...prev, [name]: value }))
+      },
+     required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },},
-  
-    { name: 'roleName', label: 'Role Name', type: 'select', placeholder: 'Role Name',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'state',
+      label: 'State',
+      type: 'select',
+      placeholder: 'State',
+    required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },},
-    { name: 'status', label: 'Status', type: 'select', placeholder: 'Status',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+
+    {
+      name: 'city',
+      label: 'City',
+      type: 'text',
+      placeholder: 'City',
+     required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },},
-  ];
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+
+    {
+      name: 'postalCode',
+      label: 'Postal Code',
+      type: 'text',
+      placeholder: 'postalcode',
+      required:true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'designation',
+      label: 'Designation',
+      type: 'text',
+      placeholder: 'Designation',
+      required:true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+
+    {
+      name: 'roleName',
+      label: 'Role Name',
+      type: 'select',
+      placeholder: 'Role Name',
+      required:true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Status',
+     required:true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+  ]
 
   const options = {
     country: countrytype.map((country) => country.countryName || ''),
     status: ['Active', 'Inactive'],
     state: stateDropdown.map((state) => state.stateName || ''),
     roleName: role.map((role) => role.roleName || ''),
-    
-  };
+  }
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
+  }
 
   const handleOpen = () => {
-    setFormFields(defaultValues);
-    setEdit(false);
-    setIsOpen(true);
-  };
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
 
   const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false);
-    setFormFields(defaultValues);
-  };
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
 
   const handleOptionClick = (option: string, row: any) => {
     if (option === 'Edit') {
       const countryId = countrytype.find(
-        (country) => country.countryName === row.country)?.countryId;
-   setCountryId(countryId || 0);
-      setFormFields(row);
-      setEdit(true);
-      setIsOpen(true);
+        (country) => country.countryName === row.country,
+      )?.countryId
+      setCountryId(countryId || 0)
+      setFormFields(row)
+      setEdit(true)
+      setIsOpen(true)
     }
-  };
+  }
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: handleOptionClick,
-  };
-  const tabs:Array<Tab>=[
-     
+  }
+  const tabs: Array<Tab> = [
     { label: 'Total User', value: 'total' },
     { label: 'Active User', value: 'active' },
     { label: 'Inactive User', value: 'inactive' },
- 
-  
-    ]
+  ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -361,19 +518,26 @@ const onUpdate = (data: UserUpdateDTO) => {
       ) : isError ? (
         toast.error('Failed to load users!')
       ) : (
-       
-          <CustomTable
-            headcells={headCells}
-            rows={tableValue}
-             tabsData={tabs}
-            pageName="User Configuration"
-            tablabel="User"
-            functions={allFunctions}
-            access={{ hasCreateAccess:hasCreateAccess, hasUpdateAccess:hasUpdateAccess }}
-            hide={{ add:!hasCreateAccess,
-              filter: false, hidden: false, download: false,uploadDownload:true ,Delete:true,}}
-          />
-        
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          tabsData={tabs}
+          pageName="User Configuration"
+          tablabel="User"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+            Delete: true,
+          }}
+        />
       )}
 
       {isOpen && (
@@ -381,7 +545,9 @@ const onUpdate = (data: UserUpdateDTO) => {
           <Modal open={isOpen} onClose={handleClose}>
             <CustomForm
               initialValues={formFields}
-              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
               onClose={handleClose}
               fields={fields}
               styles={formStyles}
@@ -393,5 +559,5 @@ const onUpdate = (data: UserUpdateDTO) => {
         </div>
       )}
     </div>
-  );
+  )
 }

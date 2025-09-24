@@ -112,26 +112,28 @@ interface Manufacture extends BaseProps {}
   const fields: Array<Field> = [
     {
       name: 'manufactureName',
-      label: 'Manufacture Name*',
+      label: 'Manufacture Name',
       type: 'text',
       placeholder: 'Enter Manufacture Name',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'categoryName',
-      label: 'Category Names*',
+      label: 'Category Names',
       type: 'select',
       placeholder: 'Select Category',
+     required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ];

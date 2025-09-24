@@ -254,61 +254,57 @@ interface EquipmentType extends BaseProps {}
   const fields: Array<Field> = [
     {
       name: 'equipmentType',
-      label: 'Equipment model number*',
+      label: 'Equipment model number',
       placeholder: 'Equipment Type',
       type: 'text',
+    required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          'bg-white dark:bg-gray-800 text-black dark:text-white',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'sectorName',
-      label: 'Sector Name *',
+      label: 'Sector Name',
       placeholder: 'Sector Name',
       type: 'select',
       onChange: handleSectorChange,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          'bg-white dark:bg-gray-800 text-black dark:text-white',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'equipmentCategory',
-      label: 'Equipment Category *',
+      label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
       onChange: handleCategoryChange,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          'bg-white dark:bg-gray-800 text-black dark:text-white',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'manufacture',
-      label: 'Manufacturer *',
+      label: 'Manufacturer',
       type: 'select',
       onChange: handleManufacturerChange,
       placeholder: 'Manufacturer',
+   required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          'bg-white dark:bg-gray-800 text-black dark:text-white',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -316,27 +312,25 @@ interface EquipmentType extends BaseProps {}
       label: 'Remarks',
       type: 'text',
       placeholder: 'Remarks',
+     required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          'bg-white dark:bg-gray-800 text-black dark:text-white',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'status',
-      label: 'Status *',
+      label: 'Status',
       type: 'select',
       placeholder: 'Active',
+    required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 ' +
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          'bg-white dark:bg-gray-800 text-black dark:text-white',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ]

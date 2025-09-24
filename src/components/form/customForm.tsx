@@ -175,6 +175,7 @@ console.log(formData);
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
+                        required={fieldItem.required}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
@@ -216,6 +217,7 @@ console.log(formData);
                         onChange={(value) => {
                           fieldItem.onChange?.(fieldItem.name, value)
                         }}
+                        required={fieldItem.required}
                         placeholder={fieldItem.placeholder || 'Select options'}
                         disabled={fieldItem.disabled}
                       />
