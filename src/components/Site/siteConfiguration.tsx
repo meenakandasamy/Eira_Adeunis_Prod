@@ -199,14 +199,14 @@ interface siteConfiguration extends BaseProps {}
     filterable: true,
   },
   {
-    id: 'createdOn',
+    id: 'createdDate',
     label: 'Created on',
     defaultView: true,
     view: true,
     filterable: true,
   },
   {
-    id: 'updatedOn',
+    id: 'lastUpdatedDate',
     label: 'Updated on',
     defaultView: true,
     view: true,
@@ -492,7 +492,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Site Name',
       type: 'text',
       placeholder: 'Site Name',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
