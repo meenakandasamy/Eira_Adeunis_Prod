@@ -145,9 +145,11 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     toTime: '',
     priority: '',
     value: '',
-    condition: '',
+    condition: 'NONE',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
+  
   const [isOpen, setIsOpen] = useState(false)
   const [rawAlerts, setRawAlerts] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -157,9 +159,11 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [datalogger, setdatalogger] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
+  const [equipmentIds,setEquipmentIds] = useState<string>("")
+  const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [status, setStatus] = useState<Array<status>>([])
-  console.log(tableValue,"tableValue");
+  console.log(formFields,"formFields");
   
   useEffect(() => {
     if (Sitedata.length > 0) {
@@ -167,8 +171,8 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     }
   }, [Sitedata])
 useEffect(() => {
-  if (equipmentdata.length > 0 && edit) {
-    const equipment = equipmentdata.find(
+  if (allequipmentlist.length > 0 && edit) {
+    const equipment = allequipmentlist.find(
       (v) => v.equipmentId === formFields?.equipmentId
     )
 
@@ -194,7 +198,7 @@ useEffect(() => {
       )
     }
   }
-}, [equipmentdata, edit, formFields?.equipmentId])
+}, [allequipmentlist, edit, formFields?.equipmentId])
 
   useEffect(() => {
     if (rawAlerts.length > 0 && Sitedata.length > 0 && status.length > 0) {
@@ -209,7 +213,7 @@ useEffect(() => {
 
         const siteObj = Sitedata.find((v) => v.siteId === item.siteId)
         const statusObj = status.find((v) => v.value === item.status)
-        const equipmentObj = equipmentdata.find(
+        const equipmentObj = allequipmentlist.find(
           (v) => v.equipmentId === item.equipmentId,
         )
 
@@ -248,7 +252,7 @@ console.log(modified);
 
       setTableValue(modified)
     }
-  }, [rawAlerts, Sitedata, equipmentdata, status])
+  }, [rawAlerts, Sitedata, allequipmentlist, status])
 
   const { isLoading, isError } = useQueriesFn([
     {
@@ -256,6 +260,12 @@ console.log(modified);
       api: customerServices.FetchAllCustomizeAlerts,
       setState: (res: any) => {
         const data = Array.isArray(res) ? res : [res]
+         const equipmentId = data
+    .map(item => item.equipmentId)
+    .filter(id => id !== null) 
+    .join(","); 
+setEquipmentIds(equipmentId)
+  console.log("Equipment IDs:", equipmentIds); 
         setRawAlerts(data)
       },
     },
@@ -279,6 +289,12 @@ console.log(modified);
       setState: setSitedata,
       id: Number(sessionStorage.getItem('userId')),
     },
+       {
+      queryKey: commonQuery.GET_ALL_EQUIPMENT,
+      api: commonServices.FetchAllequipmentList,
+      setState: setAllequipmentlist,
+      id:equipmentIds,
+    },
   ]
   useQueriesFnWithId(StateCallQuery)
 
@@ -298,13 +314,13 @@ console.log(modified);
   function onSubmit(data: CustomizeAlertDTO): void {
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
     const statusdata = status.find((v) => v.label === String(data.status))
-    const equipmentId = equipmentdata.find(
-      (v) => v.displayName === String(data.displayName),
-    )
-    const matchedSites = equipmentdata
-      .filter((site) => data.displayName.includes(String(site.displayName)))
+  
+
+        const matchedSites = allequipmentlist
+      .filter((site) => formFields.displayName.includes(site.displayName))
       .map((site) => site.equipmentId)
-    // Prepare parameter objects (1st line)
+console.log(matchedSites);
+
     const param1 = {
       parameter: data.parameter,
       logic: data.logic,
@@ -353,13 +369,13 @@ console.log(modified);
       { alert: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Detail added successfully!')
+          toast.success('Customize Alert added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
           toast.error(
-            `Failed to add equipment Details: ${error.message || error}`,
+            `Failed to add Customize Alert: ${error.message || error}`,
           )
           // setFormFields(defaultValues)
         },
@@ -372,9 +388,8 @@ console.log(modified);
 
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
     const statusdata = status.find((v) => v.label === String(data.status))
-     const matchedSites = equipmentdata
-      .filter((site) => data.displayName.includes(String(site.displayName)))
-      .map((site) => site.equipmentId)
+      const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName))
+
     const param1 = {
       parameter: data.parameter,
       logic: data.logic,
@@ -406,7 +421,7 @@ console.log(modified);
       conditions,
       siteId: Number(siteId?.siteId),
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentIds: matchedSites,
+      equipmentId:Number(equipmentId?.equipmentId),
       status: Number(statusdata?.value),
       smsEnabled: enable,
         priority: 
@@ -426,13 +441,13 @@ console.log(modified);
       },
       {
         onSuccess: () => {
-          toast.success('Equipment Detail updated successfully!')
+          toast.success('Customize Alert updated successfully!')
           setIsOpen(false)
           // setSiteIddata(Number(siteId?.siteId ))
           setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Equipment: ${error.message || error}`)
+          toast.error(`Failed to update Customize Alert: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -727,8 +742,6 @@ console.log(modified);
   }
 
   function handleOptionClick(option: string, row: any) {
-    console.log(row);
-    
     setSiteId(row.siteId)
     const equipmentId = equipmentdata.find(
       (v) => v.equipmentId === row.equipmentId,
@@ -737,9 +750,11 @@ console.log(modified);
       const siteId = Sitedata.find((v) => v.siteId === row.siteId)
       const statusdata = status.find((v) => v.value === row.status)
       setdatalogger(Number(equipmentId?.dataLoggerId))
+      console.log(row);
       const dtats = {
         ...row,
         siteName: siteId?.siteName,
+        condition:row.condition===""?"NONE":row.condition,
         staus: statusdata?.label,
         smsEnabled: row?.smsEnabled === "true" ? 'Yes' : 'No',
       }
