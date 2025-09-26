@@ -14,6 +14,7 @@ function HomePage() {
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null) // 👈 Lifted here
   console.log(selectedStatus, "selectedStatuss");
+  const [SelectedId, setSelectedId] = React.useState<any>([]) // 👈 Lifted here
 
 
   // ✅ Protect page
@@ -38,6 +39,7 @@ function HomePage() {
     sessionStorage.clear()
     navigate({ to: '/login' })
   }
+console.log(selectedStatus,"selectedStatus");
 
   return (
     <div className="p-2 space-y-4 text-gray-900 dark:text-gray-100">
@@ -61,7 +63,7 @@ function HomePage() {
 
       {/* Quick Insights Table */}
       <div className="w-full dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
-        <QuickInsightsTable selectedStatus={selectedStatus} />
+        <QuickInsightsTable  />
       </div>
     </div>
   )
