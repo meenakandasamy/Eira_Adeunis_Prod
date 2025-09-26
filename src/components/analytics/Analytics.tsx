@@ -546,7 +546,7 @@ export const Analytics = () => {
 
                         {/* Chart Section */}
                         <div className="flex-1 p-2 md:p-4 overflow-auto min-h-[40dvh] relative">
-                            {isApplying && equipMapLoading ? (
+                            {isApplying ? (
                                 <div className="flex items-center justify-center flex-1 h-full">
                                     <Loader
                                         className="animate-spin"
