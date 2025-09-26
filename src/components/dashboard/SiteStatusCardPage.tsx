@@ -60,7 +60,7 @@ export function SiteStatusCardPage({
   useEffect(() => {
     const today = new Date().toISOString().split("T")[0];
     const payload = {
-      siteIds: [5, 6], // example IDs
+      siteIds: [134], // example IDs
       todayDate: today,
     };
 
@@ -182,7 +182,7 @@ function SiteStatusCard({
     SiteStatistics.warningCount +
     SiteStatistics.offlineCount;
 
-  const handleStatusClick = (status: string) => {
+const handleStatusClick = (status: string) => {
     console.log("Clicked status:", status);
     onStatusSelect(status);
   };

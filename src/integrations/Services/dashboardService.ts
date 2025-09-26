@@ -1,4 +1,4 @@
-import { baseUrl ,Datacollection} from './baseUrl';
+import { baseUrl ,Datacollect} from './baseUrl';
 
 export enum DashboardQuery {
   GET_DASHBOARD_DETAILS = 'getDashboardDetails',
@@ -46,7 +46,7 @@ export const FetchGlobalSiteDetails = async (payload:any) => {
   console.log(payload);
   
   try {
-    const response = await Datacollection.post(
+    const response = await Datacollect.post(
       `${DashboardEndpoints.getGlobalSiteDetails}`,
       payload.data
     );

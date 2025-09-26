@@ -50,12 +50,12 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
   // Table headers WITH UNITS
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
-    { id: "totalportfoliocapacity", label: "Portfolio Cap ", defaultView: true, view: true, filterable: true },
+    { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
     { id: "totalenergy", label: "Total Gen (MWh)", defaultView: true, view: true, filterable: true },
     { id: "sumOfTodayEnergy", label: "Today Gen (kWh)", defaultView: true, view: true, filterable: true },
     { id: "sumOfActivePower", label: "Active Pwr (kW)", defaultView: true, view: true, filterable: true },
     { id: "totalGenYr", label: "Year Gen (GWh)", defaultView: true, view: true, filterable: true },
-    { id: "totalGenMonth", label: "Month Gen (MWh)", defaultView: true, view: true, filterable: true },
+    { id: "totalGenMonth", label: "Month Gen (kWh)", defaultView: true, view: true, filterable: true },
     { id: "inverter", label: "Inverters", defaultView: true, view: true, filterable: true },
     { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
@@ -105,7 +105,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
 specificYield: site.specificYield != null 
   ? stripUnits(site.specificYield.toFixed(2)) 
   : "-",
-insolation: Number(stripUnits(site.irradiation)).toFixed(2),
+        insolation: stripUnits(site.irradiation).toFixed(2),
         co2: stripUnits(site.co2),
        lastUpdatedTimestamp:
           site.lastUpdatedTimestamp &&
