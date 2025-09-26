@@ -224,11 +224,12 @@ console.log(filteredData);
       label: 'Role',
       type: 'text',
       placeholder: 'Role Name',
+     required:true,
       styles: {
-        wrapper: 'flex flex-col gap-1 w-[300px]',
+        wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -236,11 +237,12 @@ console.log(filteredData);
       label: 'Description',
       type: 'text',
       placeholder: 'Description',
+     required:true,
       styles: {
-        wrapper: 'flex flex-col gap-1 w-[300px]',
+        wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -248,11 +250,12 @@ console.log(filteredData);
       label: 'Status',
       type: 'select',
       placeholder: 'status',
+      required:true,
       styles: {
-        wrapper: 'flex flex-col gap-1 w-[300px]',
+        wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ];

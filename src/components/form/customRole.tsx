@@ -130,6 +130,7 @@ export function CustomRole({
                           <fieldProps.TextField
                             type={fieldItem.type}
                             label={fieldItem.label}
+                            required={fieldItem.required}
                             placeholder={fieldItem.placeholder}
                             styles={fieldItem.styles}
                             onChange={(name, value) => {
@@ -143,6 +144,8 @@ export function CustomRole({
                         return (
                           <fieldProps.SelectField
                             label={fieldItem.label}
+
+                            required={fieldItem.required}
                             values={options[fieldItem.name]}
                             placeholder={fieldItem.placeholder}
                             onChange={(name, value) => {

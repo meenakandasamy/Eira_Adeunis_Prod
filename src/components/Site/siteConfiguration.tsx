@@ -60,148 +60,167 @@ interface siteConfiguration extends BaseProps {}
     customerId?: number
     customerName?: string
   }
+    interface site {
+    siteId?: number
+    siteName?: string
+  }
   const headCells: Array<HeadCell> = [
-    {
-      id: 'siteName',
-      label: 'Site Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'customerName',
-      label: 'Customer Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'alertsEmailId',
-      label: 'Alert EmailId',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'subsEmailId',
-      label: 'Subscription EmailId',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'mobileNumber',
-      label: 'Mobile Number',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'installationCapacity',
-      label: 'Installation Capacity',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'units',
-      label: 'Units',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'latitude',
-      label: 'Latitude',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'longitude',
-      label: 'Longitude',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'timezoneName',
-      label: 'Time Zone',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'address',
-      label: 'Address',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'postalCode',
-      label: 'Postal Code',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'country',
-      label: 'Country',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'state',
-      label: 'State',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'city',
-      label: 'City',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'multipleController',
-      label: 'Multi DataLogger',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'combinedDataLogger',
-      label: 'Combined Sites',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'combinedSites',
-      label: 'Combined Sensor',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'status',
-      label: 'Status',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-    {
-      id: 'action',
-      label: 'Action',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-  ]
+  {
+    id: 'siteName',
+    label: 'Site Name',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'customerName',
+    label: 'Customer Name',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'alertsEmailId',
+    label: ' Alerts Email Id',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'subsEmailId',
+    label: ' Subscription Alerts Email Id',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  }, 
+  {
+    id: 'mobileNumber',
+    label: 'Mobile Number',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'installationCapacity',
+    label: ' Installation Capacity',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'units',
+    label: 'Unit',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'latitude',
+    label: 'Latitude',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'longitude',
+    label: 'Longitude',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'timezoneName',
+    label: 'Time Zone',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'address',
+    label: 'Address',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'postalCode',
+    label: 'Postal Code',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'country',
+    label: 'Country',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'state',
+    label: 'State',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'city',
+    label: 'City',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'multipleController',
+    label: 'Multiple DataLogger',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'combinedDataLogger',
+    label: 'Combined Sites',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'combinedSites',
+    label: 'Combined Sensor',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+  {
+    id: 'status',
+    label: 'Status',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'createdDate',
+    label: 'Created on',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'lastUpdatedDate',
+    label: 'Updated on',
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: 'action',
+    label: 'Action',
+    defaultView: false,
+    view: false,
+    filterable: true,
+  },
+]
+
   const User = sessionStorage.getItem('userId')
   const CutomerId = sessionStorage.getItem('customerId')
   const defaultValues = {
@@ -238,9 +257,12 @@ interface siteConfiguration extends BaseProps {}
   const [sitetype, setSitetype] = useState<Array<SiteType>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
+  const [customerId,setCustomerId]= useState<number>(0)
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
+    const [sitelist,setSitelist ] = useState<Array<site>>([])
+  const [Userlist,setUserlist]=useState<Array<any>>([])
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   console.log(formFields)
@@ -286,12 +308,24 @@ interface siteConfiguration extends BaseProps {}
       setState: setStateDropdown,
       id: CountryId,
     },
+      {
+      queryKey: SiteQuery.GET_ALL_SITELIST,
+      api: siteServices.FetchSitebycustomerId,
+      setState: setSitelist,
+      id: customerId,
+    },
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: commonServices.FetchAllCustomerr,
       setState: setCustomer,
       id: companyId,
     },
+      {
+          queryKey: commonQuery.GET_ALL_USER,
+          api: commonServices.FetchAllUser,
+          setState: setUserlist,
+          id: companyId,
+        },
        {
       queryKey: SiteQuery.GET_ALL_SITE,
       api: session.userTypeName==="OEM"?FetchSitebycompanyId:FetchAllSites,
@@ -311,14 +345,20 @@ interface siteConfiguration extends BaseProps {}
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
 
   function onSubmit(data: SiteDTO): void {
-    console.log('Form Data:', data)
-
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
+     console.log(timezone,data.timezoneName);
+     const onlyTimezone = data.timezoneName.split(')')[1]?.trim();
     const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === data.timezoneName,
+      (v) => v.timezoneName === onlyTimezone,
     )
+   
+       const matchedSites = Userlist
+      .filter((site) => formFields.userName.includes(site.userName))
+      .map((site) => site.userId)
+      console.log(matchedSites);
+      
     const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
 
     const energyGenBasedOnValue =
@@ -359,13 +399,12 @@ interface siteConfiguration extends BaseProps {}
       createdBy: String(User),
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
+      siteImage:"",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
+      userIds:matchedSites
     }
-
-    console.log('Payload for submission:', payload)
-
     postMutation.mutate(
       { Site: payload },
       {
@@ -453,11 +492,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Site Name',
       type: 'text',
       placeholder: 'Site Name',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2  py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -465,30 +505,49 @@ interface siteConfiguration extends BaseProps {}
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Customer Name',
-    },
-    {
-      name: 'alertsEmailId',
-      label: 'Alert EmailId',
-      type: 'toggletext',
-      placeholder: 'Support@eira.io',
+       required:true,
+        onChange: (name: string, value: any) => {
+        const customerId = customer.find(
+          (country) => country.customerName === value,
+        )?.customerId
+        console.log(customerId)
+
+        if (!customerId) return
+        setCustomerId(customerId)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'alertsEmailId',
+      label: ' Alerts Email Id',
+      type: 'toggletext',
+      placeholder: 'Support@eira.io',
+       required:true,
+    styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
     {
       name: 'subsEmailId',
-      label: 'Subscription EmailId',
+      label: 'Subscription Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-      styles: {
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -497,36 +556,39 @@ interface siteConfiguration extends BaseProps {}
       label: 'Mobile Number',
       type: 'toggletext',
       placeholder: '9876543210',
-      styles: {
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
     {
       name: 'installationCapacity',
-      label: 'InstallationCapacity',
+      label: ' Installation Capacity',
       type: 'number',
       placeholder: '3500',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'units',
-      label: 'Units',
+      label: 'Unit',
       type: 'select',
       placeholder: 'kWp',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -534,12 +596,13 @@ interface siteConfiguration extends BaseProps {}
       name: 'latitude',
       label: 'Latitude',
       type: 'text',
+       required:true,
       placeholder: '11.2356',
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -547,11 +610,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Longitude',
       type: 'number',
       placeholder: '73.7805158',
-      styles: {
+       required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -559,11 +623,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Time Zone',
       type: 'select',
       placeholder: '(UTC+05:30)India',
-      styles: {
+       required:true,
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -571,11 +636,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Address',
       type: 'text',
       placeholder: 'Ekkatuthangal',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -583,11 +649,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Postal Code',
       type: 'text',
       placeholder: '600032',
-      styles: {
+      required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -596,6 +663,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Country',
       type: 'select',
       placeholder: 'India',
+      required:true,
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -606,11 +674,11 @@ interface siteConfiguration extends BaseProps {}
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -618,11 +686,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'State',
       type: 'select',
       placeholder: 'Tamil nadu',
-      styles: {
+      required:true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -630,11 +699,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'City',
       type: 'text',
       placeholder: 'Chennai',
-      styles: {
+      required:true,
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -642,11 +712,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Multi DataLogger',
       type: 'select',
       placeholder: 'No',
-      styles: {
+      required:true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
 
@@ -655,23 +726,45 @@ interface siteConfiguration extends BaseProps {}
       label: 'Combined Sites',
       type: 'select',
       placeholder: 'No',
+      required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
-      type: 'Select',
-      placeholder: 'No',
+      type: 'select',
+      placeholder: 'Site',
+      required:true,
+      disabled:!formFields?.customerName,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+     {
+      name: 'userName',
+      label: 'user Name',
+         type: 'multiSelect',
+      placeholder: 'Adeunis',
+      required:true,
+       required:true,
+        onChange: (_: any, value: string[]) => {
+    console.log("Selected siteName values:", value);
+    setFormFields({ ...formFields, userName: value });
+  },
+  value: formFields.userName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -679,11 +772,12 @@ interface siteConfiguration extends BaseProps {}
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
+       required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ]
@@ -694,12 +788,13 @@ interface siteConfiguration extends BaseProps {}
     state: stateDropdown.map((state) => state.stateName),
     combinedDataLogger: ['yes', 'No'],
     multipleController: ['yes', 'No'],
-    combinedSites: ['yes', 'No'],
     units: unitdata.map((unit) => unit.units),
     sectorType: sectortype.map((vendor) => vendor.sectorName),
     siteType: sitetype.map((type) => type.siteType),
+    userName:Userlist.map((type)=>type.userName),
     timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
     country: countrytype.map((country) => country.countryName),
+    combinedSites:sitelist.map((site)=>site.siteName)
   }
 
   const formStyles = {
@@ -761,7 +856,6 @@ interface siteConfiguration extends BaseProps {}
       setCountryId(countryIdd)
       const value = {
         ...datas,
-
         sectorType: selectedSector?.sectorName || '',
         timezoneName: selectedTimezone?.timezoneName || '',
         siteType: selectedSite?.siteType || '',

@@ -5,7 +5,11 @@ import type { HeadCell, Row, Tab } from '@/types/table'
 import type { EquipmentconfigUpdateDTO } from '@/modal/equipmentconfigDTO'
 
 import type { BaseProps } from '@/types/common'
-import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage'
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 import {
   useMutationFn,
   useQueriesFn,
@@ -30,9 +34,8 @@ import type { JSX } from 'react/jsx-runtime'
 
 interface Equipment extends BaseProps {}
 
-  export const EquipmentConfig = (props: Equipment): JSX.Element => {
-
-    const { hasCreateAccess, hasUpdateAccess, session } = props;
+export const EquipmentConfig = (props: Equipment): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Site {
     siteId: number
     siteName?: string
@@ -119,19 +122,21 @@ interface Equipment extends BaseProps {}
   useEffect(() => {
     if (Sitedata.length > 0) {
       // If there's a saved site in localStorage that exists in Sitedata, use it
-      const savedSiteName = getSelectedSiteName();
-      const savedSite = savedSiteName ? Sitedata.find(site => site.siteName === savedSiteName) : null;
-      
+      const savedSiteName = getSelectedSiteName()
+      const savedSite = savedSiteName
+        ? Sitedata.find((site) => site.siteName === savedSiteName)
+        : null
+
       if (savedSite) {
-        setSiteIddata(savedSite.siteId);
-        setSelectedRole(savedSite.siteName || '');
+        setSiteIddata(savedSite.siteId)
+        setSelectedRole(savedSite.siteName || '')
       } else {
         // Otherwise use the first site as default
-        setSiteIddata(Sitedata[0].siteId);
-        setSelectedRole(Sitedata[0].siteName || '');
+        setSiteIddata(Sitedata[0].siteId)
+        setSelectedRole(Sitedata[0].siteName || '')
         // Save the default site to localStorage
         if (Sitedata[0].siteName) {
-          saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId);
+          saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId)
         }
       }
     }
@@ -269,11 +274,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.siteName,
       placeholder: 'Site Name',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -282,11 +288,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.displayName,
       placeholder: 'Equipment Name',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -295,11 +302,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.dailyGenBasedOn,
       placeholder: 'Today Energy',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -307,38 +315,60 @@ interface Equipment extends BaseProps {}
       label: 'Serial No',
       type: 'text',
       placeholder: 'Serial No',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
     {
       name: 'modBusAddress',
       label: 'Modbus Address',
       type: 'text',
       placeholder: '1',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
     {
       name: 'prodFlag',
       label: 'Production Flag',
       type: 'select',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
       options: options.prodFlag,
       placeholder: '1',
     },
-    { name: 'device_Sn', label: 'Device Sn', type: 'text', placeholder: '1' },
+    { name: 'device_Sn', label: 'Device Sn', required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, type: 'text', placeholder: '1' },
     {
       name: 'energyCounter',
       label: 'Energy Counter',
       type: 'select',
       options: options.energyCounter,
       placeholder: 'no',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -346,17 +376,25 @@ interface Equipment extends BaseProps {}
       label: 'Controller',
       type: 'text',
       placeholder: 'Controller',
+       required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
     },
     {
       name: 'dataLoggerName',
       label: 'Data Logger',
       type: 'select',
       placeholder: 'Data Logger',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -364,11 +402,12 @@ interface Equipment extends BaseProps {}
       label: 'Status Master',
       type: 'select',
       placeholder: 'Status Master',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -377,11 +416,12 @@ interface Equipment extends BaseProps {}
       type: 'select',
       options: options.status,
       placeholder: 'Active',
-         styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
   ]
@@ -438,9 +478,9 @@ interface Equipment extends BaseProps {}
             selectedValue: selectedRole,
             onChange: handlechangeSite,
           }}
-          access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}
+          access={{ hasCreateAccess: false, hasUpdateAccess: hasUpdateAccess }}
           hide={{
-            add: !hasCreateAccess,
+            add: !false,
             filter: false,
             hidden: false,
             download: false,

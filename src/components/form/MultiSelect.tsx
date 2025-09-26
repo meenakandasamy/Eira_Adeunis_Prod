@@ -24,6 +24,7 @@ interface MultiSelectProps {
   placeholder?: string;
   disabled?: boolean;
   onBlur?: () => void;
+  required?:boolean
 }
 
 export const MultiSelect: React.FC<MultiSelectProps> = ({
@@ -32,6 +33,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   options = [],
   selected = [],
   onChange,
+  required,
   onBlur, // <- here
   placeholder = 'Select options...',
   disabled,
@@ -73,7 +75,9 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         className={cn('text-sm font-medium text-gray-700 border-gray-200', styles?.label)}
       >
         {label}
+          {required && <span className="text-red-400"> *</span>}
       </label>
+      
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
