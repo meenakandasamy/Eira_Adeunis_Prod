@@ -105,7 +105,7 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
 specificYield: site.specificYield != null 
   ? stripUnits(site.specificYield.toFixed(2)) 
   : "-",
-        insolation: stripUnits(site.irradiance),
+        insolation: stripUnits(site.irradiation).toFixed(2),
         co2: stripUnits(site.co2),
        lastUpdatedTimestamp:
           site.lastUpdatedTimestamp &&
