@@ -59,16 +59,16 @@ export const sidebarItems: Array<SidebarItem> = [
     id: 'administration',
     icon: KeyRound,
     items: [
-      { to: '/user/customerConfiguration', label: 'Customer Configuration', id: 'customer_configuration', icon: Building },
-       { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'customer_configuration', icon: Building2 },
+      { to: '/user/customerConfiguration',sublabel:"", label: 'Customer Configuration', id: 'customer_configuration', icon: Building },
+       { to: '/user/companyconfiguration',sublabel:"", label: 'Company Configuration', id: 'customer_configuration', icon: Building2 },
 
 
       
-      { to: '/user/siteConfiguration', label: 'Site Configuration', id: 'site_configuration', icon: MapPin  },
-      { to: '/user/equipmentDetails', label: 'Equipment Details', id: 'equipment_details', icon: Cpu },
-      { to: '/user/user-config', label: 'User Configuration', id: 'user_configuration', icon: Users  },
-      { to: '/user/userRole', label: 'User Role', id: 'user_role', icon: ShieldCheck },
-      { to: '/user/CustomizeAlert', label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customize_alarms_configuration', icon: OctagonAlert },
+      { to: '/user/siteConfiguration',sublabel:"",label: 'Site Configuration', id: 'site_configuration', icon: MapPin  },
+      { to: '/user/equipmentDetails', sublabel:"",label: 'Equipment Details', id: 'equipment_details', icon: Cpu },
+      { to: '/user/user-config', sublabel:"",label: 'User Configuration', id: 'user_configuration', icon: Users  },
+      { to: '/user/userRole' ,label: 'User Role', id: 'user_role', icon: ShieldCheck },
+      { to: '/user/CustomizeAlert',label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customize_alarms_configuration', icon: OctagonAlert },
     ],
   },
   {
@@ -77,16 +77,16 @@ export const sidebarItems: Array<SidebarItem> = [
     id: 'configuration',
     icon: Wrench,
     items: [
-      { to: '/user/FTPConfiguration', label: 'FTP Configuration', id: 'ftp_configuration', icon: ServerCog },
-      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipment_configuration', icon: Hammer },
-        { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipment_category', icon: ServerCog  },
-      { to: '/user/equipmentType', label: 'Equipment Type', id: 'equipment_type', icon: SlidersHorizontal},
-       { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standard_parameter', icon: SlidersHorizontal },
-      { to: '/user/manufacture', label: 'Manufacture', id: 'manufacture', icon: Factory },
-      { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'status_configuration', icon: ToggleLeft },
-      { to: '/user/errorCode', label: 'Error Code', id: 'error_code', icon: Bug },
-      { to: '/user/datalogger', label: 'Data Logger', id: 'datalogger', icon: Upload },
-      { to: '/user/defmaster', label: 'Def_Master', id: 'defmaster', icon: File  },
+      { to: '/user/FTPConfiguration',sublabel:"", label: 'FTP Configuration', id: 'ftp_configuration', icon: ServerCog },
+      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipment_configuration',sublabel:"", icon: Hammer },
+        { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipment_category',sublabel:"" ,icon: ServerCog  },
+      { to: '/user/equipmentType', label: 'Equipment Type', id: 'equipment_type',sublabel:"", icon: SlidersHorizontal},
+       { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standard_parameter',sublabel:"",icon: SlidersHorizontal },
+      { to: '/user/manufacture', label: 'Manufacture', id: 'manufacture', icon: Factory ,sublabel:""},
+      { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'status_configuration',sublabel:"", icon: ToggleLeft },
+      { to: '/user/errorCode', label: 'Error Code', id: 'error_code', icon: Bug,sublabel:"" },
+      { to: '/user/datalogger', label: 'Data Logger', id: 'datalogger', icon: Upload,sublabel:"" },
+      { to: '/user/defmaster', label: 'Def_Master', id: 'defmaster', icon: File ,sublabel:"" },
        { to: '/user/sitemap', label: 'Site Map', id: 'sitemap', icon: FolderKanban },
 
 

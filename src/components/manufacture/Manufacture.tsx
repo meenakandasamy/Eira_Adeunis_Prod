@@ -17,8 +17,8 @@ interface Manufacture extends BaseProps {}
 
   // ------------------ Table Columns ------------------
   const headCells: Array<HeadCell> = [
-    { id: 'manufactureName', label: 'Manufacture Name*', defaultView: true, view: true, filterable: true },
-    { id: 'categoryName', label: 'Category Names*', defaultView: true, view: true, filterable: true },
+    { id: 'manufactureName', label: 'Manufacture Name', defaultView: true, view: true, filterable: true },
+    { id: 'categoryName', label: 'Category Names', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 

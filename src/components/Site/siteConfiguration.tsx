@@ -219,6 +219,7 @@ interface siteConfiguration extends BaseProps {}
     view: false,
     filterable: true,
   },
+   { id: 'action', label: 'Action', view: true, filterable: false },
 ]
 
   const User = sessionStorage.getItem('userId')

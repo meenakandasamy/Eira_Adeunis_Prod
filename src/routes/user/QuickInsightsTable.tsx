@@ -18,6 +18,7 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
 
 interface QuickInsightPageProps {
   selectedStatus: string | null;
+  setSelectedId:Array
 }
 
 // Utility function → strip units and keep only numbers
@@ -31,7 +32,7 @@ const stripUnits = (val: any) => {
   return val;
 };
 
-export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
+export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsightPageProps) {
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
@@ -46,8 +47,9 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
     refetchOnWindowFocus: false,
     staleTime: 0,
   });
+console.log(data);
 
-  // Table headers WITH UNITS
+  setSelectedId(data)
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
     { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
