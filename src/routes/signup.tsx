@@ -30,7 +30,7 @@ function SignupPage() {
     emailId: '',
     mobileNo: '',
     customerName: '',
-    userTypeId: '', // string for Select
+   // userTypeId: '', // string for Select
     subscriptionId: '',
     agreed: false,
   });
@@ -68,7 +68,7 @@ function SignupPage() {
         mobileNo: form.mobileNo,
         customerName: form.customerName,
         domain: 'https://inspirece.com/saas/',
-        userTypeId: Number(form.userTypeId),
+        userTypeId: 1,
         subscriptionId: Number(form.subscriptionId),
       };
 
@@ -113,7 +113,7 @@ function SignupPage() {
             onChange={(e) => handleChange('mobileNo', e.target.value)}
             required
           />
-          <div className="w-full">
+          {/* <div className="w-full">
             <Select
               value={form.userTypeId}
               onValueChange={(val) => handleChange('userTypeId', val)}
@@ -127,7 +127,7 @@ function SignupPage() {
                 <SelectItem value="3">IPP</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
         
 
