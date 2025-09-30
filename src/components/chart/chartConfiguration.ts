@@ -46,7 +46,7 @@ const chartConfigurations: Partial<
         ? [
             {
               key: 'irradiation',
-              name: 'Irradiation (kW/m²)',
+              name: 'Isolation (kW/m²)',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },
@@ -60,7 +60,7 @@ const chartConfigurations: Partial<
         : [
             {
               key: 'irradiation',
-              name: 'Irradiance (W/m²)',
+              name: 'Irradiation (W/m²)',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },

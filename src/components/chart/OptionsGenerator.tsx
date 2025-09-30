@@ -149,10 +149,9 @@ function generateOptions({
       nameLocation: 'middle',
       nameGap: 60,
       axisLabel: {
-        interval: tickInterval,
-        rotate: xRotate || 45,
-        formatter: (val: string) =>
-          val.length > 10 ? val.slice(0, 10) + '...' : val,
+        // interval: tickInterval,
+        interval: 'auto',
+        rotate: xRotate || 55,
       },
       axisLine: {
         onZero: false,
@@ -196,7 +195,7 @@ function generateOptions({
     })) as Array<SeriesOption>,
 
     grid: {
-      left: 40,
+      left: 45,
       bottom: gridBottom,
       containLabel: true,
     },

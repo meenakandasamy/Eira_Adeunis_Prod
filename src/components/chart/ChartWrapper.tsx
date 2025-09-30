@@ -134,13 +134,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
     const seriesList = (renderOptions.series || []) as Array<any>;
 
     useEffect(() => {
+        if (!chartInstance) return;
         // Initialize visibility state once chart is loaded
         const initialVisibility: Record<string, boolean> = {};
         seriesList.forEach(series => {
             initialVisibility[series.name] = true;
         });
         setVisibleSeries(initialVisibility);
-    }, [chartName, JSON.stringify(selectedParams)]);
+    }, [chartInstance]);
 
     // Toggle series visibility
     const toggleSeries = (seriesName: string) => {
@@ -160,7 +161,6 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
     return (
         <>
             <ReactECharts
-                key={chartName + chartType + rangeType + JSON.stringify(selectedParams) + theme}
                 option={renderOptions}
                 theme={theme}
                 style={{ height: '80%', width: '100%' }}
