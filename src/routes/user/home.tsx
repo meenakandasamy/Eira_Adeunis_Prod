@@ -14,10 +14,10 @@ function HomePage() {
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null) // 👈 Lifted here
   console.log(selectedStatus, "selectedStatuss");
+
   const [SelectedId, setSelectedId] = React.useState<any>([]) // 👈 Lifted here
 
-
-  // ✅ Protect page
+console.log(SelectedId,"SelectedId");
   useEffect(() => {
     const token = sessionStorage.getItem('jwtToken')
     if (!token) {
@@ -25,7 +25,6 @@ function HomePage() {
     }
   }, [navigate])
 
-  // ✅ Auto-refresh logic
   useEffect(() => {
     const interval = setInterval(() => {
       console.log('⏳ Auto refreshing data...')
@@ -48,7 +47,8 @@ console.log(selectedStatus,"selectedStatus");
           <div className="h-full bg-white dark:bg-gray-900 rounded-xl shadow p-4">
             {/* 👇 Pass setter */}
             <SiteStatusCardPage selectStatus={selectedStatus}
-              onSelectStatusChange={setSelectedStatus} />
+              onSelectStatusChange={setSelectedStatus}
+              selectedId={SelectedId} />
           </div>
         </div>
 
@@ -63,7 +63,7 @@ console.log(selectedStatus,"selectedStatus");
 
       {/* Quick Insights Table */}
       <div className="w-full dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
-        <QuickInsightsTable  />
+        <QuickInsightsTable selectedStatus={selectedStatus} setSelectedId={setSelectedId}/>
       </div>
     </div>
   )

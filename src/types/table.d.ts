@@ -87,6 +87,7 @@ export type TableProps = {
     name: string;
     label: string;
     type: string;
+    disabled:boolean,
     options?: string[];
   }>;
 

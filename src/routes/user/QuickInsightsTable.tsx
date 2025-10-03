@@ -18,20 +18,19 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
 
 interface QuickInsightPageProps {
   selectedStatus: string | null;
+  setSelectedId:Array
 }
-
-// Utility function → strip units and keep only numbers
 const stripUnits = (val: any) => {
   if (val === null || val === undefined) return "-";
-  if (typeof val === "number") return val; // already numeric
+  if (typeof val === "number") return val; 
   if (typeof val === "string") {
-    const num = val.match(/[\d.]+/g); // extract numeric part
+    const num = val.match(/[\d.]+/g);
     return num ? num.join("") : val;
   }
   return val;
 };
 
-export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
+export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsightPageProps) {
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
@@ -46,8 +45,9 @@ export function QuickInsightsTable({ selectedStatus }: QuickInsightPageProps) {
     refetchOnWindowFocus: false,
     staleTime: 0,
   });
+console.log(data);
 
-  // Table headers WITH UNITS
+  setSelectedId(data)
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
     { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
@@ -122,7 +122,8 @@ specificYield: site.specificYield != null
 
   const handleSiteNameClick = (row: any) => {
     console.log(row);
-    
+     localStorage.setItem("selectedSiteId", row.siteId.toString())
+       localStorage.setItem("selectedSiteName", row.statussiteName)
     router.navigate({
       to: "/user/siteoverview",
       search: {
@@ -131,11 +132,6 @@ specificYield: site.specificYield != null
       },
     });
   };
-
-  const handleAnalyticsClick = () => {
-    router.navigate({ to: "/user/analytics" });
-  };
-console.log(selectedStatus,'selectedStatus');
 
  const filteredSites =
   rows && selectedStatus
@@ -149,7 +145,6 @@ console.log(selectedStatus,'selectedStatus');
 console.log("Filtered Sites:", filteredSites);
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
-      {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">
           Quick Insights
@@ -165,15 +160,7 @@ console.log("Filtered Sites:", filteredSites);
           >
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
-          {/* <Button
-            variant="outline"
-            size="icon"
-            onClick={handleAnalyticsClick}
-            title="Analytics"
-            className="dark:border-gray-600 dark:text-gray-200"
-          >
-            <BarChart3 className="h-4 w-4" />
-          </Button> */}
+       
         </div>
       </div>
 

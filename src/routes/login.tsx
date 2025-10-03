@@ -64,9 +64,9 @@ console.log(data?.isNewUser);
         sessionStorage.setItem('companyId', String(userData.companyId));
 
         navigate({ to: '/user/home' });
-        setTimeout(() => {
-  logoutUser();
-}, 30 * 60 * 1000);
+//         setTimeout(() => {
+//   logoutUser();
+// }, 30 * 60 * 1000);
       }
     } catch (error: any) {
       toast.error(error.message);
