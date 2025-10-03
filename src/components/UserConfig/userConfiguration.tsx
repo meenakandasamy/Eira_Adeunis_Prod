@@ -377,6 +377,32 @@ export const UserConfiguration = (props: User): JSX.Element => {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+      { 
+  name: 'userTypeName', 
+  label: 'User Type', 
+  type: 'select', 
+  placeholder: 'Select User Type',
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+},
+
+
+  { 
+    name: 'customerName', 
+    label: 'Customer Name', 
+    type: 'select', 
+    placeholder: 'Select Customer',
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
     {
       name: 'state',
       label: 'State',
@@ -465,6 +491,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     status: ['Active', 'Inactive'],
     state: stateDropdown.map((state) => state.stateName || ''),
     roleName: role.map((role) => role.roleName || ''),
+    customerName: session.userTypeName === 'OEM' ? props.customers?.map((cus:any) => cus.customerName) : [session.customerName],
+    userTypeName: session.userTypeName === 'OEM' ? ['Admin', 'Customer'] : ['User'],
   }
 
   const formStyles = {

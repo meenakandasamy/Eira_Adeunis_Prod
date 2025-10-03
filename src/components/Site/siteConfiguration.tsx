@@ -709,7 +709,7 @@ interface siteConfiguration extends BaseProps {}
     },
     {
       name: 'multipleController',
-      label: 'Multi DataLogger',
+      label: 'Multiple DataLogger',
       type: 'select',
       placeholder: 'No',
       required:true,
