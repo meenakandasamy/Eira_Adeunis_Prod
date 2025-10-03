@@ -131,20 +131,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
 
   function onUpdate(data: FtpUpdateDTO): void {
-    console.log(data)
 
-    // let folderName = data?.ftpFolder
-    // let beforeStr = folderName.replace(/\\/g, '\\\\')
-    // let fullPart = beforeStr.split('\\')
-    // let firstPart = fullPart[0].toLowerCase()
-
-    // if (firstPart === 'ice' || firstPart === 'enerparc') {
-    //   fullPart[0] = './'
-    // }
-
-    // beforeStr = fullPart.join('\\')
-    // const returnableStr = beforeStr.replace(/\\\\/g, '\\')
-    // console.log(returnableStr, 'returnableStr')
 console.log(formFields);
 
     const payload: FtpUpdateDTO = {
@@ -206,7 +193,7 @@ console.log(formFields);
     },
     {
       name: 'fileFrequency',
-      label: 'File Frequency',
+      label: 'File Frequency (in minutes)',
       type: 'text',
            required: true,
       placeholder: 'Unit Price',

@@ -1,11 +1,10 @@
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type {
-  standardparameterDTO,
-  standardparameterUpdateDTO,
-} from '@/modal/standardparameterDTO'
+ subscriptionlistDTO
+} from '@/modal/subscriptionDTO'
 import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
@@ -31,29 +30,41 @@ import {
   standardparameterServices,
   standardparameterQuery,
 } from '@/integrations/Services/standardParameterService'
+import {
+  subscriptionervices,
+  subscriptionQuery
+
+} from '@/integrations/Services/subscription'
 interface Subscription extends BaseProps {}
 
-  export const Subscription = (props: Subscription): JSX.Element => {
-      const { hasCreateAccess, hasUpdateAccess, session } = props;
+export const Subscription = (props: Subscription): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   const router = useRouter()
   const headCells: Array<HeadCell> = [
     {
-      id: 'stdParameterName',
-      label: 'Parameter Name ',
+      id: 'siteName',
+      label: 'Site Name ',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'stdUom',
-      label: 'UOM',
+      id: 'subscriptionName',
+      label: 'SubscriptionName',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
-      id: 'description',
-      label: 'Description',
+      id: 'poFromDate',
+      label: 'FromDate',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'poToDate',
+      label: 'ToDate',
       defaultView: true,
       view: true,
       filterable: true,
@@ -82,45 +93,71 @@ interface Subscription extends BaseProps {}
     value: number
     label?: string
   }
-
+  interface company {
+    companyId: number
+    companyName?: string
+  }
   const defaultValues = {
     stdParameterName: '',
     stdUom: '',
     status: 'Active',
     customerName: '',
     description: '',
+    companyName:sessionStorage.getItem("companyName"),
     // stdId:""
   }
-  const tabs: Array<Tab> = [
-  
-  ]
+  const tabs: Array<Tab> = []
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields);
+  
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [changadatatrue,setchangadatatrue]=useState<boolean>(false)
   const [status, setStatus] = useState<Array<status>>([])
+  const[CompanyList,setCompanyList]= useState<Array<company>>([])
   const [Customer, setCustomer] = useState<customer[]>([])
 
   const User = sessionStorage.getItem('userId')
-  const companyId = sessionStorage.getItem('companyId')
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: standardparameterQuery.GET_ALL_STANDARDPARAMETER,
-      api: FetchAllstandardparameters,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-        }))
-        setTableValue(modified)
+  const [companyId, setCompanyId] = useState<number>(sessionStorage.getItem("companyId"));
+console.log(companyId);
+
+  useEffect(() => {
+    const storedCompanyId = sessionStorage.getItem("companyId");
+    if (storedCompanyId) {
+      setCompanyId(Number(storedCompanyId));
+    }
+const payload={
+  companyId:Number(storedCompanyId)
+}
+console.log(payload);
+
+   postMutation.mutate(
+      { subscription: payload },
+      {
+        onSuccess: (e) => {
+         setTableValue(e as Row[]);
+          
+          // toast.success('Standard Parmeter added successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+        onError: (error: any) => {
+          //toast.error(`Failed to add Site: ${error.message || error}`)
+          setFormFields(defaultValues)
+        },
       },
+    )
+  }, [formFields]);
+  const { isLoading, isError } = useQueriesFn([
+ 
+      {
+      queryKey: subscriptionQuery.GET_ALL_COMPANYLIST_LIST,
+      api: subscriptionervices.FetchAllCompanylist,
+      setState: setCompanyList
     },
-    {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices.FetchStatusList,
-      setState: setStatus,
-    },
+   
   ])
   const StateCallQuery = [
     {
@@ -137,41 +174,51 @@ interface Subscription extends BaseProps {}
     standardparameterQuery.GET_ALL_STANDARDPARAMETER,
   )
   const postMutation = useMutationFn(
-    AddNewstandardparameter,
-    standardparameterQuery.GET_ALL_STANDARDPARAMETER,
+    subscriptionervices.GetSubscriptionList,
+    subscriptionQuery.GET_ALL_COMPANYLIST_LIST,
   )
 
-  function onSubmit(data: standardparameterDTO): void {
-    console.log(data)
+function onSubmit(data: subscriptionlistDTO): void {
+  const customerId = Customer.filter(
+    (dat) => dat.customerName === data.customerName
+  );
+  const CompanyId = CompanyList.filter(
+    (dat) => dat.companyName === data.companyName
+  );
+  const formatDate = (date: any): string | undefined => {
+    if (!date) return undefined; 
+    return new Date(date).toISOString().split("T")[0];
+  };
 
-    const statusdata = status.find((v) => v.label === String(data.status))
-    const customerr = Customer.find((v) => v.customerName === data.customerName)
-    console.log(customerr, statusdata)
-
-    const payload: standardparameterDTO = {
-      ...data,
-      status: statusdata?.value,
-      customerId: session.userTypeName==='OEM'?customerr?.customerId:session.customerId ,
-      createdBy: Number(User),
-    }
-
-    console.log('Payload for submission:', payload)
-
-    postMutation.mutate(
-      { standard: [payload] },
-      {
-        onSuccess: () => {
-          toast.success('Standard Parmeter added successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add Site: ${error.message || error}`)
-          setFormFields(defaultValues)
-        },
-      },
+  const payload: subscriptionlistDTO = {
+    customerId: Number(customerId[0]?.customerId),
+    companyId: Number(CompanyId[0]?.companyId),
+    poFromDate: formatDate(data.poFromDate),
+    poToDate: formatDate(data.poToDate),
+  };
+    const cleanedPayload = Object.fromEntries(
+    Object.entries(payload).filter(
+      ([, value]) => value !== "" && value !== null && value !== undefined
     )
-  }
+  ) as subscriptionlistDTO;
+
+  postMutation.mutate(
+    { subscription:cleanedPayload},
+    {
+      onSuccess: () => {
+        toast.success("Standard Parmeter added successfully!");
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add Site: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+}
+
+
 
   function onUpdate(data: standardparameterUpdateDTO): void {
     console.log(data)
@@ -182,8 +229,11 @@ interface Subscription extends BaseProps {}
 
     const payload: standardparameterUpdateDTO = {
       ...data,
-      status: statusdata?.value ,
-      customerId: session.userTypeName==='OEM'?customerr?.customerId:session.customerId ,
+      status: statusdata?.value,
+      customerId:
+        session.userTypeName === 'OEM'
+          ? customerr?.customerId
+          : session.customerId,
       lastUpdatedBy: Number(User),
     }
 
@@ -206,151 +256,188 @@ interface Subscription extends BaseProps {}
       },
     )
   }
-const fields: Array<Field> = [
-  {
-    name: 'stdParameterName',
-    label: 'Parameter Name',
-    type: 'text',
-    placeholder: 'ActivePower',
-   required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
-  {
-    name: 'stdUom',
-    label: 'UOM',
-    type: 'text',
-    placeholder: 'V',
-  required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
-  {
-    name: 'description',
-    label: 'Description',
-    type: 'text',
-    placeholder: 'Description',
-   required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
-  ...(session.userTypeName === 'OEM'
-    ? [
-        {
-          name: 'customerName',
-          label: 'Customer Name',
-          type: 'select',
-          placeholder: 'Choose Customer',
-           required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-        },
-      ]
-    : []),
-  {
-    name: 'status',
-    label: 'Status',
-    type: 'select',
-    placeholder: 'Active',
-    required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
-];
-
-
-const Tablefields: Array<Field> = [
-  {
-    name: 'companyName',
-    label: 'Company Name',
-    type: 'select',
-    placeholder: 'CompanyName',
-   required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
-  {
-    name: 'customerName',
-    label: 'Customer Name',
-    type: 'select',
-    placeholder: 'CompanyName',
-   required: true,
-     styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-[100px] h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
-  {
-    name: 'basedon',
-    label: 'Based On',
-    type: 'select',
-    placeholder: 'CompanyName',
-   required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-  },
+  const fields: Array<Field> = [
     {
-    name: 'fromDate',
-    label: 'From Date',
-    type: 'date',
-    placeholder: 'CompanyName',
-   required: true,
+      name: 'stdParameterName',
+      label: 'Parameter Name',
+      type: 'text',
+      placeholder: 'ActivePower',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
-  },
-      {
-    name: 'toDate',
-    label: 'To Date',
-    type: 'date',
-    placeholder: 'CompanyName',
-   required: true,
+    },
+    {
+      name: 'stdUom',
+      label: 'UOM',
+      type: 'text',
+      placeholder: 'V',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
-  },
+    },
+    {
+      name: 'description',
+      label: 'Description',
+      type: 'text',
+      placeholder: 'Description',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    ...(session.userTypeName === 'OEM'
+      ? [
+          {
+            name: 'customerName',
+            label: 'Customer Name',
+            type: 'select',
+            placeholder: 'Choose Customer',
+            required: true,
+            styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+            },
+          },
+        ]
+      : []),
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Active',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+  ]
 
-];
+  const Tablefields: Array<Field> = [
+    {
+      name: 'companyName',
+      label: 'Company Name',
+      type: 'select',
+      placeholder: 'CompanyName',
+         onChange: (name: string, value: any) => {
+        const siteId = CompanyList.find((site) => site.companyName === value)?.companyId
+        if (!siteId) return
+        setCompanyId(siteId)
+        setchangadatatrue(true)
+        setFormFields((prev: any) => ({ [name]: value }))
+      },
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-40 h-9 px-2 font-small py-1 rounded-md border border-gray-300 h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'CompanyName',
+      required: true,
+          onChange: (name: string, value: any) => {
+              setchangadatatrue(true)
+        setFormFields((prev: any) => ({ [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-40 h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'basedon',
+      label: 'Based On',
+      type: 'select',
+      
+      placeholder: 'CompanyName',
+          onChange: (name: string, value: any) => {
+              setchangadatatrue(true)
+        setFormFields((prev: any) => ({ [name]: value }))
+      },
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-40 h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    {
+      name: 'poFromDate',
+      label: 'From Date',
+      type: 'date',
+      placeholder: 'CompanyName',
+          onChange: (name: string, value: any) => {
+              setchangadatatrue(true)
+        setFormFields((prev: any) => ({ [name]: value }))
+      },
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-40 h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+      {
+      name: 'poToDate',
+      label: 'To Date',
+      type: 'date',
+      placeholder: 'CompanyName',
+          onChange: (name: string, value: any) => {
+              setchangadatatrue(true)
+        setFormFields((prev: any) => ({ [name]: value }))
+      },
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-40 h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+      {
+      name: 'toDate',
+      label: 'To Date',
+      type: 'button',
+      placeholder: 'CompanyName',
+      disabled:{changadatatrue},
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-40 h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+  ]
 
   const options = {
     status: status.map((state) => state.label || ''),
-    basedon:["Dates","FromDate","ToDate"],
+    basedon: ['Dates', 'FromDate', 'ToDate'],
+    companyName:CompanyList.map((data)=>data.companyName),
     customerName: Customer.map((state) => state.customerName || ''),
   }
 
@@ -432,11 +519,12 @@ const Tablefields: Array<Field> = [
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: hasUpdateAccess,
           }}
-          // buttonLabel="save"
-             fields={Tablefields}
+          buttonLabel="Apply"
+          fields={Tablefields}
+          submitFunctionsdata={(data) => onSubmit(data)}
           tabsData={tabs}
           labeldata={''}
-            options={options}
+          options={options}
           isdropdown={false}
           tablabel="Site"
           hide={{
@@ -447,8 +535,8 @@ const Tablefields: Array<Field> = [
             uploadDownload: true,
             Delete: true,
           }}
-          onClick={handleSiteNameClick}
-          clickableColumn="siteName"
+          // onClick={handleSiteNameClick}
+          // clickableColumn="siteName"
         />
       )}
       {isOpen && (
@@ -469,7 +557,9 @@ const Tablefields: Array<Field> = [
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Subscription Master' : 'Create Subscription Master'
+                edit
+                  ? 'Update Subscription Master'
+                  : 'Create Subscription Master'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

@@ -319,7 +319,7 @@ function optionPopup(row: Row) {
             {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
               <Card className="dark:bg-gray-800 dark:border-gray-500">
                 <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
-               <CustomField fields={fields} options={options} buttonLabel={buttonLabel}/>
+               <CustomField fields={fields} options={options} buttonLabel={buttonLabel} form={form} submitFunctionsdata={submitFunctionsdata} />
                 </CardContent>
               </Card>
             )}

@@ -262,12 +262,13 @@ console.log(filteredData);
     const combined = { ...item, ...filteredData?.[index] };
 
     const isSingle = filteredData?.length === 1; // ✅ condition
+console.log(isSingle);
 
     return (
       <div
         key={index}
         className={`grid grid-cols-1 ${
-          isSingle ? "md:grid-cols-7 lg:grid-cols-7" : "md:grid-cols-6 lg:grid-cols-6"
+          isSingle ? "md:grid-cols-8 lg:grid-cols-8" : "md:grid-cols-7 lg:grid-cols-7"
         } gap-4`}
       >
         {/* Fixed fields */}
@@ -308,6 +309,15 @@ console.log(filteredData);
           datavalue={`${combined.ambientTemperature} °C`}
         />
 
+        {!isSingle &&(
+           <SummaryBox
+          label="Trees Planted"
+          value={`${(combined.treePlant).toFixed(2)}`}
+          datalabel=""
+          datavalue={""}
+        />)}
+         
+
         {filteredData?.[index] &&
           Object.entries(filteredData[index]).length > 0 &&
           (() => {
@@ -324,6 +334,13 @@ console.log(filteredData);
               />
             );
           })()}
+               {isSingle &&(
+           <SummaryBox
+          label="Trees Planted"
+          value={`${(combined.treePlant).toFixed(2)}`}
+          datalabel=""
+          datavalue={""}
+        />)}
       </div>
     );
   })}
