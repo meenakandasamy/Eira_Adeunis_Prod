@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row } from '@/types/table'
@@ -173,6 +173,26 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
       setState: setCountrytype,
     },
   ])
+  
+  // Fetch user types when component loads
+  useEffect(() => {
+    const loadUserTypes = async () => {
+      try {
+        const data = await fetchUserTypes();
+        // Transform data to match the expected format
+        const formattedData = data.map((item: any) => ({
+          userTypeId: item.id,
+          userTypeName: item.userType
+        }));
+        setUserTypes(formattedData);
+      } catch (error) {
+        console.error('Error fetching user types:', error);
+      }
+    };
+    
+    loadUserTypes();
+  }, []);
+  
   const StateCallQuery = [
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
@@ -232,24 +252,30 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
 
   const onSubmit = (data: UserDTO) => {
     const selectRolre = role.find((r) => r.roleName === data.roleName)
-  const matchedSites = sitelist
-  .filter((site) => (formFields.siteName || []).includes(site.siteName))
+    // Add null check for formFields.siteName to prevent filter error
+    const matchedSites = sitelist
+      .filter((site) => (formFields.siteName || []).includes(site.siteName))
       .map((site) => site.siteId)
-      console.log(matchedSites);
+    console.log(matchedSites);
+    
+    // Find the selected user type from the userTypes array
+    const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeName)
+    // Find the selected customer from the customerList array
+    const selectedCustomer = customerList.find(c => c.customerName === data.customerName)
+    
     const { customerName, userTypeName, roleName, ...filteredData } = data
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId: 1,
+      userTypeId: selectedUserType?.userTypeId || 1,
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId: Number(customerId),
+      customerId: selectedCustomer?.customerId || Number(customerId),
       roleId: selectRolre?.roleId,
-      siteIds:matchedSites,
+      siteIds: matchedSites,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
-      
     }
     console.log(payload)
 
