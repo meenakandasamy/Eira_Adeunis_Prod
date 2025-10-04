@@ -245,12 +245,12 @@ console.log(filteredData);
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
+      {
       name: 'status',
       label: 'Status',
       type: 'select',
-      placeholder: 'status',
-      required:true,
+      placeholder: 'Active',
+    required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -265,7 +265,10 @@ console.log(filteredData);
       type: 'checkbox',
       label: activity.activityName,
       values: permissionTypes,
+     
       styles: {
+         input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
         wrapper: 'flex flex-col gap-2 w-[300px] mt-2',
         label: 'text-sm font-medium text-gray-600',
         checkboxLabel: 'text-sm',

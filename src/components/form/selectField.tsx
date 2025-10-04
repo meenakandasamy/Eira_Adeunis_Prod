@@ -34,6 +34,8 @@ export function SelectField({
   onChange?: (name: string, value: any) => void
   disabledOptions?: Array<string>
 }) {
+  console.log(styles,"styles");
+  
   const [search, setSearch] = useState('')
   const field = useFieldContext<string>()
   const errors = useStore(field.store, (state) => state.meta.errors)
@@ -90,7 +92,7 @@ export function SelectField({
               placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className={styles.input ||" pl-9 pr-3 py-1.5 text-sm border-b border-gray-300 dark:bg-[var(--background)] bg-white  text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0 cursor-pointer"}
+              className={styles.input||" pl-9 pr-3 py-1.5 text-sm border-b border-gray-300 dark:bg-[var(--background)] bg-white  text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0 cursor-pointer"}
             />
           </div>
 

@@ -315,8 +315,8 @@ function optionPopup(row: Row) {
             )}
           </div>
 
-              <div className="py-2">
-            {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
+              <div className="py-1">
+            {pageName === 'Subscription' && (
               <Card className="dark:bg-gray-800 dark:border-gray-500">
                 <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
                <CustomField fields={fields} options={options} buttonLabel={buttonLabel} form={form} submitFunctionsdata={submitFunctionsdata} />
@@ -337,8 +337,9 @@ function optionPopup(row: Row) {
           <TableCard row={rows} />
         </div>
       ) : (
+    
         <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
-          <CardContent className="flex flex-col justify-between py-2 w-full">
+          <CardContent className="flex flex-col justify-between  w-full">
             <div
               className={
                 filteredRows.length > 10
@@ -386,6 +387,7 @@ function optionPopup(row: Row) {
             </div>
           </CardContent>
         </Card>
+     
       )}
     </div>
   )
