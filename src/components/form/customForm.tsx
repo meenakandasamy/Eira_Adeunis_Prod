@@ -49,8 +49,10 @@ export function CustomForm({
       submitFunction(value)
     },
   })
+  console.log(form,"form");
+  
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-  console.log(formData?.ftpFolder)
+  console.log(formData)
 console.log(formData);
 
   useEffect(() => {
@@ -255,8 +257,10 @@ console.log(formData);
     label={fieldItem.label}
     name={fieldItem.name}
     value={form.getFieldValue(fieldItem.name)}
+    
     onChange={(name, file) => {
       fieldItem.onChange?.(name, file)
+      console.log(file);
       form.setFieldValue(name, file)
     }}
   />

@@ -4,25 +4,23 @@ import { CloudUpload } from '@mui/icons-material';
 interface FileUploadProps {
   label: string;
   name: string;
-  value?: File | string | null;
-  onChange: (name: string, value: File | null) => void;
+  value?: string | null; // Now we only expect Base64 string or image URL
+  onChange: (name: string, value: string | null) => void;
 }
 
 export const FileUpload = ({ label, name, value, onChange }: FileUploadProps) => {
   const [preview, setPreview] = useState<string | null>(null);
 
+  // when editing: show existing Base64 or URL
   useEffect(() => {
-    if (typeof value === 'string') {
-      setPreview(value); // for edit mode (existing image URL)
-    } else if (value instanceof File) {
-      const objectUrl = URL.createObjectURL(value);
-      setPreview(objectUrl);
-      return () => URL.revokeObjectURL(objectUrl);
+    if (typeof value === 'string' && value.trim() !== '') {
+      setPreview(value);
     } else {
       setPreview(null);
     }
   }, [value]);
 
+  // convert selected file to base64
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -37,7 +35,13 @@ export const FileUpload = ({ label, name, value, onChange }: FileUploadProps) =>
       return;
     }
 
-    onChange(name, file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setPreview(base64String);
+      onChange(name, base64String); // return base64 string to parent
+    };
+    reader.readAsDataURL(file);
   };
 
   return (

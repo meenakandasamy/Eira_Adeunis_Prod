@@ -348,10 +348,10 @@ interface siteConfiguration extends BaseProps {}
 
   function onSubmit(data: SiteDTO): void {
     // Combine country code and mobile number if both exist
+    console.log(data)
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
     }
-    
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
@@ -362,7 +362,7 @@ interface siteConfiguration extends BaseProps {}
     )
    
        const matchedSites = Userlist
-      .filter((site) => formFields.userName.includes(site.userName))
+      .filter((site) => formFields.userName && Array.isArray(formFields.userName) ? formFields.userName.includes(site.userName) : false)
       .map((site) => site.userId)
       console.log(matchedSites);
       
@@ -800,10 +800,12 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
   required: false,
   onChange: async (name: string, value: any) => {
     if (value && value.length > 0) {
+      // Create a preview URL for the selected file
+      const fileUrl = URL.createObjectURL(value[0]);
       setFormFields((prev: any) => ({
         ...prev,
         [name]: value[0], // store new file
-        existingPlantPhotoUrl: prev.existingPlantPhotoUrl, // keep URL if exists
+        existingPlantPhotoUrl: fileUrl, // update with new preview URL
       }));
     }
   },
@@ -813,14 +815,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
     input:
       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
   },
-  extraComponent: (formFields: any) =>
-    formFields.existingPlantPhotoUrl ? (
-      <img
-        src={formFields.existingPlantPhotoUrl}
-        alt="Plant Preview"
-        className="mt-2 w-32 h-32 object-cover rounded"
-      />
-    ) : null,
+
 },
 
   ]
