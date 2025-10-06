@@ -433,8 +433,12 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
 
     const statusdata = status.find((v) => v.label === String(data.status))
 
+    // timezoneName comes formatted as `(UTC+05:30) India` in the form; strip the offset to match source list
+    const onlyTimezoneUpdate = String(data.timezoneName || '')
+      .split(')')[1]
+      ?.trim()
     const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === data.timezoneName,
+      (v) => v.timezoneName === onlyTimezoneUpdate,
     )
 
     const energyGenBasedOnValue =
@@ -460,7 +464,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       energyGenBasedOn: energyGenBasedOnValue,
       multipleController: multipleControllerValue,
       siteLocationUrl: 'https://www.google.com/maps',
-      timezoneId: selectedTimezone?.timezoneId,
+      timezoneId: Number(selectedTimezone?.timezoneId),
       energyCounter: '0',
       isAlertEmailActive: data.alertsEmailIdToggle,
       isSubscriptionEmailActive: data.subsEmailIdToggle,
@@ -474,9 +478,10 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: 1,
-      siteImage: data.plantPhoto
-    ? data.plantPhoto
-    : data.existingPlantPhotoUrl || '',
+      siteImage:
+        (data as any).plantPhoto && typeof (data as any).plantPhoto === 'string'
+          ? ((data as any).plantPhoto as unknown as string)
+          : ((data as any).existingPlantPhotoUrl as unknown as string) || '',
     }
 
     console.log('Data before validation:', payload)
@@ -798,16 +803,12 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
   type: 'file',
   placeholder: 'Upload Plant Photo',
   required: false,
+  // FileUpload will emit a base64 string; store it and keep preview fallback
   onChange: async (name: string, value: any) => {
-    if (value && value.length > 0) {
-      // Create a preview URL for the selected file
-      const fileUrl = URL.createObjectURL(value[0]);
-      setFormFields((prev: any) => ({
-        ...prev,
-        [name]: value[0], // store new file
-        existingPlantPhotoUrl: fileUrl, // update with new preview URL
-      }));
-    }
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value ?? null,
+    }))
   },
   styles: {
     wrapper: 'flex flex-col gap-1',

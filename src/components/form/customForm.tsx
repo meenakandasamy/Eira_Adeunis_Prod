@@ -252,19 +252,22 @@ console.log(formData);
                         disabled={fieldItem.disabled}
                         placeholder={fieldItem.placeholder}
                       />
-               ) : fieldItem.type === 'file' ? (
-  <FileUpload
-    label={fieldItem.label}
-    name={fieldItem.name}
-    value={form.getFieldValue(fieldItem.name)}
-    
-    onChange={(name, file) => {
-      fieldItem.onChange?.(name, file)
-      console.log(file);
-      form.setFieldValue(name, file)
-    }}
-  />
-) : null
+                  ) : fieldItem.type === 'file' ? (
+                      <FileUpload
+                        label={fieldItem.label}
+                        name={fieldItem.name}
+                        value={
+                          // Prefer current field value; else fallback to existing preview URL in form state
+                          (form.getFieldValue(fieldItem.name) as string | null) ??
+                          (form.getFieldValue('existingPlantPhotoUrl') as string | null) ??
+                          null
+                        }
+                        onChange={(name, base64) => {
+                          fieldItem.onChange?.(name, base64)
+                          form.setFieldValue(name, base64)
+                        }}
+                      />
+                    ) : null
 
 
                   }
