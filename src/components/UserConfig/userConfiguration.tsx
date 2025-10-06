@@ -464,7 +464,7 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
     {
       name: 'postalCode',
       label: 'Postal Code',
-      type: 'select',
+      type: 'text',
       placeholder: 'postalcode',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -473,40 +473,40 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
- {
-    name: 'userTypeName',
-    label: 'User Type',
-    type: 'select',
-    placeholder: 'Select User Type',
-    value: formFields.userTypeName || '',
-    options: options.userTypeName,   // ✅ safe to use now
-    onChange: (name: string, value: string) => {
-      setFormFields((prev) => ({ ...prev, [name]: value }))
-    },
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
-  {
-    name: 'customerName',
-    label: 'Customer Name',
-    type: 'select',
-    placeholder: 'Select Customer',
-    value: formFields.customerName || '',
-    options: options.customerName,   // ✅ safe to use now
-    onChange: (name: string, value: string) => {
-      setFormFields((prev) => ({ ...prev, [name]: value }))
-    },
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
+//  {
+//     name: 'userTypeName',
+//     label: 'User Type',
+//     type: 'select',
+//     placeholder: 'Select User Type',
+//     value: formFields.userTypeName || '',
+//     options: options.userTypeName,   // ✅ safe to use now
+//     onChange: (name: string, value: string) => {
+//       setFormFields((prev) => ({ ...prev, [name]: value }))
+//     },
+//     styles: {
+//       wrapper: 'flex flex-col gap-1',
+//       label: 'text-sm font-medium text-gray-500',
+//       input:
+//         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+//     },
+//   },
+//   {
+//     name: 'customerName',
+//     label: 'Customer Name',
+//     type: 'select',
+//     placeholder: 'Select Customer',
+//     value: formFields.customerName || '',
+//     options: options.customerName,   // ✅ safe to use now
+//     onChange: (name: string, value: string) => {
+//       setFormFields((prev) => ({ ...prev, [name]: value }))
+//     },
+//     styles: {
+//       wrapper: 'flex flex-col gap-1',
+//       label: 'text-sm font-medium text-gray-500',
+//       input:
+//         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+//     },
+//   },
 
     {
       name: 'designation',
