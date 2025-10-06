@@ -754,11 +754,15 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
-      type: 'select',
-      placeholder: 'Site',
-      required:true,
-      disabled:!formFields?.customerName,
-     styles: {
+      type: 'multiSelect',
+      placeholder: 'Select sites',
+      required: true,
+      disabled: !formFields?.customerName,
+      onChange: (_: any, value: string[]) => {
+        setFormFields({ ...formFields, combinedSites: value })
+      },
+      value: formFields.combinedSites,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -769,7 +773,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       name: 'userName',
       label: 'user Name',
       type: 'multiSelect',
-      placeholder: 'Adeunis',
+      placeholder: 'User name',
       required: true,
       onChange: (_: any, value: string[]) => {
         console.log("Selected siteName values:", value);
@@ -901,11 +905,13 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
         ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
         : '',
       siteType: selectedSite?.siteType || '',
-   combinedSites: Array.isArray(row.combinedSites) 
-    ? row.combinedSites 
-    : row.combinedSites?.split(',') || [],
+      combinedSites: Array.isArray(row.combinedSites)
+        ? row.combinedSites
+        : (row.combinedSites?.split(',').map((s: string) => s.trim()) || []),
 
-      userName: row.userName ? row.userName.split(',') : [], // fix: array for multi-select
+      userName: row.userName
+        ? row.userName.split(',').map((s: string) => s.trim())
+        : [], // ensure MultiSelect gets clean values
       subsEmailIdToggle: row.isSubscriptionEmailActive,
       alertsEmailIdToggle: row.isAlertEmailActive,
       mobileNumberToggle: row.isMobileAlertActive,
