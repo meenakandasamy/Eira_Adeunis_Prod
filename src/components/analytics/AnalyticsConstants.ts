@@ -246,7 +246,7 @@ const createPayloadFromState = ({
 
     const selectedSiteData = sites.find(
       (site) => site.siteId === Number(selectedSite),
-    )
+    )!
 
     // if (!selectedSiteData) {
     //   toast.warning(`No site data found for selected site.`)

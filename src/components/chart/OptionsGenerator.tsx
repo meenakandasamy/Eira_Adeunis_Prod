@@ -102,31 +102,53 @@ function generateOptions({
       trigger: 'axis',
       enterable: true,
       confine: true,
-      extraCssText: 'max-height: 200px; overflow-y: auto;',
+      extraCssText: `
+    max-height: 400px;
+    overflow-y: hidden;
+    padding: 0;
+    background: #fff;
+    border: 1px solid #ccc;
+  `,
       position: "top",
       align: "center",
       formatter: (params: any) => {
         if (!params || params.length === 0) return '';
 
         const dataIndex = params[0].dataIndex;
-        const fullDateTime = originalDateTimeList[dataIndex].split('.')[0] || params[0].axisValue;
+        const fullDateTime = originalDateTimeList[dataIndex]?.split('.')[0] || params[0].axisValue;
 
         let total = 0;
         const rows = params.map((item: any) => {
           const val = item.value ?? 0;
           total += Number(val);
-          return `${item.marker} ${item.seriesName}: ${val}`;
+          return `<div>${item.marker} ${item.seriesName}: ${val}</div>`;
         });
 
-        const header = `<strong>${fullDateTime}</strong><br/>`;
-
         if (stacked) {
-          rows.push(`<strong>Total: ${total}</strong>`);
+          rows.push(`<div style="font-weight:bold; border-top:1px solid #eee; margin-top:5px; padding-top:5px;">Total: ${total}</div>`);
         }
 
-        return header + rows.join('<br/>');
+        return `
+      <div style="max-height: 200px; overflow-y: auto;">
+        <div style="
+          position: sticky;
+          top: 0;
+          background: #f9f9f9;
+          font-weight: bold;
+          padding: 8px;
+          border-bottom: 1px solid #ccc;
+          z-index: 10;
+        ">
+          ${fullDateTime}
+        </div>
+        <div style="padding: 8px;">
+          ${rows.join('')}
+        </div>
+      </div>
+    `;
       },
     },
+
 
 
 
@@ -149,10 +171,9 @@ function generateOptions({
       nameLocation: 'middle',
       nameGap: 60,
       axisLabel: {
-        interval: tickInterval,
-        rotate: xRotate || 45,
-        formatter: (val: string) =>
-          val.length > 10 ? val.slice(0, 10) + '...' : val,
+        // interval: tickInterval,
+        interval: 'auto',
+        rotate: xRotate || 55,
       },
       axisLine: {
         onZero: false,
@@ -196,7 +217,7 @@ function generateOptions({
     })) as Array<SeriesOption>,
 
     grid: {
-      left: 40,
+      left: 45,
       bottom: gridBottom,
       containLabel: true,
     },
