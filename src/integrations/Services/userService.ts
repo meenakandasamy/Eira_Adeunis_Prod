@@ -6,11 +6,13 @@ import { Validator } from '@/Validation/Schema/ValidatorData';
 export enum UserQuery {
   GET_USERS_BY_CUSTOMER_ID = 'getUsersByCustomerId',
   GET_ALL_USER_ROLE = 'getAllUserRole',
-  GET_ALL_SITE='getAllsiteList'
+  GET_ALL_SITE='getAllsiteList',
+  GET_ALL_USERTYPE='getAllUserType'
 }
 
 enum UserEndpoints {
   getAllUsers = import.meta.env.VITE_GETALL_USER_CONFIGURATION,
+    getAllUserType = import.meta.env.VITE_USER_TYPE,
     getCompanyById = import.meta.env.VITE_GETALL_USER_BY_COMPANYID,
     getAllRole = import.meta.env.VITE_USER_ROLE,
   saveUser = import.meta.env.VITE_USER_SAVE,
@@ -20,6 +22,15 @@ enum UserEndpoints {
 export const FetchAllUsers = async (Id:number) => {
   try {
     const response = await baseUrl.get(`${UserEndpoints.getAllUsers}/${Id}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Sites:', error.message);
+    throw error;
+  }
+};
+export const FetchAllUserType = async (Id:number) => {
+  try {
+    const response = await baseUrl.get(`${UserEndpoints.getAllUserType}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Sites:', error.message);
@@ -99,6 +110,7 @@ export const FetchAllsiteList = async (companyId:number) => {
 export const userServices = {
   FetchAllUsers,
   FetchAllRole,
+  FetchAllUserType,
   FetchAllsiteList,
   AddNewUser,
   UpdateUserById,

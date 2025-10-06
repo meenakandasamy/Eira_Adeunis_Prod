@@ -172,14 +172,17 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
+     {
+      queryKey: UserQuery.GET_ALL_USERTYPE,
+      api: userServices.FetchAllUserType,
+      setState: setUserTypes,
+    },
   ])
-  
-  // Fetch user types when component loads
+  console.log(customerList);
   useEffect(() => {
     const loadUserTypes = async () => {
       try {
         const data = await fetchUserTypes();
-        // Transform data to match the expected format
         const formattedData = data.map((item: any) => ({
           userTypeId: item.id,
           userTypeName: item.userType
@@ -267,12 +270,12 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId: selectedUserType?.userTypeId || 1,
+      userTypeId:Number (selectedUserType?.userTypeId ),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId: selectedCustomer?.customerId || Number(customerId),
-      roleId: selectRolre?.roleId,
+      customerId: Number(selectedCustomer?.customerId) ,
+      roleId:Number (selectRolre?.roleId),
       siteIds: matchedSites,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
@@ -320,17 +323,18 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
       lastUpdatedDate,
       ...filteredData
     } = data
-
+const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeName)
+ const selectedCustomer = customerList.find(c => c.customerName === data.customerName)
+    
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId: Number(userTypeId), // ideally use a constant
-
-      postalCode: data.postalCode?.toString() || '',
+      userTypeId: Number(selectedUserType?.userTypeId), // ideally use a constant
+      postalCode: String(data.postalCode) ,
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId: Number(customerId),
-      roleId: selectedRole?.roleId || 0,
+      customerId: Number(selectedCustomer?.customerId) ,
+      roleId: Number(selectedRole?.roleId) ,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
     }
@@ -354,12 +358,13 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
 
 
     const options = {
-    country: countrytype.map((country) => country.countryName || ''),
+    country: countrytype.map((country) => country.countryName ),
     status: ['Active', 'Inactive'],
-    state: stateDropdown.map((state) => state.stateName || ''),
-    roleName: role.map((role) => role.roleName || ''),
-   userTypeName: userTypes.map((u) => u.userTypeName || ''),  // from API
-  customerName: customerList.map((c) => c.customerName || ''), // from API
+    siteName: sitelist.map((site) => site.siteName),
+    state: stateDropdown.map((state) => state.stateName),
+    roleName: role.map((role) => role.roleName),
+   userTypeName: userTypes.map((u) => u.userTypeName ),  // from API
+  customerName: customerList.map((c) => c.customerName ), // from API
   }
 
 
@@ -473,40 +478,35 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-//  {
-//     name: 'userTypeName',
-//     label: 'User Type',
-//     type: 'select',
-//     placeholder: 'Select User Type',
-//     value: formFields.userTypeName || '',
-//     options: options.userTypeName,   // ✅ safe to use now
-//     onChange: (name: string, value: string) => {
-//       setFormFields((prev) => ({ ...prev, [name]: value }))
-//     },
-//     styles: {
-//       wrapper: 'flex flex-col gap-1',
-//       label: 'text-sm font-medium text-gray-500',
-//       input:
-//         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-//     },
-//   },
-//   {
-//     name: 'customerName',
-//     label: 'Customer Name',
-//     type: 'select',
-//     placeholder: 'Select Customer',
-//     value: formFields.customerName || '',
-//     options: options.customerName,   // ✅ safe to use now
-//     onChange: (name: string, value: string) => {
-//       setFormFields((prev) => ({ ...prev, [name]: value }))
-//     },
-//     styles: {
-//       wrapper: 'flex flex-col gap-1',
-//       label: 'text-sm font-medium text-gray-500',
-//       input:
-//         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-//     },
-//   },
+ {
+    name: 'userTypeName',
+    label: 'User Type',
+    type: 'select',
+    placeholder: 'Select User Type',
+  
+    onChange: (name: string, value: string) => {
+      setFormFields((prev) => ({ ...prev, [name]: value }))
+    },
+    styles: {
+      wrapper: 'flex flex-col gap-1',
+      label: 'text-sm font-medium text-gray-500',
+      input:
+        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    },
+  },
+   {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Select Country',
+    
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
 
     {
       name: 'designation',
