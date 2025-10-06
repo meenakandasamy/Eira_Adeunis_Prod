@@ -62,6 +62,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
+console.log(activity);
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const { isLoading, isError } = useQueriesFn([
@@ -80,7 +81,9 @@ export default function RolePage(props: RoleProps): JSX.Element {
           },
           ...data,
         ];
-        setAllActivity(modifiedData);
+        console.log(modifiedData);
+        setAllActivity(modifiedData.filter(item => item.status === 1));
+        // setAllActivity(modifiedData);
       },
     },
   ]);
