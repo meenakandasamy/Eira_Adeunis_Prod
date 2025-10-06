@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { validationSchema } from './validations'
 import MultiSelectWithContainer from './MultiSelectContainer'
+import {FileUpload} from '../form/fileUpload'
 import { ProductsViewer } from './productsViewer'
 import type { Field } from '@/types/form'
 import { useAppForm } from '@/hooks/app.form'
@@ -249,17 +250,19 @@ console.log(formData);
                         disabled={fieldItem.disabled}
                         placeholder={fieldItem.placeholder}
                       />
-                    ) : fieldItem.type === 'file' ? (
-                      <fieldProps.MultiPdfUploader
-                        label={fieldItem.label}
-                        styles={fieldItem.styles}
-                        type={fieldItem.type}
-                        onChange={(name, value) => {
-                          fieldItem.onChange?.(name, value)
-                        }}
-                        placeholder={fieldItem.placeholder || 'Choose File'}
-                      />
-                    ) : null
+               ) : fieldItem.type === 'file' ? (
+  <FileUpload
+    label={fieldItem.label}
+    name={fieldItem.name}
+    value={form.getFieldValue(fieldItem.name)}
+    onChange={(name, file) => {
+      fieldItem.onChange?.(name, file)
+      form.setFieldValue(name, file)
+    }}
+  />
+) : null
+
+
                   }
                 </form.AppField>
               </div>

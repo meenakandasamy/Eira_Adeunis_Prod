@@ -406,7 +406,7 @@ interface siteConfiguration extends BaseProps {}
       createdBy: String(User),
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
-      siteImage:"",
+siteImage: data.plantPhoto || existingSite.siteImage || "", 
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
@@ -474,6 +474,9 @@ interface siteConfiguration extends BaseProps {}
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: 1,
+      siteImage: data.plantPhoto
+    ? data.plantPhoto
+    : data.existingPlantPhotoUrl || '',
     }
 
     console.log('Data before validation:', payload)
@@ -572,24 +575,7 @@ interface siteConfiguration extends BaseProps {}
       },
     },
 
-    {
-      name: 'plantPhoto',
-      label: 'Plant Photo',
-      type: 'file',
-      placeholder: 'Upload Plant Photo',
-      required: false,
-      onChange: async (name: string, value: any) => {
-        if (value && value.length > 0) {
-          setFormFields((prev: any) => ({ ...prev, [name]: value[0] }));
-        }
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
+ 
 
     {
       name: 'installationCapacity',
@@ -805,6 +791,38 @@ interface siteConfiguration extends BaseProps {}
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+
+{
+  name: 'plantPhoto',
+  label: 'Plant Photo',
+  type: 'file',
+  placeholder: 'Upload Plant Photo',
+  required: false,
+  onChange: async (name: string, value: any) => {
+    if (value && value.length > 0) {
+      setFormFields((prev: any) => ({
+        ...prev,
+        [name]: value[0], // store new file
+        existingPlantPhotoUrl: prev.existingPlantPhotoUrl, // keep URL if exists
+      }));
+    }
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+  },
+  extraComponent: (formFields: any) =>
+    formFields.existingPlantPhotoUrl ? (
+      <img
+        src={formFields.existingPlantPhotoUrl}
+        alt="Plant Preview"
+        className="mt-2 w-32 h-32 object-cover rounded"
+      />
+    ) : null,
+},
+
   ]
   const options = {
     energyGenBasedOn: ['Inverter', 'Energy Meter'],
@@ -819,7 +837,7 @@ interface siteConfiguration extends BaseProps {}
     userName:Userlist.map((type)=>type.userName),
     timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
     country: countrytype.map((country) => country.countryName),
-    combinedSites:sitelist.map((site)=>site.siteName)
+  combinedSites: sitelist.map((site) => site.siteName),
   }
 
   const formStyles = {
@@ -855,50 +873,59 @@ interface siteConfiguration extends BaseProps {}
     setFormFields(defaultValues)
   }
 
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
-      console.log(row)
-      console.log(row.isAlertEmailActive)
-      const defaultKeys = Object.keys(defaultValues)
+ function handleOptionClick(option: string, row: any) {
+  if (option === 'Edit') {
+    const defaultKeys = Object.keys(defaultValues)
 
-      const datas = defaultKeys.reduce((acc: any, key) => {
-        acc[key] = row[key] ?? defaultValues[key]
-        return acc
-      }, {})
-      const selectedSector = sectortype.find(
-        (v) => v.sectorName === row?.sectorName,
-      )
-      const selectedTimezone = timezone.find(
-        (v) => v.timezoneName === row?.timezoneName,
-      )
-      const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
-      const countryIdd = countrytype.find(
-        (country) => country.countryName === datas.country,
-      )?.countryId
-      console.log(countryIdd)
+    const datas = defaultKeys.reduce((acc: any, key) => {
+      acc[key] = row[key] ?? defaultValues[key]
+      return acc
+    }, {})
 
-      if (!countryIdd) return
-      setCountryId(countryIdd)
-      const value = {
-        ...datas,
-        sectorType: selectedSector?.sectorName || '',
-        timezoneName: selectedTimezone?.timezoneName || '',
-        siteType: selectedSite?.siteType || '',
-        subsEmailIdToggle: row.isSubscriptionEmailActive,
-        alertsEmailIdToggle: row.isAlertEmailActive,
-        mobileNumberToggle: row.isMobileAlertActive,
-        energyGenBasedOn:
-          row.energyGenBasedOn === '1' ? 'Inveter' : 'Energy Meter',
-        combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
-        multipleController: row.multipleController === true ? 'yes' : 'no',
-      }
-      console.log(value)
+    const selectedSector = sectortype.find(
+      (v) => v.sectorName === row?.sectorName
+    )
+    const selectedTimezone = timezone.find(
+      (v) => v.timezoneName === row?.timezoneName
+    )
+    const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
+    const countryIdd = countrytype.find(
+      (country) => country.countryName === datas.country
+    )?.countryId
 
-      setFormFields(value)
-      setIsOpen(true)
-      setEdit(true)
+    if (!countryIdd) return
+    setCountryId(countryIdd)
+
+    const value = {
+      ...datas,
+      customerName: datas.customerName || row.customerName || '',
+      combinedSensors: row.combinedSensors || '',
+      sectorType: selectedSector?.sectorName || '',
+      timezoneName: selectedTimezone
+        ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
+        : '',
+      siteType: selectedSite?.siteType || '',
+   combinedSites: Array.isArray(row.combinedSites) 
+    ? row.combinedSites 
+    : row.combinedSites?.split(',') || [],
+
+      userName: row.userName ? row.userName.split(',') : [], // fix: array for multi-select
+      subsEmailIdToggle: row.isSubscriptionEmailActive,
+      alertsEmailIdToggle: row.isAlertEmailActive,
+      mobileNumberToggle: row.isMobileAlertActive,
+      energyGenBasedOn: row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
+      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
+      multipleController: row.multipleController === true ? 'yes' : 'no',
+      plantPhoto: null, // File input cannot be prefilled
+      existingPlantPhotoUrl: row.siteImage || null, // image preview
     }
+
+    setFormFields(value)
+    setIsOpen(true)
+    setEdit(true)
   }
+}
+
 
   const allFunctions = {
     addFn: handleOpen,
