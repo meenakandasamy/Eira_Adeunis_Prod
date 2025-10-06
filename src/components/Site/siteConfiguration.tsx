@@ -243,6 +243,7 @@ interface siteConfiguration extends BaseProps {}
     subsEmailId: '',
     alertsEmailId: '',
     mobileNumber: '',
+    plantPhoto: null,
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
@@ -346,6 +347,11 @@ interface siteConfiguration extends BaseProps {}
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
 
   function onSubmit(data: SiteDTO): void {
+    // Combine country code and mobile number if both exist
+    if (data.mobileNumber && data.countryCode) {
+      data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
+    }
+    
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
@@ -556,9 +562,28 @@ interface siteConfiguration extends BaseProps {}
       name: 'mobileNumber',
       label: 'Mobile Number',
       type: 'toggletext',
-      placeholder: '9876543210',
-       required:true,
-     styles: {
+      placeholder: '+91 9876543210',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+
+    {
+      name: 'plantPhoto',
+      label: 'Plant Photo',
+      type: 'file',
+      placeholder: 'Upload Plant Photo',
+      required: false,
+      onChange: async (name: string, value: any) => {
+        if (value && value.length > 0) {
+          setFormFields((prev: any) => ({ ...prev, [name]: value[0] }));
+        }
+      },
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -571,7 +596,7 @@ interface siteConfiguration extends BaseProps {}
       label: ' Installation Capacity',
       type: 'number',
       placeholder: '3500',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -752,15 +777,14 @@ interface siteConfiguration extends BaseProps {}
      {
       name: 'userName',
       label: 'user Name',
-         type: 'multiSelect',
+      type: 'multiSelect',
       placeholder: 'Adeunis',
-      required:true,
-       required:true,
-        onChange: (_: any, value: string[]) => {
-    console.log("Selected siteName values:", value);
-    setFormFields({ ...formFields, userName: value });
-  },
-  value: formFields.userName,
+      required: true,
+      onChange: (_: any, value: string[]) => {
+        console.log("Selected siteName values:", value);
+        setFormFields({ ...formFields, userName: value });
+      },
+      value: formFields.userName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
