@@ -327,10 +327,11 @@ console.log(isSingle);
 
             return (
               <SummaryBox
-                label={firstKey.replace(/([A-Z])/g, " $1")}
-                value={`${firstValue}`}
-                datalabel={secondKey.replace(/([A-Z])/g, " $1")}
-                datavalue={`${secondValue}`}
+               label={firstKey.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
+value={`${firstValue}`}
+datalabel={secondKey.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
+datavalue={`${secondValue}`}
+
               />
             );
           })()}

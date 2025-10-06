@@ -50,7 +50,7 @@ console.log(data);
   setSelectedId(data)
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
-    { id: "totalportfoliocapacity", label: "Portfolio Cap", defaultView: true, view: true, filterable: true },
+    { id: "totalportfoliocapacity", label: "Portfolio Cap (kW)", defaultView: true, view: true, filterable: true },
     { id: "totalenergy", label: "Total Gen (MWh)", defaultView: true, view: true, filterable: true },
     { id: "sumOfTodayEnergy", label: "Today Gen (kWh)", defaultView: true, view: true, filterable: true },
     { id: "sumOfActivePower", label: "Active Pwr (kW)", defaultView: true, view: true, filterable: true },
