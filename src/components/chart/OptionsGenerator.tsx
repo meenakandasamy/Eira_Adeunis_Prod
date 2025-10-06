@@ -68,29 +68,26 @@ function generateOptions({
 
   const gridBottom = 10;
 
-  function calculateTickInterval(Data: Array<string>, tickEveryMinutes = 240): number {
-    if (Data.length < 2) return 0;
+  // function calculateTickInterval(Data: Array<string>, tickEveryMinutes = 240): number {
+  //   if (Data.length < 2) return 0;
 
-    const parseToDate = (val: string): Date => {
-      const dateTime = val.includes(':') ? val : `${val} 00:00`;
-      return new Date(dateTime);
-    };
+  //   const parseToDate = (val: string): Date => {
+  //     const dateTime = val.includes(':') ? val : `${val} 00:00`;
+  //     return new Date(dateTime);
+  //   };
 
-    const t1 = parseToDate(Data[0]);
-    const t2 = parseToDate(Data[1]);
+  //   const t1 = parseToDate(Data[0]);
+  //   const t2 = parseToDate(Data[1]);
 
-    const diffMs = t2.getTime() - t1.getTime();
-    const diffMin = diffMs / (1000 * 60);
+  //   const diffMs = t2.getTime() - t1.getTime();
+  //   const diffMin = diffMs / (1000 * 60);
 
-    if (diffMin === 0) return 0;
+  //   if (diffMin === 0) return 0;
 
-    const stepsPerTick = tickEveryMinutes / diffMin;
+  //   const stepsPerTick = tickEveryMinutes / diffMin;
 
-    return Math.max(0, Math.round(stepsPerTick) - 1);
-  }
-
-
-  const tickInterval = calculateTickInterval(originalDateTimeList);
+  //   return Math.max(0, Math.round(stepsPerTick) - 1);
+  // }
 
 
   return {
@@ -231,7 +228,8 @@ function generateOptions({
 
     toolbox: {
       feature: {
-        dataZoom: { yAxisIndex: 'none', },
+        restore: { show: true, title: 'Reset' },
+        dataZoom: { title: { zoom: 'Zoom by Time Range', back: 'Zoom Back' }, yAxisIndex: "none" },
         dataView: {
           backgroundColor: mode ? "#100c2a" : "white",
           textColor: mode ? "white" : "black",

@@ -111,7 +111,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
         );
     }
 
-    const numberOfDays = dateRange?.to && dateRange.from ? dateRange.to.getDate() - dateRange.from.getDate() : 0;
+    const numberOfDays = dateRange?.to && dateRange.from
+        ? Math.abs(Math.floor((dateRange.to.getTime() - dateRange.from.getTime()) / (1000 * 60 * 60 * 24))) + 1
+        : 0;
 
     // Generate the final configuration
     const config = chartBuilder({ chartType, rangeType, axisMap, data, numberOfDays });

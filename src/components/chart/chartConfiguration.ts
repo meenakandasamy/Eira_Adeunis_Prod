@@ -46,7 +46,7 @@ const chartConfigurations: Partial<
         ? [
             {
               key: 'irradiation',
-              name: 'Isolation (kW/m²)',
+              name: 'Isolation (kWh/m²)',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },
@@ -72,7 +72,13 @@ const chartConfigurations: Partial<
             },
           ],
     yAxis: [
-      { name: 'Irradiance (W/m²)', index: 0 },
+      {
+        name:
+          chartType === CHART_TYPE.LINE
+            ? 'Isolation (kWh/m²)'
+            : 'Irradiance (W/m²)',
+        index: 0,
+      },
       { name: 'Total Active Power (kW)', index: 1 },
     ],
     xAxisKey: 'timeStamp',
@@ -241,7 +247,14 @@ const chartConfigurations: Partial<
       { key: 'deemedGeneration', name: 'Deemed Generation (kWh)' },
       { key: 'potentialGeneration', name: 'Potential Generation (kWh)' },
       { key: 'setPoint', name: 'Set Point (%)', yAxisIndex: 1 },
-      { key: 'irradiation', name: 'Irradiation', yAxisIndex: 2 },
+      {
+        key: 'irradiation',
+        name:
+          chartType === CHART_TYPE.LINE
+            ? 'Irradiation (W/m²)'
+            : 'Insolation (kWh/m²)',
+        yAxisIndex: 2,
+      },
     ]
 
     const seriesConfig = commonKeys.map(({ key, name, yAxisIndex = 0 }) => ({
@@ -256,7 +269,13 @@ const chartConfigurations: Partial<
       yAxis: [
         { name: 'Energy Generation (kWh)', index: 0 },
         { name: 'Set Point (%)', index: 1 },
-        { name: 'Irradiation', index: 2 },
+        {
+          name:
+            chartType === CHART_TYPE.LINE
+              ? 'Irradiation (W/m²)'
+              : 'Insolation (kWh/m²)',
+          index: 2,
+        },
       ],
       xAxisKey: 'timeStamp',
       title: 'Deemed Generation',

@@ -332,7 +332,9 @@ export const Analytics = () => {
 
             if ([
                 METRIC_TYPE.INVERTER_EFFICIENCY,
-                METRIC_TYPE.DG_PV_GRID_MANAGEMENT].includes(selectedMetric as METRIC_TYPE)
+                METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+                METRIC_TYPE.DEEMED_GENERATION
+            ].includes(selectedMetric as METRIC_TYPE)
                 && chartTypeView === CHART_TYPE.LINE &&
                 [RANGE_TYPE.DAILY,
                 RANGE_TYPE.LAST_7_DAYS,
@@ -437,8 +439,6 @@ export const Analytics = () => {
     ]
 
     const disableToggleForRange = [
-        RANGE_TYPE.LAST_30_DAYS,
-        RANGE_TYPE.THIS_MONTH,
         RANGE_TYPE.MONTHLY,
         RANGE_TYPE.YEARLY
     ]
