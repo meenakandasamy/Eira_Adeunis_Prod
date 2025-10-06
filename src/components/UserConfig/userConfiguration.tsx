@@ -37,6 +37,16 @@ interface State {
   stateId: number
   stateName?: string
 }
+
+interface userType {
+  userTypeId: number
+  userTypeName?: string
+}
+
+interface Customer {
+  customerId: number
+  customerName?: string
+}
 interface User extends BaseProps {}
 export const UserConfiguration = (props: User): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
@@ -163,8 +173,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [role, setRole] = useState<Role[]>([])
   const [sitelist, setSitelist] = useState<any[]>([])
   const [countrytype, setCountrytype] = useState<Country[]>([])
-  const [userTypes, setUserTypes] = useState<{ userTypeId: number; userTypeName: string }[]>([]);
-const [customerList, setCustomerList] = useState<{ customerId: number; customerName: string }[]>([]);
+  const [userTypes, setUserTypes] = useState<userType []>([]);
+const [customerList, setCustomerList] = useState<Customer[]>([]);
   const [CountryId, setCountryId] = useState<number>(0)
   const { isLoading, isError } = useQueriesFn([
     {
@@ -175,24 +185,7 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
   ])
   
   // Fetch user types when component loads
-  useEffect(() => {
-    const loadUserTypes = async () => {
-      try {
-        const data = await fetchUserTypes();
-        // Transform data to match the expected format
-        const formattedData = data.map((item: any) => ({
-          userTypeId: item.id,
-          userTypeName: item.userType
-        }));
-        setUserTypes(formattedData);
-      } catch (error) {
-        console.error('Error fetching user types:', error);
-      }
-    };
-    
-    loadUserTypes();
-  }, []);
-  
+ 
   const StateCallQuery = [
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
@@ -230,10 +223,16 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
       id: session.companyId,
     },
     {
+      queryKey: commonQuery.GET_ALL_USER,
+      api: fetchUserTypes,
+      setState: setUserTypes,
+      id: companyId,
+    },
+    {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: commonServices.FetchAllCustomerr,
       setState: setCustomerList,
-      id: session.companyId,
+      id: companyId,
     },
   ]
   
@@ -478,11 +477,7 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
     label: 'User Type',
     type: 'select',
     placeholder: 'Select User Type',
-    value: formFields.userTypeName || '',
-    options: options.userTypeName,   // ✅ safe to use now
-    onChange: (name: string, value: string) => {
-      setFormFields((prev) => ({ ...prev, [name]: value }))
-    },
+   
     styles: {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
@@ -495,11 +490,6 @@ const [customerList, setCustomerList] = useState<{ customerId: number; customerN
     label: 'Customer Name',
     type: 'select',
     placeholder: 'Select Customer',
-    value: formFields.customerName || '',
-    options: options.customerName,   // ✅ safe to use now
-    onChange: (name: string, value: string) => {
-      setFormFields((prev) => ({ ...prev, [name]: value }))
-    },
     styles: {
       wrapper: 'flex flex-col gap-1',
       label: 'text-sm font-medium text-gray-500',
