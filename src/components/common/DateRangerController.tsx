@@ -486,7 +486,6 @@ function SettingsPopover({
  * relevant state accordingly. The popover closes when a date range is selected.
  */
 function CalendarPopover({
-    customRange,
     updateDates,
     setRangeType,
     disabled
@@ -497,13 +496,54 @@ function CalendarPopover({
     disabled?: boolean
 }) {
     const isMobile = useIsMobile()
+
+    const [internalRange, setInternalRange] = useState<DateRange | undefined>(undefined)
+
+    const normalize = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+    const today = normalize(new Date())
+
+    const handleSelect = (date: Date | undefined) => {
+        if (!date) return
+
+        const normalizedDate = normalize(date)
+
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        if (!internalRange?.from || (internalRange.from && internalRange.to)) {
+            // First click or reset after both dates selected
+            setInternalRange({ from: normalizedDate, to: undefined })
+        } else if (!internalRange.to) {
+            let from = internalRange.from
+            let to = normalizedDate
+
+            // Ensure chronological order
+            if (from > to) [from, to] = [to, from]
+
+            // Clamp future dates
+            if (to > today) to = today
+            if (from > to) from = to
+
+            setInternalRange({ from, to })
+
+            // Trigger update
+            updateDates(from, to)
+            setRangeType(RANGE_TYPE.CUSTOM)
+        }
+    }
+
     return (
         <Popover>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
                         <PopoverTrigger asChild disabled={disabled}>
-                            <Button variant="ghost" size="icon" className={buttonClass} aria-label="Pick Custom Date" disabled={disabled}>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className={buttonClass}
+                                aria-label="Pick Custom Date"
+                                disabled={disabled}
+                                onClick={() => setInternalRange(undefined)} // Clear internal state when opening
+                            >
                                 <CalendarIcon className="h-4 w-4 md:h-5 md:w-5" />
                             </Button>
                         </PopoverTrigger>
@@ -516,50 +556,11 @@ function CalendarPopover({
                 <Calendar
                     autoFocus
                     mode="range"
+                    selected={internalRange}
                     defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
-                    selected={customRange}
-                    onSelect={(range, triggerDate) => {
-                        if (!range?.from || !range.to) return;
-
-                        const today = new Date();
-                        const normalize = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-                        const selected = normalize(triggerDate);
-                        const normalizedToday = normalize(today);
-
-                        const prevFrom = normalize(customRange?.from ?? new Date());
-                        const prevTo = normalize(customRange?.to ?? new Date());
-
-                        const distFrom = Math.abs(selected.getTime() - prevFrom.getTime());
-                        const distTo = Math.abs(selected.getTime() - prevTo.getTime());
-
-                        let newFrom = prevFrom;
-                        let newTo = prevTo;
-
-                        // Special case: if selected equals either, update the other
-                        if (selected.getTime() === prevFrom.getTime()) {
-                            newTo = selected;
-                        } else if (selected.getTime() === prevTo.getTime()) {
-                            newFrom = selected;
-                        } else if (distFrom <= distTo) {
-                            newFrom = selected;
-                            if (newFrom > newTo) newTo = newFrom;
-                        } else {
-                            newTo = selected;
-                            if (newFrom > newTo) newFrom = newTo;
-                        }
-
-                        // Clamp future dates
-                        if (newTo > normalizedToday) newTo = normalizedToday;
-                        if (newFrom > newTo) newFrom = newTo;
-
-                        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                        if (triggerDate) {
-                            updateDates(newFrom, newTo);
-                            setRangeType(RANGE_TYPE.CUSTOM);
-                        }
-
+                    onSelect={(_range, selectedDate) => {
+                        handleSelect(selectedDate)
                     }}
                     modifiers={{
                         today: new Date(),

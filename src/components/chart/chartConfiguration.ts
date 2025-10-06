@@ -99,8 +99,7 @@ const chartConfigurations: Partial<
         {
           key: 'todayEnergy',
           name: 'Energy Generation (kWh)',
-          type:
-            chartType === CHART_TYPE.LINE ? CHART_TYPE.LINE : CHART_TYPE.BAR,
+          type: CHART_TYPE.BAR,
           yAxisIndex: 0,
         },
         {
