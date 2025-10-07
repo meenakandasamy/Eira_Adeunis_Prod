@@ -1,9 +1,10 @@
 import { renderToString } from "react-dom/server";
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
+import { format } from "date-fns";
 import { METRIC_TYPE } from "../analytics/AnalyticsConstants";
 import { DataViewTable } from './DataViewTable';
-import { generateSeriesData } from './SeriesDataGenerator'
+import { formatTimestampForChart, generateSeriesData } from './SeriesDataGenerator'
 import type { SeriesConfigItem } from './SeriesDataGenerator'
 import type {
   EChartsOption,
@@ -31,6 +32,7 @@ interface OptionsGeneratorProps {
   yAxisNames?: Array<string>
   title?: string
   stacked?: boolean
+  isTimeSeries?: boolean
   bottomPad?: number
   mode?: boolean
 }
@@ -47,6 +49,7 @@ interface OptionsGeneratorProps {
  * - `yAxisNames`: Optional. An array of names for the y-axes.
  * - `title`: Optional. The title of the chart.
  * - `stacked`: Optional. Whether to stack the series.
+ * - `isTimeSeries`: Optional. Whether the chart is a time series chart.
  * - `bottomPad`: Optional. The padding at the bottom of the chart.
  * -  `mode`: Optional. The theme mode of application
  *
@@ -62,33 +65,12 @@ function generateOptions({
   yAxisNames = [],
   title = '',
   stacked = false,
+  isTimeSeries = false,
   // bottomPad = 140,
   mode
 }: OptionsGeneratorProps): EChartsOption {
 
   const gridBottom = 10;
-
-  // function calculateTickInterval(Data: Array<string>, tickEveryMinutes = 240): number {
-  //   if (Data.length < 2) return 0;
-
-  //   const parseToDate = (val: string): Date => {
-  //     const dateTime = val.includes(':') ? val : `${val} 00:00`;
-  //     return new Date(dateTime);
-  //   };
-
-  //   const t1 = parseToDate(Data[0]);
-  //   const t2 = parseToDate(Data[1]);
-
-  //   const diffMs = t2.getTime() - t1.getTime();
-  //   const diffMin = diffMs / (1000 * 60);
-
-  //   if (diffMin === 0) return 0;
-
-  //   const stepsPerTick = tickEveryMinutes / diffMin;
-
-  //   return Math.max(0, Math.round(stepsPerTick) - 1);
-  // }
-
 
   return {
     title: {
@@ -116,7 +98,7 @@ function generateOptions({
 
         let total = 0;
         const rows = params.map((item: any) => {
-          const val = item.value ?? 0;
+          const val = isTimeSeries ? item.value[1] : item.value ?? 0;
           total += Number(val);
           return `<div>${item.marker} ${item.seriesName}: ${val}</div>`;
         });
@@ -136,7 +118,7 @@ function generateOptions({
           border-bottom: 1px solid #ccc;
           z-index: 10;
         ">
-          ${fullDateTime}
+          ${format(fullDateTime, 'dd-MM-yyyy HH:mm')}
         </div>
         <div style="padding: 8px;">
           ${rows.join('')}
@@ -146,39 +128,44 @@ function generateOptions({
       },
     },
 
-
-
-
     legend: {
       show: false,
-      // type: 'scroll',
-      // orient: 'horizontal',
-      // itemGap: 10,
-      // pageIconSize: 12,
-      // pageTextStyle: { color: '#999' },
-      // data: series.map((s) => s.name).filter((n): n is string => !!n),
-      // bottom: 10,
-      // left: 'center'
     },
 
-    xAxis: {
-      type: 'category',
-      data: xAxisData,
-      name: xAxisName,
-      nameLocation: 'middle',
-      nameGap: 60,
-      axisLabel: {
-        // interval: tickInterval,
-        interval: 'auto',
-        rotate: xRotate || 55,
+    xAxis: isTimeSeries
+      ? {
+        type: 'time',
+        name: xAxisName,
+        nameLocation: 'middle',
+        nameGap: 60,
+        minInterval: 5 * 60 * 1000,
+        axisLabel: {
+          rotate: xRotate || 0,
+          formatter: (value: string | number) => {
+            return formatTimestampForChart(value)
+          }
+        },
+        axisLine: {
+          onZero: false,
+        },
+      }
+      : {
+        type: 'category',
+        data: xAxisData,
+        name: xAxisName,
+        nameLocation: 'middle',
+        nameGap: 60,
+        axisLabel: {
+          interval: 'auto',
+          rotate: xRotate || 0,
+        },
+        axisLine: {
+          onZero: false,
+        },
+        axisTick: {
+          alignWithLabel: true,
+        },
       },
-      axisLine: {
-        onZero: false,
-      },
-      axisTick: {
-        alignWithLabel: true,
-      },
-    },
 
     yAxis:
       yAxisNames.length > 0
@@ -234,7 +221,7 @@ function generateOptions({
           backgroundColor: mode ? "#100c2a" : "white",
           textColor: mode ? "white" : "black",
           readOnly: false, optionToContent: (opt) => {
-            return renderToString(<DataViewTable option={opt as EChartsOption} />);
+            return renderToString(<DataViewTable option={opt as EChartsOption} isTimeSeries={isTimeSeries} />);
           },
         },
         saveAsImage: {},
@@ -305,6 +292,7 @@ export interface FinalOptionsProps {
   useAxisMap?: boolean
   axisMap?: Record<string, Array<string>>
   selectedParams?: Array<string>
+  isTimeSeries?: boolean
   bottomPad?: number
   mode?: boolean
 }
@@ -354,6 +342,7 @@ export function generateFinalOptions({
   useAxisMap = false,
   axisMap = {},
   selectedParams,
+  isTimeSeries = false,
   bottomPad = 120,
   mode
 }: FinalOptionsProps): EChartsOption {
@@ -407,7 +396,7 @@ export function generateFinalOptions({
   /**
    * Generates an array of series data based on the given data and series config.
    */
-  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey, useAxisMap, axisMap, selectedParams, allowParamsLabels });
+  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey, useAxisMap, axisMap, selectedParams, allowParamsLabels, isTimeSeries });
 
   /**
    * Generates the final echarts options based on the generated series data.
@@ -423,6 +412,7 @@ export function generateFinalOptions({
     yAxisNames: yAxis.map((y) => y.name),
     stacked,
     bottomPad,
+    isTimeSeries,
     mode
   })
 }

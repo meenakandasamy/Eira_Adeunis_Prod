@@ -121,14 +121,14 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
-    const { maps: equipMaps, loading: equipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+    const { maps: equipMaps } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
     const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
     useEffect(() => {
         if (selectedSite && equipmentList && equipmentList.length > 0) {
             handleApplyChange();
         }
-    }, [selectedSite, equipmentList, rangeType]);
+    }, [selectedSite, selectedEquipments, equipmentList, rangeType]);
 
     useEffect(() => {
         handleApplyChange();
@@ -518,6 +518,7 @@ export const Analytics = () => {
                                     id='applyBtn'
                                     variant="default"
                                     className={`
+                                        invisible
                                         w-full md:w-auto flex items-center justify-center
                                         transition-all duration-300 ease-in-out
                                         ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON

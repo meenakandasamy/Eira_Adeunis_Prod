@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Loader } from 'lucide-react';
 import { CHART_TYPE } from '../analytics/AnalyticsConstants';
+import { Button } from '../ui/button';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
+import { DataViewTable } from './DataViewTable';
 import type { EChartsInstance } from 'echarts-for-react';
 import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
@@ -159,6 +161,48 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             [seriesName]: !prev[seriesName]
         }));
     };
+    console.log(renderOptions, 'renderOptions');
+
+
+    const [showTable, setShowTable] = useState(false);
+
+    if (numberOfDays > 30 && chartType === CHART_TYPE.LINE && !showTable) {
+        return (
+            <div className="w-full h-full flex flex-col items-center px-4 pt-6">
+                <ChartAlert
+                    title="Large Date Range Selected"
+                    description={
+                        <p className="text-sm mt-1">
+                            The selected date range exceeds 30 days. For better performance and visualization accuracy, charts are not rendered for this range.
+                            <br />
+                            You can still view the data in tabular form or export it if needed.
+                        </p>
+                    }
+                />
+                <Button
+                    onClick={() => setShowTable(true)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md transition-colors duration-200"
+                >
+                    View Data Table
+                </Button>
+            </div>
+        );
+    }
+
+
+    if (numberOfDays > 30 && chartType === CHART_TYPE.LINE && showTable) {
+        return (
+            <DataViewTable
+                option={renderOptions}
+                height="60dvh"
+                enableConvertToFullDateTimes
+                enableDownload
+                exportName={chartName}
+                closeDrawer={() => setShowTable(false)}
+            />
+        );
+    }
+
 
     return (
         <>

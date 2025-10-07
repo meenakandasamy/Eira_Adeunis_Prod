@@ -570,6 +570,7 @@ function CalendarPopover({
                     }}
                     numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}
+                    captionLayout="dropdown"
                 />
             </PopoverContent>
         </Popover>

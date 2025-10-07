@@ -21,6 +21,7 @@ interface ChartConfig {
   groupByKey?: string
   allowParamsLabels?: boolean
   useAxisMap?: boolean
+  isTimeSeries?: boolean
   axisMap?: Record<string, Array<string>>
 }
 
@@ -60,7 +61,7 @@ const chartConfigurations: Partial<
         : [
             {
               key: 'irradiation',
-              name: 'Irradiation (W/m²)',
+              name: 'Irradiation (W/m²) ',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },
@@ -74,7 +75,7 @@ const chartConfigurations: Partial<
     yAxis: [
       {
         name:
-          chartType === CHART_TYPE.LINE
+          chartType === CHART_TYPE.BAR
             ? 'Isolation (kWh/m²)'
             : 'Irradiance (W/m²)',
         index: 0,
@@ -82,8 +83,9 @@ const chartConfigurations: Partial<
       { name: 'Total Active Power (kW)', index: 1 },
     ],
     xAxisKey: 'timeStamp',
+    isTimeSeries: chartType === CHART_TYPE.LINE,
     title: 'Daily Generation',
-    xRotate: chartType === CHART_TYPE.LINE ? 45 : 0,
+    xRotate: chartType === CHART_TYPE.LINE ? 55 : 0,
     xAxisName: getXAxisName(chartType),
     showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
   }),
@@ -132,7 +134,7 @@ const chartConfigurations: Partial<
       title: 'Specific Yield',
       showOnlyTimeOnXAxis: false,
       groupByKey:
-        (chartType === CHART_TYPE.LINE && numberOfDays! === 0) ||
+        (chartType === CHART_TYPE.LINE && numberOfDays! === 1) ||
         chartType === CHART_TYPE.BAR
           ? undefined
           : 'equipmentName',
@@ -205,6 +207,8 @@ const chartConfigurations: Partial<
     xAxisKey: 'TimeStamp',
     title: 'Active Power',
     xAxisName: 'Time',
+    xRotate: 55,
+    isTimeSeries: true,
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
     allowParamsLabels: false,
@@ -279,6 +283,7 @@ const chartConfigurations: Partial<
       ],
       xAxisKey: 'timeStamp',
       title: 'Deemed Generation',
+      isTimeSeries: chartType === CHART_TYPE.LINE,
       xAxisName: getXAxisName(chartType),
       showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
     }
@@ -317,6 +322,7 @@ const chartConfigurations: Partial<
       xAxisName: 'Time',
       title: 'Parameter Comparison',
       showOnlyTimeOnXAxis: true,
+      isTimeSeries: true,
       groupByKey: 'equipmentName',
       useAxisMap: true,
       axisMap,
@@ -333,6 +339,7 @@ const chartConfigurations: Partial<
       title: 'String Current',
       xAxisName: 'Time',
       showOnlyTimeOnXAxis: true,
+      isTimeSeries: true,
       groupByKey: 'equipmentName',
     }
   },
