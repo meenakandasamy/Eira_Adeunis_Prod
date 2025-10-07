@@ -10,7 +10,6 @@ import { useQueriesFnWithId } from '@/utils/common/queryUtils'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-
 import { FetchSiteList } from '@/integrations/Services/commonService'
 
 interface Cost extends BaseProps {}
@@ -40,7 +39,7 @@ export default function CostScreen(props: Cost): JSX.Element {
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ]
 
-  // 1) Fetch site list using your existing query util (same pattern as EquipmentDetails)
+  // Fetch site list
   useQueriesFnWithId([
     {
       queryKey: ['GET_USER_BASE_SITE', userId],
@@ -49,15 +48,14 @@ export default function CostScreen(props: Cost): JSX.Element {
         setSiteList(data || [])
         setIsSiteLoading(false)
         if (Array.isArray(data) && data.length > 0) {
-          setSelectedSite((prev) => (prev ? prev : data[0].siteName))
-          setSelectedSiteId((prev) => (prev ? prev : data[0].siteId))
+          setSelectedSite((prev) => prev || data[0].siteName)
+          setSelectedSiteId((prev) => prev || data[0].siteId)
         }
       },
       id: userId,
     },
   ])
 
-  // Update selectedSiteId when selectedSite changes
   useEffect(() => {
     if (!selectedSite || siteList.length === 0) {
       setSelectedSiteId(null)
@@ -67,20 +65,18 @@ export default function CostScreen(props: Cost): JSX.Element {
     setSelectedSiteId(s ? s.siteId : null)
   }, [selectedSite, siteList])
 
-  // 2) Fetch currency data for selected siteId
   useEffect(() => {
     const controller = new AbortController()
     const fetchCurrency = async (siteId: number) => {
       setLoading(true)
       setTableValue([])
 
-      const base = import.meta.env.VITE_DATACOLLECTION_API
+      const base = import.meta.env.VITE_CURRENCY_DATA_POST_PUT_BASE_URL
       const endpoint = import.meta.env.VITE_GET_CURRENCY_DATA
       const url = `${base}${endpoint}?siteId=${siteId}`
 
       try {
         const resp = await axios.get(url, { signal: controller.signal })
-        // Inspect resp.data shape - handle both object-with-array and direct-array responses
         const payload = resp?.data
         if (!payload) {
           setTableValue([])
@@ -89,34 +85,33 @@ export default function CostScreen(props: Cost): JSX.Element {
           return
         }
 
-        // If your API returns an object like { data: [...] } adjust accordingly:
         const rows = Array.isArray(payload) ? payload : payload.data ?? []
-
-        // Transform rows to expected Row shape if necessary
-        const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => {
-          // Try to map common keys — you can adjust these to match the real API response fields
-          return {
-            id: r.id ?? r.currencyId ?? idx,
-            siteName: r.siteName ?? selectedSite,
-            costOfGrid: r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '',
-            costOfDG: r.costOfDG ?? r.dgCost ?? r.costDG ?? '',
-            costOfPV: r.costOfPV ?? r.pvCost ?? r.costPV ?? '',
-            effectiveFrom: r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? '',
-            effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? '',
-            currency: r.currency ?? r.currencyCode ?? '',
-            // include original object for editing if needed
-            __raw: r,
-          }
-        })
+        const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
+          id: r.id ?? r.currencyId ?? idx,
+          siteName: r.siteName ?? selectedSite,
+          costOfGrid: r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '',
+          costOfDG: r.costOfDG ?? r.dgCost ?? r.costDG ?? '',
+          costOfPV: r.costOfPV ?? r.pvCost ?? r.costPV ?? '',
+          effectiveFrom:
+            r.effectiveFrom ??
+            r.fromDate ??
+            r.effective_from ??
+            r.effectiveFromDate ??
+            '',
+          effectiveTo:
+            r.effectiveTo ??
+            r.toDate ??
+            r.effective_to ??
+            r.effectiveToDate ??
+            '',
+          currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
+          __raw: r,
+        }))
 
         setTableValue(mapped)
       } catch (err: any) {
-        // Detailed logging to help troubleshoot the error you were seeing
         console.error('Error fetching currency data:', err)
-        if (axios.isCancel(err)) {
-          // ignore cancel
-        } else {
-          // Try to extract a helpful message
+        if (!axios.isCancel(err)) {
           const serverMessage = err?.response?.data || err?.response?.statusText || err.message
           toast.error(`Failed to load currency data: ${serverMessage}`)
         }
@@ -128,7 +123,6 @@ export default function CostScreen(props: Cost): JSX.Element {
     if (selectedSiteId) {
       fetchCurrency(selectedSiteId)
     } else {
-      // no site selected -> empty table
       setTableValue([])
     }
 
@@ -136,13 +130,118 @@ export default function CostScreen(props: Cost): JSX.Element {
   }, [selectedSiteId, selectedSite])
 
   const fields: Array<Field> = [
-    { name: 'siteName', label: 'Site', type: 'select', placeholder: 'Select Site', required: true },
-    { name: 'costOfGrid', label: 'Cost of Grid', type: 'number', placeholder: 'Cost of Grid', required: true },
-    { name: 'costOfDG', label: 'Cost of DG', type: 'number', placeholder: 'Cost of DG', required: true },
-    { name: 'costOfPV', label: 'Cost of PV', type: 'number', placeholder: 'Cost of PV', required: true },
-    { name: 'effectiveFrom', label: 'Effective From', type: 'date', placeholder: 'Effective From', required: true },
-    { name: 'effectiveTo', label: 'Effective To', type: 'date', placeholder: 'Effective To', required: true },
-    { name: 'currency', label: 'Currency', type: 'select', placeholder: 'Currency', required: true },
+    {
+      name: 'siteName',
+      label: 'Site',
+      type: 'select',
+      placeholder: 'Select Site',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'costOfGrid',
+      label: 'Cost of Grid',
+      type: 'number',
+      placeholder: 'Cost of Grid',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
+      },
+    },
+    {
+      name: 'costOfDG',
+      label: 'Cost of DG',
+      type: 'number',
+      placeholder: 'Cost of DG',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
+      },
+    },
+    {
+      name: 'costOfPV',
+      label: 'Cost of PV',
+      type: 'number',
+      placeholder: 'Cost of PV',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [appearance:textfield]',
+      },
+    },
+    {
+      name: 'effectiveFrom',
+      label: 'Effective From',
+      type: 'date',
+      placeholder: 'Effective From',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'effectiveTo',
+      label: 'Effective To',
+      type: 'date',
+      placeholder: 'Effective To',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: 'currency',
+      label: 'Currency',
+      type: 'select',
+      placeholder: 'Currency',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
   ]
 
   const options = {
@@ -151,13 +250,17 @@ export default function CostScreen(props: Cost): JSX.Element {
   }
 
   const handleOpen = () => {
-    // Only allow add if user hasCreateAccess
     if (!hasCreateAccess) {
       toast.error('You do not have permission to add cost records.')
       return
     }
     setFormFields({
       siteName: selectedSite,
+      costOfGrid: '',
+      costOfDG: '',
+      costOfPV: '',
+      effectiveFrom: '',
+      effectiveTo: '',
       currency: 'USD',
     })
     setEdit(false)
@@ -176,15 +279,19 @@ export default function CostScreen(props: Cost): JSX.Element {
         toast.error('You do not have permission to edit cost records.')
         return
       }
-      // If you stored original raw object in __raw, pass it to form so fields map correctly
       const payload = row.__raw ?? row
-      // Normalize dates if needed
       setFormFields({
-        ...payload,
         siteName: row.siteName ?? selectedSite,
+        costOfGrid: payload.gridCost ?? payload.costOfGrid ?? '',
+        costOfDG: payload.dgCost ?? payload.costOfDG ?? '',
+        costOfPV: payload.pvCost ?? payload.costOfPV ?? '',
+        effectiveFrom: payload.effectiveFromDate ?? payload.effectiveFrom ?? '',
+        effectiveTo: payload.effectiveToDate ?? payload.effectiveTo ?? '',
+        currency: payload.currencyUnits ?? payload.currency ?? 'USD',
+        id: payload.id ?? row.id, // include id for update
       })
-      setIsOpen(true)
       setEdit(true)
+      setIsOpen(true)
     }
   }
 
@@ -195,33 +302,67 @@ export default function CostScreen(props: Cost): JSX.Element {
 
   const tabs: Array<Tab> = [{ label: 'All Costs', value: 'all' }]
 
-  // UI: show loader while sites loading OR currency loading
   if (isSiteLoading || loading) return <Loader />
 
   return (
     <div className="m-2.5">
       {isOpen && (
-        <Modal open={isOpen} onClose={handleClose}>
-          <div className="flex justify-center items-center h-full">
-            <CustomForm
-              initialValues={formFields || {}}
-              submitFunction={(data) => {
-                // TODO: call POST/PUT API here (Add or Update)
-                toast.success(edit ? 'Cost updated successfully!' : 'Cost added successfully!')
-                handleClose()
-                // optional: refetch currency after add/update
-                if (selectedSiteId) {
-                  // trigger by resetting selectedSiteId to itself will re-run effect
-                  setSelectedSiteId((s) => (s ? s : s))
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={async (data) => {
+              try {
+                const base = import.meta.env.VITE_CURRENCY_DATA_POST_PUT_BASE_URL
+                const endpoint = edit
+                  ? import.meta.env.VITE_UPDATE_CURRENCY_DATA
+                  : import.meta.env.VITE_ADD_CURRENCY_DATA
+                const url = `${base}${endpoint}`
+
+              const payload = [
+  {
+    id: data.id,
+    siteId: siteList.find((s) => s.siteName === data.siteName)?.siteId,
+    gridCost: Number(data.costOfGrid),
+    dgCost: Number(data.costOfDG),
+    pvCost: Number(data.costOfPV),
+    effectiveFromDate: data.effectiveFrom,
+    effectiveToDate: data.effectiveTo,
+    currencyUnits: data.currency,
+  }
+]
+
+
+                if (edit) {
+                  await axios.put(url, payload)
+                } else {
+                  await axios.post(url, payload)
                 }
-              }}
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              label={edit ? 'Update Cost' : 'Add Cost'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </div>
+
+                toast.success(edit ? 'Cost updated successfully!' : 'Cost added successfully!')
+
+                // Refresh table
+                if (selectedSiteId) setSelectedSiteId(selectedSiteId)
+
+                handleClose()
+              } catch (err: any) {
+                console.error('Error saving cost:', err)
+                toast.error('Failed to save cost data')
+              }
+            }}
+            onClose={handleClose}
+            fields={fields}
+            options={options}
+            label={edit ? 'Update Cost' : 'Add Cost'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
         </Modal>
       )}
 
