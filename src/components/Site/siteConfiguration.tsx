@@ -909,9 +909,12 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
         ? row.combinedSites
         : (row.combinedSites?.split(',').map((s: string) => s.trim()) || []),
 
-      userName: row.userName
-        ? row.userName.split(',').map((s: string) => s.trim())
-        : [], // ensure MultiSelect gets clean values
+   userName: Array.isArray(row.userIds)
+  ? row.userIds
+      .map((id: number) => Userlist.find((u) => u.userId === id)?.userName)
+      .filter(Boolean)
+  : [],
+
       subsEmailIdToggle: row.isSubscriptionEmailActive,
       alertsEmailIdToggle: row.isAlertEmailActive,
       mobileNumberToggle: row.isMobileAlertActive,

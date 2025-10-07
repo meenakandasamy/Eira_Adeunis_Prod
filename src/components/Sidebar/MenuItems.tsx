@@ -79,6 +79,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentType', label: 'Equipment Type', id: 'equipment_type', icon: SlidersHorizontal},
        { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standard_parameter',icon: SlidersHorizontal },
       { to: '/user/manufacture', label: 'Manufacture', id: 'manufacture', icon: Factory },
+      { to: '/user/currency', label: 'Currency', id: 'currency', icon: FileText },
       { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'status_configuration', icon: ToggleLeft },
       { to: '/user/errorCode', label: 'Error Code', id: 'error_code', icon: Bug,},
       { to: '/user/datalogger', label: 'Data Logger', id: 'datalogger', icon: Upload, },
