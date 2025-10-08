@@ -204,7 +204,8 @@ function generateOptions({
     })) as Array<SeriesOption>,
 
     grid: {
-      left: 45,
+      // left: 45,
+      // right: 45,
       bottom: gridBottom,
       containLabel: true,
     },

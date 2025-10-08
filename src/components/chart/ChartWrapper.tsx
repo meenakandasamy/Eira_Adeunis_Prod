@@ -213,6 +213,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                 opts={{ renderer: 'canvas' }}
                 notMerge={false}
                 lazyUpdate={true}
+                autoResize
                 onChartReady={(_instance) => { setIsChartReady(true); setChartInstance(_instance); }}
             />
 
