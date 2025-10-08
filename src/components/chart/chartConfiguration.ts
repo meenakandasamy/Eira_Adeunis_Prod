@@ -22,6 +22,7 @@ interface ChartConfig {
   allowParamsLabels?: boolean
   useAxisMap?: boolean
   isTimeSeries?: boolean
+  showSymbol?: boolean
   axisMap?: Record<string, Array<string>>
 }
 
@@ -84,6 +85,7 @@ const chartConfigurations: Partial<
     ],
     xAxisKey: 'timeStamp',
     isTimeSeries: chartType === CHART_TYPE.LINE,
+    showSymbol: chartType === CHART_TYPE.BAR,
     title: 'Daily Generation',
     xRotate: chartType === CHART_TYPE.LINE ? 55 : 0,
     xAxisName: getXAxisName(chartType),
@@ -133,6 +135,7 @@ const chartConfigurations: Partial<
       xRotate: chartType === CHART_TYPE.BAR ? 0 : 30,
       title: 'Specific Yield',
       showOnlyTimeOnXAxis: false,
+      showSymbol: chartType === CHART_TYPE.BAR,
       groupByKey:
         (chartType === CHART_TYPE.LINE && numberOfDays! === 1) ||
         chartType === CHART_TYPE.BAR
@@ -214,7 +217,7 @@ const chartConfigurations: Partial<
     allowParamsLabels: false,
   }),
 
-  [METRIC_TYPE.CO2_AVOIDANCE]: () => ({
+  [METRIC_TYPE.CO2_AVOIDANCE]: ({ chartType }: ChartConfigParams) => ({
     seriesConfig: [
       {
         key: 'todayEnergy',
@@ -242,6 +245,7 @@ const chartConfigurations: Partial<
     ],
     xAxisKey: 'timestamp',
     xAxisName: 'Date',
+    showSymbol: chartType === CHART_TYPE.BAR,
     title: 'CO2 Avoidance',
   }),
 
@@ -396,6 +400,7 @@ const chartConfigurations: Partial<
     ],
     xAxisKey: 'timestamp',
     xAxisName: 'Date',
+    showSymbol: true,
     title: 'Revenue Generation',
   }),
 

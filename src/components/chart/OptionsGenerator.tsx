@@ -33,6 +33,7 @@ interface OptionsGeneratorProps {
   title?: string
   stacked?: boolean
   isTimeSeries?: boolean
+  showSymbol?: boolean
   bottomPad?: number
   mode?: boolean
 }
@@ -50,6 +51,7 @@ interface OptionsGeneratorProps {
  * - `title`: Optional. The title of the chart.
  * - `stacked`: Optional. Whether to stack the series.
  * - `isTimeSeries`: Optional. Whether the chart is a time series chart.
+ * - `showSymbol`: Optional. Whether to show the symbol on the chart.
  * - `bottomPad`: Optional. The padding at the bottom of the chart.
  * -  `mode`: Optional. The theme mode of application
  *
@@ -66,6 +68,7 @@ function generateOptions({
   title = '',
   stacked = false,
   isTimeSeries = false,
+  showSymbol = false,
   // bottomPad = 140,
   mode
 }: OptionsGeneratorProps): EChartsOption {
@@ -195,7 +198,7 @@ function generateOptions({
 
     series: series.map((s) => ({
       ...s,
-      showSymbol: true,
+      showSymbol: showSymbol,
       emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
       ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
     })) as Array<SeriesOption>,
@@ -293,6 +296,7 @@ export interface FinalOptionsProps {
   axisMap?: Record<string, Array<string>>
   selectedParams?: Array<string>
   isTimeSeries?: boolean
+  showSymbol?: boolean
   bottomPad?: number
   mode?: boolean
 }
@@ -322,6 +326,8 @@ export interface FinalOptionsProps {
  * - `useAxisMap`: Optional, defaults to false, whether to use the axis map.
  * - `axisMap`: Optional, defaults to an empty object, the axis map.
  * - `selectedParams`: Optional, defaults to an empty array, the selected parameters to filter by.
+ * - `isTimeSeries`: Optional, defaults to false, whether the data is a time series.
+ * - `showSymbol`: Optional, defaults to false, whether to show the symbol on the chart.
  * - `bottomPad`: Optional, defaults to 120, the bottom padding of the chart.
  * - `mode`: Optional, application theme.
  * The function returns an `EChartsOption` object.
@@ -343,6 +349,7 @@ export function generateFinalOptions({
   axisMap = {},
   selectedParams,
   isTimeSeries = false,
+  showSymbol = false,
   bottomPad = 120,
   mode
 }: FinalOptionsProps): EChartsOption {
@@ -413,6 +420,7 @@ export function generateFinalOptions({
     stacked,
     bottomPad,
     isTimeSeries,
+    showSymbol,
     mode
   })
 }
