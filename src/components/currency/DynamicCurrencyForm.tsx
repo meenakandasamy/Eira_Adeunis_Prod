@@ -82,70 +82,54 @@ export const DynamicCurrencyForm = ({
     }
   }
 
-  const updateField = (id: string, field: keyof CurrencyField, value: string) => {
-    setFields(prev => prev.map(f => {
+const updateField = (id: string, field: keyof CurrencyField, value: string) => {
+  setFields(prev => {
+    return prev.map(f => {
       if (f.id === id) {
         const updated = { ...f, [field]: value }
-        
-        // Check for date conflicts
+
+        // Only show toast if date conflicts, but still update the field
         if (field === 'effectiveFrom' || field === 'effectiveTo') {
-          const otherRanges = dateRanges.filter(r => 
-            !(r.from === f.effectiveFrom && r.to === f.effectiveTo)
-          )
-          
+          const otherRanges = prev.filter(r => r.id !== id)
           const newFrom = field === 'effectiveFrom' ? value : updated.effectiveFrom
           const newTo = field === 'effectiveTo' ? value : updated.effectiveTo
-          
           if (newFrom && newTo) {
-            const hasConflict = otherRanges.some(range => {
+            const hasConflict = otherRanges.some(r => {
               const fromDate = new Date(newFrom)
               const toDate = new Date(newTo)
-              const rangeFrom = new Date(range.from)
-              const rangeTo = new Date(range.to)
-              
+              const rangeFrom = new Date(r.effectiveFrom)
+              const rangeTo = new Date(r.effectiveTo)
               return (
                 (fromDate >= rangeFrom && fromDate <= rangeTo) ||
                 (toDate >= rangeFrom && toDate <= rangeTo) ||
                 (fromDate <= rangeFrom && toDate >= rangeTo)
               )
             })
-            
             if (hasConflict) {
               toast.error('This date range overlaps with another field. Please select a different date range.')
-              return f
             }
           }
         }
-        
+
         return updated
       }
       return f
-    }))
+    })
+  })
+}
 
-    // Update date ranges when dates change
-    if (field === 'effectiveFrom' || field === 'effectiveTo') {
-      const fieldData = fields.find(f => f.id === id)
-      if (fieldData) {
-        const newFrom = field === 'effectiveFrom' ? value : fieldData.effectiveFrom
-        const newTo = field === 'effectiveTo' ? value : fieldData.effectiveTo
-        
-        if (newFrom && newTo) {
-          setDateRanges(prev => {
-            const filtered = prev.filter(r => 
-              !(r.from === fieldData.effectiveFrom && r.to === fieldData.effectiveTo)
-            )
-            return [...filtered, {from: newFrom, to: newTo}]
-          })
-        }
-      }
-    }
-  }
 
   const handleSubmit = () => {
     // Validate all fields
-    const hasEmptyFields = fields.some(f => 
-      !f.costOfGrid || !f.costOfDG || !f.costOfPV || !f.effectiveFrom || !f.effectiveTo || !f.currency
-    )
+ const hasEmptyFields = fields.some(f => 
+  f.costOfGrid.trim() === '' ||
+  f.costOfDG.trim() === '' ||
+  f.costOfPV.trim() === '' ||
+  f.effectiveFrom.trim() === '' ||
+  f.effectiveTo.trim() === '' ||
+  f.currency.trim() === ''
+)
+
     
     if (hasEmptyFields) {
       toast.error('Please fill in all fields')

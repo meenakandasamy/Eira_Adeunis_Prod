@@ -192,13 +192,28 @@ export default function CostScreen(props: Cost): JSX.Element {
     }
   }
 
-  const handleOptionClick = (option: string, row: any) => {
-    if (option === 'Edit') {
-      if (!hasUpdateAccess) {
-        toast.error('You do not have permission to edit cost records.')
+const handleOptionClick = async (option: string, row: any) => {
+  if (option === 'Edit') {
+    if (!hasUpdateAccess) {
+      toast.error('You do not have permission to edit cost records.')
+      return
+    }
+
+    if (!selectedSiteId) {
+      toast.error('Please select a site first.')
+      return
+    }
+
+    try {
+      setLoading(true)
+      const payload = await FetchCurrencyData(selectedSiteId)
+      const rows = Array.isArray(payload) ? payload : payload?.data ?? []
+
+      if (!rows.length) {
+        toast.error('No records found for this site.')
         return
       }
-      const payload = row.__raw ?? row
+
       const normalizeDate = (value: any) => {
         if (!value) return ''
         try {
@@ -208,22 +223,30 @@ export default function CostScreen(props: Cost): JSX.Element {
           return value
         }
       }
-      
-      const editData = [{
-        id: payload.id ?? row.id,
-        costOfGrid: payload.gridCost ?? payload.costOfGrid ?? '',
-        costOfDG: payload.dgCost ?? payload.costOfDG ?? '',
-        costOfPV: payload.pvCost ?? payload.costOfPV ?? '',
-        effectiveFrom: normalizeDate(payload.effectiveFromDate ?? payload.effectiveFrom ?? ''),
-        effectiveTo: normalizeDate(payload.effectiveToDate ?? payload.effectiveTo ?? ''),
-        currency: payload.currencyUnits ?? payload.currency ?? 'USD',
-      }]
-      
+
+     const editData = rows.map((r: any, idx: number) => ({
+  id: r.id ?? r.currencyId ?? idx,
+  costOfGrid: String(r.gridCost ?? r.costOfGrid ?? ''),
+  costOfDG: String(r.dgCost ?? r.costOfDG ?? ''),
+  costOfPV: String(r.pvCost ?? r.costOfPV ?? ''),
+  effectiveFrom: normalizeDate(r.effectiveFromDate ?? r.effectiveFrom ?? r.fromDate),
+  effectiveTo: normalizeDate(r.effectiveToDate ?? r.effectiveTo ?? r.toDate),
+  currency: r.currencyUnits ?? r.currency ?? 'USD',
+}))
+
+
       setFormFields(editData)
       setEdit(true)
       setIsOpen(true)
+    } catch (err) {
+      console.error('Error fetching site currency data:', err)
+      toast.error('Failed to load data for editing.')
+    } finally {
+      setLoading(false)
     }
   }
+}
+
 
   const allFunctions = {
     addFn: handleOpen,
