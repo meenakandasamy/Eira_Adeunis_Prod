@@ -1,7 +1,6 @@
 import {
   Bug,
   Building,
-  ChartArea,
   ChartBarBig,
   Cpu,
   Hammer,
@@ -16,7 +15,7 @@ import {
   AlarmClock,
   FileText,
   Eye,
-  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2
+  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2, BarChart3, Database
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 export type SidebarItem = {
@@ -65,6 +64,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/user-config',label: 'User Configuration', id: 'user_configuration', icon: Users  },
       { to: '/user/userRole' ,label: 'User Role', id: 'user_role', icon: ShieldCheck },
       { to: '/user/CustomizeAlert',label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customize_alarms_configuration', icon: OctagonAlert },
+      { to: '/user/subscriptionMaster',label: 'Subscription Master', id: 'subscription_master', icon: BarChart3 },
+      { to: '/user/expectedData',label: 'Expected Data', id: 'expected_data', icon: Database },
     ],
   },
   {

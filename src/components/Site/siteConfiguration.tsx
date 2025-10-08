@@ -3,7 +3,6 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type { SiteUpdateDTO, SiteDTO } from '@/modal/siteDTO'
-import { useRouter } from '@tanstack/react-router'
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -33,13 +32,7 @@ import type { Field } from '@/types/form'
 interface siteConfiguration extends BaseProps {}
    export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     const { hasCreateAccess, hasUpdateAccess, session } = props;
-  const router = useRouter()
-
   const companyId = sessionStorage.getItem('companyId')
-  interface Time {
-    timezoneId: number
-    timezoneName?: string
-  }
   interface State {
     stateId: number
     stateName?: string
@@ -248,15 +241,17 @@ interface siteConfiguration extends BaseProps {}
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
     status: 'Active',
+    userName: [], // Add userName as empty array for multiselect
+    combinedSites: [], // Add combinedSites as empty array for multiselect
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
-  const [sectortype, setSectortype] = useState<Array<SectorType>>([])
+  const [sectortype, setSectortype] = useState<Array<any>>([])
   const [countrytype, setCountrytype] = useState<Array<country>>([])
-  const [sitetype, setSitetype] = useState<Array<SiteType>>([])
+  const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
   const [customerId,setCustomerId]= useState<number>(0)
@@ -824,20 +819,20 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
 },
 
   ]
-  const options = {
+  const options: Record<string, (string | number)[]> = {
     energyGenBasedOn: ['Inverter', 'Energy Meter'],
-    customerName: customer.map((v) => v.customerName),
-    status: status.map((state) => state.label),
-    state: stateDropdown.map((state) => state.stateName),
+    customerName: customer.map((v) => v.customerName).filter((name): name is string => Boolean(name)),
+    status: status.map((state) => state.label).filter((label): label is string => Boolean(label)),
+    state: stateDropdown.map((state) => state.stateName).filter((name): name is string => Boolean(name)),
     combinedDataLogger: ['yes', 'No'],
     multipleController: ['yes', 'No'],
-    units: unitdata.map((unit) => unit.units),
-    sectorType: sectortype.map((vendor) => vendor.sectorName),
-    siteType: sitetype.map((type) => type.siteType),
-    userName:Userlist.map((type)=>type.userName),
-    timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
-    country: countrytype.map((country) => country.countryName),
-  combinedSites: sitelist.map((site) => site.siteName),
+    units: unitdata.map((unit) => unit.units).filter((unit): unit is string => Boolean(unit)),
+    sectorType: sectortype.map((vendor) => vendor.sectorName).filter((name): name is string => Boolean(name)),
+    siteType: sitetype.map((type) => type.siteType).filter((type): type is string => Boolean(type)),
+    userName: Userlist.map((type) => type.userName).filter((name): name is string => Boolean(name)),
+    timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`).filter((tz): tz is string => Boolean(tz)),
+    country: countrytype.map((country) => country.countryName).filter((name): name is string => Boolean(name)),
+    combinedSites: sitelist.map((site) => site.siteName).filter((name): name is string => Boolean(name)),
   }
 
   const formStyles = {
@@ -874,11 +869,12 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
   }
 
  function handleOptionClick(option: string, row: any) {
+  console.log("kmdsakd",option, row)
   if (option === 'Edit') {
     const defaultKeys = Object.keys(defaultValues)
 
     const datas = defaultKeys.reduce((acc: any, key) => {
-      acc[key] = row[key] ?? defaultValues[key]
+      acc[key] = row[key] ?? (defaultValues as any)[key]
       return acc
     }, {})
 
