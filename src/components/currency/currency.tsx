@@ -9,6 +9,8 @@ import Loader from '@/utils/common/components/loader'
 import { FetchSiteList, commonQuery } from '@/integrations/Services/commonService'
 import { AddCurrencyData, UpdateCurrencyData, FetchCurrencyData } from '@/integrations/Services/currencyservice'
 import { DynamicCurrencyForm } from './DynamicCurrencyForm'
+import { currencyServices } from '@/integrations/Services/currencyservice'
+
 
 interface Cost extends BaseProps {}
 
@@ -133,64 +135,29 @@ export default function CostScreen(props: Cost): JSX.Element {
     setFormFields([])
   }
 
-  const handleDelete = async (id: string | number) => {
-    if (!hasUpdateAccess) {
-      toast.error('You do not have permission to delete cost records.')
-      return
-    }
-    
-    try {
-      // Call delete API here when available
-      console.log('Deleting currency record with id:', id)
-      toast.success('Currency record deleted successfully!')
-      // Refresh table
-      if (selectedSiteId) {
-        const controller = new AbortController()
-        const fetchCurrency = async (siteId: number) => {
-          setLoading(true)
-          try {
-            const payload = await FetchCurrencyData(siteId)
-            if (!payload) {
-              setTableValue([])
-              return
-            }
-            const rows = Array.isArray(payload) ? payload : payload.data ?? []
-            const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
-              id: r.id ?? r.currencyId ?? idx,
-              siteName: r.siteName ?? selectedSite,
-              costOfGrid: r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '',
-              costOfDG: r.costOfDG ?? r.dgCost ?? r.costDG ?? '',
-              costOfPV: r.costOfPV ?? r.pvCost ?? r.costPV ?? '',
-              effectiveFrom:
-                r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
-              effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
-              currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
-              delete: (
-                <button
-                  onClick={() => handleDelete(r.id ?? r.currencyId)}
-                  className="text-red-500 hover:text-red-700 px-2 py-1 rounded"
-                >
-                  Delete
-                </button>
-              ),
-              __raw: r,
-            }))
-            setTableValue(mapped)
-          } catch (err: any) {
-            console.error('Error fetching currency data:', err)
-            toast.error('Failed to load currency data')
-          } finally {
-            setLoading(false)
-          }
-        }
-        fetchCurrency(selectedSiteId)
-        return () => controller.abort()
-      }
-    } catch (err: any) {
-      console.error('Error deleting currency:', err)
-      toast.error('Failed to delete currency record')
-    }
+const handleDelete = async (id: string | number) => {
+  if (!hasUpdateAccess) {
+    toast.error('You do not have permission to delete cost records.')
+    return
   }
+
+  if (!id) {
+    toast.error('Invalid record ID for deletion.')
+    return
+  }
+
+  try {
+    // Call the delete service
+    await currencyServices.DeleteCurrencyData(id)
+    toast.success('Currency record deleted successfully!')
+
+    // Update table locally to remove deleted record
+    setTableValue(prev => prev.filter(row => row.id !== id))
+  } catch (err: any) {
+    console.error('Error deleting currency:', err)
+    toast.error(err?.message || 'Failed to delete currency record')
+  }
+}
 
 const handleOptionClick = async (option: string, row: any) => {
   if (option === 'Edit') {

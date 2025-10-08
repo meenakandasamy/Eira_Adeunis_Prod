@@ -22,6 +22,8 @@ enum currencyEndpoints {
   fetchCurrencyData = import.meta.env.VITE_GET_CURRENCY_DATA,
   addCurrencyData = import.meta.env.VITE_ADD_CURRENCY_DATA,
   updateCurrencyData = import.meta.env.VITE_UPDATE_CURRENCY_DATA,
+    deleteCurrencyData = import.meta.env.VITE_DELETE_CURRENCY_DATA, // <-- new
+
 }
 
 // ✅ Fetch Currency Data for a site
@@ -34,6 +36,19 @@ export const FetchCurrencyData = async (siteId: number) => {
     throw error
   }
 }
+
+export const DeleteCurrencyData = async (id: string | number) => {
+  try {
+    if (!id) throw new Error('Invalid currency ID for deletion')
+
+    const response = await currencyBaseUrl.delete(`${currencyEndpoints.deleteCurrencyData}/${id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error deleting currency data:', error.message)
+    throw error
+  }
+}
+
 
 // ✅ Add New Currency Data (backend expects an array)
 export const AddCurrencyData = async (data: CurrencyDTOType) => {
@@ -78,4 +93,5 @@ export const currencyServices = {
   FetchCurrencyData,
   AddCurrencyData,
   UpdateCurrencyData,
+  DeleteCurrencyData
 }

@@ -35,24 +35,24 @@ export const DynamicCurrencyForm = ({
   const [dateRanges, setDateRanges] = useState<Array<{from: string, to: string}>>([])
 
   useEffect(() => {
-    if (editMode && initialData.length > 0) {
-      setFields(initialData)
-      setDateRanges(initialData.map(f => ({from: f.effectiveFrom, to: f.effectiveTo})))
-    } else {
-      // Initialize with one empty field
-      const newField: CurrencyField = {
-        id: Date.now().toString(),
-        costOfGrid: '',
-        costOfDG: '',
-        costOfPV: '',
-        effectiveFrom: '',
-        effectiveTo: '',
-        currency: 'USD'
-      }
-      setFields([newField])
-      setDateRanges([])
+  if (editMode && initialData.length > 0) {
+    setFields(initialData)
+    setDateRanges(initialData.map(f => ({from: f.effectiveFrom, to: f.effectiveTo})))
+  } else {
+    // Reset fields whenever the modal opens
+    const newField: CurrencyField = {
+      id: Date.now().toString(),
+      costOfGrid: '',
+      costOfDG: '',
+      costOfPV: '',
+      effectiveFrom: '',
+      effectiveTo: '',
+      currency: 'USD'
     }
-  }, [editMode, initialData, isOpen])
+    setFields([newField])
+    setDateRanges([])
+  }
+}, [editMode, initialData, isOpen, siteName]) // add siteName as dependency
 
   const addField = () => {
     const newField: CurrencyField = {
@@ -83,6 +83,8 @@ export const DynamicCurrencyForm = ({
   }
 
 const updateField = (id: string, field: keyof CurrencyField, value: string) => {
+    console.log(`Updating field ${field} of id ${id} to value:`, value)
+
   setFields(prev => {
     return prev.map(f => {
       if (f.id === id) {
@@ -120,6 +122,8 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
 
 
   const handleSubmit = () => {
+      console.log('Submitting fields:', fields)
+
     // Validate all fields
  const hasEmptyFields = fields.some(f => 
   f.costOfGrid.trim() === '' ||
@@ -132,6 +136,8 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
 
     
     if (hasEmptyFields) {
+          console.error('Empty field detected!', fields)
+
       toast.error('Please fill in all fields')
       return
     }
