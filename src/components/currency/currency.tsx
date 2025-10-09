@@ -85,9 +85,12 @@ export default function CostScreen(props: Cost): JSX.Element {
         const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
           id: r.id ?? r.currencyId ?? idx,
           siteName: r.siteName ?? selectedSite,
-          costOfGrid: r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '',
-          costOfDG: r.costOfDG ?? r.dgCost ?? r.costDG ?? '',
-          costOfPV: r.costOfPV ?? r.pvCost ?? r.costPV ?? '',
+          costOfGrid: r.costOfGrid === 0 || r.gridCost === 0 || r.costGrid === 0 ? '-' : 
+                     (r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '-'),
+          costOfDG: r.costOfDG === 0 || r.dgCost === 0 || r.costDG === 0 ? '-' : 
+                   (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
+          costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
+                   (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
           effectiveFrom:
             r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
           effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
@@ -287,9 +290,12 @@ const handleOptionClick = async (option: string, row: any) => {
             const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
               id: r.id ?? r.currencyId ?? idx,
               siteName: r.siteName ?? selectedSite,
-              costOfGrid: r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '',
-              costOfDG: r.costOfDG ?? r.dgCost ?? r.costDG ?? '',
-              costOfPV: r.costOfPV ?? r.pvCost ?? r.costPV ?? '',
+              costOfGrid: r.costOfGrid === 0 || r.gridCost === 0 || r.costGrid === 0 ? '-' : 
+                         (r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '-'),
+              costOfDG: r.costOfDG === 0 || r.dgCost === 0 || r.costDG === 0 ? '-' : 
+                       (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
+              costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
+                       (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
               effectiveFrom:
                 r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
               effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
