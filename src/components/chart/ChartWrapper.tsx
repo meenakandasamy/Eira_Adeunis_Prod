@@ -199,6 +199,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                 enableDownload
                 exportName={chartName}
                 closeDrawer={() => setShowTable(false)}
+                isTimeSeries={config.isTimeSeries}
             />
         );
     }

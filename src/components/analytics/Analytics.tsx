@@ -362,6 +362,7 @@ export const Analytics = () => {
 
             setChartData(data);
         } catch (error: any) {
+            setChartData([]);
             console.error(error);
         } finally {
             setIsApplying(false)

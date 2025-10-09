@@ -117,7 +117,7 @@ export function DataViewTable({
 
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    saveAs(blob, `${exportName}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    saveAs(blob, `${exportName}-${format(new Date(), 'dd-MM-yyyy')}.xlsx`);
   };
 
   return (
