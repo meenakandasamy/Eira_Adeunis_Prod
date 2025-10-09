@@ -156,6 +156,7 @@ const chartConfigurations: Partial<
     yAxis: [{ name: 'Efficiency (%)', index: 0 }],
     xAxisKey: 'timeStamp',
     xAxisName: getXAxisName(chartType),
+    xRotate: chartType === CHART_TYPE.LINE ? 55 : 0,
     title: 'Inverter Efficiency',
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
