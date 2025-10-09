@@ -64,8 +64,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/user-config',label: 'User Configuration', id: 'user_configuration', icon: Users  },
       { to: '/user/userRole' ,label: 'User Role', id: 'user_role', icon: ShieldCheck },
       { to: '/user/CustomizeAlert',label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customize_alarms_configuration', icon: OctagonAlert },
-      { to: '/user/subscriptionMaster',label: 'Subscription Master', id: 'subscription_master', icon: BarChart3 },
-      { to: '/user/expectedData',label: 'Expected Data', id: 'expected_data', icon: Database },
+     
     ],
   },
   {
@@ -81,6 +80,8 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standard_parameter',icon: SlidersHorizontal },
       { to: '/user/manufacture', label: 'Manufacture', id: 'manufacture', icon: Factory },
       { to: '/user/currency', label: 'Currency', id: 'currency', icon: FileText },
+      //  { to: '/user/subscriptionMaster',label: 'Subscription Master', id: 'subscription_master', icon: BarChart3 },
+      // { to: '/user/expectedData',label: 'Expected Data', id: 'expected_data', icon: Database },
       { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'status_configuration', icon: ToggleLeft },
       { to: '/user/errorCode', label: 'Error Code', id: 'error_code', icon: Bug,},
       { to: '/user/datalogger', label: 'Data Logger', id: 'datalogger', icon: Upload, },
