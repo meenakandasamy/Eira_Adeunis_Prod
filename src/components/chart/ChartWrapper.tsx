@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Loader } from 'lucide-react';
-import { CHART_TYPE } from '../analytics/AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE } from '../analytics/AnalyticsConstants';
 import { Button } from '../ui/button';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
 import { DataViewTable } from './DataViewTable';
+import type { EquipParamMap, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { EChartsInstance } from 'echarts-for-react';
 import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
-import type { EquipParamMap, METRIC_TYPE, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { DateRange } from 'react-day-picker';
 
 interface ChartWrapperProps {
@@ -166,7 +166,12 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
 
     const [showTable, setShowTable] = useState(false);
 
-    if (numberOfDays > 30 && chartType === CHART_TYPE.LINE && !showTable) {
+    if (numberOfDays > 30 &&
+        (chartType === CHART_TYPE.LINE ||
+            [METRIC_TYPE.ACTIVE_POWER,
+            METRIC_TYPE.STRING_CURRENT]
+                .includes(chartName as METRIC_TYPE))
+        && !showTable) {
         return (
             <div className="w-full h-full flex flex-col items-center px-4 pt-6">
                 <ChartAlert
@@ -190,7 +195,12 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
     }
 
 
-    if (numberOfDays > 30 && chartType === CHART_TYPE.LINE && showTable) {
+    if (numberOfDays > 30 &&
+        (chartType === CHART_TYPE.LINE ||
+            [METRIC_TYPE.ACTIVE_POWER,
+            METRIC_TYPE.STRING_CURRENT]
+                .includes(chartName as METRIC_TYPE))
+        && showTable) {
         return (
             <DataViewTable
                 option={renderOptions}
