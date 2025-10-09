@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 export interface EquipmentItem {
     name: string;
@@ -10,6 +10,7 @@ interface EquipmentSelectListProps {
     selected: Array<string>;
     onChange: (selected: Array<string>) => void;
     disabled?: boolean;
+    enableSelectAll?: boolean;
 }
 
 /**
@@ -30,7 +31,18 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = React.mem
     selected,
     onChange,
     disabled = false,
+    enableSelectAll = false
 }) => {
+    const enabledItemNames = useMemo(
+        () => equipmentList.filter(item => !item.disabled).map(item => item.name),
+        [equipmentList]
+    );
+
+    const allEnabledSelected = useMemo(
+        () => enabledItemNames.every(name => selected.includes(name)),
+        [enabledItemNames, selected]
+    );
+
     const handleToggle = useCallback((item: string, isItemDisabled?: boolean) => {
         if (disabled || isItemDisabled) return;
 
@@ -40,6 +52,16 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = React.mem
 
         onChange(updated);
     }, [selected, onChange, disabled]);
+
+    const handleSelectAll = useCallback(() => {
+        if (disabled) return;
+
+        const newSelected = allEnabledSelected
+            ? selected.filter(name => !enabledItemNames.includes(name))
+            : Array.from(new Set([...selected, ...enabledItemNames]));
+
+        onChange(newSelected);
+    }, [allEnabledSelected, enabledItemNames, selected, onChange, disabled]);
 
 
     return (
@@ -53,6 +75,24 @@ export const EquipmentSelectList: React.FC<EquipmentSelectListProps> = React.mem
                 Select Equipment
             </label>
             <div className="flex flex-col space-y-1 overflow-auto max-h-[22dvh]">
+                {/* Select All */}
+                {enableSelectAll && <label
+                    className={`flex items-center space-x-2 text-sm ml-4 font-semibold 
+                    ${disabled ? 'opacity-50 cursor-not-allowed' : ''} 
+                    text-foreground dark:text-gray-200
+                `}
+                >
+                    <input
+                        type="checkbox"
+                        className="accent-primary dark:accent-blue-500"
+                        checked={allEnabledSelected}
+                        onChange={handleSelectAll}
+                        disabled={disabled}
+                    />
+                    <span>Select All</span>
+                </label>}
+
+                {/* Equipment Items */}
                 {equipmentList.map(({ name, disabled: itemDisabled }) => (
                     <label
                         key={name}
