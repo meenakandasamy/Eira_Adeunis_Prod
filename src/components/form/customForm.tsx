@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { validationSchema } from './validations'
 import MultiSelectWithContainer from './MultiSelectContainer'
+import {FileUpload} from '../form/fileUpload'
 import { ProductsViewer } from './productsViewer'
 import type { Field } from '@/types/form'
 import { useAppForm } from '@/hooks/app.form'
@@ -48,8 +49,10 @@ export function CustomForm({
       submitFunction(value)
     },
   })
+  console.log(form,"form");
+  
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-  console.log(formData?.ftpFolder)
+  console.log(formData)
 console.log(formData);
 
   useEffect(() => {
@@ -249,17 +252,24 @@ console.log(formData);
                         disabled={fieldItem.disabled}
                         placeholder={fieldItem.placeholder}
                       />
-                    ) : fieldItem.type === 'file' ? (
-                      <fieldProps.MultiPdfUploader
+                  ) : fieldItem.type === 'file' ? (
+                      <FileUpload
                         label={fieldItem.label}
-                        styles={fieldItem.styles}
-                        type={fieldItem.type}
-                        onChange={(name, value) => {
-                          fieldItem.onChange?.(name, value)
+                        name={fieldItem.name}
+                        value={
+                          // Prefer current field value; else fallback to existing preview URL in form state
+                          (form.getFieldValue(fieldItem.name) as string | null) ??
+                          (form.getFieldValue('existingPlantPhotoUrl') as string | null) ??
+                          null
+                        }
+                        onChange={(name, base64) => {
+                          fieldItem.onChange?.(name, base64)
+                          form.setFieldValue(name, base64)
                         }}
-                        placeholder={fieldItem.placeholder || 'Choose File'}
                       />
                     ) : null
+
+
                   }
                 </form.AppField>
               </div>

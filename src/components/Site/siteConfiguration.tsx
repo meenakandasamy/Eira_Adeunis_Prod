@@ -3,7 +3,6 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type { SiteUpdateDTO, SiteDTO } from '@/modal/siteDTO'
-import { useRouter } from '@tanstack/react-router'
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -33,13 +32,7 @@ import type { Field } from '@/types/form'
 interface siteConfiguration extends BaseProps {}
    export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     const { hasCreateAccess, hasUpdateAccess, session } = props;
-  const router = useRouter()
-
   const companyId = sessionStorage.getItem('companyId')
-  interface Time {
-    timezoneId: number
-    timezoneName?: string
-  }
   interface State {
     stateId: number
     stateName?: string
@@ -243,19 +236,22 @@ interface siteConfiguration extends BaseProps {}
     subsEmailId: '',
     alertsEmailId: '',
     mobileNumber: '',
+    plantPhoto: null,
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
     status: 'Active',
+    userName: [], // Add userName as empty array for multiselect
+    combinedSites: [], // Add combinedSites as empty array for multiselect
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
-  const [sectortype, setSectortype] = useState<Array<SectorType>>([])
+  const [sectortype, setSectortype] = useState<Array<any>>([])
   const [countrytype, setCountrytype] = useState<Array<country>>([])
-  const [sitetype, setSitetype] = useState<Array<SiteType>>([])
+  const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
   const [customerId,setCustomerId]= useState<number>(0)
@@ -346,6 +342,11 @@ interface siteConfiguration extends BaseProps {}
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
 
   function onSubmit(data: SiteDTO): void {
+    // Combine country code and mobile number if both exist
+    console.log(data)
+    if (data.mobileNumber && data.countryCode) {
+      data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
+    }
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
@@ -356,7 +357,7 @@ interface siteConfiguration extends BaseProps {}
     )
    
        const matchedSites = Userlist
-      .filter((site) => formFields.userName.includes(site.userName))
+      .filter((site) => formFields.userName && Array.isArray(formFields.userName) ? formFields.userName.includes(site.userName) : false)
       .map((site) => site.userId)
       console.log(matchedSites);
       
@@ -400,7 +401,7 @@ interface siteConfiguration extends BaseProps {}
       createdBy: String(User),
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
-      siteImage:"",
+siteImage: data.plantPhoto || existingSite.siteImage || "", 
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
@@ -427,8 +428,12 @@ interface siteConfiguration extends BaseProps {}
 
     const statusdata = status.find((v) => v.label === String(data.status))
 
+    // timezoneName comes formatted as `(UTC+05:30) India` in the form; strip the offset to match source list
+    const onlyTimezoneUpdate = String(data.timezoneName || '')
+      .split(')')[1]
+      ?.trim()
     const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === data.timezoneName,
+      (v) => v.timezoneName === onlyTimezoneUpdate,
     )
 
     const energyGenBasedOnValue =
@@ -454,7 +459,7 @@ interface siteConfiguration extends BaseProps {}
       energyGenBasedOn: energyGenBasedOnValue,
       multipleController: multipleControllerValue,
       siteLocationUrl: 'https://www.google.com/maps',
-      timezoneId: selectedTimezone?.timezoneId,
+      timezoneId: Number(selectedTimezone?.timezoneId),
       energyCounter: '0',
       isAlertEmailActive: data.alertsEmailIdToggle,
       isSubscriptionEmailActive: data.subsEmailIdToggle,
@@ -468,6 +473,10 @@ interface siteConfiguration extends BaseProps {}
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: 1,
+      siteImage:
+        (data as any).plantPhoto && typeof (data as any).plantPhoto === 'string'
+          ? ((data as any).plantPhoto as unknown as string)
+          : ((data as any).existingPlantPhotoUrl as unknown as string) || '',
     }
 
     console.log('Data before validation:', payload)
@@ -556,9 +565,9 @@ interface siteConfiguration extends BaseProps {}
       name: 'mobileNumber',
       label: 'Mobile Number',
       type: 'toggletext',
-      placeholder: '9876543210',
-       required:true,
-     styles: {
+      placeholder: '+91 9876543210',
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -566,12 +575,14 @@ interface siteConfiguration extends BaseProps {}
       },
     },
 
+ 
+
     {
       name: 'installationCapacity',
       label: ' Installation Capacity',
       type: 'number',
       placeholder: '3500',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -738,11 +749,15 @@ interface siteConfiguration extends BaseProps {}
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
-      type: 'select',
-      placeholder: 'Site',
-      required:true,
-      disabled:!formFields?.customerName,
-     styles: {
+      type: 'multiSelect',
+      placeholder: 'Select sites',
+      required: true,
+      disabled: !formFields?.customerName,
+      onChange: (_: any, value: string[]) => {
+        setFormFields({ ...formFields, combinedSites: value })
+      },
+      value: formFields.combinedSites,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -752,15 +767,14 @@ interface siteConfiguration extends BaseProps {}
      {
       name: 'userName',
       label: 'user Name',
-         type: 'multiSelect',
-      placeholder: 'Adeunis',
-      required:true,
-       required:true,
-        onChange: (_: any, value: string[]) => {
-    console.log("Selected siteName values:", value);
-    setFormFields({ ...formFields, userName: value });
-  },
-  value: formFields.userName,
+      type: 'multiSelect',
+      placeholder: 'User name',
+      required: true,
+      onChange: (_: any, value: string[]) => {
+        console.log("Selected siteName values:", value);
+        setFormFields({ ...formFields, userName: value });
+      },
+      value: formFields.userName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -781,21 +795,44 @@ interface siteConfiguration extends BaseProps {}
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+
+{
+  name: 'plantPhoto',
+  label: 'Plant Photo',
+  type: 'file',
+  placeholder: 'Upload Plant Photo',
+  required: false,
+  // FileUpload will emit a base64 string; store it and keep preview fallback
+  onChange: async (name: string, value: any) => {
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value ?? null,
+    }))
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+  },
+
+},
+
   ]
-  const options = {
+  const options: Record<string, (string | number)[]> = {
     energyGenBasedOn: ['Inverter', 'Energy Meter'],
-    customerName: customer.map((v) => v.customerName),
-    status: status.map((state) => state.label),
-    state: stateDropdown.map((state) => state.stateName),
+    customerName: customer.map((v) => v.customerName).filter((name): name is string => Boolean(name)),
+    status: status.map((state) => state.label).filter((label): label is string => Boolean(label)),
+    state: stateDropdown.map((state) => state.stateName).filter((name): name is string => Boolean(name)),
     combinedDataLogger: ['yes', 'No'],
     multipleController: ['yes', 'No'],
-    units: unitdata.map((unit) => unit.units),
-    sectorType: sectortype.map((vendor) => vendor.sectorName),
-    siteType: sitetype.map((type) => type.siteType),
-    userName:Userlist.map((type)=>type.userName),
-    timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`),
-    country: countrytype.map((country) => country.countryName),
-    combinedSites:sitelist.map((site)=>site.siteName)
+    units: unitdata.map((unit) => unit.units).filter((unit): unit is string => Boolean(unit)),
+    sectorType: sectortype.map((vendor) => vendor.sectorName).filter((name): name is string => Boolean(name)),
+    siteType: sitetype.map((type) => type.siteType).filter((type): type is string => Boolean(type)),
+    userName: Userlist.map((type) => type.userName).filter((name): name is string => Boolean(name)),
+    timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`).filter((tz): tz is string => Boolean(tz)),
+    country: countrytype.map((country) => country.countryName).filter((name): name is string => Boolean(name)),
+    combinedSites: sitelist.map((site) => site.siteName).filter((name): name is string => Boolean(name)),
   }
 
   const formStyles = {
@@ -831,50 +868,65 @@ interface siteConfiguration extends BaseProps {}
     setFormFields(defaultValues)
   }
 
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
-      console.log(row)
-      console.log(row.isAlertEmailActive)
-      const defaultKeys = Object.keys(defaultValues)
+ function handleOptionClick(option: string, row: any) {
+  console.log("kmdsakd",option, row)
+  if (option === 'Edit') {
+    const defaultKeys = Object.keys(defaultValues)
 
-      const datas = defaultKeys.reduce((acc: any, key) => {
-        acc[key] = row[key] ?? defaultValues[key]
-        return acc
-      }, {})
-      const selectedSector = sectortype.find(
-        (v) => v.sectorName === row?.sectorName,
-      )
-      const selectedTimezone = timezone.find(
-        (v) => v.timezoneName === row?.timezoneName,
-      )
-      const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
-      const countryIdd = countrytype.find(
-        (country) => country.countryName === datas.country,
-      )?.countryId
-      console.log(countryIdd)
+    const datas = defaultKeys.reduce((acc: any, key) => {
+      acc[key] = row[key] ?? (defaultValues as any)[key]
+      return acc
+    }, {})
 
-      if (!countryIdd) return
-      setCountryId(countryIdd)
-      const value = {
-        ...datas,
-        sectorType: selectedSector?.sectorName || '',
-        timezoneName: selectedTimezone?.timezoneName || '',
-        siteType: selectedSite?.siteType || '',
-        subsEmailIdToggle: row.isSubscriptionEmailActive,
-        alertsEmailIdToggle: row.isAlertEmailActive,
-        mobileNumberToggle: row.isMobileAlertActive,
-        energyGenBasedOn:
-          row.energyGenBasedOn === '1' ? 'Inveter' : 'Energy Meter',
-        combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
-        multipleController: row.multipleController === true ? 'yes' : 'no',
-      }
-      console.log(value)
+    const selectedSector = sectortype.find(
+      (v) => v.sectorName === row?.sectorName
+    )
+    const selectedTimezone = timezone.find(
+      (v) => v.timezoneName === row?.timezoneName
+    )
+    const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
+    const countryIdd = countrytype.find(
+      (country) => country.countryName === datas.country
+    )?.countryId
 
-      setFormFields(value)
-      setIsOpen(true)
-      setEdit(true)
+    if (!countryIdd) return
+    setCountryId(countryIdd)
+
+    const value = {
+      ...datas,
+      customerName: datas.customerName || row.customerName || '',
+      combinedSensors: row.combinedSensors || '',
+      sectorType: selectedSector?.sectorName || '',
+      timezoneName: selectedTimezone
+        ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
+        : '',
+      siteType: selectedSite?.siteType || '',
+      combinedSites: Array.isArray(row.combinedSites)
+        ? row.combinedSites
+        : (row.combinedSites?.split(',').map((s: string) => s.trim()) || []),
+
+   userName: Array.isArray(row.userIds)
+  ? row.userIds
+      .map((id: number) => Userlist.find((u) => u.userId === id)?.userName)
+      .filter(Boolean)
+  : [],
+
+      subsEmailIdToggle: row.isSubscriptionEmailActive,
+      alertsEmailIdToggle: row.isAlertEmailActive,
+      mobileNumberToggle: row.isMobileAlertActive,
+      energyGenBasedOn: row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
+      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
+      multipleController: row.multipleController === true ? 'yes' : 'no',
+      plantPhoto: null, // File input cannot be prefilled
+      existingPlantPhotoUrl: row.siteImage || null, // image preview
     }
+
+    setFormFields(value)
+    setIsOpen(true)
+    setEdit(true)
   }
+}
+
 
   const allFunctions = {
     addFn: handleOpen,

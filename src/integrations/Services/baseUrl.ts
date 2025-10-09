@@ -8,6 +8,7 @@ const  API_WEBDYN=env.VITE_FTP_SERVICE
 const API_DATASTEAM=env.VITE_DATASTREAM_DATACOLLECTION
 const  API_ENERPARC=env.VITE_ENERPARC_SERVICE
 const API_REPORT_SERVICE = env.VITE_REPORT_SERVICE
+const API_CURRENCY_DATA_POST_PUT_BASE_URL = env.VITE_CURRENCY_DATA_POST_PUT_BASE_URL
 
 
 const baseUrl = axios.create({
@@ -34,5 +35,8 @@ const Webdyn = axios.create({
 const enerparc = axios.create({
   baseURL: API_ENERPARC,
 })
+const currencyBaseUrl=axios.create({
+  baseURL:API_CURRENCY_DATA_POST_PUT_BASE_URL,
+})
 
-export { baseUrl, BaseURLcommon, Datacollection,Datacollect, analyticsBaseUrl,Webdyn,enerparc,reportUrl }
+export { baseUrl, BaseURLcommon, Datacollection,Datacollect, analyticsBaseUrl,Webdyn,enerparc,reportUrl,currencyBaseUrl}
