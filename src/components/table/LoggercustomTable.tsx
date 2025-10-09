@@ -293,6 +293,7 @@ export const LoggerTable = ({
                                 fieldItem.onChange?.(name, value, form)
                                 form.setFieldValue(name, value)
                               }}
+                              styles={fieldItem.styles}
                               disabled={fieldItem.disabled}
                             />
                           ) : fieldItem.type === 'button' ? (

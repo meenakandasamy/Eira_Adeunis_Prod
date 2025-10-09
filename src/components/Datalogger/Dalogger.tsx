@@ -244,17 +244,17 @@ export default function Datalogger(): JSX.Element {
 
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: ReportsQuery.GET_ALL_REPORTS,
-      api: Reportsservices.FetchAllReportss,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-        }))
-        setTableValue(modified)
-      },
-    },
+    // {
+    //   queryKey: ReportsQuery.GET_ALL_REPORTS,
+    //   api: Reportsservices.FetchAllReportss,
+    //   setState: (data: Array<Row>) => {
+    //     const modified = data.map((item) => ({
+    //       ...item,
+    //       status: item.status === 1 ? 'Active' : 'Inactive',
+    //     }))
+    //     setTableValue(modified)
+    //   },
+    // },
 
     {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -552,7 +552,7 @@ export default function Datalogger(): JSX.Element {
   }
 
   function onSubmitdata(data: DataloggerUpdateDTO): void {
-    console.log(data);
+
     
     setIsdatalogger(true)
     setIsOpen(true)
@@ -589,7 +589,9 @@ export default function Datalogger(): JSX.Element {
       label: 'Site Name',
       type: 'select',
       placeholder: 'Site Name',
-
+ onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -640,10 +642,10 @@ export default function Datalogger(): JSX.Element {
         setFormFields((prev: any) => ({ [name]: value }))
       },
       styles: {
-        wrapper: 'flex flex-col gap-1 text-red-500 dark:text-gray-100',
-        label: 'text-sm font-medium  text-red-500 dark:text-gray-100',
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
         input:
-          'w-[50px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -754,49 +756,77 @@ export default function Datalogger(): JSX.Element {
     setIsdatalogger(false)
   }
 
-  const handleExcelUpload = () => {
-    const fileInput = document.createElement('input')
-    fileInput.type = 'file'
-    fileInput.accept = '.xlsx, .xls'
+const handleExcelUpload = () => {
+  console.log(formFields, 'formFields');
+  
+ 
+  if (siteIddata === null || dataLoggerId === null) { 
+  toast.error('Please select Site Name and Data Logger Name');
+  return;
+}
+  
 
-    fileInput.onchange = (event: any) => {
-      const file = event.target.files[0]
-      if (!file) return
-      setExcelFileName(file.name)
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.xlsx, .xls';
 
-      const reader = new FileReader()
+  fileInput.onchange = (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    setExcelFileName(file.name);
 
-      reader.onload = (e: any) => {
-        const data = new Uint8Array(e.target.result)
-        const workbook = XLSX.read(data, { type: 'array' })
-        const sheetName = workbook.SheetNames[0]
-        const worksheet = workbook.Sheets[sheetName]
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
-        setIsOpen(true)
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+      setIsOpen(true);
 
-        const newFormFields = {}
-        jsonData.forEach((item: any) => {
-          const parameterName = item['ParameterName']
-          const stdParameter = item['Standard Parameter']
-          const coefficient = item['Coefficient']
+      const newFormFields: Record<string, any> = {};
+      const existingStdParameter = stdParameter; // your state array
 
-          if (parameterName) {
-            newFormFields[`parameterSelect_${parameterName}`] = parameterName
-            newFormFields[`stdParameter_${parameterName}`] = stdParameter
-            newFormFields[`Coefficient_${parameterName}`] = coefficient
-          }
-        })
+      console.log('Existing stdParameter:', stdParameter);
+      console.log('Excel Data:', jsonData);
 
-        setFormFields(newFormFields)
-      }
+      jsonData.forEach((item: any) => {
+        const parameterName = item['ParameterName'];
+        let stdParameterValue = item['Standard Parameter'];
+        let coefficient = item['Coefficient'];
 
-      reader.readAsArrayBuffer(file)
-    }
+        // Compare and append stdUom if found
+        const matchedParam = existingStdParameter.find(
+          (param: any) => param.stdParameterName === stdParameterValue
+        );
+        if (matchedParam) {
+          stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
+        }
 
-    fileInput.click()
-    setIsexcel(true)
-    setIsdatalogger(true)
-  }
+        // Handle empty values
+        if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
+        if (!coefficient) coefficient = 1;
+
+        if (parameterName) {
+          newFormFields[`parameterSelect_${parameterName}`] = parameterName;
+          newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
+          newFormFields[`Coefficient_${parameterName}`] = coefficient;
+        }
+      });
+
+      console.log(newFormFields, 'newFormFields');
+      setFormFields(newFormFields);
+    };
+
+    reader.readAsArrayBuffer(file);
+  };
+
+  fileInput.click();
+  setIsexcel(true);
+  setIsdatalogger(true);
+};
+
+
 
   const handleClose = () => {
     setIsOpen(false)
@@ -928,6 +958,8 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
     },
     {} as Record<string, Array<string>>,
   )
+  console.log(stdParameter);
+  
 
   function handleCheckboxChange(updatedRow: Row) {
     setIsdatalogger(true)

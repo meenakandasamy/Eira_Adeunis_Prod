@@ -151,9 +151,7 @@ console.log(disabled);
                             values={options[fieldItem.name]}
                             placeholder={fieldItem.placeholder}
                             styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
+                              fieldItem.styles
                             }
                             onChange={(name, value) => {
                               fieldItem.onChange?.(name, value, form);
