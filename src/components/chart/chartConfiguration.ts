@@ -21,6 +21,8 @@ interface ChartConfig {
   groupByKey?: string
   allowParamsLabels?: boolean
   useAxisMap?: boolean
+  isTimeSeries?: boolean
+  showSymbol?: boolean
   axisMap?: Record<string, Array<string>>
 }
 
@@ -46,7 +48,7 @@ const chartConfigurations: Partial<
         ? [
             {
               key: 'irradiation',
-              name: 'Isolation (kW/m²)',
+              name: 'Isolation (kWh/m²)',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },
@@ -60,7 +62,7 @@ const chartConfigurations: Partial<
         : [
             {
               key: 'irradiation',
-              name: 'Irradiation (W/m²)',
+              name: 'Irradiation (W/m²) ',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },
@@ -72,12 +74,20 @@ const chartConfigurations: Partial<
             },
           ],
     yAxis: [
-      { name: 'Irradiance (W/m²)', index: 0 },
+      {
+        name:
+          chartType === CHART_TYPE.BAR
+            ? 'Isolation (kWh/m²)'
+            : 'Irradiance (W/m²)',
+        index: 0,
+      },
       { name: 'Total Active Power (kW)', index: 1 },
     ],
     xAxisKey: 'timeStamp',
+    isTimeSeries: chartType === CHART_TYPE.LINE,
+    showSymbol: chartType === CHART_TYPE.BAR,
     title: 'Daily Generation',
-    xRotate: chartType === CHART_TYPE.LINE ? 45 : 0,
+    xRotate: chartType === CHART_TYPE.LINE ? 55 : 0,
     xAxisName: getXAxisName(chartType),
     showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
   }),
@@ -125,8 +135,9 @@ const chartConfigurations: Partial<
       xRotate: chartType === CHART_TYPE.BAR ? 0 : 30,
       title: 'Specific Yield',
       showOnlyTimeOnXAxis: false,
+      showSymbol: chartType === CHART_TYPE.BAR,
       groupByKey:
-        (chartType === CHART_TYPE.LINE && numberOfDays! === 0) ||
+        (chartType === CHART_TYPE.LINE && numberOfDays! === 1) ||
         chartType === CHART_TYPE.BAR
           ? undefined
           : 'equipmentName',
@@ -199,12 +210,14 @@ const chartConfigurations: Partial<
     xAxisKey: 'TimeStamp',
     title: 'Active Power',
     xAxisName: 'Time',
+    xRotate: 55,
+    isTimeSeries: true,
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
     allowParamsLabels: false,
   }),
 
-  [METRIC_TYPE.CO2_AVOIDANCE]: () => ({
+  [METRIC_TYPE.CO2_AVOIDANCE]: ({ chartType }: ChartConfigParams) => ({
     seriesConfig: [
       {
         key: 'todayEnergy',
@@ -232,6 +245,7 @@ const chartConfigurations: Partial<
     ],
     xAxisKey: 'timestamp',
     xAxisName: 'Date',
+    showSymbol: chartType === CHART_TYPE.BAR,
     title: 'CO2 Avoidance',
   }),
 
@@ -241,7 +255,14 @@ const chartConfigurations: Partial<
       { key: 'deemedGeneration', name: 'Deemed Generation (kWh)' },
       { key: 'potentialGeneration', name: 'Potential Generation (kWh)' },
       { key: 'setPoint', name: 'Set Point (%)', yAxisIndex: 1 },
-      { key: 'irradiation', name: 'Irradiation', yAxisIndex: 2 },
+      {
+        key: 'irradiation',
+        name:
+          chartType === CHART_TYPE.LINE
+            ? 'Irradiation (W/m²)'
+            : 'Insolation (kWh/m²)',
+        yAxisIndex: 2,
+      },
     ]
 
     const seriesConfig = commonKeys.map(({ key, name, yAxisIndex = 0 }) => ({
@@ -256,10 +277,17 @@ const chartConfigurations: Partial<
       yAxis: [
         { name: 'Energy Generation (kWh)', index: 0 },
         { name: 'Set Point (%)', index: 1 },
-        { name: 'Irradiation', index: 2 },
+        {
+          name:
+            chartType === CHART_TYPE.LINE
+              ? 'Irradiation (W/m²)'
+              : 'Insolation (kWh/m²)',
+          index: 2,
+        },
       ],
       xAxisKey: 'timeStamp',
       title: 'Deemed Generation',
+      isTimeSeries: chartType === CHART_TYPE.LINE,
       xAxisName: getXAxisName(chartType),
       showOnlyTimeOnXAxis: chartType === CHART_TYPE.LINE,
     }
@@ -298,6 +326,7 @@ const chartConfigurations: Partial<
       xAxisName: 'Time',
       title: 'Parameter Comparison',
       showOnlyTimeOnXAxis: true,
+      isTimeSeries: true,
       groupByKey: 'equipmentName',
       useAxisMap: true,
       axisMap,
@@ -314,6 +343,7 @@ const chartConfigurations: Partial<
       title: 'String Current',
       xAxisName: 'Time',
       showOnlyTimeOnXAxis: true,
+      isTimeSeries: true,
       groupByKey: 'equipmentName',
     }
   },
@@ -370,6 +400,7 @@ const chartConfigurations: Partial<
     ],
     xAxisKey: 'timestamp',
     xAxisName: 'Date',
+    showSymbol: true,
     title: 'Revenue Generation',
   }),
 

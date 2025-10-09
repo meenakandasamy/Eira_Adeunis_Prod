@@ -1,3 +1,4 @@
+import { format, isValid, parseISO } from 'date-fns'
 import type { BarSeriesOption, LineSeriesOption } from 'echarts'
 import type { CHART_TYPE } from '../analytics/AnalyticsConstants'
 
@@ -55,6 +56,16 @@ function createSeriesOption({
   return base
 }
 
+export function formatTimestampForChart(ts: string | number): string {
+  const date = typeof ts === 'string' ? parseISO(ts) : new Date(ts)
+
+  if (!isValid(date)) return String(ts)
+
+  const isStartOfDay = date.getHours() === 0 && date.getMinutes() === 0
+
+  return isStartOfDay ? format(date, 'dd-MM-yyyy HH:mm') : format(date, 'HH:mm')
+}
+
 /**
  * Generates an array of echarts series options based on the given data and
  * series config.
@@ -77,6 +88,7 @@ function createSeriesOption({
  * @param {boolean} [useAxisMap] Whether to use the axis map for filtering.
  * @param {Record<string, Array<string>>} [axisMap] The axis map.
  * @param {Array<string>} [selectedParams] The selected parameters to filter by.
+ * @param {boolean} [isTimeSeries] Whether the data is a time series.
  * @returns {Array<SeriesOption>} The generated series options.
  */
 export function generateSeriesData({
@@ -88,6 +100,7 @@ export function generateSeriesData({
   useAxisMap = false,
   axisMap,
   selectedParams,
+  isTimeSeries,
 }: {
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
@@ -97,6 +110,7 @@ export function generateSeriesData({
   useAxisMap?: boolean
   axisMap?: Record<string, Array<string>> | null
   selectedParams?: Array<string>
+  isTimeSeries?: boolean
 }): Array<SeriesOption> {
   // Helper: match selectedParams entry with category and key
   const matchesSelectedParam = (category: string, key: string) => {
@@ -125,7 +139,17 @@ export function generateSeriesData({
         name: config.name,
         type: config.type ?? ('line' as any),
         yAxisIndex: config.yAxisIndex ?? 0,
-        data: data.map((item) => Number(item[config.key]).toFixed(2)),
+        data: data.map((item) => {
+          let value: string | null = Number(item[config.key]).toFixed(2) || null
+          if (isNaN(+value!) && value !== null) value = null
+          const timestamp = item[timestampKey!]
+          return isTimeSeries
+            ? {
+                name: formatTimestampForChart(timestamp),
+                value: [timestamp, value],
+              }
+            : value
+        }),
         isAreaChart: config.isAreaChart,
         color: config.color,
       }),
@@ -182,11 +206,17 @@ export function generateSeriesData({
         continue
       }
 
-      const seriesData = allTimestamps.map((ts) =>
-        timeMap.has(ts)
-          ? Number(timeMap.get(ts)![config.key]).toFixed(2)
-          : null,
-      )
+      const seriesData = allTimestamps.map((ts) => {
+        const item = timeMap.get(ts)
+        let value = item ? Number(item[config.key]).toFixed(2) : null
+        if (isNaN(+value!) && value !== null) value = null
+        return isTimeSeries
+          ? {
+              name: formatTimestampForChart(ts),
+              value: [ts, value],
+            }
+          : value
+      })
 
       result.push(
         createSeriesOption({

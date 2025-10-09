@@ -121,14 +121,14 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
-    const { maps: equipMaps, loading: equipMapLoading } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
+    const { maps: equipMaps } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
     const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
     useEffect(() => {
         if (selectedSite && equipmentList && equipmentList.length > 0) {
             handleApplyChange();
         }
-    }, [selectedSite, equipmentList, rangeType]);
+    }, [selectedSite, selectedEquipments, equipmentList, rangeType]);
 
     useEffect(() => {
         handleApplyChange();
@@ -332,7 +332,9 @@ export const Analytics = () => {
 
             if ([
                 METRIC_TYPE.INVERTER_EFFICIENCY,
-                METRIC_TYPE.DG_PV_GRID_MANAGEMENT].includes(selectedMetric as METRIC_TYPE)
+                METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+                METRIC_TYPE.DEEMED_GENERATION
+            ].includes(selectedMetric as METRIC_TYPE)
                 && chartTypeView === CHART_TYPE.LINE &&
                 [RANGE_TYPE.DAILY,
                 RANGE_TYPE.LAST_7_DAYS,
@@ -360,6 +362,7 @@ export const Analytics = () => {
 
             setChartData(data);
         } catch (error: any) {
+            setChartData([]);
             console.error(error);
         } finally {
             setIsApplying(false)
@@ -437,8 +440,6 @@ export const Analytics = () => {
     ]
 
     const disableToggleForRange = [
-        RANGE_TYPE.LAST_30_DAYS,
-        RANGE_TYPE.THIS_MONTH,
         RANGE_TYPE.MONTHLY,
         RANGE_TYPE.YEARLY
     ]
@@ -518,6 +519,7 @@ export const Analytics = () => {
                                     id='applyBtn'
                                     variant="default"
                                     className={`
+                                        invisible
                                         w-full md:w-auto flex items-center justify-center
                                         transition-all duration-300 ease-in-out
                                         ${selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON
