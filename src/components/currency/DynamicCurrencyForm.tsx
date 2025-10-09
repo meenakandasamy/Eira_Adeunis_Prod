@@ -33,11 +33,20 @@ export const DynamicCurrencyForm = ({
 }: DynamicCurrencyFormProps) => {
   const [fields, setFields] = useState<CurrencyField[]>([])
   const [dateRanges, setDateRanges] = useState<Array<{from: string, to: string}>>([])
+  const [dateErrors, setDateErrors] = useState<Record<string, boolean>>({})
+  const [existingDates, setExistingDates] = useState<Array<{from: string, to: string}>>([])
 
   useEffect(() => {
   if (editMode && initialData.length > 0) {
     setFields(initialData)
     setDateRanges(initialData.map(f => ({from: f.effectiveFrom, to: f.effectiveTo})))
+    
+    // Store existing dates for validation
+    const existingDateRanges = initialData.map(f => ({
+      from: f.effectiveFrom,
+      to: f.effectiveTo
+    }));
+    setExistingDates(existingDateRanges);
   } else {
     // Reset fields whenever the modal opens
     const newField: CurrencyField = {
@@ -51,6 +60,7 @@ export const DynamicCurrencyForm = ({
     }
     setFields([newField])
     setDateRanges([])
+    setDateErrors({})
   }
 }, [editMode, initialData, isOpen, siteName]) // add siteName as dependency
 
@@ -86,37 +96,78 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
     console.log(`Updating field ${field} of id ${id} to value:`, value)
 
   setFields(prev => {
-    return prev.map(f => {
+    const updatedFields = prev.map(f => {
       if (f.id === id) {
-        const updated = { ...f, [field]: value }
-
-        // Only show toast if date conflicts, but still update the field
-        if (field === 'effectiveFrom' || field === 'effectiveTo') {
-          const otherRanges = prev.filter(r => r.id !== id)
-          const newFrom = field === 'effectiveFrom' ? value : updated.effectiveFrom
-          const newTo = field === 'effectiveTo' ? value : updated.effectiveTo
-          if (newFrom && newTo) {
-            const hasConflict = otherRanges.some(r => {
-              const fromDate = new Date(newFrom)
-              const toDate = new Date(newTo)
-              const rangeFrom = new Date(r.effectiveFrom)
-              const rangeTo = new Date(r.effectiveTo)
+        return { ...f, [field]: value };
+      }
+      return f;
+    });
+    
+    // Check for date conflicts after updating the field
+    if (field === 'effectiveFrom' || field === 'effectiveTo') {
+      const updatedField = updatedFields.find(f => f.id === id);
+      if (updatedField) {
+        const newFrom = updatedField.effectiveFrom;
+        const newTo = updatedField.effectiveTo;
+        
+        if (newFrom && newTo) {
+          // Check if from date is after to date
+          const fromDate = new Date(newFrom);
+          const toDate = new Date(newTo);
+          
+          if (fromDate > toDate) {
+            toast.error('Effective From date must be before Effective To date');
+            setDateErrors(prev => ({ ...prev, [id]: true }));
+          } else {
+            // Check for overlaps with other fields
+            const otherFields = updatedFields.filter(f => f.id !== id);
+            const hasConflict = otherFields.some(f => {
+              if (!f.effectiveFrom || !f.effectiveTo) return false;
+              
+              const rangeFrom = new Date(f.effectiveFrom);
+              const rangeTo = new Date(f.effectiveTo);
+              
               return (
                 (fromDate >= rangeFrom && fromDate <= rangeTo) ||
                 (toDate >= rangeFrom && toDate <= rangeTo) ||
                 (fromDate <= rangeFrom && toDate >= rangeTo)
-              )
-            })
-            if (hasConflict) {
-              toast.error('This date range overlaps with another field. Please select a different date range.')
+              );
+            });
+            
+            // Check for overlaps with existing dates in the database
+            const hasExistingConflict = existingDates.some(dateRange => {
+              if (!dateRange.from || !dateRange.to) return false;
+              
+              // Skip if it's the same date range being edited
+              const currentField = prev.find(f => f.id === id);
+              if (currentField && 
+                  currentField.effectiveFrom === dateRange.from && 
+                  currentField.effectiveTo === dateRange.to) {
+                return false;
+              }
+              
+              const rangeFrom = new Date(dateRange.from);
+              const rangeTo = new Date(dateRange.to);
+              
+              return (
+                (fromDate >= rangeFrom && fromDate <= rangeTo) ||
+                (toDate >= rangeFrom && toDate <= rangeTo) ||
+                (fromDate <= rangeFrom && toDate >= rangeTo)
+              );
+            });
+            
+            if (hasConflict || hasExistingConflict) {
+              toast.error('This date range overlaps with another record. Please select a different date range.');
+              setDateErrors(prev => ({ ...prev, [id]: true }));
+            } else {
+              setDateErrors(prev => ({ ...prev, [id]: false }));
             }
           }
         }
-
-        return updated
       }
-      return f
-    })
+    }
+    
+    return updatedFields;
   })
 }
 
@@ -124,25 +175,70 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
   const handleSubmit = () => {
       console.log('Submitting fields:', fields)
 
-    // Validate all fields
- const hasEmptyFields = fields.some(f => 
-  f.costOfGrid.trim() === '' ||
-  f.costOfDG.trim() === '' ||
-  f.costOfPV.trim() === '' ||
-  f.effectiveFrom.trim() === '' ||
-  f.effectiveTo.trim() === '' ||
-  f.currency.trim() === ''
-)
-
+    // Validate fields
+    const invalidFields = fields.filter(f => {
+      // At least one of grid, dg, pv must be filled
+      const hasAtLeastOneCost = 
+        f.costOfGrid.trim() !== '' || 
+        f.costOfDG.trim() !== '' || 
+        f.costOfPV.trim() !== '';
+      
+      // Dates and currency are still required
+      const hasRequiredFields = 
+        f.effectiveFrom.trim() !== '' && 
+        f.effectiveTo.trim() !== '' && 
+        f.currency.trim() !== '';
+      
+      return !hasAtLeastOneCost || !hasRequiredFields;
+    });
     
-    if (hasEmptyFields) {
-          console.error('Empty field detected!', fields)
-
-      toast.error('Please fill in all fields')
-      return
+    if (invalidFields.length > 0) {
+      console.error('Invalid fields detected!', invalidFields);
+      
+      if (invalidFields.some(f => 
+        f.costOfGrid.trim() === '' && 
+        f.costOfDG.trim() === '' && 
+        f.costOfPV.trim() === '')) {
+        toast.error('At least one cost field (Grid, DG, or PV) must be filled');
+      } else {
+        toast.error('Please fill in all required fields (dates and currency)');
+      }
+      return;
     }
 
-    onSubmit(fields)
+    // Check for date overlaps in the database
+    const hasDateOverlap = fields.some(field => {
+      // Check if this date range already exists in the database
+      const fromDate = new Date(field.effectiveFrom);
+      const toDate = new Date(field.effectiveTo);
+      
+      // If dates are invalid, show error
+      if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
+        return false; // Will be caught by the required fields check
+      }
+      
+      // If from date is after to date, show error
+      if (fromDate > toDate) {
+        toast.error('Effective From date must be before Effective To date');
+        return true;
+      }
+      
+      return false;
+    });
+    
+    if (hasDateOverlap) {
+      return;
+    }
+
+    // Process fields to replace empty cost values with "-" for display
+    const processedFields = fields.map(f => ({
+      ...f,
+      costOfGrid: f.costOfGrid.trim() === '' ? '-' : f.costOfGrid,
+      costOfDG: f.costOfDG.trim() === '' ? '-' : f.costOfDG,
+      costOfPV: f.costOfPV.trim() === '' ? '-' : f.costOfPV
+    }));
+
+    onSubmit(processedFields)
   }
 
   const formatDate = (dateString: string) => {
@@ -248,7 +344,12 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     type="date"
                     value={formatDate(field.effectiveFrom)}
                     onChange={(e) => updateField(field.id, 'effectiveFrom', e.target.value)}
-                    className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    className={`w-full h-9 px-3 py-2 rounded-md border ${
+                      dateErrors[field.id] 
+                        ? 'border-red-500 focus:ring-red-300' 
+                        : 'border-gray-300 focus:ring-blue-300'
+                    } focus:outline-none focus:ring-2`}
+                    required
                   />
                 </div>
 
@@ -260,7 +361,12 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     type="date"
                     value={formatDate(field.effectiveTo)}
                     onChange={(e) => updateField(field.id, 'effectiveTo', e.target.value)}
-                    className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    className={`w-full h-9 px-3 py-2 rounded-md border ${
+                      dateErrors[field.id] 
+                        ? 'border-red-500 focus:ring-red-300' 
+                        : 'border-gray-300 focus:ring-blue-300'
+                    } focus:outline-none focus:ring-2`}
+                    required
                   />
                 </div>
 

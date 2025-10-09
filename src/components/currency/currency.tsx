@@ -233,28 +233,37 @@ const handleOptionClick = async (option: string, row: any) => {
       }
 
       if (edit) {
-        // For update - single record
-        const payload = {
-          id: data[0].id,
-          createdBy: Number(userId) || 1,
-          status: 1,
-          siteId: site.siteId,
-          gridCost: Number(data[0].costOfGrid),
-          dgCost: Number(data[0].costOfDG),
-          pvCost: Number(data[0].costOfPV),
-          effectiveFromDate: data[0].effectiveFrom,
-          effectiveToDate: data[0].effectiveTo,
-          currencyUnits: data[0].currency,
-        }
-        await UpdateCurrencyData(payload)
+        // For update - handle all records in the data array
+        const updatePromises = data.map(async (item) => {
+          // Convert string values to appropriate types
+          const gridCost = item.costOfGrid === '-' ? 0 : Number(item.costOfGrid);
+          const dgCost = item.costOfDG === '-' ? 0 : Number(item.costOfDG);
+          const pvCost = item.costOfPV === '-' ? 0 : Number(item.costOfPV);
+          
+          const payload = {
+            id: item.id,
+            createdBy: Number(userId) || 1,
+            status: 1,
+            siteId: site.siteId,
+            gridCost: gridCost,
+            dgCost: dgCost,
+            pvCost: pvCost,
+            effectiveFromDate: item.effectiveFrom,
+            effectiveToDate: item.effectiveTo,
+            currencyUnits: item.currency,
+          }
+          return UpdateCurrencyData(payload);
+        });
+        
+        await Promise.all(updatePromises);
         toast.success('Cost updated successfully!')
       } else {
         // For add - multiple records
         const payloads = data.map(item => ({
           siteId: site.siteId,
-          gridCost: Number(item.costOfGrid),
-          dgCost: Number(item.costOfDG),
-          pvCost: Number(item.costOfPV),
+          gridCost: item.costOfGrid === '-' ? 0 : Number(item.costOfGrid),
+          dgCost: item.costOfDG === '-' ? 0 : Number(item.costOfDG),
+          pvCost: item.costOfPV === '-' ? 0 : Number(item.costOfPV),
           effectiveFromDate: item.effectiveFrom,
           effectiveToDate: item.effectiveTo,
           currencyUnits: item.currency,
@@ -310,6 +319,8 @@ const handleOptionClick = async (option: string, row: any) => {
     } catch (err: any) {
       console.error('Error saving cost:', err)
       toast.error(err?.message || 'Failed to save cost data')
+    }finally {
+      handleClose()
     }
   }
 
