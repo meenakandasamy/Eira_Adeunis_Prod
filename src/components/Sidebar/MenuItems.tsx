@@ -61,7 +61,7 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'companyConfiguration', icon: Building2 },
       { to: '/user/siteConfiguration',label: 'Site Configuration', id: 'siteConfiguration', icon: MapPin  },
       { to: '/user/equipmentDetails',label: 'Equipment Details', id: 'equipmentList', icon: Cpu },
-       { to: '/user/currency', label: 'Currency', id: 'currency', icon: FileText },
+       { to: '/user/currency', label: 'Currency', id: 'currencyConfiguration', icon: FileText },
       { to: '/user/user-config',label: 'User Configuration', id: 'userConfiguration', icon: Users  },
       { to: '/user/userRole' ,label: 'User Role', id: 'userRoleConfiguration', icon: ShieldCheck },
       { to: '/user/CustomizeAlert',label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customizedAlert', icon: OctagonAlert },
