@@ -22,6 +22,7 @@ interface EquipmentSelectListProps {
  * - `selected`: An array of strings representing the names of the currently selected equipment items.
  * - `onChange`: A callback function that is triggered when the selection changes, receiving the updated selection array.
  * - `disabled`: An optional flag to disable the entire list, preventing any changes to the selection.
+ * - `enableSelectAll`: An optional flag to enable the "Select All" feature, allowing users to select or deselect all items at once.
  *
  * The component displays each equipment item with a checkbox. If an item or the entire list is disabled,
  * the checkbox is also disabled, and visual styles are applied to indicate this.
