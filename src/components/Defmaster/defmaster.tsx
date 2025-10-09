@@ -449,49 +449,75 @@ console.log(mappinglist);
       setEdit(true)
     }
   }
-  const handleExcelUpload = () => {
-    const fileInput = document.createElement('input')
-    fileInput.type = 'file'
-    fileInput.accept = '.xlsx, .xls'
+const handleExcelUpload = () => {
+  console.log(formFields, 'formFields');
+  
+ 
+//   if (siteIddata === null || dataLoggerId === null) { 
+//   toast.error('Please select Site Name and Data Logger Name');
+//   return;
+// }
+  
 
-    fileInput.onchange = (event: any) => {
-      const file = event.target.files[0]
-      if (!file) return
-      setExcelFileName(file.name)
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.xlsx, .xls';
 
-      const reader = new FileReader()
+  fileInput.onchange = (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    setExcelFileName(file.name);
 
-      reader.onload = (e: any) => {
-        const data = new Uint8Array(e.target.result)
-        const workbook = XLSX.read(data, { type: 'array' })
-        const sheetName = workbook.SheetNames[0]
-        const worksheet = workbook.Sheets[sheetName]
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
-        setIsOpen(true)
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+      setIsOpen(true);
 
-        const newFormFields = {}
-        jsonData.forEach((item: any) => {
-          const parameterName = item['ParameterName']
-          const stdParameter = item['Standard Parameter']
-          const coefficient = item['Coefficient']
+      const newFormFields: Record<string, any> = {};
+      const existingStdParameter = stdParameter; // your state array
 
-          if (parameterName) {
-            newFormFields[`parameterSelect_${parameterName}`] = parameterName
-            newFormFields[`stdParameter_${parameterName}`] = stdParameter
-            newFormFields[`Coefficient_${parameterName}`] = coefficient
-          }
-        })
-        setFormFields(newFormFields)
-        // --- END: MODIFIED LOGIC ---
-      }
+      console.log('Existing stdParameter:', stdParameter);
+      console.log('Excel Data:', jsonData);
 
-      reader.readAsArrayBuffer(file)
-    }
+      jsonData.forEach((item: any) => {
+        const parameterName = item['ParameterName'];
+        let stdParameterValue = item['Standard Parameter'];
+        let coefficient = item['Coefficient'];
 
-    fileInput.click()
-     setIsdatalogger(true)
-  setIsexcel(true)
-  }
+        // Compare and append stdUom if found
+        const matchedParam = existingStdParameter.find(
+          (param: any) => param.stdParameterName === stdParameterValue
+        );
+        if (matchedParam) {
+          stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
+        }
+
+        // Handle empty values
+        if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
+        if (!coefficient) coefficient = 1;
+
+        if (parameterName) {
+          newFormFields[`parameterSelect_${parameterName}`] = parameterName;
+          newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
+          newFormFields[`Coefficient_${parameterName}`] = coefficient;
+        }
+      });
+
+      console.log(newFormFields, 'newFormFields');
+      setFormFields(newFormFields);
+    };
+
+    reader.readAsArrayBuffer(file);
+  };
+
+  fileInput.click();
+  setIsexcel(true);
+  setIsdatalogger(true);
+};
   const allFunctions = {
     addFn: handleOpen,
     ExcelUpload: handleExcelUpload,
