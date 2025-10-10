@@ -166,7 +166,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
 
     const [showTable, setShowTable] = useState(false);
 
-    if (numberOfDays > 30 &&
+    if (numberOfDays > 31 &&
         (chartType === CHART_TYPE.LINE ||
             [METRIC_TYPE.ACTIVE_POWER,
             METRIC_TYPE.STRING_CURRENT]
@@ -178,7 +178,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                     title="Large Date Range Selected"
                     description={
                         <p className="text-sm mt-1">
-                            The selected date range exceeds 30 days. For better performance and visualization accuracy, charts are not rendered for this range.
+                            The selected date range exceeds 31 days. For better performance and visualization accuracy, charts are not rendered for this range.
                             <br />
                             You can still view the data in tabular form or export it if needed.
                         </p>
@@ -195,7 +195,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
     }
 
 
-    if (numberOfDays > 30 &&
+    if (numberOfDays > 31 &&
         (chartType === CHART_TYPE.LINE ||
             [METRIC_TYPE.ACTIVE_POWER,
             METRIC_TYPE.STRING_CURRENT]

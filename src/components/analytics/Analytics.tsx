@@ -281,7 +281,7 @@ export const Analytics = () => {
     const numberOfDays = useMemo(() => dateRange.to!.getDate() - dateRange.from!.getDate() || 1, [dateRange]);
 
     const handleApplyChange = async (type?: CHART_TYPE) => {
-        const chartTypeView = type ? type : chartType;
+        let chartTypeView = type ? type : chartType;
 
         try {
             const payload = createPayloadFromState({
@@ -297,11 +297,6 @@ export const Analytics = () => {
             });
 
             if (!payload) return;
-            console.log(payload, equipMaps, equipmentList);
-
-            const analyticsApi = getAnalyticsApi(selectedMetric, chartTypeView, payload.timeperiod);
-
-            if (payload.siteId !== Number(selectedSite) || !analyticsApi || !selectedMetric) return;
 
             const isBarChartWithCustomMetric = chartTypeView === CHART_TYPE.BAR &&
                 [
@@ -325,7 +320,7 @@ export const Analytics = () => {
             }
 
             if ([METRIC_TYPE.SPECIFIC_YIELD].includes(selectedMetric as METRIC_TYPE)
-                && chartTypeView === CHART_TYPE.LINE) {
+                && chartTypeView === CHART_TYPE.LINE && ![RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType)) {
                 payload.range = "daily";
             }
 
@@ -348,12 +343,20 @@ export const Analytics = () => {
 
             if ([
                 METRIC_TYPE.INVERTER_EFFICIENCY,
-                METRIC_TYPE.DG_PV_GRID_MANAGEMENT]
+                METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
+                METRIC_TYPE.DAILY_GENERATION,
+                METRIC_TYPE.SPECIFIC_YIELD]
                 .includes(selectedMetric as METRIC_TYPE)
                 && [RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType) && chartTypeView !== CHART_TYPE.BAR) {
                 setChartType(CHART_TYPE.BAR)
+                chartTypeView = CHART_TYPE.BAR
             }
 
+            console.log(payload, equipMaps, equipmentList);
+
+            const analyticsApi = getAnalyticsApi(selectedMetric, chartTypeView, payload.timeperiod);
+
+            if (payload.siteId !== Number(selectedSite) || !analyticsApi || !selectedMetric) return;
 
             setIsApplying(true);
             let data = await analyticsApi(payload);

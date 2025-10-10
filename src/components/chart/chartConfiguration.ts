@@ -243,8 +243,8 @@ const chartConfigurations: Partial<
       },
     ],
     yAxis: [
-      { name: 'Energy Generation (kWh)', index: 0 },
       { name: 'CO2 Avoidance (T)', index: 1 },
+      { name: 'Energy Generation (kWh)', index: 0 },
       { name: 'Trees Planted', index: 2 },
     ],
     xAxisKey: 'timestamp',
