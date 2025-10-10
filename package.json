@@ -2,7 +2,7 @@
   "name": "adeunis_eira",
   "private": true,
   "type": "module",
-  "version": "0.1.0-dev.0.03-09-2025",
+  "version": "0.1.0-dev.2.06-10-2025",
   "scripts": {
     "dev": "vite --port 3000",
     "start": "vite --port 3000",
