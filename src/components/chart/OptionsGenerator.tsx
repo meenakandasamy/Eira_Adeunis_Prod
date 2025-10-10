@@ -101,7 +101,7 @@ function generateOptions({
 
         let total = 0;
         const rows = params.map((item: any) => {
-          const val = isTimeSeries ? item.value[1] : item.value ?? 0;
+          const val = isTimeSeries ? item.value[1] ?? '0.00' : isNaN(item.value) ? '0.00' : item.value;
           total += Number(val);
           return `<div>${item.marker} ${item.seriesName}: ${val}</div>`;
         });
