@@ -157,6 +157,7 @@ const chartConfigurations: Partial<
     xAxisKey: 'timeStamp',
     xAxisName: getXAxisName(chartType),
     xRotate: chartType === CHART_TYPE.LINE ? 55 : 0,
+    isTimeSeries: chartType === CHART_TYPE.LINE,
     title: 'Inverter Efficiency',
     showOnlyTimeOnXAxis: true,
     groupByKey: 'equipmentName',
@@ -194,6 +195,8 @@ const chartConfigurations: Partial<
       xAxisName: getXAxisName(chartType),
       title: 'DG PV Grid Management',
       showOnlyTimeOnXAxis: true,
+      xRotate: chartType === CHART_TYPE.LINE ? 55 : 0,
+      isTimeSeries: chartType === CHART_TYPE.LINE,
       stacked: chartType === CHART_TYPE.BAR,
     }
   },
@@ -252,9 +255,27 @@ const chartConfigurations: Partial<
 
   [METRIC_TYPE.DEEMED_GENERATION]: ({ chartType }: ChartConfigParams) => {
     const commonKeys = [
-      { key: 'todayEnergy', name: 'Today Generation (kWh)' },
-      { key: 'deemedGeneration', name: 'Deemed Generation (kWh)' },
-      { key: 'potentialGeneration', name: 'Potential Generation (kWh)' },
+      {
+        key: 'todayEnergy',
+        name:
+          chartType === CHART_TYPE.LINE
+            ? 'Active Power (kW)'
+            : 'Today Generation (kWh)',
+      },
+      {
+        key: 'deemedGeneration',
+        name:
+          chartType === CHART_TYPE.LINE
+            ? 'Instant Deemed Generation (kW)'
+            : 'Deemed Generation (kWh)',
+      },
+      {
+        key: 'potentialGeneration',
+        name:
+          chartType === CHART_TYPE.LINE
+            ? 'Instant Potential Generation (kW)'
+            : 'Potential Generation (kWh)',
+      },
       { key: 'setPoint', name: 'Set Point (%)', yAxisIndex: 1 },
       {
         key: 'irradiation',
@@ -276,7 +297,13 @@ const chartConfigurations: Partial<
     return {
       seriesConfig,
       yAxis: [
-        { name: 'Energy Generation (kWh)', index: 0 },
+        {
+          name:
+            chartType === CHART_TYPE.LINE
+              ? 'Energy Generation (kW)'
+              : 'Energy Generation (kWh)',
+          index: 0,
+        },
         { name: 'Set Point (%)', index: 1 },
         {
           name:
