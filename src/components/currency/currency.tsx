@@ -10,6 +10,8 @@ import { FetchSiteList, commonQuery } from '@/integrations/Services/commonServic
 import { AddCurrencyData, UpdateCurrencyData, FetchCurrencyData } from '@/integrations/Services/currencyservice'
 import { DynamicCurrencyForm } from './DynamicCurrencyForm'
 import { currencyServices } from '@/integrations/Services/currencyservice'
+import { Edit, Trash2 } from 'lucide-react';
+
 
 
 interface Cost extends BaseProps {}
@@ -37,8 +39,9 @@ export default function CostScreen(props: Cost): JSX.Element {
     { id: 'effectiveTo', label: 'Effective To', defaultView: true, view: true, filterable: true },
     { id: 'currency', label: 'Currency', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-    { id: 'delete', label: 'Delete', defaultView: true, view: true, filterable: false },
+   // { id: 'delete', label: 'Delete', defaultView: true, view: true, filterable: false },
   ]
+  console.log('🧱 HeadCells:', headCells)
 
   // Fetch site list
   useQueriesFnWithId([
@@ -58,6 +61,8 @@ export default function CostScreen(props: Cost): JSX.Element {
   ])
 
   useEffect(() => {
+    console.log('📍 Selected site:', selectedSite)
+    console.log('📍 Site list:', siteList)
     if (!selectedSite || siteList.length === 0) {
       setSelectedSiteId(null)
       return
@@ -83,6 +88,7 @@ export default function CostScreen(props: Cost): JSX.Element {
 
         const rows = Array.isArray(payload) ? payload : payload.data ?? []
         const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
+            
           id: r.id ?? r.currencyId ?? idx,
           siteName: r.siteName ?? selectedSite,
           costOfGrid: r.costOfGrid === 0 || r.gridCost === 0 || r.costGrid === 0 ? '-' : 
@@ -95,16 +101,31 @@ export default function CostScreen(props: Cost): JSX.Element {
             r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
           effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
           currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
-          delete: (
-            <button
-              onClick={() => handleDelete(r.id ?? r.currencyId)}
-              className="text-red-500 hover:text-red-700 px-2 py-1 rounded"
-            >
-              Delete
-            </button>
-          ),
+    action: (
+  <div className="flex gap-2">
+    {/* Edit Icon */}
+    <button
+      onClick={() => handleOptionClick('Edit', r)}
+      className="text-blue-500 hover:text-blue-700 p-1 rounded"
+      title="Edit"
+    >
+      <Edit className="w-5 h-5" />
+    </button>
+
+    {/* Delete Icon */}
+    <button
+      onClick={() => handleDelete(r.id ?? r.currencyId)}
+      className="text-red-500 hover:text-red-700 p-1 rounded"
+      title="Delete"
+    >
+      <Trash2 className="w-5 h-5" />
+    </button>
+  </div>
+),
+
           __raw: r,
         }))
+        console.log('✅ Mapped table rows:', mapped)
 
         setTableValue(mapped)
       } catch (err: any) {
@@ -300,14 +321,23 @@ const handleOptionClick = async (option: string, row: any) => {
                 r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
               effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
               currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
-              delete: (
-                <button
-                  onClick={() => handleDelete(r.id ?? r.currencyId)}
-                  className="text-red-500 hover:text-red-700 px-2 py-1 rounded"
-                >
-                  Delete
-                </button>
-              ),
+             action: (
+  <div className="flex gap-2">
+    <button
+      onClick={() => handleOptionClick('Edit', r)}
+      className="text-blue-500 hover:text-blue-700 px-2 py-1 rounded"
+    >
+      Edit
+    </button>
+    <button
+      onClick={() => handleDelete(r.id ?? r.currencyId)}
+      className="text-red-500 hover:text-red-700 px-2 py-1 rounded"
+    >
+      Delete
+    </button>
+  </div>
+),
+
               __raw: r,
             }))
             setTableValue(mapped)
@@ -329,6 +359,7 @@ const handleOptionClick = async (option: string, row: any) => {
       handleClose()
     }
   }
+  console.log('📊 TableValue before render:', tableValue)
 
   return (
     <div className="m-2.5">
@@ -356,9 +387,7 @@ const handleOptionClick = async (option: string, row: any) => {
         }}
         isdropdown
         labeldata="Site:"
-        hide={{
-          Delete: true, // Remove delete icon from header
-        }}
+        
       />
     </div>
   )

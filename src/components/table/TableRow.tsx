@@ -1,4 +1,5 @@
 import { TableCell, TableRow } from '../ui/table';
+import React from 'react';
 import type { HeadCell, Row, CellRenderer } from '@/types/table';
 import { formatDate } from '@/utils/common/DateUtil';
 import { Switch } from '@/components/ui/switch';
@@ -67,7 +68,7 @@ export const TableRowComponent = ({
             }
           >
             {headcell.id === 'action'
-              ? optionPopup(row)
+  ? (React.isValidElement(row.action) ? row.action : optionPopup?.(row) ?? '-')
               :headcell.id === "actiondownload"
   ? (
     <div className="flex items-center gap-2">
