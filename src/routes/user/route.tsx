@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, createFileRoute, useNavigate, redirect } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-
 import packageJson from '../../../package.json';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
@@ -25,11 +24,18 @@ function RouteComponent() {
   const { isOpen, toggleSidebar } = useSidebar();
   const { darkMode, toggleDarkMode } = useDarkMode();
   const [refreshKey, setRefreshKey] = useState(0);
+  const [userName, setUserName] = useState('');
 
-
+  // ✅ Fetch user name from session/local storage
+  useEffect(() => {
+    const storedName =
+      sessionStorage.getItem('userName') || localStorage.getItem('userName');
+    if (storedName) {
+      setUserName(storedName);
+    }
+  }, []);
 
   const handleLogout = () => {
-    // ✅ clear both localStorage and sessionStorage to fully log out
     localStorage.removeItem('userToken');
     sessionStorage.clear();
     navigate({ to: '/login' });
@@ -37,21 +43,21 @@ function RouteComponent() {
 
   const handleChangepassword = () => {
     navigate({ to: '/forgotPassword' });
-  }
+  };
+
   const handleRefresh = () => {
-    setRefreshKey((prev) => prev + 1); // trigger re-render of all children
+    setRefreshKey((prev) => prev + 1);
   };
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       {/* ----------- HEADER (Full Width) ----------- */}
       <header
-        className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative bg-background text-foreground"
+        className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative"
         style={{ backgroundColor: 'rgb(5, 134, 142)' }}
-
       >
         <div className="flex items-center gap-4">
-          {/* Mobile Menu Button */}
+          {/* Menu Buttons */}
           <button
             id="MobileMenuBtn"
             onClick={toggleSidebar}
@@ -59,12 +65,10 @@ function RouteComponent() {
           >
             <Menu size={20} />
           </button>
-
-          {/* Desktop Menu Button */}
           <button
             id="menuBtn"
             onClick={toggleSidebar}
-            className="text-white p-2 rounded dark:hover:bg-gray-700 hover:bg-white/20 hover:bg-opacity-20 transition hidden lg:flex"
+            className="text-white p-2 rounded hover:bg-white/20 transition hidden lg:flex"
           >
             <Menu size={20} />
           </button>
@@ -73,7 +77,7 @@ function RouteComponent() {
           <img
             src={`${import.meta.env.BASE_URL}green_logo.jpeg`}
             alt="Logo"
-          // className="w-[200px] h-[201px]"
+            className="h-10"
           />
         </div>
 
@@ -101,12 +105,20 @@ function RouteComponent() {
           {/* Profile Dropdown */}
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-              <img
-                id="logoutTriggerBtn"
-                src="/adeuniseira/logout.jpeg"
-                alt="Logout"
-                className="h-8 w-8 rounded-full object-cover cursor-pointer"
-              />
+              <div className="flex flex-col items-center cursor-pointer">
+                <img
+                  id="logoutTriggerBtn"
+                  src="/adeuniseira/logout.jpeg"
+                  alt="User"
+                  className="h-8 w-8 rounded-full object-cover"
+                />
+                {/* ✅ Show "Hi User" text below the image */}
+                {userName && (
+                  <span className="text-white text-xs mt-1">
+                    Hi, {userName}
+                  </span>
+                )}
+              </div>
             </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
@@ -122,7 +134,7 @@ function RouteComponent() {
                   Logout
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
-                  className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
+                  className="px-3 py-2 hover:bg-blue-100 text-red-600 cursor-pointer"
                   onSelect={handleChangepassword}
                 >
                   Forgot Password
@@ -135,16 +147,11 @@ function RouteComponent() {
 
       {/* ----------- SIDEBAR + CONTENT ----------- */}
       <div className="flex flex-1 bg-gray-50 dark:bg-gray-900 overflow-hidden relative">
-        {/* Sidebar */}
         <Sidebar isOpen={isOpen} setIsOpen={toggleSidebar} />
-
-        {/* Content */}
         <div className="flex flex-col flex-1 overflow-y-auto w-full">
           <div className="p-4 lg:p-6 flex-1">
-            {/* force re-mount when refreshKey changes */}
             <Outlet key={refreshKey} />
           </div>
-
           <Footer
             companyName="Adeunis"
             version={packageJson.version}

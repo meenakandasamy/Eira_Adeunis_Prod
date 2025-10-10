@@ -230,9 +230,10 @@ function optionPopup(row: Row) {
           <Card className="dark:bg-gray-800 dark:border-gray-500">
             <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
               {/* Page Name */}
-              <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
-                {pageName}
-              </div>
+              <div className="text-lg font-semibold flex items-center justify-center md:mr-3 mb-3 md:mb-0">
+  {pageName}
+</div>
+
               {/* Tabs */}
               {tabsData?.length > 0 && (
                 <div className="w-full  flex justify-center md:w-auto">
@@ -247,7 +248,7 @@ function optionPopup(row: Row) {
                 </div>
               )}
 
-              <div className="flex items-center gap-4 w-full md:w-auto">
+              <div className="flex items-center gap-4 w-full md:w-auto mt-4 md:mt-0">
                 {/* Label */}
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldata}
