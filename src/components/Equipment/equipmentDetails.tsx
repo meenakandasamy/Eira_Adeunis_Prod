@@ -309,7 +309,7 @@ useEffect(() => {
     const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const equipmentTypeObj = equipmentType.find(
+    const equipmentTypeObj = equipmentdata.find(
       (v) => v.equipmentType === data.equipmentType,
     )
     const statusdata = status.find((v) => v.label === String(data.status))
@@ -348,6 +348,8 @@ useEffect(() => {
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
     }
+    console.log(payload,"payload");
+    
     postMutation.mutate(
       { equipmentDetails: payload },
       {
@@ -378,7 +380,7 @@ useEffect(() => {
     const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const equipmentTypeObj = equipmentType.find(
+    const equipmentTypeObj = equipmentdata.find(
       (v) => v.equipmentType === data.equipmentType,
     )
     const statusdata = status.find((v) => v.label === String(data.status))

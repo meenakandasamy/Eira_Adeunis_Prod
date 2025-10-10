@@ -475,7 +475,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
           labeldata="Site:"
           customSelectOptions={{
             options: Sitedata.map((x) => x.siteName),
-            selectedValue: selectedRole,
+            selectedValue:selectedRole,
             onChange: handlechangeSite,
           }}
           access={{ hasCreateAccess: false, hasUpdateAccess: hasUpdateAccess }}

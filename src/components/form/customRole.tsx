@@ -144,7 +144,7 @@ export function CustomRole({
                         return (
                           <fieldProps.SelectField
                             label={fieldItem.label}
-
+   styles={fieldItem.styles}
                             required={fieldItem.required}
                             values={options[fieldItem.name]}
                             placeholder={fieldItem.placeholder}

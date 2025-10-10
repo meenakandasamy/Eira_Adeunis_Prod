@@ -22,9 +22,9 @@ export function validationSchema(field: {
       }
 
       if (field.name === 'mobileNumber') {
-        const mobileRegex = /^\d{10}$/;
+        const mobileRegex = /^(\+\d{1,3}\s?)?\d{10}$/;
         if (!mobileRegex.test(trimmedValue)) {
-          return 'Mobile number must be exactly 10 digits';
+          return 'Please enter a valid mobile number with optional country code';
         }
       }
 

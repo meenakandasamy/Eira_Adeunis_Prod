@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useState,useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -7,10 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { loginUser } from '@/integrations/Services/auth';
 import { PassEncrypt } from '@/utils/security/PassEncrypt';
-import {
-  useQueriesFnWithId,
-} from '@/utils/common/queryUtils'
-import { commonQuery,commonServices } from '@/integrations/Services/commonService'
+import { useQueriesFnWithId } from '@/utils/common/queryUtils';
+import { commonQuery, commonServices } from '@/integrations/Services/commonService';
+
 export const Route = createFileRoute('/login')({
   component: LoginPage,
 });
@@ -20,7 +19,37 @@ function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-const [Sitedata, setSitedata] = useState<Array<any>>([])
+  const [Sitedata, setSitedata] = useState<Array<any>>([]);
+
+  const timerRef = useRef<number | null>(null);
+
+  function logoutUser() {
+    sessionStorage.clear();
+    localStorage.clear();
+    navigate({ to: '/login' });
+  }
+
+  // reset inactivity timer
+  const resetTimer = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      logoutUser();
+    }, 60 * 60 * 1000); // 1 hour
+  };
+
+  // attach activity listeners
+  useEffect(() => {
+    const events = ['mousemove', 'keydown', 'click', 'scroll'];
+    events.forEach((event) => window.addEventListener(event, resetTimer));
+
+    resetTimer(); // start timer when component mounts
+
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      events.forEach((event) => window.removeEventListener(event, resetTimer));
+    };
+  }, []);
+
   const LoginMutation = useMutation({
     mutationFn: (data: any) => loginUser(data.email, data.password),
   });
@@ -28,26 +57,23 @@ const [Sitedata, setSitedata] = useState<Array<any>>([])
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-function logoutUser() {
-  sessionStorage.clear();
-  localStorage.clear();
- navigate({ to: '/login' });
-}
+
     try {
       const encrypted = PassEncrypt(password);
       const data = await LoginMutation.mutateAsync({
         email,
         password: encrypted,
       });
-console.log(data?.isNewUser);
 
-   if(data?.isNewUser ===true&& data?.first_Login === false){
-           navigate({ to: '/changePassword'})
-         sessionStorage.setItem('userId', String(data.userId))
-    }else if(data?.accesstoken) {
+      console.log(data?.isNewUser);
+
+      if (data?.isNewUser === true && data?.first_Login === false) {
+        navigate({ to: '/changePassword' });
+        sessionStorage.setItem('userId', String(data.userId));
+      } else if (data?.accesstoken) {
         const userData = data;
         localStorage.setItem('userToken', data.accesstoken);
-        sessionStorage.setItem("session", JSON.stringify(userData));
+        sessionStorage.setItem('session', JSON.stringify(userData));
         sessionStorage.setItem('jwtToken', data.accesstoken);
         sessionStorage.setItem('emailId', userData.emailId);
         sessionStorage.setItem('customerName', userData.customerName);
@@ -64,9 +90,9 @@ console.log(data?.isNewUser);
         sessionStorage.setItem('companyId', String(userData.companyId));
 
         navigate({ to: '/user/home' });
-        setTimeout(() => {
-  logoutUser();
-}, 30 * 60 * 1000);
+
+        // reset inactivity timer immediately after login
+        resetTimer();
       }
     } catch (error: any) {
       toast.error(error.message);
@@ -75,24 +101,27 @@ console.log(data?.isNewUser);
       setLoading(false);
     }
   };
+
   useEffect(() => {
     if (Sitedata !== null) {
       console.log(Sitedata);
 
-      localStorage.setItem("selectedSiteId", Sitedata[0]?.siteId?.toString());
-           localStorage.setItem("selectedSiteName", Sitedata[0]?.siteName?.toString());
+      localStorage.setItem('selectedSiteId', Sitedata[0]?.siteId?.toString());
+      localStorage.setItem('selectedSiteName', Sitedata[0]?.siteName?.toString());
     }
   }, [Sitedata]);
-     const StateCallQuery = [
-    
-       {
-         queryKey: commonQuery.GET_USER_BASE_SITE,
-         api: commonServices.FetchSiteList,
-         setState: setSitedata,
-         id: sessionStorage.getItem('userId'),
-       },
-      ]
-      useQueriesFnWithId(StateCallQuery)
+
+  const StateCallQuery = [
+    {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: commonServices.FetchSiteList,
+      setState: setSitedata,
+      id: sessionStorage.getItem('userId'),
+    },
+  ];
+
+  useQueriesFnWithId(StateCallQuery);
+
   return (
     <div className="flex flex-col md:flex-row h-screen">
       {/* Left Image Section */}

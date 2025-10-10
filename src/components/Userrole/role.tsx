@@ -62,6 +62,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
+console.log(activity);
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const { isLoading, isError } = useQueriesFn([
@@ -80,7 +81,9 @@ export default function RolePage(props: RoleProps): JSX.Element {
           },
           ...data,
         ];
-        setAllActivity(modifiedData);
+        console.log(modifiedData);
+        setAllActivity(modifiedData.filter(item => item.status === 1));
+        // setAllActivity(modifiedData);
       },
     },
   ]);
@@ -245,12 +248,12 @@ console.log(filteredData);
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
+      {
       name: 'status',
       label: 'Status',
       type: 'select',
-      placeholder: 'status',
-      required:true,
+      placeholder: 'Active',
+    required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -265,7 +268,10 @@ console.log(filteredData);
       type: 'checkbox',
       label: activity.activityName,
       values: permissionTypes,
+     
       styles: {
+         input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
         wrapper: 'flex flex-col gap-2 w-[300px] mt-2',
         label: 'text-sm font-medium text-gray-600',
         checkboxLabel: 'text-sm',

@@ -42,6 +42,8 @@ export const FetchAllUnits = async () => {
 
 
 export const AddNewEquipmentdetails = async (data: {equipmentDetails: EquipmentdetailsDTO}) => {
+  console.log(data,"data");
+  
   try {
     const parsedData = Validator.parse(EquipmentdetailsSaveSchema, data.equipmentDetails);
     if (!parsedData.success) {

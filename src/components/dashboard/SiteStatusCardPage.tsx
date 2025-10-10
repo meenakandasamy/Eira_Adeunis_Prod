@@ -17,6 +17,7 @@ import { useMutationFn } from "@/utils/common/queryUtils";
 
 type SiteStatusCardPageProps = {
   selectStatus: string | null;
+  selectedId:any;
   onSelectStatusChange: (status: string | null) => void;
 };
 
@@ -24,6 +25,7 @@ type SiteStatusCardPageProps = {
 export function SiteStatusCardPage({
   selectStatus,
   onSelectStatusChange,
+  selectedId
 }: SiteStatusCardPageProps) {
   const userId = sessionStorage.getItem("userId");
   const [globalSiteDetails, setGlobalSiteDetails] = useState<any>({});
@@ -31,7 +33,9 @@ export function SiteStatusCardPage({
     selectStatus
   );
 
-  // keep local state in sync with parent
+const siteIds = selectedId.map(item => item.siteId).join(",");
+console.log(siteIds); 
+
   useEffect(() => {
     setSelectedStatus(selectStatus);
   }, [selectStatus]);
@@ -59,8 +63,14 @@ export function SiteStatusCardPage({
 
   useEffect(() => {
     const today = new Date().toISOString().split("T")[0];
+   const siteIds = Array.isArray(selectedId)
+  ? selectedId.map(item => item.siteId) // already returns [2,3,4,5]
+  : selectedId?.siteId
+  ? [selectedId.siteId]                // wrap single id in array
+  : [];
+
     const payload = {
-      siteIds: [5, 6], // example IDs
+      siteIds:siteIds, // example IDs
       todayDate: today,
     };
 
@@ -72,7 +82,7 @@ export function SiteStatusCardPage({
         },
       }
     );
-  }, []);
+  }, [selectedId]);
 
   // Fetch site list for map
   const {
@@ -182,7 +192,7 @@ function SiteStatusCard({
     SiteStatistics.warningCount +
     SiteStatistics.offlineCount;
 
-  const handleStatusClick = (status: string) => {
+const handleStatusClick = (status: string) => {
     console.log("Clicked status:", status);
     onStatusSelect(status);
   };

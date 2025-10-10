@@ -42,8 +42,6 @@ export default function SitOverview(): JSX.Element {
   // Initialize with values from localStorage if available, otherwise use values from URL
   const storedSiteId = localStorage.getItem('selectedSiteId');
   const storedSiteName = localStorage.getItem('selectedSiteName');
-  const storedSite = useAnalyticsStore(state => state.selectedSite) || 0;
-  const storedSiteList = useAnalyticsStore(state => state.sites);
   const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
 
   const [siteIddata, setSiteIddata] = useState<number>(storedSiteId ? Number(storedSiteId) : undefined)
@@ -432,12 +430,8 @@ export default function SitOverview(): JSX.Element {
     const siteIdValue = Number(SiteId?.siteId)
     setSiteIddata(siteIdValue)
     setSelectedSite(siteIdValue.toString())
-    
-    // Update localStorage with new site selection
     localStorage.setItem("selectedSiteId", siteIdValue.toString())
     localStorage.setItem("selectedSiteName", value)
-    
-    // Trigger refresh
     setRefreshKey(prev => prev + 1)
   }
 

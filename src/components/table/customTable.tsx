@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Edit } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
+import CustomField from './customFields'
 import { SearchBar } from './SearchBar';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
+import { useAppForm } from '@/hooks/app.form'
 import { Pagination } from './Pagination';
+import type { Field } from '@/types/form'
 import { CustomTabs } from './CustomTab';
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
@@ -29,9 +32,14 @@ export const CustomTable = ({
   labeldata,
   labeldatas,
   details,
+  fields,
   tablabel,
   isdropdown,
+  buttonLabel,
+   initialValues,
+  submitFunctionsdata,
   tabsData,
+    options,
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
@@ -46,6 +54,12 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
 }: TableProps) => {
+   const form = useAppForm({
+      defaultValues: initialValues,
+      onSubmit: ({ value }) => {
+        submitFunctionsdata?.(value)
+      },
+    })
   const { addFn = () => {}, optionHandler = () => {},handleDelete=()=>{} } = functions
 
   useEffect(() => {
@@ -60,8 +74,6 @@ export const CustomTable = ({
   const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<
     Array<Row>
   >([])
-
-
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
     setHandledHeadCells(modifiedHeadcells)
   }
@@ -215,7 +227,6 @@ function optionPopup(row: Row) {
               <div className="text-lg font-semibold flex items-center justify-center md:mr-3">
                 {pageName}
               </div>
-
               {/* Tabs */}
               {tabsData?.length > 0 && (
                 <div className="w-full  flex justify-center md:w-auto">
@@ -303,6 +314,16 @@ function optionPopup(row: Row) {
               </Card>
             )}
           </div>
+
+              <div className="py-1">
+            {pageName === 'Subscription' && (
+              <Card className="dark:bg-gray-800 dark:border-gray-500">
+                <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+               <CustomField fields={fields} options={options} buttonLabel={buttonLabel} form={form} submitFunctionsdata={submitFunctionsdata} />
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </>
       )}
 
@@ -316,8 +337,9 @@ function optionPopup(row: Row) {
           <TableCard row={rows} />
         </div>
       ) : (
+    
         <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
-          <CardContent className="flex flex-col justify-between py-2 w-full">
+          <CardContent className="flex flex-col justify-between  w-full">
             <div
               className={
                 filteredRows.length > 10
@@ -365,6 +387,7 @@ function optionPopup(row: Row) {
             </div>
           </CardContent>
         </Card>
+     
       )}
     </div>
   )
