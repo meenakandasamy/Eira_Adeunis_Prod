@@ -287,20 +287,25 @@ console.log(isSingle);
         <SummaryBox
           label="CUF"
           value={`${combined.cuf}`}
-          datalabel="Co2"
-          datavalue={`${combined.co2}`}
+            datalabel="Specific Yield"
+          datavalue={`${Number(combined.specificYield).toFixed(2)}`}
+      
+        />
+        <SummaryBox
+         
+              label="Co2"
+          value={`${combined.co2}`}
+             datalabel="Trees Planted"
+          datavalue={`${(combined.treePlant).toFixed(2)}`}
+          // datalabel="Irradiance"
+          // datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
         />
         <SummaryBox
           label="Insolation"
           value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}
-          datalabel="Irradiance"
+            datalabel="Irradiance"
           datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
-        />
-        <SummaryBox
-          label="Specific Yield"
-          value={`${Number(combined.specificYield).toFixed(2)}`}
-          datalabel="PR"
-          datavalue={`${combined.performanceRatio}`}
+         
         />
         <SummaryBox
           label="Module Temp"
@@ -311,8 +316,8 @@ console.log(isSingle);
 
         {!isSingle &&(
            <SummaryBox
-          label="Trees Planted"
-          value={`${(combined.treePlant).toFixed(2)}`}
+           label="PR"
+          value={`${combined.performanceRatio}`}
           datalabel=""
           datavalue={""}
         />)}

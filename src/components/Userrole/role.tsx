@@ -65,6 +65,43 @@ export default function RolePage(props: RoleProps): JSX.Element {
 console.log(activity);
 
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+
+const desiredOrder = [
+  "Select All",
+  "dashboard",
+  "viewAnalytics",
+  "report",
+  "siteList",
+  "customerConfiguration",
+  "companyConfiguration",
+  "siteConfiguration",
+  "equipmentList",
+  "currencyConfiguration",
+  "userConfiguration",
+  "userRoleConfiguration",
+  "customizedAlert",
+  "ftpConfiguration",
+  "equipmentConfiguration",
+  "equipmentCategory",
+  "equipmentTypeConfiguration",
+  "standardParameter",
+  "industryConfiguration",
+  "statusConfiguration",
+  "errorConfiguration",
+  "dataLoggerConfiguration",
+  "defMaster",
+  "userSiteMap"
+];
+
+// Sort based on the order in desiredOrder
+const orderedActivity = activity.sort((a, b) => {
+  const indexA = desiredOrder.indexOf(a.activityName);
+  const indexB = desiredOrder.indexOf(b.activityName);
+  return indexA - indexB;
+});
+
+
+
   const { isLoading, isError } = useQueriesFn([
 
     {
@@ -112,7 +149,7 @@ function onSubmit(data: RoleDTO): void {
   const filteredData = { ...data };
   delete filteredData["Select All"];
 
-const userMap = activity
+const userMap = orderedActivity
   .map((activityInfo) => {
     const permission = filteredData[activityInfo.activityName as keyof RoleDTO] as
       | { create: number; edit: number; view: number }
@@ -126,7 +163,7 @@ const userMap = activity
       view: permission?.view ? 1 : 0,
     };
   })
-  .filter((item) => item.activityId !== 0); // Remove items with activityId === 0
+  .filter((item) => item.activityId !== 0); 
 
 const payload = {
   roleName: filteredData.roleName,
@@ -163,7 +200,6 @@ const payload = {
  
   const currentDate = Date.now();   
 console.log(filteredData);
-             // or new Date().toISOString() if your backend expects an ISO string
 
   type Permission = {
     create: boolean;
@@ -326,8 +362,6 @@ console.log(filteredData);
     );
 
     const activityKeys = Object.keys(permissionMap || {});
-    // const total = activityKeys.length;
-
     const allCreate = activityKeys.every(key => permissionMap[key].create);
     const allEdit = activityKeys.every(key => permissionMap[key].edit);
     const allView = activityKeys.every(key => permissionMap[key].view);
