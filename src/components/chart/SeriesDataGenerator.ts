@@ -140,8 +140,7 @@ export function generateSeriesData({
         type: config.type ?? ('line' as any),
         yAxisIndex: config.yAxisIndex ?? 0,
         data: data.map((item) => {
-          let value: string | null = Number(item[config.key]).toFixed(2) || null
-          if (isNaN(+value!) && value !== null) value = null
+          const value = Number(item[config.key]).toFixed(2)
           const timestamp = item[timestampKey!]
           return isTimeSeries
             ? {
@@ -208,8 +207,7 @@ export function generateSeriesData({
 
       const seriesData = allTimestamps.map((ts) => {
         const item = timeMap.get(ts)
-        let value = item ? Number(item[config.key]).toFixed(2) : null
-        if (isNaN(+value!) && value !== null) value = null
+        const value = item ? Number(item[config.key]).toFixed(2) : '0.00'
         return isTimeSeries
           ? {
               name: formatTimestampForChart(ts),

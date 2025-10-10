@@ -222,7 +222,7 @@ const createPayloadFromState = ({
 }: {
   selectedSite: string | null
   sites: Array<Site>
-  equipmentList: Array<Equipment>
+  equipmentList: Array<Equipment> | null
   selectedEquipments: Array<string>
   dateRange: DateRange
   selectedMetric: string | null
@@ -261,6 +261,8 @@ const createPayloadFromState = ({
       METRIC_TYPE.DEEMED_GENERATION,
       METRIC_TYPE.REVENUE_GENERATION,
     ]
+
+    if (equipmentList === null || equipmentList.length === 0) return null
 
     if (includeMeterSensorAndInv.includes(selectedMetric as METRIC_TYPE)) {
       selectedEquipmentIds = equipmentList

@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
-import { format } from "date-fns";
+import { format, isValid, parseISO } from "date-fns";
 import { METRIC_TYPE } from "../analytics/AnalyticsConstants";
 import { DataViewTable } from './DataViewTable';
 import { formatTimestampForChart, generateSeriesData } from './SeriesDataGenerator'
@@ -95,10 +95,6 @@ function generateOptions({
       align: "center",
       formatter: (params: any) => {
         if (!params || params.length === 0) return '';
-
-        const dataIndex = params[0].dataIndex;
-        const fullDateTime = originalDateTimeList[dataIndex]?.split('.')[0] || params[0].axisValue;
-
         let total = 0;
         const rows = params.map((item: any) => {
           const val = isTimeSeries ? item.value[1] ?? '0.00' : isNaN(item.value) ? '0.00' : item.value;
@@ -108,6 +104,20 @@ function generateOptions({
 
         if (stacked) {
           rows.push(`<div style="font-weight:bold; border-top:1px solid #eee; margin-top:5px; padding-top:5px;">Total: ${total}</div>`);
+        }
+
+        const rawTime = params[0]?.axisValueLabel ?? params[0]?.value?.[0];
+        const dateTimeRegex = /^\d{2}-\d{2}-\d{4}( \d{2}:\d{2})?$/;
+
+        let formattedTime: string;
+
+        if (typeof rawTime === 'string' && !dateTimeRegex.test(rawTime)) {
+          formattedTime = rawTime;
+        } else {
+          const dateObj = new Date(rawTime);
+          formattedTime = !isNaN(dateObj.getTime())
+            ? format(dateObj, isTimeSeries ? 'dd-MM-yyyy HH:mm' : 'dd-MM-yyyy')
+            : rawTime;
         }
 
         return `
@@ -121,7 +131,7 @@ function generateOptions({
           border-bottom: 1px solid #ccc;
           z-index: 10;
         ">
-          ${format(fullDateTime, 'dd-MM-yyyy HH:mm')}
+          ${formattedTime}
         </div>
         <div style="padding: 8px;">
           ${rows.join('')}
@@ -141,7 +151,6 @@ function generateOptions({
         name: xAxisName,
         nameLocation: 'middle',
         nameGap: 60,
-        minInterval: 5 * 60 * 1000,
         axisLabel: {
           rotate: xRotate || 0,
           formatter: (value: string | number) => {
