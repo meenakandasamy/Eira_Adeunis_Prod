@@ -110,14 +110,20 @@ export const CustomTable = ({
       tempRows = tempRows.filter((row) => row.status === 'Inactive')
     }
 
-    return tempRows.filter((row) =>
-      headcells.some((headcell) => {
-        const cellValue = row[headcell.id]
-          ? row[headcell.id].toString().toLowerCase()
-          : ''
-        return cellValue.includes(searchTerm.toLowerCase())
-      }),
-    )
+  return tempRows.filter((row) =>
+  headcells.some((headcell) => {
+    const value = row[headcell.id]
+    console.log('CustomTable row:', row)
+
+    const cellValue =
+      typeof value === 'string' || typeof value === 'number'
+        ? value.toString().toLowerCase()
+        : ''
+        
+    return cellValue.includes(searchTerm.toLowerCase())
+  }),
+)
+
   }, [sortedRows, selectedTab, searchTerm, headcells])
 
   const handleSort = (columnId: string) => {
