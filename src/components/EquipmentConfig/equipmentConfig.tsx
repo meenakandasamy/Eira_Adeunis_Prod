@@ -66,7 +66,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     modBusAddress: '',
     device_Sn: '',
     controller: '',
-    prodFlag: '',
+    prodFlag: '1',
     status: '',
     statusMasterName: '',
     displayName: '',
@@ -217,7 +217,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       modBusAddress: data.modBusAddress,
       deviceSn: String(data.device_Sn),
       controller: data.controller,
-      prodFlag: Number(data.prodFlag),
+      prodFlag: 1,
       status: status,
       statusMasterId: statusmaster?.statusMasterId,
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
@@ -336,20 +336,20 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
-      name: 'prodFlag',
-      label: 'Production Flag',
-      type: 'select',
-      required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-      options: options.prodFlag,
-      placeholder: '1',
-    },
+    // {
+    //   name: 'prodFlag',
+    //   label: 'Production Flag',
+    //   type: 'select',
+    //   required: true,
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+    //   },
+    //   options: options.prodFlag,
+    //   placeholder: '1',
+    // },
     { name: 'device_Sn', label: 'Device Sn', required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

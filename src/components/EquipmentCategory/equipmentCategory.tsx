@@ -31,6 +31,13 @@ export default function EquipmentCategory(
   const UserId = sessionStorage.getItem('userId')
 
   const headCells: Array<HeadCell> = [
+      {
+      id: 'equipmentCategory',
+      label: 'Equipment Category',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
     {
       id: 'sectorName',
       label: 'Sector Name',
@@ -38,13 +45,7 @@ export default function EquipmentCategory(
       view: true,
       filterable: true,
     },
-    {
-      id: 'equipmentCategory',
-      label: 'Equipment Category',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+  
     {
       id: 'categoryDescription',
       label: 'Category Description',

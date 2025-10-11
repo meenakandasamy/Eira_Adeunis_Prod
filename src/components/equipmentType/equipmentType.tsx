@@ -16,7 +16,6 @@ import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
 
-// ✅ Services
 import {
   FetchAllEquipmentTypes,
   AddNewEquipmentType,
@@ -61,8 +60,6 @@ interface EquipmentType extends BaseProps {}
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   }
-
-  // 📌 Table headers
   const headCells: Array<HeadCell> = [
     {
       id: 'equipmentType',
@@ -92,8 +89,6 @@ interface EquipmentType extends BaseProps {}
     remarks: '',
     status: 'Active',
   }
-
-  // 📌 States
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [isOpen, setIsOpen] = useState(false)
@@ -284,6 +279,7 @@ interface EquipmentType extends BaseProps {}
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
+      disabled: !sectorId,
       onChange: handleCategoryChange,
       required: true,
       styles: {
@@ -298,6 +294,7 @@ interface EquipmentType extends BaseProps {}
       label: 'Manufacturer',
       type: 'select',
       onChange: handleManufacturerChange,
+        disabled: !categoryId,
       placeholder: 'Manufacturer',
    required: true,
       styles: {
@@ -394,7 +391,7 @@ interface EquipmentType extends BaseProps {}
       <CustomTable
         headcells={headCells}
         rows={tableValue}
-        pageName="Equipment Types"
+        pageName="Equipment Type"
         functions={allFunctions}
         tabsData={[]}
         access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}
@@ -403,7 +400,7 @@ interface EquipmentType extends BaseProps {}
           filter: false,
           hidden: false,
           download: false,
-          uploadDownload: false,
+          uploadDownload: true,
           Delete: true,
         }}
       />

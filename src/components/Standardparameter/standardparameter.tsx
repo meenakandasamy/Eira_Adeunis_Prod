@@ -46,7 +46,7 @@ interface Standardparameter extends BaseProps {}
     },
     {
       id: 'stdUom',
-      label: 'UOM',
+      label: 'Unit of Measurement',
       defaultView: true,
       view: true,
       filterable: true,
@@ -224,7 +224,7 @@ const fields: Array<Field> = [
   },
   {
     name: 'stdUom',
-    label: 'UOM',
+    label: 'Unit of Measurement',
     type: 'text',
     placeholder: 'V',
   required: true,

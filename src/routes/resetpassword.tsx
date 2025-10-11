@@ -90,22 +90,22 @@ function changePasswordPage() {
 encryptedPassword:encrypted,
     }
     
-    //     postMutation.mutate(
-    //   { changepassword: datas ,changepasswordId:sessionStorage.getItem("userId")},
-    //   {
-    //     onSuccess: () => {
+        postMutation.mutate(
+      { changepassword: datas ,changepasswordId:sessionStorage.getItem("userId")},
+      {
+        onSuccess: () => {
 
-    //       toast.success('Password Changed successfully!')
-    //       setFormFields(defaultValues)
-    //       navigate({ to: '/login' });
-    //       setTobackend(false)
-    //     },
-    //     onError: (error: any) => {
-    //       toast.error(`Failed to add error: ${error.message || error}`)
-    //       setFormFields(defaultValues)
-    //     },
-    //   },
-    // )
+          toast.success('Password Changed successfully!')
+          setFormFields(defaultValues)
+          navigate({ to: '/login' });
+          setTobackend(false)
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to add error: ${error.message || error}`)
+          setFormFields(defaultValues)
+        },
+      },
+    )
    }
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">

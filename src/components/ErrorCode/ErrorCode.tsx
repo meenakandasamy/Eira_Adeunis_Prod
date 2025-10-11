@@ -212,7 +212,7 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerIds: session.userName==='OEM'? customerIdList?.map((item) => Number(item.customerId)) :[Number(session.customerId)],
+      customerIds:session.userTypeName==='OEM'? customerIdList?.map((item) => Number(item.customerId)) :[Number(session.customerId)],
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
@@ -271,7 +271,7 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeUpdateDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerId: session.userName==='OEM'?Number(session.customerId):Number(customerIdList[0]?.customerId),
+      customerId: session.userTypeName==='OEM'?Number(customerIdList[0]?.customerId):Number(session.customerId),
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
@@ -483,7 +483,7 @@ approvedBy: String(session.userName),
       },
     },
     {
-      name: 'Priority',
+      name: 'priority',
       label: 'Priority',
       type: 'select',
       placeholder: 'High',
@@ -523,7 +523,7 @@ approvedBy: String(session.userName),
     },
   ]
   const options = {
-    Priority: ['High', 'Medium', 'Low'],
+    priority: ['High', 'Medium', 'Low'],
     customerName: errorCodes.map((c) => c.customerName),
     equipmentCategory: categoryList.map((c) => c.equipmentCategory),
     equipmentType: equipmentTypeIdd.map((e) => e.equipmentType),
