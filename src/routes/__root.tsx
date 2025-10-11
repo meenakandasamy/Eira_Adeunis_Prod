@@ -13,6 +13,7 @@ import type { NavItem } from '@/types/session';
 import { useRestoreSession } from '@/hooks/useSessionRestore';
 import { SetSessionCookie } from '@/utils/common/cookieHandler';
 import { altSession } from '@/utils/common/sessionAltWay';
+import { InactivityProvider } from '@/contexts/InactivityContext';
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -50,28 +51,30 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     useRestoreSession();
 
     return (
-      <div className="flex h-[100dvh] w-full">
-        {/* <Layout path={currentPath}> */}
-        <div className="flex flex-1 overflow-auto">
-          {/* <AnimatePresence mode="wait">
-              <motion.div
-                key={currentPath}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="h-full w-full flex flex-1"
-              > */}
-          <div className="w-full">
-            <Outlet />
+      <InactivityProvider>
+        <div className="flex h-[100dvh] w-full">
+          {/* <Layout path={currentPath}> */}
+          <div className="flex flex-1 overflow-auto">
+            {/* <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentPath}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="h-full w-full flex flex-1"
+                > */}
+            <div className="w-full">
+              <Outlet />
+            </div>
+            {/* </motion.div>
+              </AnimatePresence> */}
+            <Toaster richColors closeButton />
+            <TanStackRouterDevtools />
+            <TanstackQueryLayout />
           </div>
-          {/* </motion.div>
-            </AnimatePresence> */}
-          <Toaster richColors closeButton />
-          <TanStackRouterDevtools />
-          <TanstackQueryLayout />
+          {/* </Layout> */}
         </div>
-        {/* </Layout> */}
-      </div>
+      </InactivityProvider>
     );
   },
 });

@@ -7,3 +7,6 @@ count.txt
 .env
 routeTree.gen.ts
 stats.html
+
+.github/instructions/kluster-code-verify.instructions.md
+.kluster

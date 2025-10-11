@@ -814,7 +814,7 @@ console.log(matchedSites);
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Customize Alert' : 'Create New Customize Alert'
+                edit ? 'Update Customize Alert' : 'Create New Customized Alert'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

@@ -129,7 +129,7 @@ console.log(siteIds);
   : "-",
     alerts: data.alerts ?? "-",
     totalportfoliocapacity: data.portfolioCapacity
-      ? `${data.portfolioCapacity} MWp`
+      ? `${data.portfolioCapacity} kW`
       : "-",
   };
 

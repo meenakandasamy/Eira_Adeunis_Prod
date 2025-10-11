@@ -274,7 +274,7 @@ console.log(isSingle);
         {/* Fixed fields */}
         <SummaryBox
           label="DC Capacity"
-          datalabel="Ac Capacity"
+          datalabel="AC Capacity"
           datavalue={combined.invertersCapacity}
           value={`${combined.installationCapacity} kWp`}
         />
