@@ -37,7 +37,7 @@ function changePasswordPage() {
       name: 'newPassword',
       label: '',
       type: 'text',
-      placeholder: 'New Password',
+      placeholder: 'Password',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

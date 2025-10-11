@@ -45,8 +45,6 @@ export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsigh
     refetchOnWindowFocus: false,
     staleTime: 0,
   });
-console.log(data);
-
   setSelectedId(data)
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
@@ -142,7 +140,6 @@ specificYield: site.specificYield != null
             site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
         )
     : rows;
-console.log("Filtered Sites:", filteredSites);
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       <div className="flex items-center justify-between mb-4">

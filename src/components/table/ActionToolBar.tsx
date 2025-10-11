@@ -81,7 +81,7 @@ export const ToolbarActions = ({
         children={
           <Download
             className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
-             style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
+             style={{ cursor:'pointer' }}
             onClick={() => exportToExcel(downloadableRows, pageName)}
           />
           
@@ -94,7 +94,7 @@ export const ToolbarActions = ({
         children={
           <Trash2 
             className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
-             style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
+             style={{ cursor: 'pointer' }}
           onClick={() => handleDelete?.()}
           />
         }

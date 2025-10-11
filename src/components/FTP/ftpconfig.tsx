@@ -57,13 +57,64 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       view: true,
       filterable: true,
     },
-    {
+   
+       {
       id: 'installationCapacity',
       label: 'Installation Capacity',
       defaultView: true,
       view: true,
       filterable: true,
     },
+     {
+      id: 'fileFrequency',
+      label: 'File Frequency (in minutes)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+      {
+      id: 'modeOfTransfer',
+      label: 'Mode',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+      {
+      id: 'fileType',
+      label: 'File Type',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+       {
+      id: 'ftpuserName',
+      label: 'FTP User Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+        {
+      id: 'filepassword',
+      label: 'FTP Password',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+           {
+      id: 'ftphosturl',
+      label: 'FTP Host Url',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+          {
+      id: 'ftpFolder',
+      label: 'FTP Folder Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    
     {
       id: 'ftpbutton',
       label: 'Action',
@@ -89,18 +140,17 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     cmd_Dir: '',
     data_Dir: '',
     site_Configurationid: '',
-    modeOfTransfer: '',
+    modeOfTransfer: 'FTP',
     siteId: '',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields?.ftpFolder,'formFields');
-  
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState<Array<Mode>>([])
   const [fileType, setfileType] = useState<Array<fileType>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+const ftpMode = mode.filter(item => item.fileMode === 'FTP');
 
   const { isLoading, isError } = useQueriesFn([
     {
@@ -305,7 +355,7 @@ onChange: (name: string, value: string) => {
   const options = {
     energyGenBasedOn: ['Inverter', 'Energy Meter'],
     status: ['Active', 'InActive'],
-    modeOfTransfer: mode.map((map) => map.fileMode || ''),
+    modeOfTransfer: ftpMode.map((map) => map.fileMode || ''),
     fileType: fileType.map((type) => type.fileType || ''),
   }
 
