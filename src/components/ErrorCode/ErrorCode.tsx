@@ -55,7 +55,7 @@ interface Errorcode extends BaseProps {}
     description: '',
     errorMessage: '',
     messageType: '',
-    Priority: '',
+    priority: '',
     approvedBy: '',
     status: 'Active',
     errorId: '',
@@ -159,7 +159,8 @@ interface Errorcode extends BaseProps {}
               ? 'Medium'
               : 'High'
 
-        // Construct a new object with priority label + other fields
+     console.log(priorityLabel,"priorityLabel");
+     
         const datas = {
           priority: priorityLabel,
           ...filteredValues,
@@ -215,6 +216,7 @@ interface Errorcode extends BaseProps {}
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
+      approvedBy: String(session.userName),
       createdBy: String(User),
       equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
     }
@@ -269,13 +271,13 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeUpdateDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerId: session.userName==='OEM'?Number(customerIdList[0]?.customerId):Number(session.customerId),
+      customerId: session.userName==='OEM'?Number(session.customerId):Number(customerIdList[0]?.customerId),
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       lastUpdatedBy: String(User),
       errorCode: String(data?.errorCode),
-
+approvedBy: String(session.userName),
       equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
     }
 
@@ -358,7 +360,7 @@ interface Errorcode extends BaseProps {}
       filterable: true,
     },
     // {
-    //   id: 'ApprovedBy',
+    //   id: 'approvedBy',
     //   label: 'Approved By',
     //   defaultView: true,
     //   view: true,
@@ -387,7 +389,7 @@ interface Errorcode extends BaseProps {}
   const fields = [
     {
       name: 'errorCode',
-      label: 'Error Code',
+      label: 'Error Codes',
       type: 'number',
       placeholder: 'Error Code',
   required: true,
@@ -493,19 +495,19 @@ interface Errorcode extends BaseProps {}
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
-      name: 'approvedBy',
-      label: 'Approved By',
-      type: 'text',
-      placeholder: 'Approved By',
-    required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
+    // {
+    //   name: 'approvedBy',
+    //   label: 'Approved By',
+    //   type: 'text',
+    //   placeholder: 'Approved By',
+    // required: true,
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+    //   },
+    // },
     {
       name: 'status',
       label: 'Status',

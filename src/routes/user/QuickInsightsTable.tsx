@@ -45,8 +45,6 @@ export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsigh
     refetchOnWindowFocus: false,
     staleTime: 0,
   });
-console.log(data);
-
   setSelectedId(data)
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
@@ -60,7 +58,7 @@ console.log(data);
     { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
     { id: "specificYield", label: "Spec. Yield ", defaultView: true, view: true, filterable: true },
-    { id: "insolation", label: "Insolation (kWh/m²)", defaultView: true, view: true, filterable: true },
+    { id: "insolation", label: "Insolation (Wh/m²)", defaultView: true, view: true, filterable: true },
     
     { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
@@ -142,7 +140,6 @@ specificYield: site.specificYield != null
             site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
         )
     : rows;
-console.log("Filtered Sites:", filteredSites);
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       <div className="flex items-center justify-between mb-4">

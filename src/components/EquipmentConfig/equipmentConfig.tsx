@@ -441,7 +441,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   }
   function handleOptionClick(option: string, row: any) {
     if (option === 'Edit') {
-      setSiteId(row.siteId)
+      setSiteIddata(row.siteId)
       setFormFields((prev) => {
         const filteredValues: any = {}
         Object.keys(defaultValues).forEach((key) => {

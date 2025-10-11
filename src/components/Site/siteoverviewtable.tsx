@@ -17,7 +17,7 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
-import { formatDateTimeDDMMYYYY } from "@/utils/Dateformat";
+import { formatDateTimeDDMMYYYY,DateTimeformat,formatDate } from "@/utils/Dateformat";
 import { useSearch } from '@tanstack/react-router'
 import { commonQuery } from '@/integrations/Services/commonService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
@@ -218,7 +218,7 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'irradiation',
-      label: 'Irradiation (Wh/m2)',
+      label: 'Insolation (Wh/m2)',
       defaultView: true,
       view: true,
       filterable: true,
@@ -400,7 +400,11 @@ export default function SitOverview(): JSX.Element {
           irradiation: item.irradiation?.toFixed(2),
           todayEnergy: item.todayEnergy?.toFixed(2),
           performanceRatio: item.performanceRatio?.replace('%', '').trim(),
-          energyLastUpdate: formatDateTimeDDMMYYYY(item.energyLastUpdate),
+           energyLastUpdate:
+          item.lastUpdatedTimestamp &&
+          !isNaN(new Date(item.lastUpdatedTimestamp).getTime())
+            ? item.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
+            : "-",
           statussiteName: item.derivedStatusName,
           siteStatus: item.derivedStatusName,
         }))

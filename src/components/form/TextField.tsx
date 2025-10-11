@@ -53,7 +53,7 @@ export function TextField({
         id={field.name}
         value={value ?? field.state.value}
         // placeholder={placeholder}
-         placeholder={ `Enter ${label}`}
+         placeholder={ `Enter ${  label===""?placeholder:label}`}
         type={type}
         disabled={disabled}
         onBlur={field.handleBlur}

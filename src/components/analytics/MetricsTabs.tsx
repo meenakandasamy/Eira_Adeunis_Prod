@@ -142,8 +142,9 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
         );
     };
 
-
-
+    const enableSelectAll = [
+        METRIC_TYPE.INVERTER_EFFICIENCY,
+        METRIC_TYPE.ACTIVE_POWER,].includes(selectedMetric as METRIC_TYPE);
 
     const tabs = [
         {
@@ -178,6 +179,7 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
                         selected={selectedEquipments}
                         onChange={setSelectedEquipments}
                         disabled={!allowedMetrics.includes(selectedMetric as METRIC_TYPE)}
+                        enableSelectAll={enableSelectAll}
                     />
 
                 </>

@@ -170,14 +170,15 @@ interface siteConfiguration extends BaseProps {}
     view: false,
     filterable: true,
   },
+
   {
     id: 'combinedDataLogger',
-    label: 'Combined Sites',
+    label: 'Combined DataLogger',
     defaultView: false,
     view: false,
     filterable: true,
   },
-  {
+    {
     id: 'combinedSites',
     label: 'Combined Sensor',
     defaultView: false,
@@ -236,13 +237,14 @@ interface siteConfiguration extends BaseProps {}
     subsEmailId: '',
     alertsEmailId: '',
     mobileNumber: '',
-    plantPhoto: null,
+    siteImage: "",
+    
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
     status: 'Active',
     userName: [], // Add userName as empty array for multiselect
-    combinedSites: [], // Add combinedSites as empty array for multiselect
+    combinedSites:"", // Add combinedSites as empty array for multiselect
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -350,6 +352,9 @@ interface siteConfiguration extends BaseProps {}
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
+     const siteName = sitelist.find(
+      (v) => v.siteName === data.combinedSites,
+    )
      console.log(timezone,data.timezoneName);
      const onlyTimezone = data.timezoneName.split(')')[1]?.trim();
     const selectedTimezone = timezone.find(
@@ -388,7 +393,7 @@ interface siteConfiguration extends BaseProps {}
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn: 0,
       multipleController: multipleControllerValue,
       siteLocationUrl: 'https://www.google.com/maps',
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -399,14 +404,17 @@ interface siteConfiguration extends BaseProps {}
       status: Number(statusdata?.value),
       customerId: Number(CutomerId),
       createdBy: String(User),
+      combinedSites: siteName?.siteId,
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
-siteImage: data.plantPhoto || existingSite.siteImage || "", 
+ siteImage: data.siteImage || "", 
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds:matchedSites
     }
+    console.log(payload);
+    
     postMutation.mutate(
       { Site: payload },
       {
@@ -424,16 +432,15 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
-    console.log(data)
-
     const statusdata = status.find((v) => v.label === String(data.status))
-
-    // timezoneName comes formatted as `(UTC+05:30) India` in the form; strip the offset to match source list
     const onlyTimezoneUpdate = String(data.timezoneName || '')
       .split(')')[1]
       ?.trim()
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
+    )
+         const siteName = sitelist.find(
+      (v) => v.siteName === data.combinedSites,
     )
 
     const energyGenBasedOnValue =
@@ -456,7 +463,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn: 0,
       multipleController: multipleControllerValue,
       siteLocationUrl: 'https://www.google.com/maps',
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -468,19 +475,19 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
+      combinedSites: siteName?.siteId||0,
       sectorTypeId: 1,
       siteReference: 'IN-ANUT-45',
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: 1,
       siteImage:
-        (data as any).plantPhoto && typeof (data as any).plantPhoto === 'string'
-          ? ((data as any).plantPhoto as unknown as string)
-          : ((data as any).existingPlantPhotoUrl as unknown as string) || '',
+        (data as any).siteImage && typeof (data as any).siteImage === 'string'
+          ? ((data as any).siteImage as unknown as string)
+          : ((data as any).existingsiteImageUrl as unknown as string) || '',
     }
 
-    console.log('Data before validation:', payload)
-    console.log(data.siteId)
+
     putMutation.mutate(
       { siteId: data.siteId?.toString() || '', site: payload },
       {
@@ -735,7 +742,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
 
     {
       name: 'combinedDataLogger',
-      label: 'Combined Sites',
+      label: 'Combined DataLogger',
       type: 'select',
       placeholder: 'No',
       required:true,
@@ -748,10 +755,10 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
     },
     {
       name: 'combinedSites',
-      label: 'Combined Sensor',
-      type: 'multiSelect',
+      label: 'Combined Sites',
+      type: 'select',
       placeholder: 'Select sites',
-      required: true,
+      required: false,
       disabled: !formFields?.customerName,
       onChange: (_: any, value: string[]) => {
         setFormFields({ ...formFields, combinedSites: value })
@@ -797,7 +804,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
     },
 
 {
-  name: 'plantPhoto',
+  name: 'siteImage',
   label: 'Plant Photo',
   type: 'file',
   placeholder: 'Upload Plant Photo',
@@ -869,6 +876,7 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
   }
 
  function handleOptionClick(option: string, row: any) {
+  setCustomerId(row.customerId)
   console.log("kmdsakd",option, row)
   if (option === 'Edit') {
     const defaultKeys = Object.keys(defaultValues)
@@ -883,6 +891,9 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
     )
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === row?.timezoneName
+    )
+      const siteName = sitelist.find(
+      (v) => v.siteId === row?.combinedSites
     )
     const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
     const countryIdd = countrytype.find(
@@ -900,11 +911,8 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       timezoneName: selectedTimezone
         ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
         : '',
+        combinedSites: siteName?.siteName,
       siteType: selectedSite?.siteType || '',
-      combinedSites: Array.isArray(row.combinedSites)
-        ? row.combinedSites
-        : (row.combinedSites?.split(',').map((s: string) => s.trim()) || []),
-
    userName: Array.isArray(row.userIds)
   ? row.userIds
       .map((id: number) => Userlist.find((u) => u.userId === id)?.userName)
@@ -915,10 +923,10 @@ siteImage: data.plantPhoto || existingSite.siteImage || "",
       alertsEmailIdToggle: row.isAlertEmailActive,
       mobileNumberToggle: row.isMobileAlertActive,
       energyGenBasedOn: row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
-      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'no',
-      multipleController: row.multipleController === true ? 'yes' : 'no',
-      plantPhoto: null, // File input cannot be prefilled
-      existingPlantPhotoUrl: row.siteImage || null, // image preview
+      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
+      multipleController: row.multipleController === true ? 'yes' : 'No',
+      siteImage: null, // File input cannot be prefilled
+      existingsiteImageUrl: row.siteImage || null, // image preview
     }
 
     setFormFields(value)
