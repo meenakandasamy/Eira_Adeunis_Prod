@@ -283,6 +283,17 @@ export function Authform({
               </form.AppForm>
             </div>
           </div>
+            <div className="   pb-2   ">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 px-4">
+            
+             <button
+            onClick={() => navigate({ to: '/login' })}
+            className="text-blue-700 text-sm underline"
+          >
+            &lt; Back to login
+          </button>
+            </div>
+          </div>
       </form>
     </div>
   )
