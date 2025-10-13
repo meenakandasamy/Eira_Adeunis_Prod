@@ -570,8 +570,10 @@ export const Analytics = () => {
                                     dateRange={dateRange}
                                     chartType={chartType}
                                     rangeType={rangeType}
+                                    equipMaps={equipMaps}
                                     axisMap={equipParamsMap}
                                     selectedParams={selectedParams}
+                                    selectedEquipments={selectedEquipments}
                                 />
                             )}
                         </div>

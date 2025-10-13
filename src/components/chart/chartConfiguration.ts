@@ -81,7 +81,13 @@ const chartConfigurations: Partial<
             : 'Irradiance (W/m²)',
         index: 0,
       },
-      { name: 'Total Active Power (kW)', index: 1 },
+      {
+        name:
+          chartType === CHART_TYPE.BAR
+            ? 'Energy Generation (kWh)'
+            : 'Active Power (kW)',
+        index: 1,
+      },
     ],
     xAxisKey: 'timeStamp',
     isTimeSeries: chartType === CHART_TYPE.LINE,

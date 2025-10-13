@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FolderClosed, FolderOpen, Loader, SendHorizonal, TriangleAlert } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FolderClosed, FolderOpen, ListCheck, Loader, TriangleAlert } from 'lucide-react';
+import { toast } from 'sonner';
 import { ICheckbox } from '../common/ICheckBox';
 import { RightDrawer } from './RightDrawer';
 import type { GroupedCategoryMap } from './AnalyticsConstants';
@@ -8,6 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { calculateTotalSelected } from '@/utils/common/analyticsHelper';
 
 interface Props {
     groupedMap: GroupedCategoryMap;
@@ -54,10 +56,21 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
         );
     };
 
-    const triggerApply = () => {
-        calculateTotalSelected() === 0 ? undefined : setDrawerOpen(false);
+    const TOTAL_SELECTED = useMemo(() => calculateTotalSelected({ groupedMap, selectedEquipments, selectedParams }), [selectedEquipments, selectedParams, groupedMap]);
+
+    useEffect(() => {
+        if (isApplying) return;
+
+        if (TOTAL_SELECTED === 0) return;
+
+        if (TOTAL_SELECTED > 40) {
+            toast.error('You can only select maximum 40 parameters at a time.');
+            return;
+        };
+
         handleApplyChange();
-    }
+
+    }, [selectedParams])
 
     const orderedParamKeys = useMemo(() => {
         const keys = Object.keys(paramsMap);
@@ -67,24 +80,10 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
         return [...prioritized, ...rest];
     }, [paramsMap]);
 
-    const calculateTotalSelected = () => {
-        let total = 0;
 
-        for (const category of Object.keys(groupedMap)) {
-            const selectedEquipInCategory = groupedMap[category].filter(eq =>
-                selectedEquipments.includes(eq)
-            ).length;
 
-            const selectedParamsInCategory = selectedParams.filter(param =>
-                param.startsWith(`${category}|`)
-            ).length;
-
-            total += selectedEquipInCategory * selectedParamsInCategory;
-        }
-
-        return total;
-    };
-
+    const limitReached = useMemo(() => TOTAL_SELECTED > 40, [selectedEquipments, selectedParams]);
+    const count = useMemo(() => TOTAL_SELECTED, [selectedEquipments, selectedParams]);
 
     return (
         <>
@@ -230,36 +229,34 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
                         );
                     })}
                 </Accordion>
-                <div className="mt-4 border-t pt-4 flex justify-between items-center bg-inherit dark:bg-gray-900">
-                    <span className="text-sm text-muted-foreground dark:text-gray-400">
-                        Total: {calculateTotalSelected()} / 40
-                    </span>
+                <div className="mt-4 border-t pt-4 flex justify-center items-center bg-inherit dark:bg-gray-900">
+                    {/* <span className="text-sm text-muted-foreground dark:text-gray-400">
+                        Total: {TOTAL_SELECTED} / 40
+                    </span> */}
                     <button
                         id='accrodianApplyBtn'
                         className={`
-                                transition-all duration-300 ease-in-out
-                                ${calculateTotalSelected() > 40
+                                ${limitReached
                                 ? "bg-red-600 text-white cursor-not-allowed opacity-100 scale-100"
-                                : "bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-500 dark:hover:bg-blue-600"}
+                                : "bg-blue-600 text-white dark:bg-blue-500 dark:hover:bg-blue-600 transition-all duration-300 ease-in-out"}
                                 gap-2 px-4 py-2 text-sm font-semibold shadow-sm min-w-[160px] rounded-md
                             `}
-                        disabled={isApplying || calculateTotalSelected() > 40}
-                        onClick={triggerApply}
+                        disabled={true}
                     >
                         <span className="flex items-center gap-2 justify-center">
                             {isApplying ? (
                                 <Loader className="h-4 w-4 animate-spin" />
-                            ) : calculateTotalSelected() > 40 ? (
+                            ) : limitReached ? (
                                 <TriangleAlert className="h-4 w-4" />
                             ) : (
-                                <SendHorizonal className="h-4 w-4" />
+                                <ListCheck className="h-4 w-4" />
                             )}
                             <span className="text-sm text-white">
                                 {isApplying
                                     ? "Applying..."
-                                    : calculateTotalSelected() > 40
+                                    : limitReached
                                         ? "Limit Reached"
-                                        : "Apply Changes"}
+                                        : ` Total: ${count} / 40`}
                             </span>
                         </span>
                     </button>

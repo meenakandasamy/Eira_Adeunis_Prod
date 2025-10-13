@@ -7,6 +7,7 @@ import { GroupedEquipmentAccordion } from './GroupedEquipmentAccordian';
 import type { Equipment, EquipmentMaps, GroupedCategoryMap, Metric, Site } from './AnalyticsConstants';
 import type { EquipmentItem } from './EquipmentList';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
+import { groupCategories } from '@/utils/common/analyticsHelper';
 
 interface MetricsTabsProps {
     sites: Array<Site>;
@@ -214,27 +215,4 @@ export const MetricsTabs: React.FC<MetricsTabsProps> = ({
     />;
 };
 
-function groupCategories(catgoryAndEquipmap: Record<string, Array<string>>): GroupedCategoryMap {
-    const grouped: GroupedCategoryMap = {};
 
-    for (const [originalCategory, displayNames] of Object.entries(catgoryAndEquipmap)) {
-        const lower = originalCategory.toLowerCase();
-
-        let group = originalCategory; // default group
-
-        if (lower.includes('meter')) {
-            group = 'Meters';
-        } else if (lower.includes('inverter')) {
-            group = 'Inverters';
-        }
-
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        if (!grouped[group]) {
-            grouped[group] = [];
-        }
-
-        grouped[group].push(...displayNames);
-    }
-
-    return grouped;
-}

@@ -264,20 +264,23 @@ const naturalSort = (a: string, b: string): number => {
  * @returns {[string, string]} - group and param extracted from the name
  */
 const extractGroupAndParam = (name: string): [string, string] => {
-  /* Split the name into group and param using the following rules:
-   - If the name contains a " - ", "-", "_", etc. then split the name at the first occurrence of one of these characters
-   - If the name does not contain any of the above characters, then try splitting at the first numeric boundary
-   - If the name does not contain any numeric boundary, then return the name as the group and an empty string as the param
-   */
-  const parts = name.split(/\s*[-_]\s*/) // split on " - ", "-", "_", etc.
-  if (parts.length === 2) {
-    return [parts[0].trim(), parts[1].trim()]
-  } else {
-    // fallback: try splitting at first numeric boundary
-    const match = name.match(/^(.+?)(\d.*)$/)
-    if (match) {
-      return [match[1].trim(), match[2].trim()]
-    }
-    return [name.trim(), '']
+  /**
+   * Try splitting at first space/dash/underscore
+   * @returns {[string, string]} - group and param extracted from the name
+   * */
+  const match = name.match(/^(.+?)\s*[-_]\s*(.+)$/)
+  if (match) {
+    const group = match[1].trim()
+    const param = match[2].trim()
+    return [group, param]
   }
+
+  // Fallback: try splitting at first numeric boundary
+  const numberSplit = name.match(/^(.+?)(\d.*)$/)
+  if (numberSplit) {
+    return [numberSplit[1].trim(), numberSplit[2].trim()]
+  }
+
+  // Default: entire name is group, no param
+  return [name.trim(), '']
 }
