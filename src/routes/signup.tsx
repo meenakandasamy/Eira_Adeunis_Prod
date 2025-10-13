@@ -62,7 +62,7 @@ function SignupPage() {
         emailId: form.emailId,
         mobileNo: form.mobileNo,
         customerName: form.customerName,
-        domain: 'https://inspirece.com/saas/',
+        domain: 'https://inspirece.com/adeuniseira/',
         userTypeId: 1,
         subscriptionId: Number(form.subscriptionId),
       };

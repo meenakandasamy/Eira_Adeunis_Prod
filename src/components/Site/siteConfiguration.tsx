@@ -957,7 +957,7 @@ interface siteConfiguration extends BaseProps {}
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Site Configuartion"
+          pageName="Site Configuration"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
