@@ -7,30 +7,26 @@ import {
 import type {
   statusmasterDTOType,
   statusmasterUpdateDTOType,
-} from '@/Validation/Schema/statusmasterShema';
+} from '@/Validation/Schema/statusmasterShema'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 
 export enum statusQuery {
-  GET_ALL_STATUS = 'getAllstatusmaster',
-    GET_ALL_STATUS_VALUES = 'getAllStatusList',
-
- 
+  GET_ALL_STATUS = 'getAllstatus',
+  GET_ALL_STATUS_VALUES = 'getAllStatusList',
+  GET_ALL_STATUS_MASTER = 'getAllstatusmaster',
 }
 enum statusEndpoints {
-  getAllstatusmaster = import.meta.env.VITE_STATUS_MASTER_GETALL,
-    getAllDrivedstatus = import.meta.env.VITE_STATUS_LIST_GETALL,
+  getAllstatus = import.meta.env.VITE_STATUS_MASTER_GETALL,
+  getAllstatusmaster = import.meta.env.VITE_GETALL_STATU_CONFIGURATION,
+  getAllDrivedstatus = import.meta.env.VITE_STATUS_LIST_GETALL,
   updatestatus = import.meta.env.VITE_STATUS_MASTER_UPDATE,
   addstatus = import.meta.env.VITE_STATUS_MASTER_ADD,
-    getAllStatusValues = import.meta.env.VITE_GET_ALL_STATUS_LIST,
-
-  
+  getAllStatusValues = import.meta.env.VITE_GET_ALL_STATUS_LIST,
 }
-const id = sessionStorage.getItem("companyId");
-
 export const FetchAllstatuss = async (statusmasterId: string | number) => {
   try {
     const response = await baseUrl.get(
-      `${statusEndpoints.getAllstatusmaster}/${statusmasterId}`,
+      `${statusEndpoints.getAllstatus}/${statusmasterId}`,
     )
     return response.data
   } catch (error: any) {
@@ -38,11 +34,20 @@ export const FetchAllstatuss = async (statusmasterId: string | number) => {
     throw error
   }
 }
-export const FetchAllDerivied = async () => {
+export const FetchAllMasters = async (id: number) => {
   try {
     const response = await baseUrl.get(
-      `${statusEndpoints.getAllDrivedstatus}`,
+      `${statusEndpoints.getAllstatusmaster}/${id}`,
     )
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching statuss:', error.message)
+    throw error
+  }
+}
+export const FetchAllDerivied = async () => {
+  try {
+    const response = await baseUrl.get(`${statusEndpoints.getAllDrivedstatus}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Equipmentdetailss:', error.message)
@@ -52,22 +57,25 @@ export const FetchAllDerivied = async () => {
 
 export const FetchAllStatusValues = async () => {
   try {
-    const response = await baseUrl.get(`${statusEndpoints.getAllStatusValues}`);
-    return response.data;
+    const response = await baseUrl.get(`${statusEndpoints.getAllStatusValues}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching statusmaster values:', error.message);
-    throw error;
+    console.error('Error fetching statusmaster values:', error.message)
+    throw error
   }
-};
+}
 
 export const UpdatestatusById = async (data: {
   StatusmasterId: string
   Statusmaster: statusmasterUpdateDTOType
 }) => {
-    console.log(data);
-    
+  console.log(data)
+
   try {
-    const parsedData = Validator.parse(statusmasterUpdateSchema, data.Statusmaster)
+    const parsedData = Validator.parse(
+      statusmasterUpdateSchema,
+      data.Statusmaster,
+    )
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
@@ -82,11 +90,16 @@ export const UpdatestatusById = async (data: {
   }
 }
 
-export const AddNewstatus = async (data: { Statusmaster: statusmasterDTOType }) => {
+export const AddNewstatus = async (data: {
+  Statusmaster: statusmasterDTOType
+}) => {
   console.log(data)
 
   try {
-    const parsedData = Validator.parse(statusmasterSaveSchema, data.Statusmaster)
+    const parsedData = Validator.parse(
+      statusmasterSaveSchema,
+      data.Statusmaster,
+    )
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
@@ -101,12 +114,11 @@ export const AddNewstatus = async (data: { Statusmaster: statusmasterDTOType }) 
   }
 }
 
-
 export const statusServices = {
   FetchAllstatuss,
-FetchAllStatusValues,
+  FetchAllStatusValues,
   AddNewstatus,
   UpdatestatusById,
-  FetchAllDerivied
-
+  FetchAllDerivied,
+  FetchAllMasters,
 }

@@ -409,7 +409,7 @@ onChange: (name: string, value: string) => {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="FTP Configuartion"
+          pageName="FTP Configuration"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,

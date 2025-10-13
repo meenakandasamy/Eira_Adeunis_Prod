@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row ,Tab} from '@/types/table'
-import type { statusmasterDTO, statusmasterUpdateDTO } from '@/modal/statusMasterDTO'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type {
+  statusmasterDTO,
+  statusmasterUpdateDTO,
+} from '@/modal/statusMasterDTO'
 import type { BaseProps } from '@/types/common'
 import { useRouter } from '@tanstack/react-router'
 import type { JSX } from 'react/jsx-runtime'
@@ -20,7 +23,7 @@ import {
   commonServices,
 } from '@/integrations/Services/commonService'
 import {
- statusServices,
+  statusServices,
   AddNewstatus,
   statusQuery,
   UpdatestatusById,
@@ -35,43 +38,38 @@ interface StatusOption {
   value: number
   label?: string
 }
-
-const defaultValues = {
-
-  statusCode:"",
-  derivedStatusName: '',
-  statusMessage: '',
-  description:'',
-  status: 'Active',
-  statusMapingId:"",
- 
+interface StatusMaster {
+  statusMasterId: number
+  statusMasterName?: string
 }
 
 export default function RouteComponent(): JSX.Element {
   const { statusMasterId } = useSearch({ from: '/user/statusMaster' })
+  const statusMaster=Number(statusMasterId)
   const router = useRouter()
-  const isOEM = Number(sessionStorage.getItem('userTypeId')) === 1
-  const customerId = Number(sessionStorage.getItem('customerId'))
   const userId = Number(sessionStorage.getItem('userId'))
-
+  const [master, setMasters] = useState<Array<StatusMaster>>([])
+  const filteredMaster = master.filter(
+    (v) => v.statusMasterId === Number(statusMasterId),
+  )
+  const defaultValues = {
+    statusCode: '',
+    derivedStatusName: '',
+    statusMessage: '',
+    description: '',
+    status: 'Active',
+    statusMapingId: '',
+    statusMasterName: filteredMaster[0]?.statusMasterName,
+  }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [status, setStatus] = useState<Array<StatusOption>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const [derivedstatus, setDriviedstatus] = useState<Array<derivedstatus>>([])
-  const handleSiteNameClick = (row: Row) => {
-    console.log(row.siteId, row?.siteName)
 
-    router.navigate({
-      to: '/user/siteoverview',
-      search: {
-        siteName: row.siteName,
-        siteId: row.siteId, // Pass only what's needed
-      },
-    })
-  }
-   useQueriesFn([
+  const [derivedstatus, setDriviedstatus] = useState<Array<derivedstatus>>([])
+
+  useQueriesFn([
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: statusServices.FetchAllDerivied,
@@ -82,7 +80,6 @@ export default function RouteComponent(): JSX.Element {
       api: commonServices.FetchStatusList,
       setState: setStatus,
     },
-   
   ])
   const StateCallQuery = [
     {
@@ -97,8 +94,15 @@ export default function RouteComponent(): JSX.Element {
       },
       id: statusMasterId,
     },
+    {
+      queryKey: statusQuery.GET_ALL_STATUS_MASTER,
+      api: statusServices.FetchAllMasters,
+      setState: setMasters,
+      id: sessionStorage.getItem('companyId'),
+    },
+  
   ]
- const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
+  const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdatestatusById,
@@ -107,26 +111,27 @@ export default function RouteComponent(): JSX.Element {
   const postMutation = useMutationFn(AddNewstatus, statusQuery.GET_ALL_STATUS)
 
   function onSubmit(data: statusmasterDTO): void {
-       const derived = derivedstatus.find(
+    const derived = derivedstatus.find(
       (v) => v.derivedStatusName === data.derivedStatusName,
     )
     const statusData = status.find((v) => v.label === String(data.status))
-    const { derivedStatusName, statusMapingId,...rest } = data
+    const { derivedStatusName, statusMapingId, ...rest } = data
 
     const payload: statusmasterDTO = {
       ...rest,
-     derivedStatus:  Number(derived?.derivedStatusId),
+      derivedStatus: Number(derived?.derivedStatusId),
       status: Number(statusData?.value),
-      statusCode:Number(data?.statusCode),
-      statusMasterId:Number(statusMasterId),
+      statusCode: Number(data?.statusCode),
+      statusMasterId: Number(statusMasterId),
       createdBy: String(userId),
+      statusMessage: "yes",
     }
 
     postMutation.mutate(
       { Statusmaster: payload },
       {
         onSuccess: () => {
-          toast.success('Status Master added successfully!')
+          toast.success('Status  Configuration of Master added successfully!')
           handleClose()
         },
         onError: (error: any) => {
@@ -146,17 +151,22 @@ export default function RouteComponent(): JSX.Element {
 
     const payload: statusmasterUpdateDTO = {
       ...rest,
-           statusMasterId:Number(statusMasterId),
-      derivedStatus:  Number(derived?.derivedStatusId),
+            statusCode: Number(data?.statusCode),
+      statusMasterId: Number(statusMasterId),
+      derivedStatus: Number(derived?.derivedStatusId),
       status: Number(statusData?.value),
       lastUpdatedBy: String(userId),
+       statusMessage: "yes",
     }
 
     putMutation.mutate(
-      { StatusmasterId: data.statusMapingId?.toString() || '', Statusmaster: payload },
+      {
+        StatusmasterId: data.statusMapingId?.toString() || '',
+        Statusmaster: payload,
+      },
       {
         onSuccess: () => {
-          toast.success('Status updated successfully!')
+          toast.success('Status  Configuration of Master updated successfully!')
           handleClose()
         },
         onError: (error: any) => {
@@ -169,24 +179,12 @@ export default function RouteComponent(): JSX.Element {
 
   const fields = [
     {
-      name: 'statusCode',
-      label: 'Status Code',
-      type: 'text',
-      placeholder: 'Status Name',
-       required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-      {
-      name: 'derivedStatusName',
-      label: 'Derived Status',
+      name: 'statusMasterName',
+      label: 'Status Name',
       type: 'select',
-      placeholder: 'Derived Status',
-   required: true,
+      placeholder: 'Status Name',
+      disabled: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -195,11 +193,11 @@ export default function RouteComponent(): JSX.Element {
       },
     },
     {
-      name: 'statusMessage',
-      label: 'Status Message',
+      name: 'statusCode',
+      label: 'Status Code',
       type: 'text',
-      placeholder: 'Status Message',
-       required: true,
+      placeholder: 'Status Name',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -207,12 +205,38 @@ export default function RouteComponent(): JSX.Element {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-{
+    {
+      name: 'derivedStatusName',
+      label: 'Derived Status',
+      type: 'select',
+      placeholder: 'Derived Status',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+    // {
+    //   name: 'statusMessage',
+    //   label: 'Status Message',
+    //   type: 'text',
+    //   placeholder: 'Status Message',
+    //   required: true,
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+    //   },
+    // },
+    {
       name: 'description',
       label: 'Description',
       type: 'text',
       placeholder: 'Status Message',
-       required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -225,7 +249,7 @@ export default function RouteComponent(): JSX.Element {
       label: 'Status',
       type: 'select',
       placeholder: 'Select Status',
-       required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -237,20 +261,22 @@ export default function RouteComponent(): JSX.Element {
 
   const options = {
     status: status.map((item) => item.label || ''),
-    derivedStatusName: derivedstatus.map((item) => item.derivedStatusName || ''),
+    statusMasterName: master.map((item) => item.statusMasterName || ''),
+    derivedStatusName: derivedstatus.map(
+      (item) => item.derivedStatusName || '',
+    ),
   }
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
+  }
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -319,7 +345,7 @@ export default function RouteComponent(): JSX.Element {
       view: true,
       filterable: true,
     },
-  
+
     {
       id: 'action',
       label: 'Action',
@@ -333,14 +359,11 @@ export default function RouteComponent(): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: string, row: Row) => handleOptionClick(option, row),
   }
-  const tabs:Array<Tab>=[
-       
-      { label: 'Total StatusMaster', value: 'total' },
-      { label: 'Active StatusMaster', value: 'active' },
-      { label: 'Inactive StatusMaster', value: 'inactive' },
-   
-    
-      ]
+  const tabs: Array<Tab> = [
+    { label: 'Total', value: 'total' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+  ]
 
   return (
     <div className="m-2.5">
@@ -352,13 +375,17 @@ export default function RouteComponent(): JSX.Element {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-        tabsData={tabs}
-          pageName="Status Master Configuration"
-        
+          tabsData={tabs}
+          pageName="Status Configuration of Master"
           functions={allFunctions}
           access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-          hide={{ filter: false, hidden: false, download: false,uploadDownload:true,Delete:true, }}
-          
+          hide={{
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+            Delete: true,
+          }}
         />
       )}
 
@@ -381,8 +408,8 @@ export default function RouteComponent(): JSX.Element {
               styles={formStyles}
               label={
                 edit
-                  ? 'Update Status Master Configuration'
-                  : 'Create New Status Master Configuration'
+                  ? 'Update Status Configuration of Master'
+                  : 'Create New Status Configuration of Master'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

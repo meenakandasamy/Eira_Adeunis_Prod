@@ -303,7 +303,7 @@ console.log(isSingle);
         <SummaryBox
           label="Insolation"
           value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}
-            datalabel="Irradiance"
+            datalabel="Irradiation"
           datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
          
         />

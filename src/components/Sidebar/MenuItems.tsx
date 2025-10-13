@@ -58,7 +58,7 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: KeyRound,
     items: [
       { to: '/user/customerConfiguration', label: 'Customer Configuration', id: 'customerConfiguration', icon: Building },
-       { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'companyConfiguration', icon: Building2 },
+      // { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'companyConfiguration', icon: Building2 },
       { to: '/user/siteConfiguration',label: 'Site Configuration', id: 'siteConfiguration', icon: MapPin  },
       { to: '/user/equipmentDetails',label: 'Equipment Details', id: 'equipmentList', icon: Cpu },
       { to: '/user/user-config',label: 'User Configuration', id: 'userConfiguration', icon: Users  },
@@ -75,7 +75,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/FTPConfiguration',sublabel:"", label: 'FTP Configuration', id: 'ftpConfiguration', icon: ServerCog },
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Hammer },
         { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: ServerCog  },
-      { to: '/user/equipmentType', label: 'Equipment Type', id: 'equipmentTypeConfiguration', icon: SlidersHorizontal},
+      { to: '/user/equipmentType', label: 'Equipment Model Number', id: 'equipmentTypeConfiguration', icon: SlidersHorizontal},
        { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standardParameter',icon: SlidersHorizontal },
       { to: '/user/manufacture', label: 'Manufacture', id: 'industryConfiguration', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'statusConfiguration', icon: ToggleLeft },
@@ -84,8 +84,6 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/datalogger', label: 'Data Logger', id: 'dataLoggerConfiguration', icon: Upload, },
       { to: '/user/defmaster', label: 'Def_Master', id: 'defMaster', icon: File ,},
        { to: '/user/sitemap', label: 'Site Map', id: 'userSiteMap', icon: FolderKanban },
-
-
     ],
   },
 

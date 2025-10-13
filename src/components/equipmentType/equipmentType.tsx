@@ -63,7 +63,7 @@ interface EquipmentType extends BaseProps {}
   const headCells: Array<HeadCell> = [
     {
       id: 'equipmentType',
-      label: 'Equipment Type',
+      label: 'Equipment Model Number',
       view: true,
       filterable: true,
     },
@@ -175,12 +175,12 @@ interface EquipmentType extends BaseProps {}
       { equipmentType: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Type added successfully!')
+          toast.success('Equipment Model Number added successfully!')
           handleClose()
         },
         onError: (error: any) =>
           toast.error(
-            `Failed to add Equipment Type: ${error.message || error}`,
+            `Failed to add Equipment Model Number: ${error.message || error}`,
           ),
       },
     )
@@ -391,7 +391,7 @@ interface EquipmentType extends BaseProps {}
       <CustomTable
         headcells={headCells}
         rows={tableValue}
-        pageName="Equipment Type"
+        pageName="Equipment Model Number"
         functions={allFunctions}
         tabsData={[]}
         access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}

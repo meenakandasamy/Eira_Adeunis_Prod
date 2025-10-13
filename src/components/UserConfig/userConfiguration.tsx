@@ -119,13 +119,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
       view: true,
       filterable: true,
     },
-    {
-      id: 'userTypeName',
-      label: 'User Type',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+    // {
+    //   id: 'userTypeName',
+    //   label: 'User Type',
+    //   defaultView: true,
+    //   view: true,
+    //   filterable: true,
+    // },
     {
       id: 'roleName',
       label: 'Role',
@@ -286,7 +286,7 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId:Number (selectedUserType?.userTypeId ),
+      userTypeId:Number (3),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
@@ -344,7 +344,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
     
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId: Number(selectedUserType?.userTypeId), // ideally use a constant
+      userTypeId:Number (3),
       postalCode: String(data.postalCode) ,
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
@@ -390,6 +390,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'First Name',
       type: 'text',
       placeholder: 'First Name',
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -401,6 +402,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'lastName',
       label: 'Last Name',
       type: 'text',
+         required: true,
       placeholder: 'Last Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -414,6 +416,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Email ID',
       type: 'text',
       placeholder: 'Email',
+         required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -426,6 +429,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Mobile No',
       type: 'text',
       placeholder: 'Mobile Number',
+         required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -438,6 +442,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Country',
       type: 'select',
       placeholder: 'Select Country',
+         required: false,
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -461,6 +466,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'State',
       type: 'select',
       placeholder: 'State',
+         required:false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -474,6 +480,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'City',
       type: 'text',
       placeholder: 'City',
+         required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -487,6 +494,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Postal Code',
       type: 'text',
       placeholder: 'postalcode',
+         required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -494,28 +502,28 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
- {
-    name: 'userTypeName',
-    label: 'User Type',
-    type: 'select',
-    placeholder: 'Select User Type',
-  
-    onChange: (name: string, value: string) => {
-      setFormFields((prev) => ({ ...prev, [name]: value }))
-    },
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
-  },
+//  {
+//     name: 'userTypeName',
+//     label: 'User Type',
+//     type: 'select',
+//     placeholder: 'Select User Type',
+//      required: true,
+//     onChange: (name: string, value: string) => {
+//       setFormFields((prev) => ({ ...prev, [name]: value }))
+//     },
+//     styles: {
+//       wrapper: 'flex flex-col gap-1',
+//       label: 'text-sm font-medium text-gray-500',
+//       input:
+//         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+//     },
+//   },
    {
       name: 'customerName',
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Select Country',
-    
+       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -528,6 +536,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'designation',
       label: 'Designation',
       type: 'text',
+         required: true,
       placeholder: 'Designation',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -542,6 +551,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Role Name',
       type: 'select',
       placeholder: 'Role Name',
+         required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -553,7 +563,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
     ? [
         {
           name: 'siteName',
-          label: 'Site Name',
+          label: 'List of sites accessible by the user',
           type: 'multiSelect',
           placeholder: 'Site Name',
           onChange: (_: any, value: string[]) => {
@@ -561,6 +571,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
             setFormFields({ ...formFields, siteName: value })
           },
           value: formFields.siteName,
+             required: true,
           styles: {
             wrapper: 'flex flex-col gap-1',
             label: 'text-sm font-medium text-gray-500',
@@ -573,6 +584,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
     {
       name: 'status',
       label: 'Status',
+         required: true,
       type: 'select',
       placeholder: 'Status',
       styles: {

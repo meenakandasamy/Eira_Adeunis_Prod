@@ -171,7 +171,7 @@ const {customerName,...filter}=data
   router.navigate({
     to: '/user/statusMaster',
     search: {
-   
+
       statusMasterId: row.statusMasterId // Pass only what's needed
     },
   });
@@ -275,9 +275,9 @@ const fields: Array<Field> = [
   };
  const tabs:Array<Tab>=[
      
-    { label: 'Total Status', value: 'total' },
-    { label: 'Active Status', value: 'active' },
-    { label: 'Inactive Status', value: 'inactive' },
+    { label: 'Total Status Master', value: 'total' },
+    { label: 'Active Status Master', value: 'active' },
+    { label: 'Inactive Status Master', value: 'inactive' },
  
   
     ]
@@ -294,7 +294,7 @@ const fields: Array<Field> = [
           headcells={headCells}
           rows={tableValue}
           isdropdown={false}
-          pageName="Status Configuartion"
+          pageName="Status Master"
           functions={allFunctions}
               tablabel="Status"
           access={{

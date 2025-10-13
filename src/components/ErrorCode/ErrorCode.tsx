@@ -305,7 +305,7 @@ approvedBy: String(session.userName),
   const headCells: Array<HeadCell> = [
     {
       id: 'errorCode',
-      label: 'Error Code',
+      label: 'Error Codes',
       defaultView: true,
       view: true,
       filterable: true,
