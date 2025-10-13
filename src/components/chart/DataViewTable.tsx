@@ -151,7 +151,7 @@ export function DataViewTable({
         )}
       </div>
       {/* Data Table */}
-      <Table height={height ?? '45dvh'}>
+      <Table height={height ?? '40dvh'}>
         <thead className="bg-gray-100 dark:bg-gray-800 sticky top-0 z-10">
           <tr>
             <th className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100">

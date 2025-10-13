@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Loader } from 'lucide-react';
 import { CHART_TYPE, METRIC_TYPE } from '../analytics/AnalyticsConstants';
@@ -8,11 +8,12 @@ import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
 import { DataViewTable } from './DataViewTable';
-import type { EquipParamMap, RANGE_TYPE } from '../analytics/AnalyticsConstants';
+import type { EquipParamMap, EquipmentMaps, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { EChartsInstance } from 'echarts-for-react';
 import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { DateRange } from 'react-day-picker';
+import { calculateTotalSelected, groupCategories } from '@/utils/common/analyticsHelper';
 
 interface ChartWrapperProps {
     chartName: string | null
@@ -20,7 +21,9 @@ interface ChartWrapperProps {
     chartType: CHART_TYPE
     rangeType: RANGE_TYPE
     axisMap: EquipParamMap
+    equipMaps: EquipmentMaps | null
     dateRange?: DateRange
+    selectedEquipments: Array<string>;
     selectedParams?: Array<string>
     bottomPad?: number
     theme?: string
@@ -30,7 +33,6 @@ export interface YAxisConfigItem {
     name: string
     index?: number
 }
-
 
 /**
  * A wrapper around the echarts component that renders a chart based on the given data and type.
@@ -47,7 +49,12 @@ export interface YAxisConfigItem {
  * @param theme - The theme to use for the chart.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, chartType, rangeType, axisMap, dateRange, selectedParams, bottomPad, theme }) => {
+export const ChartWrapper: React.FC<ChartWrapperProps> = (
+    { chartName,
+        data,
+        chartType, rangeType, axisMap, equipMaps, dateRange, selectedParams, selectedEquipments, bottomPad, theme
+
+    }) => {
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -56,6 +63,26 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
                     We couldn't find any data for your current selection.
                     <br />
                     Try adjusting your filters or selecting a different date range.
+                </>
+            }
+        />
+    }
+
+    const grouped = useMemo(() => equipMaps && groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
+
+    const TOTAL_SELECTED = useMemo(() => {
+        if (!selectedParams || !grouped) return 0
+        return calculateTotalSelected({ groupedMap: grouped, selectedEquipments, selectedParams })
+    }, [selectedEquipments, selectedParams, grouped]);
+
+    if (selectedParams && selectedParams.length > 0 && TOTAL_SELECTED > 40) {
+        return <ChartAlert
+            title="Too Many Parameters Selected"
+            description={
+                <>
+                    We cannot display more than 40 parameters at once.
+                    <br />
+                    Try adjusting your filters by selecting fewer parameters.
                 </>
             }
         />
@@ -161,7 +188,6 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = ({ chartName, data, cha
             [seriesName]: !prev[seriesName]
         }));
     };
-    console.log(renderOptions, 'renderOptions');
 
 
     const [showTable, setShowTable] = useState(false);
