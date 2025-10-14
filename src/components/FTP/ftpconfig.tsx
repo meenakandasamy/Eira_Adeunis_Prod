@@ -160,6 +160,9 @@ const ftpMode = mode.filter(item => item.fileMode === 'FTP');
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
+            ftpuserName: "eira_hs_qa",
+          filepassword: "hs@123",
+          ftphosturl: "ftpuserName",
         }))
         setTableValue(modified)
       },

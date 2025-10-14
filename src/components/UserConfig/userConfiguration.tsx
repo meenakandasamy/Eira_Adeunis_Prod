@@ -441,8 +441,9 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'country',
       label: 'Country',
       type: 'select',
+       required: true,
       placeholder: 'Select Country',
-         required: false,
+    
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -536,7 +537,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'designation',
       label: 'Designation',
       type: 'text',
-         required: true,
+         required: false,
       placeholder: 'Designation',
       styles: {
         wrapper: 'flex flex-col gap-1',

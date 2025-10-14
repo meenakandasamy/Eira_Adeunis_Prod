@@ -341,9 +341,9 @@ datavalue={`${secondValue}`}
             );
           })()}
                {isSingle &&(
-           <SummaryBox
-          label="Trees Planted"
-          value={`${(combined.treePlant).toFixed(2)}`}
+         <SummaryBox
+           label="PR"
+          value={`${combined.performanceRatio}`}
           datalabel=""
           datavalue={""}
         />)}

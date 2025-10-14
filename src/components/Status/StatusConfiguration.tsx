@@ -124,12 +124,12 @@ const {customerName,statusMasterId,...filter}=data
     { Status: payload },
     {
       onSuccess: () => {
-        toast.success('Status added successfully!');
+        toast.success('Status Master added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Status: ${error.message || error}`);
+        toast.error(`Failed to add Status Master: ${error.message || error}`);
         setFormFields(defaultValues);
       },
     }
@@ -155,12 +155,12 @@ const {customerName,...filter}=data
       { StatusId: data.statusMasterId || '', Status: payload },
       {
         onSuccess: () => {
-          toast.success('Status updated successfully!');
+          toast.success('Status Masterupdated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
         onError: (error: any) => {
-          toast.error(`Failed to update status: ${error.message || error}`);
+          toast.error(`Failed to update Status Master: ${error.message || error}`);
           setFormFields(defaultValues);
         },
       },
@@ -333,7 +333,7 @@ const fields: Array<Field> = [
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Status Configuration' : 'Create New Status Configuration'}
+              label={edit ? 'Update Status Master ' : 'Create New Status Master'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

@@ -158,7 +158,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                             {subItem.label}
                           </span>
                           {subItem.sublabel && (
-                            <span className="truncate text-gray-300" title={subItem.sublabel}>
+                            <span className="truncate" title={subItem.sublabel}>
                               {subItem.sublabel}
                             </span>
                           )}

@@ -131,7 +131,7 @@ export default function RouteComponent(): JSX.Element {
       { Statusmaster: payload },
       {
         onSuccess: () => {
-          toast.success('Status  Configuration of Master added successfully!')
+          toast.success('Status  Configuration Of Master added successfully!')
           handleClose()
         },
         onError: (error: any) => {
@@ -166,7 +166,7 @@ export default function RouteComponent(): JSX.Element {
       },
       {
         onSuccess: () => {
-          toast.success('Status  Configuration of Master updated successfully!')
+          toast.success('Status  Configuration Of Master updated successfully!')
           handleClose()
         },
         onError: (error: any) => {
@@ -324,13 +324,13 @@ export default function RouteComponent(): JSX.Element {
       view: true,
       filterable: true,
     },
-    {
-      id: 'statusMessage',
-      label: 'Status Message',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+    // {
+    //   id: 'statusMessage',
+    //   label: 'Status Message',
+    //   defaultView: true,
+    //   view: true,
+    //   filterable: true,
+    // },
     {
       id: 'lastUpdatedDate',
       label: 'LastUpdatedDate',
@@ -376,7 +376,8 @@ export default function RouteComponent(): JSX.Element {
           headcells={headCells}
           rows={tableValue}
           tabsData={tabs}
-          pageName="Status Configuration of Master"
+        pageName={`Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`}
+
           functions={allFunctions}
           access={{ hasCreateAccess: true, hasUpdateAccess: true }}
           hide={{
@@ -406,11 +407,11 @@ export default function RouteComponent(): JSX.Element {
               fields={fields}
               options={options}
               styles={formStyles}
-              label={
-                edit
-                  ? 'Update Status Configuration of Master'
-                  : 'Create New Status Configuration of Master'
-              }
+           label={
+  edit
+    ? `Update Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
+    : `Create New Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
+}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

@@ -75,7 +75,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/FTPConfiguration',sublabel:"", label: 'FTP Configuration', id: 'ftpConfiguration', icon: ServerCog },
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Hammer },
         { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: ServerCog  },
-      { to: '/user/equipmentType', label: 'Equipment Model Number', id: 'equipmentTypeConfiguration', icon: SlidersHorizontal},
+      { to: '/user/equipmentType', label: 'Equipment',sublabel:"Model Number", id: 'equipmentTypeConfiguration', icon: SlidersHorizontal},
        { to: '/user/standardParameter', label: 'Standard Parameter', id: 'standardParameter',icon: SlidersHorizontal },
       { to: '/user/manufacture', label: 'Manufacture', id: 'industryConfiguration', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status Configuration', id: 'statusConfiguration', icon: ToggleLeft },
