@@ -10,7 +10,6 @@ interface SidebarProps {
 }
 
 // 🔑 Utility: Recursively filter sidebar items based on accessMap
-// 🔑 Utility: Recursively filter sidebar items based on accessMap
 function filterSidebarItems(
   items: typeof sidebarItems,
   accessMap: Record<string, boolean>
@@ -18,17 +17,14 @@ function filterSidebarItems(
   return items
     .map(item => {
       if (item.type === "link") {
-        // direct link check
         return accessMap[item.id] ? item : null;
       }
 
       if (item.type === "section") {
-        // check sub-items
         const filteredChildren = (item.items || [])
           .map(subItem => (accessMap[subItem.id] ? subItem : null))
           .filter(Boolean);
 
-        // keep section only if at least one child is allowed
         return filteredChildren.length > 0 ? { ...item, items: filteredChildren } : null;
       }
 
@@ -37,36 +33,30 @@ function filterSidebarItems(
     .filter(Boolean) as typeof sidebarItems;
 }
 
-
 export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   const [openSections, setOpenSections] = React.useState<Record<string, boolean>>({});
   const navigate = useNavigate();
-  const routerState = useRouterState(); 
-  const currentPath = routerState.location.pathname; // active path
+  const routerState = useRouterState();
+  const currentPath = routerState.location.pathname;
 
   // 🔑 Session-based permissions
   const sessionDatas = JSON.parse(sessionStorage.getItem('session') || '[]');
- const sessionData=sessionDatas?.userMapDetails;
-  
+  const sessionData = sessionDatas?.userMapDetails || [];
+
   const accessMap: Record<string, boolean> = sessionData.reduce(
     (acc: Record<string, boolean>, curr: any) => {
-      acc[curr.activityName] = curr.view === 1; // grant access only if view=1
+      acc[curr.activityName] = curr.view === 1;
       return acc;
     },
     {}
   );
 
-  // Filtered items
   const filteredSidebarItems = filterSidebarItems(sidebarItems, accessMap);
-  console.log(filteredSidebarItems,"filteredSidebarItems");
-  
 
-  // Toggle section open/close
   const toggleSection = (label: string) => {
     setOpenSections(prev => ({ ...prev, [label]: !prev[label] }));
   };
 
-  // Close sidebar (mobile)
   const closeSidebar = () => setIsOpen(false);
 
   return (
@@ -104,10 +94,10 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   navigate({ to: item.to });
                   if (window.innerWidth < 1024) closeSidebar();
                 }}
-                className={`w-full flex items-center gap-2 
+                className={`w-full flex items-center gap-2 rounded-lg  // consistent radius
                   ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
                   hover:bg-[rgb(73,169,169)] hover:text-white 
-                  px-2 py-2 text-sm lg:text-base`}
+                  px-3 py-2 text-sm lg:text-base transition`}
               >
                 {item.icon && <item.icon size={16} />}
                 {isOpen && <span className="truncate">{item.label}</span>}
@@ -122,7 +112,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
               <button
                 id={`${item.id}Btn`}
                 onClick={() => toggleSection(item.label)}
-                className="flex w-full justify-between items-center px-2 py-2 bg-[rgb(5,134,142)] rounded hover:bg-[rgb(4,114,121)] transition text-sm lg:text-base"
+                className="flex w-full justify-between items-center px-3 py-2 
+                  bg-[rgb(5,134,142)] rounded-lg hover:bg-[rgb(73,169,169)] 
+                  text-white transition text-sm lg:text-base"
               >
                 <div className="flex items-center gap-2">
                   {item.icon && <item.icon size={16} />}
@@ -149,7 +141,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                           navigate({ to: subItem.to });
                           if (window.innerWidth < 1024) closeSidebar();
                         }}
-                        className={`flex items-center gap-2 w-full text-left px-2 py-1 rounded transition text-xs lg:text-sm 
+                        className={`flex items-center gap-2 w-full text-left px-2 py-1 
+                          rounded-md transition text-xs lg:text-sm 
                           ${isSubActive ? 'bg-teal-600 text-white' : 'hover:bg-teal-700'}`}
                       >
                         {subItem.icon && <subItem.icon size={16} />}

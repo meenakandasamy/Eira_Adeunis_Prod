@@ -13,7 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 const statusColors: Record<string, string> = {
   active: '#4CAF50',   // green
   offline: '#9E9E9E',  // grey
-  warning: '#FFC107',  // yellow
+  warning: '#FFC107',  // orange
   down: '#F44336',     // red
   default: '#2196F3',  // blue (fallback)
 };
@@ -31,13 +31,10 @@ interface PlantMapCardPageProps {
 }
 
 export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
-  console.log(selectedStatus);
-  
   return (
     <div className="p-4 h-full">
       <Card className="rounded-lg shadow h-full flex flex-col">
         <CardContent className="p-0 h-full flex flex-col">
-          {/* Map fills entire card dynamically */}
           <div className="w-full h-full flex-1">
             <PlantMap selectedStatus={selectedStatus} />
           </div>
@@ -50,7 +47,7 @@ export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
 function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
-  const clusterRef = useRef<any>(null); // ✅ Track marker cluster
+  const clusterRef = useRef<any>(null);
   const userId = sessionStorage.getItem('userId') ?? '3';
   const router = useRouter();
 
@@ -62,7 +59,7 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
-    // ✅ Create map
+    // ✅ Initialize map
     leafletMapRef.current = L.map(mapRef.current, {
       worldCopyJump: false,
       maxBounds: [
@@ -97,7 +94,7 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     if (!leafletMapRef.current || !blockSiteData) return;
     const map = leafletMapRef.current;
 
-    // ✅ Clear old cluster layer
+    // ✅ Clear old cluster
     if (clusterRef.current) {
       clusterRef.current.clearLayers();
       map.removeLayer(clusterRef.current);
@@ -110,7 +107,56 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
         )
       : blockSiteData;
 
-    const markers = (L as any).markerClusterGroup();
+    // ✅ Create cluster group with custom color rule
+    const markers = (L as any).markerClusterGroup({
+      iconCreateFunction: (cluster: any) => {
+        const markers = cluster.getAllChildMarkers();
+
+        let hasRed = false;
+        let hasOrange = false;
+        let hasGrey = false;
+        let allGreen = true;
+
+        markers.forEach((marker: any) => {
+          const color = marker.options.customColor;
+          if (color === statusColors.down) hasRed = true;
+          else if (color === statusColors.warning) hasOrange = true;
+          else if (color === statusColors.offline) hasGrey = true;
+          else if (color !== statusColors.active) allGreen = false;
+        });
+
+        let clusterColor = statusColors.active; // default green
+        if (hasRed) clusterColor = statusColors.down;
+        else if (hasOrange) clusterColor = statusColors.warning;
+        else if (hasGrey) clusterColor = statusColors.offline;
+
+        const count = cluster.getChildCount();
+
+        const html = `
+          <div style="
+            background-color: ${clusterColor};
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 0 4px rgba(0,0,0,0.3);
+          ">
+            ${count}
+          </div>
+        `;
+        return L.divIcon({
+          html,
+          className: 'custom-cluster-icon',
+          iconSize: [40, 40],
+        });
+      },
+    });
+
     clusterRef.current = markers;
 
     filteredSites.forEach((site: any) => {
@@ -127,15 +173,16 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
       });
 
       const marker = L.marker([site.latitude, site.longitude], { icon });
+      (marker as any).options.customColor = color; // ✅ store color for cluster logic
 
-      // ✅ Tooltip on hover (site name)
+      // Tooltip
       marker.bindTooltip(site.siteName ?? 'Unknown Site', {
         permanent: false,
         direction: 'top',
         offset: [0, -40],
       });
 
-      // ✅ On marker click, navigate to site overview
+      // On click → navigate
       marker.on('click', () => {
         router.navigate({
           to: '/user/siteoverview',

@@ -90,21 +90,21 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     },
     {
       id: 'equipmentType',
-      label: 'Equipment Model',
+      label: 'Equipment Modal Number',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
       id: 'acCapacity',
-      label: 'AC Capacity',
+      label: 'AC Capacity (kW)',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
       id: 'dcCapacity',
-      label: 'DC Capacity',
+      label: 'DC Capacity (kWp)',
       defaultView: true,
       view: true,
       filterable: true,
@@ -496,7 +496,7 @@ useEffect(() => {
     },
     {
       name: 'acCapacity',
-      label: 'AC Capacity',
+      label: 'AC Capacity (kW)',
       type: 'number',
       placeholder: 'AC Capacity',
       required: true,
@@ -509,7 +509,7 @@ useEffect(() => {
     },
     {
       name: 'dcCapacity',
-      label: 'DC Capacity',
+      label: 'DC Capacity (kWp)',
       type: 'number',
       required: true,
       placeholder: 'DC Capacity',
