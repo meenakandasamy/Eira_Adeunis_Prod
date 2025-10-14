@@ -481,7 +481,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Customer Configuartion"
+          pageName="Customer Configuration"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
@@ -496,6 +496,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
             download: false,
             uploadDownload: true,
             Delete: true,
+            downloadTemplate: true,
           }}
           labeldata={''} // ✅ Add this
           isdropdown={false} // ✅ Or false, depending on your use case

@@ -21,7 +21,7 @@ import {
   FetchAllSites,
   AddNewSite,
   UpdateSiteById,
-  FetchSitebycompanyId
+  FetchSitebycompanyId,
 } from '@/integrations/Services/siteService'
 import {
   commonQuery,
@@ -30,8 +30,8 @@ import {
 import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
 import type { Field } from '@/types/form'
 interface siteConfiguration extends BaseProps {}
-   export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
-    const { hasCreateAccess, hasUpdateAccess, session } = props;
+export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   const companyId = sessionStorage.getItem('companyId')
   interface State {
     stateId: number
@@ -53,168 +53,168 @@ interface siteConfiguration extends BaseProps {}
     customerId?: number
     customerName?: string
   }
-    interface site {
+  interface site {
     siteId?: number
     siteName?: string
   }
   const headCells: Array<HeadCell> = [
-  {
-    id: 'siteName',
-    label: 'Site Name',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'customerName',
-    label: 'Customer Name',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'alertsEmailId',
-    label: ' Alerts Email Id',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'subsEmailId',
-    label: ' Subscription Alerts Email Id',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  }, 
-  {
-    id: 'mobileNumber',
-    label: 'Mobile Number',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'installationCapacity',
-    label: ' Installation Capacity',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'units',
-    label: 'Unit',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'latitude',
-    label: 'Latitude',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'longitude',
-    label: 'Longitude',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'timezoneName',
-    label: 'Time Zone',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'address',
-    label: 'Address',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'postalCode',
-    label: 'Postal Code',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'country',
-    label: 'Country',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'state',
-    label: 'State',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'city',
-    label: 'City',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'multipleController',
-    label: 'Multiple DataLogger',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-
-  {
-    id: 'combinedDataLogger',
-    label: 'Combined DataLogger',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
     {
-    id: 'combinedSites',
-    label: 'Combined Sensor',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-  {
-    id: 'status',
-    label: 'Status',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'createdDate',
-    label: 'Created on',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'lastUpdatedDate',
-    label: 'Updated on',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'action',
-    label: 'Action',
-    defaultView: false,
-    view: false,
-    filterable: true,
-  },
-   { id: 'action', label: 'Action', view: true, filterable: false },
-]
+      id: 'siteName',
+      label: 'Site Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'customerName',
+      label: 'Customer Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'alertsEmailId',
+      label: ' Alerts Email Id',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'subsEmailId',
+      label: ' Subscription Alerts Email Id',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'mobileNumber',
+      label: 'Mobile Number',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'installationCapacity',
+      label: ' Installation Capacity',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'units',
+      label: 'Unit',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'latitude',
+      label: 'Latitude',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'longitude',
+      label: 'Longitude',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'timezoneName',
+      label: 'Time Zone',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'address',
+      label: 'Address',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'postalCode',
+      label: 'Postal Code',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'country',
+      label: 'Country',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'state',
+      label: 'State',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'city',
+      label: 'City',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'multipleController',
+      label: 'Multiple DataLogger',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+
+    {
+      id: 'combinedDataLogger',
+      label: 'Combined DataLogger',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'combinedSites',
+      label: 'Combined Sensor',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'createdDate',
+      label: 'Created on',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'lastUpdatedDate',
+      label: 'Updated on',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: false,
+      view: false,
+      filterable: true,
+    },
+    { id: 'action', label: 'Action', view: true, filterable: false },
+  ]
 
   const User = sessionStorage.getItem('userId')
   const CutomerId = sessionStorage.getItem('customerId')
@@ -237,14 +237,14 @@ interface siteConfiguration extends BaseProps {}
     subsEmailId: '',
     alertsEmailId: '',
     mobileNumber: '',
-    siteImage: "",
-    
+    siteImage: '',
+
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
     status: 'Active',
     userName: [], // Add userName as empty array for multiselect
-    combinedSites:"", // Add combinedSites as empty array for multiselect
+    combinedSites: '', // Add combinedSites as empty array for multiselect
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -256,18 +256,17 @@ interface siteConfiguration extends BaseProps {}
   const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-  const [customerId,setCustomerId]= useState<number>(0)
+  const [customerId, setCustomerId] = useState<number>(0)
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
-    const [sitelist,setSitelist ] = useState<Array<site>>([])
-  const [Userlist,setUserlist]=useState<Array<any>>([])
+  const [sitelist, setSitelist] = useState<Array<site>>([])
+  const [Userlist, setUserlist] = useState<Array<any>>([])
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   console.log(formFields)
 
   const { isLoading, isError } = useQueriesFn([
- 
     {
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
@@ -307,7 +306,7 @@ interface siteConfiguration extends BaseProps {}
       setState: setStateDropdown,
       id: CountryId,
     },
-      {
+    {
       queryKey: SiteQuery.GET_ALL_SITELIST,
       api: siteServices.FetchSitebycustomerId,
       setState: setSitelist,
@@ -319,15 +318,16 @@ interface siteConfiguration extends BaseProps {}
       setState: setCustomer,
       id: companyId,
     },
-      {
-          queryKey: commonQuery.GET_ALL_USER,
-          api: commonServices.FetchAllUser,
-          setState: setUserlist,
-          id: companyId,
-        },
-       {
+    {
+      queryKey: commonQuery.GET_ALL_USER,
+      api: commonServices.FetchAllUser,
+      setState: setUserlist,
+      id: companyId,
+    },
+    {
       queryKey: SiteQuery.GET_ALL_SITE,
-      api: session.userTypeName==="OEM"?FetchSitebycompanyId:FetchAllSites,
+      api:
+        session.userTypeName === 'OEM' ? FetchSitebycompanyId : FetchAllSites,
       setState: (data: Array<Row>) => {
         const modified = data.map((item) => ({
           ...item,
@@ -335,7 +335,8 @@ interface siteConfiguration extends BaseProps {}
         }))
         setTableValue(modified)
       },
-      id:session.userTypeName==="OEM"?session.companyId:session.customerId
+      id:
+        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -347,25 +348,25 @@ interface siteConfiguration extends BaseProps {}
     // Combine country code and mobile number if both exist
     console.log(data)
     if (data.mobileNumber && data.countryCode) {
-      data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
+      data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
     }
     const selectedSector = sectortype.find(
       (v) => v.sectorName === data.sectorType,
     )
-     const siteName = sitelist.find(
-      (v) => v.siteName === data.combinedSites,
-    )
-     console.log(timezone,data.timezoneName);
-     const onlyTimezone = data.timezoneName.split(')')[1]?.trim();
+    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+    console.log(timezone, data.timezoneName)
+    const onlyTimezone = data.timezoneName.split(')')[1]?.trim()
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezone,
     )
-   
-       const matchedSites = Userlist
-      .filter((site) => formFields.userName && Array.isArray(formFields.userName) ? formFields.userName.includes(site.userName) : false)
-      .map((site) => site.userId)
-      console.log(matchedSites);
-      
+
+    const matchedSites = Userlist.filter((site) =>
+      formFields.userName && Array.isArray(formFields.userName)
+        ? formFields.userName.includes(site.userName)
+        : false,
+    ).map((site) => site.userId)
+    console.log(matchedSites)
+
     const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
 
     const energyGenBasedOnValue =
@@ -407,14 +408,14 @@ interface siteConfiguration extends BaseProps {}
       combinedSites: siteName?.siteId,
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: 'IN-ANUT-45',
- siteImage: data.siteImage || "", 
+      siteImage: data.siteImage || '',
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
-      userIds:matchedSites
+      userIds: matchedSites,
     }
-    console.log(payload);
-    
+    console.log(payload)
+
     postMutation.mutate(
       { Site: payload },
       {
@@ -439,9 +440,7 @@ interface siteConfiguration extends BaseProps {}
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
     )
-         const siteName = sitelist.find(
-      (v) => v.siteName === data.combinedSites,
-    )
+    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
 
     const energyGenBasedOnValue =
       String(data.energyGenBasedOn) === 'Inverter' ? 1 : 2
@@ -475,7 +474,7 @@ interface siteConfiguration extends BaseProps {}
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId||0,
+      combinedSites: siteName?.siteId || 0,
       sectorTypeId: 1,
       siteReference: 'IN-ANUT-45',
       combinedDataLogger: combinedDataLoggerValue,
@@ -486,7 +485,6 @@ interface siteConfiguration extends BaseProps {}
           ? ((data as any).siteImage as unknown as string)
           : ((data as any).existingsiteImageUrl as unknown as string) || '',
     }
-
 
     putMutation.mutate(
       { siteId: data.siteId?.toString() || '', site: payload },
@@ -522,8 +520,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Customer Name',
-       required:true,
-        onChange: (name: string, value: any) => {
+      required: true,
+      onChange: (name: string, value: any) => {
         const customerId = customer.find(
           (country) => country.customerName === value,
         )?.customerId
@@ -545,8 +543,8 @@ interface siteConfiguration extends BaseProps {}
       label: ' Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-       required:true,
-    styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -559,8 +557,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'Subscription Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-       required:true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -582,8 +580,6 @@ interface siteConfiguration extends BaseProps {}
       },
     },
 
- 
-
     {
       name: 'installationCapacity',
       label: ' Installation Capacity',
@@ -602,7 +598,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Unit',
       type: 'select',
       placeholder: 'kWp',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -615,9 +611,9 @@ interface siteConfiguration extends BaseProps {}
       name: 'latitude',
       label: 'Latitude',
       type: 'text',
-       required:true,
+      required: true,
       placeholder: '11.2356',
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -629,8 +625,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'Longitude',
       type: 'number',
       placeholder: '73.7805158',
-       required:true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -642,8 +638,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'Time Zone',
       type: 'select',
       placeholder: '(UTC+05:30)India',
-       required:true,
-       styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -655,7 +651,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Address',
       type: 'text',
       placeholder: 'Ekkatuthangal',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -668,8 +664,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'Postal Code',
       type: 'text',
       placeholder: '600032',
-      required:true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -682,7 +678,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Country',
       type: 'select',
       placeholder: 'India',
-      required:true,
+      required: true,
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -693,7 +689,7 @@ interface siteConfiguration extends BaseProps {}
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -705,8 +701,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'State',
       type: 'select',
       placeholder: 'Tamil nadu',
-      required:true,
-    styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -718,8 +714,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'City',
       type: 'text',
       placeholder: 'Chennai',
-      required:true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -731,8 +727,8 @@ interface siteConfiguration extends BaseProps {}
       label: 'Multiple DataLogger',
       type: 'select',
       placeholder: 'No',
-      required:true,
-    styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -745,7 +741,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Combined DataLogger',
       type: 'select',
       placeholder: 'No',
-      required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -771,15 +767,15 @@ interface siteConfiguration extends BaseProps {}
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-     {
+    {
       name: 'userName',
       label: 'user Name',
       type: 'multiSelect',
       placeholder: 'User name',
       required: true,
       onChange: (_: any, value: string[]) => {
-        console.log("Selected siteName values:", value);
-        setFormFields({ ...formFields, userName: value });
+        console.log('Selected siteName values:', value)
+        setFormFields({ ...formFields, userName: value })
       },
       value: formFields.userName,
       styles: {
@@ -794,7 +790,7 @@ interface siteConfiguration extends BaseProps {}
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
-       required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -803,43 +799,61 @@ interface siteConfiguration extends BaseProps {}
       },
     },
 
-{
-  name: 'siteImage',
-  label: 'Plant Photo',
-  type: 'file',
-  placeholder: 'Upload Plant Photo',
-  required: false,
-  // FileUpload will emit a base64 string; store it and keep preview fallback
-  onChange: async (name: string, value: any) => {
-    setFormFields((prev: any) => ({
-      ...prev,
-      [name]: value ?? null,
-    }))
-  },
-  styles: {
-    wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-  },
-
-},
-
+    {
+      name: 'siteImage',
+      label: 'Plant Photo',
+      type: 'file',
+      placeholder: 'Upload Plant Photo',
+      required: false,
+      // FileUpload will emit a base64 string; store it and keep preview fallback
+      onChange: async (name: string, value: any) => {
+        setFormFields((prev: any) => ({
+          ...prev,
+          [name]: value ?? null,
+        }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
   ]
   const options: Record<string, (string | number)[]> = {
     energyGenBasedOn: ['Inverter', 'Energy Meter'],
-    customerName: customer.map((v) => v.customerName).filter((name): name is string => Boolean(name)),
-    status: status.map((state) => state.label).filter((label): label is string => Boolean(label)),
-    state: stateDropdown.map((state) => state.stateName).filter((name): name is string => Boolean(name)),
+    customerName: customer
+      .map((v) => v.customerName)
+      .filter((name): name is string => Boolean(name)),
+    status: status
+      .map((state) => state.label)
+      .filter((label): label is string => Boolean(label)),
+    state: stateDropdown
+      .map((state) => state.stateName)
+      .filter((name): name is string => Boolean(name)),
     combinedDataLogger: ['yes', 'No'],
     multipleController: ['yes', 'No'],
-    units: unitdata.map((unit) => unit.units).filter((unit): unit is string => Boolean(unit)),
-    sectorType: sectortype.map((vendor) => vendor.sectorName).filter((name): name is string => Boolean(name)),
-    siteType: sitetype.map((type) => type.siteType).filter((type): type is string => Boolean(type)),
-    userName: Userlist.map((type) => type.userName).filter((name): name is string => Boolean(name)),
-    timezoneName: timezone.map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`).filter((tz): tz is string => Boolean(tz)),
-    country: countrytype.map((country) => country.countryName).filter((name): name is string => Boolean(name)),
-    combinedSites: sitelist.map((site) => site.siteName).filter((name): name is string => Boolean(name)),
+    units: unitdata
+      .map((unit) => unit.units)
+      .filter((unit): unit is string => Boolean(unit)),
+    sectorType: sectortype
+      .map((vendor) => vendor.sectorName)
+      .filter((name): name is string => Boolean(name)),
+    siteType: sitetype
+      .map((type) => type.siteType)
+      .filter((type): type is string => Boolean(type)),
+    userName: Userlist.map((type) => type.userName).filter(
+      (name): name is string => Boolean(name),
+    ),
+    timezoneName: timezone
+      .map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`)
+      .filter((tz): tz is string => Boolean(tz)),
+    country: countrytype
+      .map((country) => country.countryName)
+      .filter((name): name is string => Boolean(name)),
+    combinedSites: sitelist
+      .map((site) => site.siteName)
+      .filter((name): name is string => Boolean(name)),
   }
 
   const formStyles = {
@@ -875,66 +889,66 @@ interface siteConfiguration extends BaseProps {}
     setFormFields(defaultValues)
   }
 
- function handleOptionClick(option: string, row: any) {
-  setCustomerId(row.customerId)
-  console.log("kmdsakd",option, row)
-  if (option === 'Edit') {
-    const defaultKeys = Object.keys(defaultValues)
+  function handleOptionClick(option: string, row: any) {
+    setCustomerId(row.customerId)
+    console.log('kmdsakd', option, row)
+    if (option === 'Edit') {
+      const defaultKeys = Object.keys(defaultValues)
 
-    const datas = defaultKeys.reduce((acc: any, key) => {
-      acc[key] = row[key] ?? (defaultValues as any)[key]
-      return acc
-    }, {})
+      const datas = defaultKeys.reduce((acc: any, key) => {
+        acc[key] = row[key] ?? (defaultValues as any)[key]
+        return acc
+      }, {})
 
-    const selectedSector = sectortype.find(
-      (v) => v.sectorName === row?.sectorName
-    )
-    const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === row?.timezoneName
-    )
-      const siteName = sitelist.find(
-      (v) => v.siteId === row?.combinedSites
-    )
-    const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
-    const countryIdd = countrytype.find(
-      (country) => country.countryName === datas.country
-    )?.countryId
+      const selectedSector = sectortype.find(
+        (v) => v.sectorName === row?.sectorName,
+      )
+      const selectedTimezone = timezone.find(
+        (v) => v.timezoneName === row?.timezoneName,
+      )
+      const siteName = sitelist.find((v) => v.siteId === row?.combinedSites)
+      const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
+      const countryIdd = countrytype.find(
+        (country) => country.countryName === datas.country,
+      )?.countryId
 
-    if (!countryIdd) return
-    setCountryId(countryIdd)
+      if (!countryIdd) return
+      setCountryId(countryIdd)
 
-    const value = {
-      ...datas,
-      customerName: datas.customerName || row.customerName || '',
-      combinedSensors: row.combinedSensors || '',
-      sectorType: selectedSector?.sectorName || '',
-      timezoneName: selectedTimezone
-        ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
-        : '',
+      const value = {
+        ...datas,
+        customerName: datas.customerName || row.customerName || '',
+        combinedSensors: row.combinedSensors || '',
+        sectorType: selectedSector?.sectorName || '',
+        timezoneName: selectedTimezone
+          ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
+          : '',
         combinedSites: siteName?.siteName,
-      siteType: selectedSite?.siteType || '',
-   userName: Array.isArray(row.userIds)
-  ? row.userIds
-      .map((id: number) => Userlist.find((u) => u.userId === id)?.userName)
-      .filter(Boolean)
-  : [],
+        siteType: selectedSite?.siteType || '',
+        userName: Array.isArray(row.userIds)
+          ? row.userIds
+              .map(
+                (id: number) => Userlist.find((u) => u.userId === id)?.userName,
+              )
+              .filter(Boolean)
+          : [],
 
-      subsEmailIdToggle: row.isSubscriptionEmailActive,
-      alertsEmailIdToggle: row.isAlertEmailActive,
-      mobileNumberToggle: row.isMobileAlertActive,
-      energyGenBasedOn: row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
-      combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
-      multipleController: row.multipleController === true ? 'yes' : 'No',
-      siteImage: null, // File input cannot be prefilled
-      existingsiteImageUrl: row.siteImage || null, // image preview
+        subsEmailIdToggle: row.isSubscriptionEmailActive,
+        alertsEmailIdToggle: row.isAlertEmailActive,
+        mobileNumberToggle: row.isMobileAlertActive,
+        energyGenBasedOn:
+          row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
+        combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
+        multipleController: row.multipleController === true ? 'yes' : 'No',
+        siteImage: null, // File input cannot be prefilled
+        existingsiteImageUrl: row.siteImage || null, // image preview
+      }
+
+      setFormFields(value)
+      setIsOpen(true)
+      setEdit(true)
     }
-
-    setFormFields(value)
-    setIsOpen(true)
-    setEdit(true)
   }
-}
-
 
   const allFunctions = {
     addFn: handleOpen,
@@ -966,11 +980,12 @@ interface siteConfiguration extends BaseProps {}
           tabsData={tabs}
           tablabel="Site"
           hide={{
-            add:!hasCreateAccess,
+            add: !hasCreateAccess,
             filter: false,
             hidden: false,
             download: false,
             uploadDownload: true,
+            downloadTemplate: true,
             Delete: true,
           }}
         />

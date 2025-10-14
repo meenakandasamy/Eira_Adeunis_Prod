@@ -797,6 +797,7 @@ console.log(matchedSites);
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: true,
           }}
         />

@@ -211,6 +211,7 @@ interface Manufacture extends BaseProps {}
             hidden: false,
             download: false,
             uploadDownload:true,
+              downloadTemplate: true,
             Delete:true,
           }}
            

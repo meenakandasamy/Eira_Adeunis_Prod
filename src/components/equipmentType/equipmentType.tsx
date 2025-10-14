@@ -34,8 +34,8 @@ import { EquipmentTypeQuery } from '@/integrations/Services/equipmentTypeService
 
 interface EquipmentType extends BaseProps {}
 
-  export const EquipmentType = (props: EquipmentType): JSX.Element => {
-  const { hasCreateAccess, hasUpdateAccess, session } = props;
+export const EquipmentType = (props: EquipmentType): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Sector {
     sectorTypeId: number
     sectorName?: string
@@ -252,7 +252,7 @@ interface EquipmentType extends BaseProps {}
       label: 'Equipment model number',
       placeholder: 'Equipment Type',
       type: 'text',
-    required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -294,9 +294,9 @@ interface EquipmentType extends BaseProps {}
       label: 'Manufacturer',
       type: 'select',
       onChange: handleManufacturerChange,
-        disabled: !categoryId,
+      disabled: !categoryId,
       placeholder: 'Manufacturer',
-   required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -309,7 +309,7 @@ interface EquipmentType extends BaseProps {}
       label: 'Remarks',
       type: 'text',
       placeholder: 'Remarks',
-     required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -322,7 +322,7 @@ interface EquipmentType extends BaseProps {}
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
-    required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -394,13 +394,17 @@ interface EquipmentType extends BaseProps {}
         pageName="Equipment Model Number"
         functions={allFunctions}
         tabsData={[]}
-        access={{ hasCreateAccess: hasCreateAccess, hasUpdateAccess: hasUpdateAccess }}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
         hide={{
           add: !hasCreateAccess,
           filter: false,
           hidden: false,
           download: false,
           uploadDownload: true,
+          downloadTemplate: true,
           Delete: true,
         }}
       />

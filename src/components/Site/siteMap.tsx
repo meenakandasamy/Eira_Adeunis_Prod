@@ -444,6 +444,7 @@ interface site extends BaseProps {}
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: selectedRows.length === 0 ? true : false,
           }}
         />

@@ -692,6 +692,7 @@ useEffect(() => {
             hidden: false,
             download: false,
             Delete: true,
+              downloadTemplate: true,
             uploadDownload: true,
           }}
         />

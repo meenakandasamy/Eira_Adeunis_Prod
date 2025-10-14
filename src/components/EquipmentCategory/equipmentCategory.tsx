@@ -346,6 +346,7 @@ export default function EquipmentCategory(
             Delete: true,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
           }}
           details={[]}
           labeldata=""

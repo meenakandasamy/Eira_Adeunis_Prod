@@ -70,7 +70,7 @@ export default function defmaster(): JSX.Element {
   const headCells: Array<HeadCell> = [
     {
       id: 'equipmentMakeName',
-      label: 'Equipment Make',
+     label: 'Manufacturer',
       defaultView: true,
       view: true,
       filterable: true,
@@ -101,7 +101,7 @@ export default function defmaster(): JSX.Element {
     const mappedheadCells: Array<HeadCell> = [
     {
       id: 'equipmentMakeName',
-      label: 'Equipment Make',
+     label: 'Manufacturer',
       defaultView: true,
       view: true,
       filterable: true,
@@ -299,7 +299,7 @@ export default function defmaster(): JSX.Element {
   const fields: Array<Field> = [
     {
       name: 'equipmentMakeName',
-      label: 'Equipment Make',
+     label: 'Manufacturer',
       type: 'select',
       placeholder: 'Site Name',
 
@@ -746,7 +746,8 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
             hidden: true,
             download: true,
             Delete:true,
-            uploadDownload:false
+            uploadDownload:false,
+              downloadTemplate:false,
           }}
           onTabChange={handletabchange}
         />

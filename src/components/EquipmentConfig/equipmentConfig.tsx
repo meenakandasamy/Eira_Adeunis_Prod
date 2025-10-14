@@ -485,6 +485,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
             hidden: false,
             download: false,
             Delete: true,
+              downloadTemplate: true,
             uploadDownload: true,
           }}
         />

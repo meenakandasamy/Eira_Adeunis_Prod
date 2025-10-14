@@ -581,6 +581,7 @@ approvedBy: String(session.userName),
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: true,
           }}
         />

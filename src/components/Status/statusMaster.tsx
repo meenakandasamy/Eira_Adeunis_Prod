@@ -385,6 +385,7 @@ export default function RouteComponent(): JSX.Element {
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: true,
           }}
         />

@@ -184,14 +184,6 @@ export default function Datalogger(): JSX.Element {
       mapingId: 3,
     },
   ]
-  const defaultValues = {
-    status: 'Active',
-    siteName: '',
-    dataLoggerName: '',
-    dataLoggerId: '',
-  }
-  const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields)
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop, setIsmakepop] = useState(false)
@@ -214,11 +206,28 @@ export default function Datalogger(): JSX.Element {
   const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
+   const defaultValues = {
+    status: 'Active',
+    siteName: siteName[0]?.siteName,
+    dataLoggerName: '',
+    dataLoggerId: '',
+  }
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
+  
   useEffect(() => {
-    if (siteName.length > 0) {
-      setSiteIddata(siteName[0].siteId)
-    }
-  }, [siteName])
+  if (siteName.length > 0) {
+    setSiteIddata(siteName[0].siteId);
+
+    // Dynamically update form fields when siteName changes
+    setFormFields({
+      status: 'Active',
+      siteName: siteName[0].siteName,
+      dataLoggerName: '',
+      dataLoggerId: '',
+    });
+  }
+}, [siteName]);
   const grouped = Object.values(
     ParameterMapping.reduce((acc, item) => {
       // create a unique key based on siteId, dataLoggerId, and filePath
@@ -693,6 +702,7 @@ export default function Datalogger(): JSX.Element {
         setEquipmentmakeId(makeId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
+      disabled: !formFields?.dataLoggerName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -705,6 +715,7 @@ export default function Datalogger(): JSX.Element {
       label: 'File Path',
       type: 'select',
       placeholder: 'datalogger Name',
+        disabled: !formFields?.equipmentMake,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -1123,6 +1134,7 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
                 download: false,
                 Delete: true,
                 uploadDownload: true,
+                  downloadTemplate:false,
               }}
               onEyechange={handleEyechanged}
               onCheckeddataChange={handleCheckboxChange}

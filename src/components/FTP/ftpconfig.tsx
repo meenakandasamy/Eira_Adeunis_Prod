@@ -427,6 +427,7 @@ onChange: (name: string, value: string) => {
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: true,
           }}
         />

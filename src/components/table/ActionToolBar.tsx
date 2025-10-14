@@ -100,7 +100,31 @@ export const ToolbarActions = ({
         }
       />
     )}
-  {!hide?.uploadDownload && (
+     {!hide?.uploadDownload && (
+      <CustomTooltip
+        content="Upload"
+        children={
+          <Upload 
+            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+             style={{ cursor: 'pointer' }}
+     onClick={() =>  ExcelUpload()}
+          />
+        }
+      />
+    )}
+      {!hide?.downloadTemplate && (
+      <CustomTooltip
+        content="Download Template"
+        children={
+          <Download 
+            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+             style={{ cursor: 'pointer' }}
+    onClick={() => exportToExcel(downloadexceltemplate, pageName)}
+          />
+        }
+      />
+    )}
+  {/* {!hide?.uploadDownload && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="p-1">
@@ -121,6 +145,6 @@ export const ToolbarActions = ({
       </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      )}
+      )} */}
   </div>
 )

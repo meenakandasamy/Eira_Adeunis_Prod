@@ -45,6 +45,7 @@ type hide = {
   download?: boolean;
   Delete?:boolean;
   uploadDownload?:boolean
+  downloadTemplate?:boolean
 };
 
 export type TableProps = {

@@ -37,8 +37,12 @@ export const exportToExcel = async (data: Array<any>, fileName = 'data') => {
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
-
-  saveAs(blob, `${fileName}.xlsx`);
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, '0');
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  const year = today.getFullYear();
+  const formattedDate = `${day}-${month}-${year}`;
+  saveAs(blob, `${fileName}_${formattedDate}.xlsx`);
 };
 
 // Helper: convert timestamp to yyyy-MM-dd HH:mm

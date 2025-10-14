@@ -57,13 +57,11 @@ export default function RolePage(props: RoleProps): JSX.Element {
     status: 'Active',
   };
   const [formFields, setFormFields] = useState(defaultValues);
-  console.log(formFields);
+  console.log(formFields,"formFields");
   
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
-console.log(activity);
-
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 
 const desiredOrder = [
@@ -118,7 +116,6 @@ const orderedActivity = activity.sort((a, b) => {
           },
           ...data,
         ];
-        console.log(modifiedData);
         setAllActivity(modifiedData.filter(item => item.status === 1));
         // setAllActivity(modifiedData);
       },
@@ -143,7 +140,7 @@ const orderedActivity = activity.sort((a, b) => {
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {
-  console.log(data);
+
 
   // Remove "Select All" from data
   const filteredData = { ...data };
@@ -174,7 +171,6 @@ const payload = {
   createdBy: Number(User),
   userMap,
 };
-  console.log('Payload:', payload);
 
   postMutation.mutate(
     { Role: payload },
@@ -194,13 +190,12 @@ const payload = {
 
 
   function onUpdate(data: RoleUpdateDTO): void {
- console.log(data);
+    console.log(data,"update data");
+  // Remove "Select All" from data
  const filteredData = { ...data };
 
  
   const currentDate = Date.now();   
-console.log(filteredData);
-
   type Permission = {
     create: boolean;
     edit: boolean;
@@ -233,8 +228,6 @@ console.log(filteredData);
     lastUpdatedBy: Number(User),
     userMap,
   };
-
-    console.log(payload,"ghghssj")
 
     putMutation.mutate(
       { RoleId: data.roleId?.toString() || '', Role: payload },
@@ -290,6 +283,9 @@ console.log(filteredData);
       type: 'select',
       placeholder: 'Active',
     required: true,
+        onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -377,9 +373,6 @@ console.log(filteredData);
       ...row,
     };
 
-    console.log(row);
-    console.log('Transformed permission map:', permissionMap);
-
      if (option === 'Edit') {
       setFormFields(datats);
       setIsOpen(true);
@@ -412,7 +405,7 @@ console.log(filteredData);
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Role"
+          pageName="User Role"
          tabsData={tabs}
           isdropdown={false}
           functions={allFunctions}
@@ -426,6 +419,7 @@ console.log(filteredData);
             hidden: false,
             download: false,
             uploadDownload:true,
+              downloadTemplate: true,
             Delete:true,
           }}
         />

@@ -32,7 +32,7 @@ export const FetchAllSitemap = async (companyId:number) => {
     const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteMap}/${companyId}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Equipment Make:', error.message);
+    console.error('Error fetching Site Map:', error.message);
     throw error;
   }
 };
@@ -42,7 +42,7 @@ export const FetchAllUserList = async (companyId:number) => {
     const response = await baseUrl.get(`${siteMapEndpoints.getAlluserList}/${companyId}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
+    console.error('Error fetching User List:', error.message);
     throw error;
   }
 };
@@ -51,7 +51,7 @@ export const FetchAllcustomerList = async (companyId:number) => {
     const response = await baseUrl.get(`${siteMapEndpoints.getCustomerlist}/${companyId}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
+    console.error('Error fetching Customer List:', error.message);
     throw error;
   }
 };
@@ -60,7 +60,7 @@ export const FetchAllsiteList = async (companyId:number) => {
     const response = await baseUrl.get(`${siteMapEndpoints.getAllsiteList}/${companyId}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
+    console.error('Error fetching Site List:', error.message);
     throw error;
   }
 };
@@ -70,7 +70,7 @@ export const DeleteUser = async (User:any) => {
     const response = await baseUrl.delete(`${siteMapEndpoints.DeleteUser}=${userId}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
+    console.error('Error Delete User:', error.message);
     throw error;
   }
 };
@@ -81,7 +81,7 @@ export const DeleteUsersite = async (User:any) => {
     const response = await baseUrl.delete(`${siteMapEndpoints.DeleteUser}=${userId}&siteId=${siteId}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
+    console.error('Error fDelete User Site List:', error.message);
     throw error;
   }
 };

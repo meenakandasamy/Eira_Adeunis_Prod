@@ -667,6 +667,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: true,
           }}
         />

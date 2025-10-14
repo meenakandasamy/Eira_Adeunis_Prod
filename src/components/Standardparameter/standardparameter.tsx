@@ -373,6 +373,7 @@ const fields: Array<Field> = [
             hidden: false,
             download: false,
             uploadDownload: true,
+              downloadTemplate: true,
             Delete: true,
           }}
           onClick={handleSiteNameClick}
