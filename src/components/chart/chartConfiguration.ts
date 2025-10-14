@@ -193,7 +193,7 @@ const chartConfigurations: Partial<
       seriesConfig,
       yAxis: [
         {
-          name: `Active Power ${unit}`,
+          name: `Energy Generation ${unit}`,
           index: 0,
         },
       ],

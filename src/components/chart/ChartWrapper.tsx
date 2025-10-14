@@ -271,10 +271,13 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
                             {seriesList.map(series => {
                                 const chartSeries = chartInstance.getOption().series as Array<SeriesOption>;
                                 const option = chartInstance.getOption();
+
+                                const customColor = series.itemStyle?.color || series.lineStyle?.color || series.areaStyle?.color || series.color;
+
                                 const chartIndex = chartSeries.findIndex(s => s.name === series.name);
                                 const colorPalette = (option.color || ['#000']) as Array<string>;
                                 const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
-                                const backgroundColor = colorPalette[wrappedIndex] || '#000';
+                                const backgroundColor = customColor ? customColor : colorPalette[wrappedIndex] || '#000';
                                 const currentSeries = chartSeries.find(s => s.name === series.name);
 
 

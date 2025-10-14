@@ -98,16 +98,6 @@ export const Analytics = () => {
     }, [sites, selectedSite, setSelectedSite])
 
 
-    useEffect(() => {
-        if (hasMounted.current) {
-            if (dateRange.from && dateRange.to) {
-                handleApplyChange();
-            }
-        } else {
-            hasMounted.current = true;
-        }
-    }, [dateRange, rangeType]);
-
     const { isLoading } = useQueryFn({
         queryKey: dropdownQuery.GET_SITE_DROPDOWN_BY_USERID,
         api: dropdownServices.FetchSiteDropdownByUserId,
@@ -125,14 +115,32 @@ export const Analytics = () => {
     const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
     useEffect(() => {
-        if (selectedSite && equipmentList && equipmentList.length > 0) {
+        if (!hasMounted.current) {
+            hasMounted.current = true;
+            return;
+        }
+
+        const allConditionsMet =
+            selectedSite &&
+            selectedMetric &&
+            equipmentList &&
+            equipmentList.length > 0 &&
+            dateRange.from &&
+            dateRange.to;
+
+        if (allConditionsMet) {
             handleApplyChange();
         }
-    }, [selectedSite, selectedEquipments, equipmentList, rangeType]);
+    }, [
+        selectedSite,
+        selectedEquipments,
+        equipmentList,
+        rangeType,
+        selectedMetric,
+        dateRange
+    ]);
 
-    useEffect(() => {
-        handleApplyChange();
-    }, [selectedMetric]);
+
 
     const toggleItems: Array<ToggleItem> = [
         {
@@ -281,6 +289,7 @@ export const Analytics = () => {
     const numberOfDays = useMemo(() => dateRange.to!.getDate() - dateRange.from!.getDate() || 1, [dateRange]);
 
     const handleApplyChange = async (type?: CHART_TYPE) => {
+        setIsApplying(true);
         let chartTypeView = type ? type : chartType;
 
         try {
@@ -351,8 +360,6 @@ export const Analytics = () => {
                 setChartType(CHART_TYPE.BAR)
                 chartTypeView = CHART_TYPE.BAR
             }
-
-            console.log(payload, equipMaps, equipmentList);
 
             const analyticsApi = getAnalyticsApi(selectedMetric, chartTypeView, payload.timeperiod);
 
