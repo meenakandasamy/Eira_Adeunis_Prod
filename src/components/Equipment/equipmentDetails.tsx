@@ -670,7 +670,7 @@ useEffect(() => {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Equipment Details"
+          pageName="Site Equipment"
           functions={allFunctions}
           tabsData={tabs}
           tablabel="Equipment"

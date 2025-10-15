@@ -357,7 +357,7 @@ const fields: Array<Field> = [
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Standard Parameter"
+          pageName="Parameters Definition"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
