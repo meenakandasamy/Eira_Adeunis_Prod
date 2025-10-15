@@ -688,7 +688,7 @@ export default function Datalogger(): JSX.Element {
 
     {
       name: 'equipmentMake',
-      label: 'Equipment Make',
+      label: 'Manufacturer',
       type: 'select',
       placeholder: 'datalogger Name',
       onChange: (name: string, value: any) => {

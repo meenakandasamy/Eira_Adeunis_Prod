@@ -73,7 +73,7 @@ export function TimePickers({
   step={60} // 1-minute steps
   onChange={handleTimeChange}
   disabled={disabled}
-  lang="en-GB" // ✅ Force 24-hour format
+  // lang="en-GB" // ✅ Force 24-hour format
   className={styles.input || "border rounded px-2 py-1 w-full"}
 />
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
