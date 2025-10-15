@@ -148,8 +148,6 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     condition: 'NONE',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields,"formFields");
-  
   const [isOpen, setIsOpen] = useState(false)
   const [rawAlerts, setRawAlerts] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -177,14 +175,10 @@ useEffect(() => {
     )
 
     if (equipment) {
-      console.log(equipment.displayName)
-
-      // ✅ use functional form of setFormFields to avoid stale state
       setFormFields((prev:any) => ({
         ...prev,
         displayName: [equipment.displayName],
       }))
-
       setdatalogger(Number(equipment.dataLoggerId))
        const data = { dataloggerId: [Number(equipment.dataLoggerId)] }
 
@@ -203,9 +197,6 @@ useEffect(() => {
   useEffect(() => {
     if (rawAlerts.length > 0 && Sitedata.length > 0 && status.length > 0) {
       const modified = rawAlerts.map((item) => {
-        console.log(item)
-
-        // Extract only the logical operator part from the 'conditions' string
         const conditionMatch = item.conditions.match(
           /(AND\s*\(&&\)|OR\s*\(\|\|\))/i,
         )
@@ -218,9 +209,7 @@ useEffect(() => {
         )
 
         const firstParam = item.parameters?.[0] || {}
-        const secondParam = item.parameters?.[1] || {} // <-- corrected index and variable name
-
-        // setSiteId(item.siteId)
+        const secondParam = item.parameters?.[1] || {} 
         setdatalogger(Number(equipmentObj?.dataLoggerId))
 console.log();
 
@@ -248,8 +237,6 @@ console.log();
           value1: secondParam.value,
         }
       })
-console.log(modified);
-
       setTableValue(modified)
     }
   }, [rawAlerts, Sitedata, allequipmentlist, status])
@@ -314,9 +301,10 @@ setEquipmentIds(equipmentId)
   function onSubmit(data: CustomizeAlertDTO): void {
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
     const statusdata = status.find((v) => v.label === String(data.status))
-  
-
-        const matchedSites = allequipmentlist
+     console.log(statusdata);
+    console.log(equipmentdata);
+    
+        const matchedSites = equipmentdata
       .filter((site) => formFields.displayName.includes(site.displayName))
       .map((site) => site.equipmentId)
 console.log(matchedSites);
@@ -518,7 +506,7 @@ console.log(matchedSites);
     },
     {
       name: 'displayName',
-      label: 'Equipment',
+      label: 'Equipment Name',
       type: 'multiSelect',
       placeholder: 'Equipment Name',
       required: true,

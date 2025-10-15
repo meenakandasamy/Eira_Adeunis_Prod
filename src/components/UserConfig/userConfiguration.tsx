@@ -240,7 +240,7 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
       queryKey: UserQuery.GET_ALL_SITE,
       api: userServices.FetchAllsiteList,
       setState: setSitelist,
-      id: session.companyId,
+      id: session.userId,
     },
     {
       queryKey: commonQuery.GET_ALL_USER,
