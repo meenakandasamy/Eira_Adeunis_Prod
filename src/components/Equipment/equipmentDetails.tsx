@@ -90,7 +90,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     },
     {
       id: 'equipmentType',
-      label: 'Equipment Modal Number',
+      label: 'Equipment Model',
       defaultView: true,
       view: true,
       filterable: true,
@@ -482,7 +482,7 @@ useEffect(() => {
     },
     {
       name: 'equipmentType',
-      label: 'Equipment Modal Number',
+      label: 'Equipment Model',
       type: 'select',
       placeholder: 'Equipment Type',
       disabled:!formFields.equipmentCategory,
