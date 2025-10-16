@@ -48,21 +48,15 @@ export default function Alarm() {
     //{ id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ]
 
-  const userDefinedHeadCells: HeadCell[] = [
-    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
-    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'created', label: 'Created Date', view: true, filterable: true },
-  ];
+  // Removed User Defined columns as per requirement
 
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
-  const [userDefined, setUserDefined] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('history');
 
 
-  const rows = tabValue === 'activedata' ? activeData : tabValue === 'history' ? tableValue : userDefined;
-  const tableHead = tabValue === 'userdefine' ? userDefinedHeadCells :tabValue === 'history'? history:headCells;
+  const rows = tabValue === 'activedata' ? activeData : tableValue;
+  const tableHead = tabValue === 'history' ? history : headCells;
 
 
   useEffect(() => {
@@ -121,26 +115,7 @@ lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
 
   const { isLoading, isError } = useQueriesFnWithId(stateCallQuery);
 
-  const userDefinedQuery = [
-    {
-      queryKey: AlarmQuery.GET_USEDEFINE_ALERT,
-      api: AlarmService.FetchAllUserDefine,
-      setState: (data: any) => {
-        const formattedData = data.map((item: any) => {
-          const site = siteData.find((s) => s.siteId === item.siteId);
-          return {
-            ...item,
-            siteName: site?.siteName,
-         created:formatDate(item.createdDate)
-          };
-        });
-        setUserDefined(formattedData);
-      },
-      args: [siteIdData, userId],
-    },
-  ];
-
-  useQueriesFnWithIdd(userDefinedQuery);
+  // Removed user defined query as per requirement
 
   const handleChangeSite = (value: string) => {
     const found = siteData.find((site) => site.siteName === value);
@@ -174,7 +149,6 @@ lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
 
   const tabs: Tab[] = [
     { label: 'History', value: 'history' },
-    { label: 'UserDefine', value: 'userdefine' },
     { label: 'Active', value: 'activedata' },
   ];
 
@@ -232,7 +206,7 @@ function handleAcknowledgeChange(updatedRow: Row) {
         <CustomTable
           headcells={tableHead}
           rows={rows}
-          pageName="Alarms"
+          pageName="Alarm"
           functions={allFunctions}
           labeldata="site:"
           tablabel="Alarms"

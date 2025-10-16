@@ -524,9 +524,9 @@ approvedBy: String(session.userName),
   ]
   const options = {
     priority: ['High', 'Medium', 'Low'],
-    customerName: errorCodes.map((c) => c.customerName),
-    equipmentCategory: categoryList.map((c) => c.equipmentCategory),
-    equipmentType: equipmentTypeIdd.map((e) => e.equipmentType),
+    customerName: errorCodes.map((c) => c.customerName).sort((a, b) => a.localeCompare(b)),
+    equipmentCategory: categoryList.map((c) => c.equipmentCategory).sort((a, b) => a.localeCompare(b)),
+    equipmentType: equipmentTypeIdd.map((e) => e.equipmentType).sort((a, b) => a.localeCompare(b)),
     status: statusList.map((s) => s.label),
   }
   const handleClose = () => {
