@@ -112,7 +112,7 @@ interface Manufacture extends BaseProps {}
   const fields: Array<Field> = [
     {
       name: 'manufactureName',
-      label: 'Manufacture Name',
+      label: 'Manufacturer Name',
       type: 'text',
       placeholder: 'Enter Manufacture Name',
       required: true,

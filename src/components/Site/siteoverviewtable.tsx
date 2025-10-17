@@ -218,7 +218,7 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'irradiation',
-      label: 'Insolation (Wh/m2)',
+      label: 'Irradiation (W/m2)',
       defaultView: true,
       view: true,
       filterable: true,

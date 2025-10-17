@@ -286,7 +286,7 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId:Number (3),
+      userTypeId:Number (2),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),

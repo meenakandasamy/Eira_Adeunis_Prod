@@ -32,7 +32,7 @@ interface status extends BaseProps {}
   export const StatusConfiguration = (props: status): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props;
    const router = useRouter()
-   const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
+   const isOEM = String(sessionStorage.getItem("userTypeName")) == "OEM";
      const customerId = Number(sessionStorage.getItem("customerId"));
      const companyId = sessionStorage.getItem("companyId");
           const userId = Number(sessionStorage.getItem("userId"));
@@ -78,7 +78,7 @@ label?: string;
  const StateCallQuery = [
     {
       queryKey: statusQuery. GET_ALL_STATUS,
-      api: session.userTypeName==='OEM'?FetchAllstatuss:FetchCustomerId,
+      api:FetchCustomerId,
       setState: (data: Array<Row>) => {
     const modified = data.map((item) => ({
       ...item,
@@ -146,7 +146,7 @@ const {customerName,statusMasterId,...filter}=data
 const {customerName,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, 
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
+    customerId:Number(customer?.customerId) ,
    status: Number(statusdata?.value),
     lastUpdatedBy:String(userId)
     
@@ -190,8 +190,8 @@ const fields: Array<Field> = [
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
   },
-  ...(!isOEM
-    ? [
+  // ...(!isOEM
+  //   ? [
         {
           name: 'customerName',
           label: 'Customer Name',
@@ -205,8 +205,8 @@ const fields: Array<Field> = [
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
         },
-      ]
-    : []),
+    //   ]
+    // : []),
   {
     name: 'status',
     label: 'Status',

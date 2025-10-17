@@ -249,7 +249,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const fields: Array<Field> = [
     {
       name: 'equipmentType',
-      label: 'Equipment model number',
+      label: 'Equipment Model',
       placeholder: 'Equipment Type',
       type: 'text',
       required: true,
