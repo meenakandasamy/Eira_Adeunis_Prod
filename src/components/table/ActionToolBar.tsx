@@ -112,18 +112,7 @@ export const ToolbarActions = ({
         }
       />
     )}
-      {!hide?.downloadTemplate && (
-      <CustomTooltip
-        content="Download Template"
-        children={
-          <Download 
-            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
-             style={{ cursor: 'pointer' }}
-    onClick={() => exportToExcel(downloadexceltemplate, pageName)}
-          />
-        }
-      />
-    )}
+  
   {/* {!hide?.uploadDownload && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
