@@ -141,8 +141,8 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     emailId: '',
     errorMessage: '',
     status: 'Active',
-    fromTime: '',
-    toTime: '',
+    fromTime: '00:00',
+    toTime: '00:00',
     priority: '',
     value: '',
     condition: 'NONE',
@@ -301,9 +301,6 @@ setEquipmentIds(equipmentId)
   function onSubmit(data: CustomizeAlertDTO): void {
     const siteId = Sitedata.find((v) => v.siteName === data.siteName)
     const statusdata = status.find((v) => v.label === String(data.status))
-     console.log(statusdata);
-    console.log(equipmentdata);
-    
         const matchedSites = equipmentdata
       .filter((site) => formFields.displayName.includes(site.displayName))
       .map((site) => site.equipmentId)
@@ -341,7 +338,7 @@ console.log(matchedSites);
       createdBy: Number(sessionStorage.getItem('userId')),
       equipmentIds: matchedSites,
       status: Number(statusdata?.value),
-         priority: 
+       priority: 
             data.priority ,
       smsEnabled: enable,
       fromTime: `${data.fromTime}:00`,
@@ -458,11 +455,11 @@ console.log(matchedSites);
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
 
-      styles: {
+        styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -618,7 +615,7 @@ console.log(matchedSites);
     {
       name: 'value',
       label: 'Value',
-      type: 'text',
+      type: 'number',
       placeholder: '150',
       required: true,
       styles: {

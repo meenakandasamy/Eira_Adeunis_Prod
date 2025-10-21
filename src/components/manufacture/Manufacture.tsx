@@ -17,7 +17,7 @@ interface Manufacture extends BaseProps {}
 
   // ------------------ Table Columns ------------------
   const headCells: Array<HeadCell> = [
-    { id: 'manufactureName', label: 'Manufacture Name', defaultView: true, view: true, filterable: true },
+    { id: 'manufactureName', label: 'Manufacturer Name', defaultView: true, view: true, filterable: true },
     { id: 'categoryName', label: 'Category Names', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -195,7 +195,7 @@ interface Manufacture extends BaseProps {}
         <CustomTable
           headcells={headCells}
           rows={mappedTable}
-          pageName="Manufacture"
+          pageName="Manufacturer"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
@@ -204,7 +204,7 @@ interface Manufacture extends BaseProps {}
              tabsData={tabs}
           labeldata={''}
           isdropdown={false}
-          tablabel="Manufacture"
+          tablabel="Manufacturer"
           hide={{
             add:!hasCreateAccess,
             filter: false,
@@ -234,7 +234,7 @@ interface Manufacture extends BaseProps {}
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Manufacture' : 'Create Manufacture'}
+              label={edit ? 'Update Manufacturer' : 'Create Manufacturer'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

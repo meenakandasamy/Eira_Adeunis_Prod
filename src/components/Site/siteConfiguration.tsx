@@ -738,7 +738,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
     {
       name: 'combinedDataLogger',
-      label: 'Combined DataLogger',
+      label: 'Combined Sites',
       type: 'select',
       placeholder: 'No',
       required: true,
@@ -751,7 +751,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       name: 'combinedSites',
-      label: 'Combined Sites',
+      label: 'Combined Sensor',
       type: 'select',
       placeholder: 'Select sites',
       required: false,
@@ -769,7 +769,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       name: 'userName',
-      label: 'user Name',
+      label: 'User Name',
       type: 'multiSelect',
       placeholder: 'User name',
       required: true,

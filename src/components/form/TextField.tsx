@@ -40,7 +40,10 @@ export function TextField({
  if (hidden) {
     return null
   }
+    console.log(field.state.meta.isTouched);
   return (
+  
+    
     <div className={styles.wrapper || 'mb-4'}>
       <label
         htmlFor={field.name}

@@ -61,6 +61,7 @@ export const sidebarItems: Array<SidebarItem> = [
       // { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'companyConfiguration', icon: Building2 },
       { to: '/user/siteConfiguration',label: 'Site Configuration', id: 'siteConfiguration', icon: MapPin  },
       { to: '/user/equipmentDetails',label: 'Site Equipment', id: 'equipmentList', icon: Cpu },
+       { to: '/user/CustomizeAlert',label: 'Customized Alarms ',sublabel:"Configuration" ,id: 'customizedAlert', icon: OctagonAlert },
       { to: '/user/user-config',label: 'User Configuration', id: 'userConfiguration', icon: Users  },
       { to: '/user/userRole' ,label: 'User Role', id: 'userRoleConfiguration', icon: ShieldCheck },
      
@@ -77,7 +78,7 @@ export const sidebarItems: Array<SidebarItem> = [
         { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: ServerCog  },
       { to: '/user/equipmentType', label: 'Equipment Model Number', id: 'equipmentTypeConfiguration', icon: SlidersHorizontal},
        { to: '/user/standardParameter', label: 'Parameters Definition', id: 'standardParameter',icon: SlidersHorizontal },
-      { to: '/user/manufacture', label: 'Manufacture', id: 'industryConfiguration', icon: Factory },
+      { to: '/user/manufacture', label: 'Manufacturer', id: 'industryConfiguration', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status', id: 'statusConfiguration', icon: ToggleLeft },
        { to: '/user/currency', label: 'Currency', id: 'currencyConfiguration', icon: FileText },
       { to: '/user/errorCode', label: 'Error Code', id: 'errorConfiguration', icon: Bug,},
