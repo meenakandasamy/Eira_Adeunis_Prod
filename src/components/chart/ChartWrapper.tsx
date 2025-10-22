@@ -211,7 +211,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
                 .includes(chartName as METRIC_TYPE))
         && !showTable) {
         return (
-            <div className="w-full h-full flex flex-col items-center px-4 pt-6">
+            <div className="w-full h-full relative flex flex-col items-center px-4 pt-6">
+                <Button
+                    onClick={() => setShowTable(true)}
+                    className="absolute top-6 right-4 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md transition-colors duration-200"
+                >
+                    View Data Table
+                </Button>
+
                 <ChartAlert
                     title="Large Date Range Selected"
                     description={
@@ -222,12 +229,6 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
                         </p>
                     }
                 />
-                <Button
-                    onClick={() => setShowTable(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md transition-colors duration-200"
-                >
-                    View Data Table
-                </Button>
             </div>
         );
     }
