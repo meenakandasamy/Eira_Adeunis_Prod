@@ -175,7 +175,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     },
      {
       queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-      api: session.userTypeName==='OEM'?FetchCompanybyId:FetchAllCustomers,
+      api:FetchCompanybyId,
       setState: (res: any) => {
         const data = Array.isArray(res) ? res : [res]
         const modified = data.map((item) => ({
@@ -185,7 +185,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         }))
         setTableValue(modified)
       },
-      id:session.userTypeName==='OEM'? session.companyId:session.customerId,
+      id:session.companyId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -200,26 +200,16 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   )
 
   function onSubmit(data: CustomerDTO): void {
-    console.log('Raw submitted data:', data)
-
-    const subscription = Subscription.find(
-      (v) => v.subscriptionName === data.subscriptionName,
-    )
-    console.log(subscription)
-
     const payload: CustomerDTO = {
       ...data,
-      subscriptionId: Number(subscription?.subscriptionId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
       customerLogoPath: '',
+          subscriptionId:Number(3),
       customeradditionalfield: [],
       companyId: String(session.companyId),
       status:String(data.status) === 'Active' ? 1 : 0,
     }
-
-    console.log('Data before validation:', payload)
-
     postMutation.mutate(
       { customer: payload },
       {
@@ -239,20 +229,14 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   }
 
   function onUpdate(data: CustomerUpdateDTO): void {
-    console.log(data)
-
-    const subscription = Subscription.find(
-      (v) => v.subscriptionName === data.subscriptionName,
-    )
-
     const payload: CustomerDTO = {
       ...data,
-      subscriptionId: Number(subscription?.subscriptionId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
+      subscriptionId:Number(3),
       customerLogoPath: '',
       customeradditionalfield: [],
-      companyId: '2',
+      companyId: String(session.companyId),
       status: String(data.status) === 'Active' ? 1 : 0,
     }
     console.log('Data before validation:', payload)
@@ -286,19 +270,19 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
-      name: 'subscriptionName',
-      label: 'Subscription Name',
-      type: 'select',
-         required:true,
-      placeholder: 'subscriptionName',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
+    // {
+    //   name: 'subscriptionName',
+    //   label: 'Subscription Name',
+    //   type: 'select',
+    //      required:true,
+    //   placeholder: 'subscriptionName',
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+    //   },
+    // },
     {
       name: 'emailId',
       label: 'Email Id',
@@ -317,7 +301,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       label: 'Customer Website',
       type: 'text',
       placeholder: 'customerWebsite',
-         required:true,
+        //  required:true,
      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -353,7 +337,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       label: 'State',
       type: 'select',
       placeholder: 'state',
-         required:true,
+        //  required:true,
     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

@@ -17,7 +17,7 @@ interface Manufacture extends BaseProps {}
 
   // ------------------ Table Columns ------------------
   const headCells: Array<HeadCell> = [
-    { id: 'manufactureName', label: 'Manufacturer Name', defaultView: true, view: true, filterable: true },
+    { id: 'manufactureName', label: 'Manufacturer', defaultView: true, view: true, filterable: true },
     { id: 'categoryName', label: 'Category Names', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -112,7 +112,7 @@ interface Manufacture extends BaseProps {}
   const fields: Array<Field> = [
     {
       name: 'manufactureName',
-      label: 'Manufacturer Name',
+      label: 'Manufacturer',
       type: 'text',
       placeholder: 'Enter Manufacture Name',
       required: true,

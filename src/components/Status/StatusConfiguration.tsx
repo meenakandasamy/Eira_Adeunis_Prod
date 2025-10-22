@@ -86,7 +86,7 @@ label?: string;
     }));
     setTableValue(modified);
   },
-  id: session.userTypeName==='OEM'?session.companyId:session.customerId,
+  id:session.companyId,
     },
      {
       queryKey: commonQuery. GET_ALL_CUSTOMER,
