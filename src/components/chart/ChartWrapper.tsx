@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Loader } from 'lucide-react';
-import { CHART_TYPE, METRIC_TYPE } from '../analytics/AnalyticsConstants';
-import { Button } from '../ui/button';
+import ExcelJS from 'exceljs'
+import { saveAs } from 'file-saver'
+import { format } from 'date-fns'
+import { CHART_TYPE, METRIC_TYPE, METRIC_TYPE_LABELS } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
-import { DataViewTable } from './DataViewTable';
+import { DataViewTable, convertToFullDateTimes } from './DataViewTable';
 import type { EquipParamMap, EquipmentMaps, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { EChartsInstance } from 'echarts-for-react';
 import type { EChartsOption, SeriesOption } from 'echarts';
@@ -201,24 +203,148 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         }));
     };
 
+    const handleExportDownload = async ({
+        option,
+        isTimeSeries,
+        enableConvertToFullDateTimes,
+        exportName
+    }: {
+        option: EChartsOption;
+        isTimeSeries?: boolean;
+        enableConvertToFullDateTimes?: boolean;
+        exportName?: string;
+    }) => {
+
+        const series = option.series as Array<SeriesOption>;
+        let xAxisData: Array<any> = [];
+        let xAxisName = 'Category';
+
+        if (isTimeSeries) {
+            xAxisData = (series[0].data as Array<any>).map((item) => {
+                const timestamp = item?.value?.[0];
+                const date = new Date(timestamp);
+                return format(date, 'dd-MM-yyyy HH:mm');
+            });
+            xAxisName = 'Time';
+        } else {
+            if (Array.isArray(option.xAxis)) {
+                xAxisData = (option.xAxis[0] as any).data ?? [];
+                xAxisName = option.xAxis[0]?.name ?? 'Category';
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            } else if (typeof option.xAxis === 'object' && option.xAxis !== null) {
+                xAxisData = (option.xAxis as any).data ?? [];
+                xAxisName = option.xAxis.name ?? 'Category';
+            }
+
+            if (enableConvertToFullDateTimes) {
+                xAxisData = convertToFullDateTimes(xAxisData);
+            }
+        }
+
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Chart Data');
+
+        // Add header row
+        const headers = [xAxisName, ...series.map((s) => s.name)];
+        worksheet.addRow(headers);
+
+        // Add data rows
+        xAxisData.forEach((category, index) => {
+            const row = [
+                category,
+                ...series.map((s) => {
+                    const val = isTimeSeries
+                        ? (s.data as Array<any>)[index]?.value?.[1] ?? ''
+                        : (s.data as Array<any>)[index] ?? '';
+                    return typeof val === 'object' && val !== null ? JSON.stringify(val) : val;
+                }),
+
+            ];
+            worksheet.addRow(row);
+        });
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        saveAs(blob, `${exportName}-${format(new Date(), 'dd-MM-yyyy')}.xlsx`);
+    };
+
 
     const [showTable, setShowTable] = useState(false);
 
-    if (numberOfDays > 31 &&
+    if (
+        numberOfDays > 31 &&
         (chartType === CHART_TYPE.LINE ||
-            [METRIC_TYPE.ACTIVE_POWER,
-            METRIC_TYPE.STRING_CURRENT]
-                .includes(chartName as METRIC_TYPE))
-        && !showTable) {
+            [METRIC_TYPE.ACTIVE_POWER, METRIC_TYPE.STRING_CURRENT].includes(chartName as METRIC_TYPE)) &&
+        !showTable
+    ) {
         return (
-            <div className="w-full h-full relative flex flex-col items-center px-4 pt-6">
-                <Button
-                    onClick={() => setShowTable(true)}
-                    className="absolute top-6 right-4 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md transition-colors duration-200"
-                >
-                    View Data Table
-                </Button>
+            <div className="w-full h-full relative flex flex-col px-4 pt-6">
+                {/* Header Row */}
+                <div className="w-full flex items-center justify-between mb-4 relative">
+                    {/* Chart Name */}
+                    <h2 className="absolute left-1/2 transform -translate-x-1/2 text-lg font-semibold text-gray-800 capitalize">
+                        {METRIC_TYPE_LABELS[chartName as METRIC_TYPE]}
+                    </h2>
 
+                    {/* Action Buttons */}
+                    <div className="flex ml-auto gap-1">
+                        {/* View Table Button */}
+                        <button
+                            onClick={() => setShowTable(true)}
+                            className="flex flex-col items-center relative group"
+                            title="Data View"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="w-6 h-6 text-gray-600 group-hover:text-blue-500 scale-[1.15] transition-colors"
+                                fill="none"
+                                viewBox="0 0 24 32"
+                                stroke="currentColor"
+                                strokeWidth={1.0}
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M7 2a1 1 0 00-1 1v18a1 1 0 001 1h10a1 1 0 001-1V8.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 2H7zM13 3.5L18.5 9H13V3.5zM8 13h8m-8 4h8"
+                                />
+                            </svg>
+                            <span className="absolute bottom-[-1rem] text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
+                                Data View
+                            </span>
+                        </button>
+
+                        {/* Export Button */}
+                        <button
+                            onClick={() => handleExportDownload({
+                                option: renderOptions,
+                                exportName: METRIC_TYPE_LABELS[chartName as METRIC_TYPE],
+                                isTimeSeries: config.isTimeSeries,
+                                enableConvertToFullDateTimes: true
+                            })}
+                            className="flex flex-col items-center relative group"
+                            title="Export"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 32 32"
+                                className="w-6 h-6 text-gray-600 group-hover:text-blue-500 transition-colors"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.5}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M10 1v2h4V1h2v2h4V1h2v6H8V1h2zm-1 8h18v13H9V9zm2 2v9h14v-9H11z" />
+                            </svg>
+                            <span className="absolute bottom-[-1rem] text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
+                                Export to Excel
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+
+                {/* Alert */}
                 <ChartAlert
                     title="Large Date Range Selected"
                     description={
@@ -234,6 +360,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
     }
 
 
+
     if (numberOfDays > 31 &&
         (chartType === CHART_TYPE.LINE ||
             [METRIC_TYPE.ACTIVE_POWER,
@@ -243,11 +370,11 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         return (
             <DataViewTable
                 option={renderOptions}
-                height="60dvh"
+                height="55dvh"
                 enableConvertToFullDateTimes
-                enableDownload
                 exportName={chartName}
                 closeDrawer={() => setShowTable(false)}
+                enableTitle
                 isTimeSeries={config.isTimeSeries}
             />
         );
