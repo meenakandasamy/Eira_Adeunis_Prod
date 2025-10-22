@@ -571,6 +571,7 @@ export const Analytics = () => {
                                     key={`${selectedMetric}-${chartType}-${rangeType}-${JSON.stringify(
                                         selectedParams
                                     )}`}
+                                    siteName={sites.find((site) => site.siteId === +selectedSite!)?.siteName || ""}
                                     theme={theme}
                                     chartName={selectedMetric}
                                     data={chartData}
