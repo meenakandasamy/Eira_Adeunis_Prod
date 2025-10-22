@@ -387,7 +387,12 @@ const handleOptionClick = async (option: string, row: any) => {
         }}
         isdropdown
         labeldata="Site:"
-        
+        hide={{
+          download: true,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true
+        }}
       />
     </div>
   )

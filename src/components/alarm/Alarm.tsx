@@ -52,7 +52,7 @@ export default function Alarm() {
 
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
-  const [tabValue, setTabValue] = useState<string>('history');
+  const [tabValue, setTabValue] = useState<string>('activedata');
 
 
   const rows = tabValue === 'activedata' ? activeData : tableValue;
@@ -148,8 +148,8 @@ lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
   ];
 
   const tabs: Tab[] = [
-    { label: 'History', value: 'history' },
     { label: 'Active', value: 'activedata' },
+    { label: 'History', value: 'history' },
   ];
 
   const handleTabChange = (value: string) => {
