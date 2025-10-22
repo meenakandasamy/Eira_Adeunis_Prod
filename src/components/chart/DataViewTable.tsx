@@ -18,7 +18,7 @@ interface ShadcnDataViewProps {
   closeDrawer?: () => void
 }
 
-export function convertToFullDateTimes(input: Array<string>): Array<string> {
+function convertToFullDateTimes(input: Array<string>): Array<string> {
   const result: Array<string> = [];
   let currentDate: string | null = null;
 

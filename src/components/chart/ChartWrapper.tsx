@@ -9,7 +9,7 @@ import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
-import { DataViewTable, convertToFullDateTimes } from './DataViewTable';
+import { DataViewTable } from './DataViewTable';
 import type { EquipParamMap, EquipmentMaps, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import type { EChartsInstance } from 'echarts-for-react';
 import type { EChartsOption, SeriesOption } from 'echarts';
@@ -35,6 +35,28 @@ interface ChartWrapperProps {
 export interface YAxisConfigItem {
     name: string
     index?: number
+}
+
+function convertToFullDateTimes(input: Array<string>): Array<string> {
+    const result: Array<string> = [];
+    let currentDate: string | null = null;
+
+    for (const item of input) {
+        if (item.includes('-')) {
+            // Full datetime format
+            const [date, time] = item.split(' ');
+            currentDate = date;
+            result.push(`${date} ${time}`);
+        } else if (currentDate) {
+            // Only time, use the latest date
+            result.push(`${currentDate} ${item}`);
+        } else {
+            // Time appears before any full date — invalid
+            throw new Error("Time provided before any full date.");
+        }
+    }
+
+    return result;
 }
 
 /**
