@@ -37,21 +37,34 @@ export interface YAxisConfigItem {
     index?: number
 }
 
+/**
+ * Converts an array of strings that represent dates and/or times to an array of strings in the full datetime format.
+ * 
+ * @param input - The array of strings to convert.
+ * @returns An array of strings in the full datetime format.
+ */
 function convertToFullDateTimes(input: Array<string>): Array<string> {
     const result: Array<string> = [];
     let currentDate: string | null = null;
 
+    // Iterate through each string in the input array
     for (const item of input) {
+        // If the string contains a '-' character, it is in the full datetime format
         if (item.includes('-')) {
-            // Full datetime format
+            // Split the string into date and time parts
             const [date, time] = item.split(' ');
+            // Update the current date variable
             currentDate = date;
+            // Add the full datetime string to the result array
             result.push(`${date} ${time}`);
-        } else if (currentDate) {
-            // Only time, use the latest date
+        }
+        // If the string does not contain a '-' character, it is only a time
+        else if (currentDate) {
+            // Add the full datetime string to the result array using the current date variable
             result.push(`${currentDate} ${item}`);
-        } else {
-            // Time appears before any full date — invalid
+        }
+        // If the string does not contain a '-' character and the current date variable is null, throw an error
+        else {
             throw new Error("Time provided before any full date.");
         }
     }
@@ -75,8 +88,10 @@ function convertToFullDateTimes(input: Array<string>): Array<string> {
  * @param theme - The theme to use for the chart.
  * @returns A React component that renders a chart based on the given data and type.
  */
-export const ChartWrapper: React.FC<ChartWrapperProps> = (
-    {
+export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
+
+    // Destructure props
+    const {
         chartName,
         siteName,
         data,
@@ -89,7 +104,12 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         selectedEquipments,
         bottomPad,
         theme
-    }) => {
+    } = props
+
+    /*
+     * Checks if the selected range type is not applicable for the selected metric.
+     * Returns a warning message if the range type is not applicable.
+    */
     if ((chartName === METRIC_TYPE.ACTIVE_POWER ||
         chartName === METRIC_TYPE.STRING_CURRENT)
         && (rangeType === RANGE_TYPE.MONTHLY || rangeType === RANGE_TYPE.YEARLY)
@@ -106,7 +126,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         />
     }
 
-
+    /* 
+     * Checks if the data is empty and returns a warning message if it is.
+     */
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
@@ -120,13 +142,18 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         />
     }
 
+    // Groups the category and equipment map by their categories
     const grouped = useMemo(() => equipMaps && groupCategories(equipMaps.catgoryAndEquipmap), [equipMaps]);
 
+    // Calculates the total number of selected parameters
     const TOTAL_SELECTED = useMemo(() => {
         if (!selectedParams || !grouped) return 0
         return calculateTotalSelected({ groupedMap: grouped, selectedEquipments, selectedParams })
     }, [selectedEquipments, selectedParams, grouped]);
 
+    /*
+     * Checks if the selected parameters are too many and returns a warning message if it is.
+     */
     if (selectedParams && selectedParams.length > 0 && TOTAL_SELECTED > 40) {
         return <ChartAlert
             title="Too Many Parameters Selected"
@@ -147,6 +174,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         series: [],
     };
 
+    /*
+     * Checks if the chart name is empty and returns a warning message if it is.
+     */
     if (!chartName) {
         return (
             <ChartAlert
@@ -162,6 +192,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         );
     }
 
+    /*
+     * Checks if the chart type is bar race and returns a bar race chart if it is.
+     */
     if (chartType === CHART_TYPE.BAR_RACE) {
         const raceOption = generateRaceChartOption(data as Array<RaceChartData>);
         return (
@@ -183,6 +216,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
      */
     const chartBuilder = chartConfigurations[chartName as METRIC_TYPE];
 
+    /*
+     * Checks if the chart builder is empty and returns a warning message if it is.
+     */
     if (!chartBuilder) {
         return (
             <ChartAlert
@@ -192,6 +228,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         );
     }
 
+    // Calculate the number of days
     const numberOfDays = dateRange?.to && dateRange.from
         ? Math.abs(Math.floor((dateRange.to.getTime() - dateRange.from.getTime()) / (1000 * 60 * 60 * 24))) + 1
         : 0;
@@ -210,6 +247,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         ...config
     });
 
+    // State to track series visibility
     const [visibleSeries, setVisibleSeries] = useState<Record<string, boolean>>({});
     const [isChartReady, setIsChartReady] = useState(false);
     const [chartInstance, setChartInstance] = useState<EChartsInstance | null>(null);
@@ -217,6 +255,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
     // Extract series names from renderOptions (or from `config` if available)
     const seriesList = (renderOptions.series || []) as Array<any>;
 
+    // Initialize series visibility state once chart is loaded
     useEffect(() => {
         if (!chartInstance) return;
         // Initialize visibility state once chart is loaded
@@ -241,12 +280,19 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
             [seriesName]: !prev[seriesName]
         }));
     };
-
+    /**
+     * Handles exporting the chart data to an Excel file.
+     * 
+     * @param option - The ECharts option object.
+     * @param isTimeSeries - (Optional) Whether the data is a time series.
+     * @param enableConvertToFullDateTimes - (Optional) Whether to convert the x-axis data to full date times.
+     * @param exportName - (Optional) The name of the exported file.
+     */
     const handleExportDownload = async ({
         option,
-        isTimeSeries,
-        enableConvertToFullDateTimes,
-        exportName
+        isTimeSeries = false,
+        enableConvertToFullDateTimes = false,
+        exportName = 'chart-data'
     }: {
         option: EChartsOption;
         isTimeSeries?: boolean;
@@ -254,10 +300,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         exportName?: string;
     }) => {
 
+        // Get the series data
         const series = option.series as Array<SeriesOption>;
+
+        // Initialize the x-axis data and name
         let xAxisData: Array<any> = [];
         let xAxisName = 'Category';
 
+        // If the data is a time series, extract the timestamps and format them
         if (isTimeSeries) {
             xAxisData = (series[0].data as Array<any>).map((item) => {
                 const timestamp = item?.value?.[0];
@@ -266,6 +316,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
             });
             xAxisName = 'Time';
         } else {
+            // If the data is not a time series, extract the x-axis data and name
             if (Array.isArray(option.xAxis)) {
                 xAxisData = (option.xAxis[0] as any).data ?? [];
                 xAxisName = option.xAxis[0]?.name ?? 'Category';
@@ -275,11 +326,13 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
                 xAxisName = option.xAxis.name ?? 'Category';
             }
 
+            // If the data is not a time series and the x-axis data should be converted to full date times, convert it
             if (enableConvertToFullDateTimes) {
                 xAxisData = convertToFullDateTimes(xAxisData);
             }
         }
 
+        // Create an Excel workbook and worksheet
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Chart Data');
 
@@ -302,14 +355,21 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
             worksheet.addRow(row);
         });
 
+        // Save the workbook to an Excel file
         const buffer = await workbook.xlsx.writeBuffer();
         const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         saveAs(blob, `${exportName}-${format(new Date(), 'dd-MM-yyyy')}.xlsx`);
-    };
+    }
 
-
+    // State to track table visibility
     const [showTable, setShowTable] = useState(false);
 
+    /*
+     * check if the chart type is line and the number of days is greater than 31
+     * and the chart name is active power or string current
+     * and the table is not visible
+     * then show the alert message
+     */
     if (
         numberOfDays > 31 &&
         (chartType === CHART_TYPE.LINE ||
@@ -398,8 +458,10 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         );
     }
 
-
-
+    /*
+    * If the chart type is line and the number of days is greater than 31
+    * and showTable is true, then show the table
+    */
     if (numberOfDays > 31 &&
         (chartType === CHART_TYPE.LINE ||
             [METRIC_TYPE.ACTIVE_POWER,
@@ -420,6 +482,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
     }
 
 
+    // Render the chart
     return (
         <>
             <ReactECharts

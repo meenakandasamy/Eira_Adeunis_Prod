@@ -21,7 +21,7 @@ import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { saveSelectedSite } from '@/utils/siteStorage';
 
-
+// All available metrics
 const metrics = [
     { label: 'Daily Generation', value: METRIC_TYPE.DAILY_GENERATION },
     { label: 'Specific Yield', value: METRIC_TYPE.SPECIFIC_YIELD },
@@ -34,9 +34,7 @@ const metrics = [
     { label: 'Performance Ratio', value: METRIC_TYPE.PERFORMANCE_RATIO },
     { label: 'Inverter Yield Ranking', value: METRIC_TYPE.INVERTER_YIELD_RANKING },
     { label: 'Revenue Generation', value: METRIC_TYPE.REVENUE_GENERATION },
-
 ]
-
 
 /**
  * Analytics page to display site performance data.
@@ -45,6 +43,7 @@ const metrics = [
  */
 export const Analytics = () => {
 
+    // Idle timer to reload the page
     useIdleTimer({
         onIdle: () => {
             window.location.reload();
@@ -53,6 +52,7 @@ export const Analytics = () => {
         throttle: 500
     })
 
+    // Analytics store to manage state
     const sites = useAnalyticsStore(state => state.sites);
     const setSites = useAnalyticsStore(state => state.setSites);
 
@@ -78,27 +78,32 @@ export const Analytics = () => {
     const setDateRange = useAnalyticsStore(state => state.setDateRange);
 
 
+    // local state to manage data and loading
     const [chartData, setChartData] = useState<Array<any>>([]);
 
     const [isApplying, setIsApplying] = useState(false);
 
+    // global state to manage dark mode
     const { darkMode } = useDarkMode();
     const [theme, setTheme] = useState(darkMode ? 'dark' : 'default');
 
 
+    // useEffect to set the theme
     useEffect(() => {
         setTheme(darkMode ? 'dark' : 'default');
     }, [darkMode]);
 
+    // useRef to check if the component has mounted
     const hasMounted = useRef(false);
 
+    // useEffect to set the selected site
     useEffect(() => {
         if (!selectedSite && sites.length > 0) {
             setSelectedSite(sites[0].siteId.toString());
         }
     }, [sites, selectedSite, setSelectedSite])
 
-
+    // useQuery to fetch site and equipment data from the backend 
     const { isLoading } = useQueryFn({
         queryKey: dropdownQuery.GET_SITE_DROPDOWN_BY_USERID,
         api: dropdownServices.FetchSiteDropdownByUserId,
@@ -112,9 +117,11 @@ export const Analytics = () => {
         id: selectedSite as string || null
     });
 
+    // using custom hook to create maps for each equipment and parameter
     const { maps: equipMaps } = useEquipmentMaps(equipmentList, AnalyticsServices.fetchParamsUsingDataloggerId);
     const equipParamsMap = useFilteredEquipParamMap(equipMaps, selectedEquipments, selectedParams);
 
+    // useEffect to check if all conditions are met and call handleApplyChange
     useEffect(() => {
         if (!hasMounted.current) {
             hasMounted.current = true;
@@ -142,7 +149,7 @@ export const Analytics = () => {
     ]);
 
 
-
+    // toggle items
     const toggleItems: Array<ToggleItem> = [
         {
             value: CHART_TYPE.BAR,
@@ -287,12 +294,21 @@ export const Analytics = () => {
         }
     }
 
+    // calculate number of days in the selected date range and memoize
     const numberOfDays = useMemo(() => dateRange.to!.getDate() - dateRange.from!.getDate() || 1, [dateRange]);
 
+    /**
+     * Applies the changes to the analytics chart.
+     * @param {CHART_TYPE} [type] - The type of chart to view.
+     * @returns {Promise<void>} - Resolves when the change is applied.
+     */
     const handleApplyChange = async (type?: CHART_TYPE) => {
+        // set loading state to true
         setIsApplying(true);
+        // set chart type to view
         let chartTypeView = type ? type : chartType;
 
+        // check if the selected metric is applicable for the selected range type
         if ((selectedMetric === METRIC_TYPE.ACTIVE_POWER ||
             selectedMetric === METRIC_TYPE.STRING_CURRENT)
             && (rangeType === RANGE_TYPE.MONTHLY || rangeType === RANGE_TYPE.YEARLY)
@@ -303,6 +319,7 @@ export const Analytics = () => {
         }
 
         try {
+            // create payload
             const payload = createPayloadFromState({
                 dateRange,
                 selectedSite,
@@ -315,8 +332,10 @@ export const Analytics = () => {
                 categoryToParamsMap: equipMaps.categoryToParamsMap
             });
 
+            // check if payload is null and return
             if (!payload) return;
 
+            // check if the selected metric is applicable for the bar chart
             const isBarChartWithCustomMetric = chartTypeView === CHART_TYPE.BAR &&
                 [
                     METRIC_TYPE.DAILY_GENERATION,
@@ -326,6 +345,7 @@ export const Analytics = () => {
                     METRIC_TYPE.DEEMED_GENERATION
                 ].includes(selectedMetric as METRIC_TYPE);
 
+            // array of metrics that are applicable to skip the range change
             const skipChange = ![
                 METRIC_TYPE.CO2_AVOIDANCE,
                 METRIC_TYPE.ACTIVE_POWER,
@@ -334,10 +354,12 @@ export const Analytics = () => {
                 METRIC_TYPE.INVERTER_YIELD_RANKING
             ].includes(selectedMetric as METRIC_TYPE);
 
+            // skip the range change
             if (skipChange) {
                 payload.range = isBarChartWithCustomMetric && payload.range === rangeMap[RANGE_TYPE.DAILY] ? RANGE_TYPE.CUSTOM : payload.range;
             }
 
+            // check if the selected metric is applicable for the line chart
             if ([METRIC_TYPE.SPECIFIC_YIELD].includes(selectedMetric as METRIC_TYPE)
                 && chartTypeView === CHART_TYPE.LINE && ![RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType)) {
                 payload.range = "daily";
@@ -360,6 +382,7 @@ export const Analytics = () => {
                 payload.range = "daily";
             }
 
+            // check if the selected metric is applicable for the bar chart
             if ([
                 METRIC_TYPE.INVERTER_EFFICIENCY,
                 METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
@@ -371,20 +394,28 @@ export const Analytics = () => {
                 chartTypeView = CHART_TYPE.BAR
             }
 
+            // get analytics api
             const analyticsApi = getAnalyticsApi(selectedMetric, chartTypeView, payload.timeperiod);
 
+            // check if payload is null or analytics api is null or selected metric is null and return
             if (payload.siteId !== Number(selectedSite) || !analyticsApi || !selectedMetric) return;
 
             setIsApplying(true);
+
+            // call analytics api
             let data = await analyticsApi(payload);
 
+            // transform data
             data = transformData({ data, metric: selectedMetric, equipmentList });
 
+            // set chart data
             setChartData(data);
         } catch (error: any) {
+            // handle error and log
             setChartData([]);
             console.error(error);
         } finally {
+            // set loading state to false after the change is applied
             setIsApplying(false)
         }
     };
@@ -419,9 +450,13 @@ export const Analytics = () => {
      * @param {METRIC_TYPE} metric - The selected metric, one of the keys in METRIC_TYPE.
      */
     function handleMetricChange(metric: METRIC_TYPE) {
+        // set selected metric
         setSelectedMetric(metric);
 
+        // array of metrics that are applicable to get inverters
         const getInvertersMetric = [METRIC_TYPE.INVERTER_EFFICIENCY, METRIC_TYPE.ACTIVE_POWER];
+
+        // set selected equipments based on metric
         if (getInvertersMetric.includes(metric)) {
             setSelectedEquipments(equipmentList.filter((e: Equipment) => [
                 'String Inverter',
@@ -432,23 +467,30 @@ export const Analytics = () => {
                 'String Inverter',
                 'Central Inverter',
             ].includes(e.equipmentCategory)).map((e: Equipment) => e.displayName)[0]]);
-        } else if (metric === METRIC_TYPE.INVERTER_YIELD_RANKING) {
+        }
+        // set chart type for inverter yield ranking 
+        else if (metric === METRIC_TYPE.INVERTER_YIELD_RANKING) {
             setChartType(CHART_TYPE.BAR_RACE);
         }
 
+        // set chart type for bar chart
         if (chartType === CHART_TYPE.BAR_RACE) {
             setChartType(CHART_TYPE.BAR);
         }
+
+        // reset chart data
         setChartData([]);
     }
 
 
+    // check if loading and return a loader
     if (isLoading) {
         return (<div className="pt-4 flex flex-col md:flex-row gap-2 h-full w-full items-center justify-center">
             <Loader className='animate-spin' size={50} color='#3b82f6' />
         </div>);
     };
 
+    // array of metrics that are not applicable to toggle
     const disbaleToggoleForMetrics = [
         METRIC_TYPE.ACTIVE_POWER,
         METRIC_TYPE.CO2_AVOIDANCE,
@@ -459,17 +501,20 @@ export const Analytics = () => {
         METRIC_TYPE.ACTIVE_POWER
     ]
 
+    // array of range types that are not applicable to toggle
     const disableToggleForRange = [
         RANGE_TYPE.MONTHLY,
         RANGE_TYPE.YEARLY
     ]
 
+    // compute disable toggle based on range, metric and number of days
     const disableToggle = isApplying || disableToggleForRange.includes(rangeType) ||
         disbaleToggoleForMetrics.includes(selectedMetric as METRIC_TYPE) ||
         selectedMetric === METRIC_TYPE.PARAMETER_COMPARISON ||
         (disableToggleForRange.includes(rangeType) && selectedMetric === METRIC_TYPE.DAILY_GENERATION) ||
         numberOfDays >= 30;
 
+    // render the component
     return (
         <div className="pt-4 flex flex-col md:flex-row gap-4 h-full w-full overflow-hidden">
             {/* Left Panel */}
