@@ -546,9 +546,9 @@ approvedBy: String(session.userName),
   }
 
   const tabs: Array<Tab> = [
-    { label: 'Total Error', value: 'total' },
-    { label: 'Active Error', value: 'active' },
-    { label: 'Inactive Error', value: 'inactive' },
+    { label: 'Total Errors', value: 'total' },
+    { label: 'Active Errors', value: 'active' },
+    { label: 'Inactive Errors', value: 'inactive' },
   ]
   return (
     <div className="m-4">
