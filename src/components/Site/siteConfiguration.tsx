@@ -701,7 +701,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       label: 'State',
       type: 'select',
       placeholder: 'Tamil nadu',
-      required: true,
+    //  required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

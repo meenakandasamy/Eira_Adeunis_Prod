@@ -390,7 +390,6 @@ const handleOptionClick = async (option: string, row: any) => {
         hide={{
           download: true,
           uploadDownload: true,
-          downloadTemplate: true,
           Delete: true
         }}
       />

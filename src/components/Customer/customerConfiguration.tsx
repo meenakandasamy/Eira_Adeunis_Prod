@@ -3,6 +3,7 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row } from '@/types/table'
 import type { CustomerUpdateDTO, CustomerDTO } from '@/modal/customerDTO'
+import { FileUpload } from '../form/fileUpload'
 import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime'
