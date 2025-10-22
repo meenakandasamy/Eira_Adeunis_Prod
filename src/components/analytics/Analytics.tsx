@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { useIdleTimer } from 'react-idle-timer';
+import { toast } from 'sonner';
 import { DateRangeController } from '../common/DateRangerController';
 import { IToggleGroup } from '../common/IToggleGroup';
 import { Button } from '../ui/button';
@@ -291,6 +292,15 @@ export const Analytics = () => {
     const handleApplyChange = async (type?: CHART_TYPE) => {
         setIsApplying(true);
         let chartTypeView = type ? type : chartType;
+
+        if ((selectedMetric === METRIC_TYPE.ACTIVE_POWER ||
+            selectedMetric === METRIC_TYPE.STRING_CURRENT)
+            && (rangeType === RANGE_TYPE.MONTHLY || rangeType === RANGE_TYPE.YEARLY)
+        ) {
+            toast.warning('The selected range type is not applicable for this metric');
+            setIsApplying(false);
+            return
+        }
 
         try {
             const payload = createPayloadFromState({

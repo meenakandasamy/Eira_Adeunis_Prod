@@ -4,13 +4,13 @@ import { Loader } from 'lucide-react';
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { format } from 'date-fns'
-import { CHART_TYPE, METRIC_TYPE, METRIC_TYPE_LABELS } from '../analytics/AnalyticsConstants';
+import { CHART_TYPE, METRIC_TYPE, METRIC_TYPE_LABELS, RANGE_TYPE } from '../analytics/AnalyticsConstants';
 import { generateFinalOptions } from './OptionsGenerator';
 import ChartAlert from './ChartAlertContainer';
 import { chartConfigurations } from './chartConfiguration';
 import { generateRaceChartOption } from './RaceChartGenerator';
 import { DataViewTable } from './DataViewTable';
-import type { EquipParamMap, EquipmentMaps, RANGE_TYPE } from '../analytics/AnalyticsConstants';
+import type { EquipParamMap, EquipmentMaps } from '../analytics/AnalyticsConstants';
 import type { EChartsInstance } from 'echarts-for-react';
 import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
@@ -90,6 +90,23 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
         bottomPad,
         theme
     }) => {
+    if ((chartName === METRIC_TYPE.ACTIVE_POWER ||
+        chartName === METRIC_TYPE.STRING_CURRENT)
+        && (rangeType === RANGE_TYPE.MONTHLY || rangeType === RANGE_TYPE.YEARLY)
+    ) {
+        return <ChartAlert
+            title="Range Type Not Applicable"
+            description={
+                <>
+                    The selected range type is not applicable for this metric.
+                    <br />
+                    Try another range type or selecting a different date range.
+                </>
+            }
+        />
+    }
+
+
     if (data.length === 0) {
         return <ChartAlert
             title="No Data Available"
