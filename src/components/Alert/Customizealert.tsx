@@ -643,6 +643,8 @@ console.log(matchedSites);
       },
     },
   ]
+  console.log(formFields,"formFields");
+  
   const extraFields = ['AND (&&)', 'OR (||)'].includes(formFields.condition)
     ? [1].flatMap((i) => [
         {
@@ -684,24 +686,42 @@ console.log(matchedSites);
               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
           },
         },
+         {
+      name: `condition${i}`,
+      label: 'Condition',
+      type: 'select',
+      required: true,
+      disable: { edit },
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      placeholder: 'AND',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },}
       ])
     : []
   const allFields = [...fields, ...extraFields]
 
-  const options = {
-    status: status.map((state) => state.label),
-    displayName: equipmentdata.map((data) => data.displayName),
-    smsEnabled: ['Yes', 'No'],
-    parameter: parameter.map((state: any) => state.stdParameterName),
-    parameter1: parameter.map((state: any) => state.stdParameterName),
-  
-    logic: ['Equal', 'Greater', 'Less'],
-    logic1: ['Equal', 'Greater', 'Less'],
-     priority: ['High', 'Medium', 'Low'],
-    condition: ['AND (&&)', 'OR (||)', 'NONE'],
+const options = {
+  status: status.map((state) => state.label),
+  displayName: equipmentdata.map((data) => data.displayName),
+  smsEnabled: ['Yes', 'No'],
+  parameter: parameter.map((state: any) => state.stdParameterName),
+  parameter1: parameter.map((state: any) => state.stdParameterName),
+  parameter2: parameter.map((state: any) => state.stdParameterName),
+  logic: ['Equal', 'Greater', 'Less'],
+  logic1: ['Equal', 'Greater', 'Less'],
+  logic2: ['Equal', 'Greater', 'Less'],
+  priority: ['High', 'Medium', 'Low'],
+  condition: ['AND (&&)', 'OR (||)', 'NONE'],
+  condition1: ['AND (&&)', 'OR (||)', 'NONE'],
+  siteName: Sitedata.map((site) => site.siteName),
+};
 
-    siteName: Sitedata.map((site) => site.siteName),
-  }
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',

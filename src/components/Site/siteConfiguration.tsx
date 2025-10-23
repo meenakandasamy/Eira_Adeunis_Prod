@@ -262,6 +262,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [customer, setCustomer] = useState<Array<customer>>([])
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
+  const [maplist, setMaplist] = useState<any[]>([])
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const { isLoading, isError } = useQueriesFn([
     {
@@ -310,6 +311,13 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       id: customerId,
     },
     {
+      queryKey: SiteQuery.GET_ALL_SITEMAP,
+      api: siteServices.FetchAllSitemap,
+      setState: setMaplist,
+      id: session.companyId,
+    },
+
+    {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: commonServices.FetchAllCustomerr,
       setState: setCustomer,
@@ -347,7 +355,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       (v) => v.sectorName === data.sectorType,
     )
     const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
-    console.log(timezone, data.timezoneName)
     const onlyTimezone = data.timezoneName.split(')')[1]?.trim()
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezone,
@@ -433,6 +440,11 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
     )
+    const matchedSites = Userlist.filter((site) =>
+      formFields.userName && Array.isArray(formFields.userName)
+        ? formFields.userName.includes(site.userName)
+        : false,
+    ).map((site) => site.userId)
     const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
 
     const energyGenBasedOnValue =
@@ -472,6 +484,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       siteReference: 'IN-ANUT-45',
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
+      userIds: matchedSites,
       siteTypeId: 1,
       siteImage:
         (data as any).siteImage && typeof (data as any).siteImage === 'string'
@@ -884,7 +897,17 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
-    console.log('kmdsakd', option, row)
+
+    console.log('kmdsakd', row.siteId)
+    console.log(maplist,"maplist");
+    const matchedUsers = maplist
+  .filter((user: any) =>
+    user.sitemap?.some((site: any) => site.siteId === row.siteId)
+  )
+  .map((user: any) => user.userName);
+  console.log(matchedUsers);
+  
+    
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -918,13 +941,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
           : '',
         combinedSites: siteName?.siteName,
         siteType: selectedSite?.siteType || '',
-        userName: Array.isArray(row.userIds)
-          ? row.userIds
-              .map(
-                (id: number) => Userlist.find((u) => u.userId === id)?.userName,
-              )
-              .filter(Boolean)
-          : [],
+        userName:matchedUsers,
 
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
