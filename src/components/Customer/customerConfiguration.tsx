@@ -135,7 +135,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     customerLogoPath: '',
     customeradditionalfield: '',
     mobileNumber: '',
-    companyId: '',
+    customerId: '',
 
     status: 'Active',
   }
@@ -220,7 +220,11 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         // For API submission, if the base64 string is too long, use a placeholder
         if (data.customerLogoPath.length > 1000) {
           console.log("Base64 image is too large, using placeholder for API submission")
+          // We'll keep the original base64 for display but use a placeholder for API
+          const originalBase64 = data.customerLogoPath;
           data.customerLogoPath = "logo_uploaded_separately";
+          // Store the original base64 for display purposes
+          sessionStorage.setItem('customerLogoPath', originalBase64);
         }
       } else {
         sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
@@ -232,15 +236,16 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       createdBy: String(User),
       lastUpdatedBy: String(User),
       customerLogoPath: data.customerLogoPath,
-          subscriptionId:Number(3),
+      subscriptionId: Number(3),
       customeradditionalfield: [],
       companyId: String(session.companyId),
-      status:String(data.status) === 'Active' ? 1 : 0,
+      status: String(data.status) === 'Active' ? 1 : 0,
     }
     postMutation.mutate(
       { customer: payload },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
+          console.log("Add success response:", response)
           toast.success('Customer added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
@@ -248,7 +253,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         onError: (error: any) => {
           console.log(error);
           
-          toast.error(`Failed to add Cutomer: ${error.message || error}`)
+          toast.error(`Failed to add Customer: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -262,12 +267,12 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     //   (v) => v.subscriptionName === data.subscriptionName,
     // )
 
-    // // Store logo in session storage if available
+    // Store logo in session storage if available
     if (data.customerLogoPath) {
-      console.log("Logo path found, length:", data.customerLogoPath.length)
+      console.log("Logo path found, length:", typeof data.customerLogoPath === 'string' ? data.customerLogoPath.length : 'not a string')
       
       // Check if the logo is a base64 string and handle it properly
-      if (data.customerLogoPath.startsWith('data:image')) {
+      if (typeof data.customerLogoPath === 'string' && data.customerLogoPath.startsWith('data:image')) {
         // Store in session storage for display purposes
         sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
         
@@ -275,18 +280,30 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         // The actual image will be handled separately if needed
         if (data.customerLogoPath.length > 1000) {
           console.log("Base64 image is too large, using placeholder for API submission")
+          // We'll keep the original base64 for display but use a placeholder for API
+          const originalBase64 = data.customerLogoPath;
           data.customerLogoPath = "logo_uploaded_separately";
+          // Store the original base64 for display purposes
+          sessionStorage.setItem('customerLogoPath', originalBase64);
         }
-      } else {
+      } else if (typeof data.customerLogoPath === 'string') {
         sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
       }
     } else {
-      console.log("No logo path in form data")
+      // If no new logo was uploaded, check if there's an existing one in the form data
+      const existingLogo = formFields.customerLogoPath;
+      if (existingLogo) {
+        console.log("Using existing logo from form data");
+        data.customerLogoPath = existingLogo;
+        sessionStorage.setItem('customerLogoPath', existingLogo);
+      } else {
+        console.log("No logo path in form data");
+      }
     }
 
-    // Ensure companyId is properly set
-    const companyId = data.companyId || String(sessionStorage.getItem('companyId'))
-    console.log("Using companyId:", companyId)
+    // // Ensure companyId is properly set
+    // const companyId = data.companyId || String(session.companyId)
+    // console.log("Using companyId:", companyId)
 
     const payload: CustomerDTO = {
       ...data,
@@ -294,8 +311,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       lastUpdatedBy: String(User),
       customerLogoPath: data.customerLogoPath || '',
       customeradditionalfield: [],
-      companyId: companyId,
-      subscriptionId:Number(3),
+      subscriptionId: Number(3),
       companyId: String(session.companyId),
       status: String(data.status) === 'Active' ? 1 : 0,
     }
@@ -306,10 +322,11 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       console.error("Validation error: customerName is required")
       toast.error("Customer name is required")
       return
-    }
+    } 
+    console.log("Payload validated, proceeding with update",data)
 
     putMutation.mutate(
-      { CustomerId: companyId, Customer: payload },
+      { CustomerId:data.customerId, Customer: payload },
       {
         onSuccess: (response) => {
           console.log("Update success response:", response)
@@ -470,7 +487,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         {
       name: 'status',
       label: 'Status',
-      type: 'sele',
+      type: 'select',
       placeholder: 'address',
          required:true,
     styles: {
