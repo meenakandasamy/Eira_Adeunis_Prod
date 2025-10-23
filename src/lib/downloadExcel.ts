@@ -4,6 +4,8 @@ import { saveAs } from 'file-saver';
 
 
 export const exportToExcel = async (data: Array<any>, fileName = 'data') => {
+  console.log(data,"data");
+  
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('Sheet1');
 

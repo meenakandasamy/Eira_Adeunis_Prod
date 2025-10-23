@@ -24,6 +24,7 @@ import {
   UpdateErrorById,
 } from '@/integrations/Services/errorcodeService'
 import type { JSX } from 'react/jsx-runtime'
+import { se } from 'date-fns/locale'
 
 interface Errorcode extends BaseProps {}
 
@@ -49,7 +50,6 @@ interface Errorcode extends BaseProps {}
   }
   const defaultValues = {
     errorCode: '',
-    customerName: '',
     equipmentCategory: '',
     equipmentType: '',
     description: '',
@@ -71,9 +71,35 @@ interface Errorcode extends BaseProps {}
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
+const EquipmentIdds = equipmentTypeIdd
+  .map(item => ({
+    ...item,
+    equipmentType: item.equipmentType.trim(), // remove leading/trailing spaces
+  }))
+  .sort((a, b) => {
+    const aType = a.equipmentType;
+    const bType = b.equipmentType;
+
+    const aIsNumber = /^\d/.test(aType);
+    const bIsNumber = /^\d/.test(bType);
+
+    // If one starts with a number and the other doesn't, numbers come first
+    if (aIsNumber && !bIsNumber) return -1;
+    if (!aIsNumber && bIsNumber) return 1;
+
+    // If both are numbers, compare numerically
+    if (aIsNumber && bIsNumber) {
+      return parseFloat(aType) - parseFloat(bType);
+    }
+
+    // Otherwise, compare alphabetically (case-insensitive)
+    return aType.localeCompare(bType, undefined, { sensitivity: 'base' });
+  });
   useEffect(() => {
     if (equipmentTypeIdd.length > 0) {
-      setEqiuipmenttypeId(equipmentTypeIdd[0].equipmentTypeId)
+      console.log(EquipmentIdds);
+      
+      setEqiuipmenttypeId(EquipmentIdds[0].equipmentTypeId)
     }
   }, [equipmentTypeIdd])
 
@@ -91,16 +117,8 @@ interface Errorcode extends BaseProps {}
       api: FetchAllEquipmentTypeList,
       setState: setEquipmentType,
     },
-    {
-      queryKey: ErrorCodeQuery.GET_ALL_ERROR_CODES,
-      api: errorCodeServices.FetchAllErrorCodes,
-      setState: setErrorCodes,
-    },
-    {
-      queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES,
-      api: errorCodeServices.FetchCategoryListByCustomerId,
-      setState: setCategoryList,
-    },
+   
+  
     {
       queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
       api: errorCodeServices.FetchAllEquipmentTypeList,
@@ -132,6 +150,18 @@ interface Errorcode extends BaseProps {}
       },
       id: equipmenttypeId ?? '',
     },
+     {
+      queryKey: ErrorCodeQuery.GET_ALL_ERROR_CODES,
+      api: errorCodeServices.FetchAllErrorCodes,
+      setState: setErrorCodes,
+       id:session.companyId,
+    },
+      {
+      queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES,
+      api: errorCodeServices.FetchCategoryListByCustomerId,
+      setState: setCategoryList,
+       id:session.customerId,
+    },
   ]
   useQueriesFnWithId(StateCallQuery)
 
@@ -142,6 +172,8 @@ interface Errorcode extends BaseProps {}
   }
 
   const handleOptionClick = (option: string, row: any) => {
+    console.log(row);
+    
     if (option === 'Edit') {
       setEdit(true)
       setIsOpen(true)
@@ -150,19 +182,15 @@ interface Errorcode extends BaseProps {}
         Object.keys(defaultValues).forEach((key) => {
           filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
         })
-
-        // Map numeric priority to label
         const priorityLabel =
           filteredValues.priority === 1
             ? 'Low'
             : filteredValues.priority === 2
               ? 'Medium'
-              : 'High'
-
-     console.log(priorityLabel,"priorityLabel");
-     
+              : 'High' 
         const datas = {
           priority: priorityLabel,
+          customerName: Array(row.customerName),
           ...filteredValues,
         }
 
@@ -189,9 +217,13 @@ interface Errorcode extends BaseProps {}
     const equipmentCategoryId = categoryList?.filter(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
+    
     const customerIdList = errorCodes?.filter(
       (v) => v.customerName === data.customerName,
     )
+      const matchedcustomerId = errorCodes
+      .filter((site) => formFields.customerName.includes(site.customerName))
+      .map((site) => site.customerId)
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -212,7 +244,7 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerIds:session.userTypeName==='OEM'? customerIdList?.map((item) => Number(item.customerId)) :[Number(session.customerId)],
+      customerIds:matchedcustomerId,
       companyId: Number(customerIdList[0]?.companyId),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
@@ -239,17 +271,15 @@ interface Errorcode extends BaseProps {}
     )
   }
   function onUpdate(data: ErrorcodeUpdateDTO): void {
-    console.log(data)
-
     const equipmentTypeId = equipmentTypeIdd?.filter(
       (v) => v.equipmentType === data.equipmentType,
     )
     const equipmentCategoryId = categoryList?.filter(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const customerIdList = errorCodes?.filter(
-      (v) => v.customerName === data.customerName,
-    )
+    const matchedcustomerId = errorCodes
+      .filter((site) => formFields.customerName.includes(site.customerName))
+      .map((site) => site.customerId)
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -257,7 +287,7 @@ interface Errorcode extends BaseProps {}
         : String(data.priority) === 'Medium'
           ? 2
           : 1
-    console.log(customerIdList)
+
 
     const {
       equipmentType,
@@ -271,8 +301,8 @@ interface Errorcode extends BaseProps {}
     const payload: ErrorcodeUpdateDTO = {
       ...filteredData,
       categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerId: session.userTypeName==='OEM'?Number(customerIdList[0]?.customerId):Number(session.customerId),
-      companyId: Number(customerIdList[0]?.companyId),
+      customerId: Number(matchedcustomerId),
+      companyId:session.companyId,
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       lastUpdatedBy: String(User),
@@ -400,14 +430,18 @@ approvedBy: String(session.userName),
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-  ...(session.userTypeName === 'OEM'
-    ? [
+ 
         {
           name: 'customerName',
           label: 'Customer Name',
-          type: 'select',
+          type: 'multiSelect',
           placeholder: 'Choose Customer',
         required: true,
+          onChange: (_: any, value: string[]) => {
+    console.log("Selected siteName values:", value);
+    setFormFields({ ...formFields, customerName: value });
+  },
+  value: formFields.customerName || [],
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -415,8 +449,7 @@ approvedBy: String(session.userName),
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
         },
-      ]
-    : []),
+   
     {
       name: 'equipmentCategory',
       label: 'Equipment Category',
@@ -529,12 +562,7 @@ approvedBy: String(session.userName),
     priority: ['High', 'Medium', 'Low'],
     customerName: errorCodes.map((c) => c.customerName).sort((a, b) => a.localeCompare(b)),
     equipmentCategory: categoryList.map((c) => c.equipmentCategory).sort((a, b) => a.localeCompare(b)),
-equipmentType: equipmentTypeIdd
-    .map((e) => e.equipmentType?.trim()) // remove spaces
-    .filter(Boolean) // remove null/undefined
-    .sort((a, b) =>
-      a.toLowerCase().localeCompare(b.toLowerCase(), undefined, { numeric: true })
-    ),   
+equipmentType: EquipmentIdds.map((e) => e.equipmentType),   
     status: statusList.map((s) => s.label),
   }
 
@@ -569,7 +597,7 @@ equipmentType: equipmentTypeIdd
         <CustomTable
           headcells={headCells}
           rows={tableValue}
-          pageName="Error Code"
+          pageName="Error Codes"
           functions={allFunctions}
           access={{
             hasCreateAccess: hasCreateAccess,
@@ -580,6 +608,7 @@ equipmentType: equipmentTypeIdd
           labeldata="Equipment:"
           customSelectOptions={{
             options: options.equipmentType,
+            //  selectedValue:equipmentTypeIdd[0]?.equipmentType,
             onChange: (value: any) => handleEquipmentTypeChange(value),
           }}
           hide={{

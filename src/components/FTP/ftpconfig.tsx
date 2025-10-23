@@ -116,7 +116,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     },
     
     {
-      id: 'ftpbutton',
+      id: 'action',
       label: 'Action',
       defaultView: true,
       view: true,

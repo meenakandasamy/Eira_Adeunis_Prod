@@ -262,10 +262,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [customer, setCustomer] = useState<Array<customer>>([])
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
-
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  console.log(formFields)
-
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
@@ -326,8 +323,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       queryKey: SiteQuery.GET_ALL_SITE,
-      api:
-        session.userTypeName === 'OEM' ? FetchSitebycompanyId : FetchAllSites,
+      api: FetchSitebycompanyId,
       setState: (data: Array<Row>) => {
         const modified = data.map((item) => ({
           ...item,
@@ -335,8 +331,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         }))
         setTableValue(modified)
       },
-      id:
-        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
+      id: session.companyId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -345,8 +340,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
 
   function onSubmit(data: SiteDTO): void {
-    // Combine country code and mobile number if both exist
-    console.log(data)
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
     }

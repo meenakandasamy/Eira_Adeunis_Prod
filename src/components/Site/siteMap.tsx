@@ -242,7 +242,6 @@ interface site extends BaseProps {}
     setFormFields({ ...formFields, siteName: value });
   },
   value: formFields.siteName || [],
- required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

@@ -213,6 +213,7 @@ console.log(formData);
                       <fieldProps.MultiSelect
                         label={fieldItem.label}
                         options={options[fieldItem.name]}
+                             values={options[fieldItem.name]}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
