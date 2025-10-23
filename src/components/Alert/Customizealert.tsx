@@ -298,125 +298,147 @@ setEquipmentIds(equipmentId)
     CustomizeAlertQuery.GET_ALL_PARAMETER,
   )
 
-  function onSubmit(data: CustomizeAlertDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const statusdata = status.find((v) => v.label === String(data.status))
-        const matchedSites = equipmentdata
-      .filter((site) => formFields.displayName.includes(site.displayName))
-      .map((site) => site.equipmentId)
-console.log(matchedSites);
+ function onSubmit(data: CustomizeAlertDTO): void {
+  const siteId = Sitedata.find((v) => v.siteName === data.siteName);
+  const statusdata = status.find((v) => v.label === String(data.status));
+  const matchedSites = equipmentdata
+    .filter((site) => formFields.displayName.includes(site.displayName))
+    .map((site) => site.equipmentId);
 
-    const param1 = {
-      parameter: data.parameter,
-      logic: data.logic,
-      value: Number(data.value),
+  console.log(matchedSites);
+
+  // Dynamically collect up to 4 parameters
+  const parameters: any[] = [];
+
+  for (let i = 0; i < 4; i++) {
+    const suffix = i === 0 ? '' : i; // first field has no suffix
+    const param = {
+      parameter: data[`parameter${suffix}`],
+      logic: data[`logic${suffix}`],
+      value: Number(data[`value${suffix}`]),
+    };
+
+    // Only push valid ones (skip empty)
+    if (param.parameter && param.logic && !isNaN(param.value)) {
+      parameters.push(param);
     }
-
-    // Prepare parameter objects (2nd line, optional)
-    const param2 =
-      data.parameter1 && data.logic1 && data.value1
-        ? {
-            parameter: data.parameter1,
-            logic: data.logic1,
-            value: Number(data.value1),
-          }
-        : null
-
-    // Build parameters array
-    const parameters = param2 ? [param1, param2] : [param1]
-
-    // Build condition string
-    const conditions = param2
-      ? `${data.parameter} ${data.condition} ${data.parameter1}`
-      : data.parameter
-
-    const enable = String(data.smsEnabled) === 'Yes' ? true : false
-    const payload: CustomizeAlertDTO = {
-      parameters,
-      conditions,
-      siteId: Number(siteId?.siteId),
-      createdBy: Number(sessionStorage.getItem('userId')),
-      equipmentIds: matchedSites,
-      status: Number(statusdata?.value),
-       priority: 
-            data.priority ,
-      smsEnabled: enable,
-      fromTime: `${data.fromTime}:00`,
-      toTime: `${data.toTime}:00`,
-      errorMessage: data.errorMessage,
-      creationDate: new Date().toISOString(),
-      userId: Number(sessionStorage.getItem('userId')),
-    }
-
-    console.log(payload)
-
-    postMutation.mutate(
-      { alert: payload },
-      {
-        onSuccess: () => {
-          toast.success('Customize Alert added successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
-        },
-        onError: (error: any) => {
-          toast.error(
-            `Failed to add Customize Alert: ${error.message || error}`,
-          )
-          // setFormFields(defaultValues)
-        },
-      },
-    )
   }
 
+  const extractOperator = (condition: string) => {
+    if (!condition) return '';
+    if (condition.includes('&&')) return '&&';
+    if (condition.includes('||')) return '||';
+    return condition;
+  };
+  let conditions = parameters[0]?.parameter || '';
+  for (let i = 0; i < parameters.length - 1; i++) {
+    const conditionKey = i === 0 ? 'condition' : `condition${i}`;
+    const operator = extractOperator(data[conditionKey]);
+    if (operator) {
+      conditions += ` ${operator} ${parameters[i + 1].parameter}`;
+    }
+  }
+
+  const enable = String(data.smsEnabled) === 'Yes';
+
+  const payload: CustomizeAlertDTO = {
+    parameters,
+    conditions,
+    siteId: Number(siteId?.siteId),
+    createdBy: Number(sessionStorage.getItem('userId')),
+    equipmentIds: matchedSites,
+    status: Number(statusdata?.value),
+    priority: data.priority,
+    smsEnabled: enable,
+    fromTime: `${data.fromTime}:00`,
+    toTime: `${data.toTime}:00`,
+    errorMessage: data.errorMessage,
+    creationDate: new Date().toISOString(),
+    userId: Number(sessionStorage.getItem('userId')),
+  };
+
+  console.log('Payload:', payload);
+
+
+  postMutation.mutate(
+    { alert: payload },
+    {
+      onSuccess: () => {
+        toast.success('Customize Alert added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to add Customize Alert: ${error.message || error}`);
+      },
+    }
+  );
+}
+
+
   function onUpdate(data: CustomizeAlertUpdateDTO): void {
-    console.log(data)
+  const siteId = Sitedata.find((v) => v.siteName === data.siteName);
+  const statusdata = status.find((v) => v.label === String(data.status));
+    const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName));
+  // const matchedSites = equipmentdata
+  //   .filter((site) => formFields.displayName.includes(site.displayName))
+  //   .map((site) => site.equipmentId);
 
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const statusdata = status.find((v) => v.label === String(data.status))
-      const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName))
+  // console.log(matchedSites);
 
-    const param1 = {
-      parameter: data.parameter,
-      logic: data.logic,
-      value: Number(data.value),
+  // Dynamically collect up to 4 parameters
+  const parameters: any[] = [];
+
+  for (let i = 0; i < 4; i++) {
+    const suffix = i === 0 ? '' : i; // first field has no suffix
+    const param = {
+      parameter: data[`parameter${suffix}`],
+      logic: data[`logic${suffix}`],
+      value: Number(data[`value${suffix}`]),
+    };
+
+    // Only push valid ones (skip empty)
+    if (param.parameter && param.logic && !isNaN(param.value)) {
+      parameters.push(param);
     }
+  }
 
-    // Prepare parameter objects (2nd line, optional)
-    const param2 =
-      data.parameter1 && data.logic1 && data.value1
-        ? {
-            parameter: data.parameter1,
-            logic: data.logic1,
-            value: Number(data.value1),
-          }
-        : null
-
-    // Build parameters array
-    const parameters = param2 ? [param1, param2] : [param1]
-
-    // Build condition string
-    const conditions = param2
-      ? `${data.parameter} ${data.condition} ${data.parameter1}`
-      : data.parameter
-
-    const enable = String(data.smsEnabled) === 'Yes' ? true : false
-    const payload: CustomizeAlertUpdateDTO = {
-      // ...data,
-      parameters,
-      conditions,
-      siteId: Number(siteId?.siteId),
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentId:Number(equipmentId?.equipmentId),
-      status: Number(statusdata?.value),
-      smsEnabled: enable,
-        priority: 
-            data.priority ,
-      fromTime: `${data.fromTime}:00`,
-      toTime: `${data.toTime}:00`,
-      errorMessage: data.errorMessage,
-      creationDate: new Date().toISOString(),
-      userId: Number(sessionStorage.getItem('userId')),
+  const extractOperator = (condition: string) => {
+    if (!condition) return '';
+    if (condition.includes('&&')) return '&&';
+    if (condition.includes('||')) return '||';
+    return condition;
+  };
+  let conditions = parameters[0]?.parameter || '';
+  for (let i = 0; i < parameters.length - 1; i++) {
+    const conditionKey = i === 0 ? 'condition' : `condition${i}`;
+    const operator = extractOperator(data[conditionKey]);
+    if (operator) {
+      conditions += ` ${operator} ${parameters[i + 1].parameter}`;
     }
+  }
+
+  const enable = String(data.smsEnabled) === 'Yes';
+
+  const payload: CustomizeAlertUpdateDTO = {
+    parameters,
+    conditions,
+    siteId: Number(siteId?.siteId),
+    createdBy: Number(sessionStorage.getItem('userId')),
+     equipmentId:Number(equipmentId?.equipmentId),
+    status: Number(statusdata?.value),
+    priority: data.priority,
+    smsEnabled: enable,
+    fromTime: `${data.fromTime}:00`,
+    toTime: `${data.toTime}:00`,
+    errorMessage: data.errorMessage,
+    creationDate: new Date().toISOString(),
+    userId: Number(sessionStorage.getItem('userId')),
+  };
+
+  console.log('Payload:', payload);
+
+  
 
     console.log(payload)
     putMutation.mutate(
@@ -643,68 +665,98 @@ console.log(matchedSites);
       },
     },
   ]
-  console.log(formFields,"formFields");
-  
-  const extraFields = ['AND (&&)', 'OR (||)'].includes(formFields.condition)
-    ? [1].flatMap((i) => [
-        {
-          name: `parameter${i}`,
-          label: `Parameter`,
-          type: 'select',
-          required: true,
-          placeholder: `Parameter`,
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
-        },
-        {
-          name: `logic${i}`,
-          label: `Logic`,
-          type: 'select',
-          placeholder: `Greater`,
-          required: true,
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
-        },
-        {
-          name: `value${i}`,
-          label: `Value`,
-          type: 'text',
-          placeholder: `150`,
-          required: true,
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
-        },
-         {
+const generateConditionFields = (index: number) => {
+  const i = index; // make naming clearer
+
+  return [
+    {
+      name: `parameter${i}`,
+      label: `Parameter`,
+      type: 'select',
+      options: parameter.map((state: any) => state.stdParameterName),
+      required: true,
+      placeholder: 'Parameter',
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: `logic${i}`,
+      label: 'Logic',
+      type: 'select',
+      placeholder: 'Greater',
+      required: true,
+      options: ['Equal', 'Greater', 'Less'],
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
+      name: `value${i}`,
+      label: 'Value',
+      type: 'text',
+      placeholder: '150',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
       name: `condition${i}`,
       label: 'Condition',
       type: 'select',
       required: true,
       disable: { edit },
-      onChange: (name: string, value: any) => {
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
+      options: ['AND (&&)', 'OR (||)', 'NONE'],
       placeholder: 'AND',
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }));
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },}
-      ])
-    : []
-  const allFields = [...fields, ...extraFields]
+      },
+    },
+  ];
+};
+
+const getExtraConditionFields = () => {
+  const extraFields: Array<Field> = [];
+
+  // For first condition
+  if (['AND (&&)', 'OR (||)'].includes(formFields?.condition)) {
+    extraFields.push(...generateConditionFields(1));
+  }
+
+  // For second condition
+  if (['AND (&&)', 'OR (||)'].includes(formFields?.condition1)) {
+    extraFields.push(...generateConditionFields(2));
+  }
+
+
+
+  return extraFields;
+};
+
+// Combine base + dynamic condition fields
+const allFields = [
+  ...fields,
+  ...getExtraConditionFields(),
+];
+
+
+
 
 const options = {
   status: status.map((state) => state.label),
@@ -713,12 +765,16 @@ const options = {
   parameter: parameter.map((state: any) => state.stdParameterName),
   parameter1: parameter.map((state: any) => state.stdParameterName),
   parameter2: parameter.map((state: any) => state.stdParameterName),
+   parameter3: parameter.map((state: any) => state.stdParameterName),
   logic: ['Equal', 'Greater', 'Less'],
   logic1: ['Equal', 'Greater', 'Less'],
   logic2: ['Equal', 'Greater', 'Less'],
+   logic3: ['Equal', 'Greater', 'Less'],
   priority: ['High', 'Medium', 'Low'],
   condition: ['AND (&&)', 'OR (||)', 'NONE'],
   condition1: ['AND (&&)', 'OR (||)', 'NONE'],
+    condition2: ['AND (&&)', 'OR (||)', 'NONE'],
+     condition3: ['AND (&&)', 'OR (||)', 'NONE'],
   siteName: Sitedata.map((site) => site.siteName),
 };
 
@@ -746,29 +802,63 @@ const options = {
     setFormFields(defaultValues)
   }
 
-  function handleOptionClick(option: string, row: any) {
-    setSiteId(row.siteId)
-    const equipmentId = equipmentdata.find(
-      (v) => v.equipmentId === row.equipmentId,
-    )
-    if (option === 'Edit') {
-      const siteId = Sitedata.find((v) => v.siteId === row.siteId)
-      const statusdata = status.find((v) => v.value === row.status)
-      setdatalogger(Number(equipmentId?.dataLoggerId))
-      console.log(row);
-      const dtats = {
-        ...row,
-        siteName: siteId?.siteName,
-        condition:row.condition===""?"NONE":row.condition,
-        staus: statusdata?.label,
-        smsEnabled: row?.smsEnabled === "true" ? 'Yes' : 'No',
-      }
-     
-      setFormFields(dtats)
-      setIsOpen(true)
-      setEdit(true)
-    }
+function handleOptionClick(option: string, row: any) {
+  console.log(row.conditions, "row.conditions");
+
+  if (option === 'Edit') {
+    // 🔹 Find matching site and equipment details
+    const siteIdObj = Sitedata.find((v) => v.siteId === row.siteId);
+    const equipmentIdObj = equipmentdata.find((v) => v.equipmentId === row.equipmentId);
+    const statusdata = status.find((v) => v.value === row.status);
+
+    setdatalogger(Number(equipmentIdObj?.dataLoggerId));
+    setSiteId(row.siteId);
+
+    // 🔹 Flatten parameters array dynamically
+    const parameterFields: Record<string, any> = {};
+    row.parameters?.forEach((param: any, index: number) => {
+      const suffix = index === 0 ? '' : index; // parameter1, parameter2, etc.
+      parameterFields[`parameter${suffix}`] = param.parameter;
+      parameterFields[`logic${suffix}`] = param.logic;
+      parameterFields[`value${suffix}`] = param.value;
+    });
+
+    // 🔹 Extract logical operators from conditions string
+    const operators = (row.conditions || '').match(/(&&|\|\|)/g) || [];
+    const mappedOperators = operators.map((op) =>
+      op === '&&' ? 'AND (&&)' : 'OR (||)'
+    );
+
+    // Ensure we always have three condition fields
+    const [condition = 'NONE', condition1 = 'NONE', condition2 = 'NONE'] = [
+      mappedOperators[0] || 'AND (&&)',
+      mappedOperators[1] || 'OR (||)',
+      'NONE', // last one always NONE
+    ];
+
+    // 🔹 Build complete form data
+    const dtats = {
+      ...row,
+      ...parameterFields,
+      siteName: siteIdObj?.siteName,
+      condition,
+      condition1,
+      condition2,
+      status: statusdata?.label,
+      smsEnabled: row?.smsEnabled === true ? 'Yes' : 'No',
+    };
+
+    console.log('Flattened form data:', dtats);
+
+    // 🔹 Update UI states
+    setFormFields(dtats);
+    setIsOpen(true);
+    setEdit(true);
   }
+}
+
+
+
 
   const allFunctions = {
     addFn: handleOpen,

@@ -479,7 +479,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId || 0,
+
+      combinedSites: siteName?.siteId,
       sectorTypeId: 1,
       siteReference: 'IN-ANUT-45',
       combinedDataLogger: combinedDataLoggerValue,
@@ -490,6 +491,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         (data as any).siteImage && typeof (data as any).siteImage === 'string'
           ? ((data as any).siteImage as unknown as string)
           : ((data as any).existingsiteImageUrl as unknown as string) || '',
+           ...(siteName?.length > 0 && { combinedSites: siteName?.siteId }),
     }
 
     putMutation.mutate(
