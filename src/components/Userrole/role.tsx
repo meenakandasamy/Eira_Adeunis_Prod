@@ -66,8 +66,8 @@ export default function RolePage(props: RoleProps): JSX.Element {
 
 const desiredOrder = [
   { activity: "Select All",activityLabel:"Select All" },
-  { activity: "dashboard",activityLabel:"Dashboard" },
-    { activity: "siteList" ,activityLabel:"Site summary"},
+  { activity: "dashboard",activityLabel:"Dashboard"},
+    { activity:"siteList" ,activityLabel:"Site summary"},
   { activity: "viewAnalytics",activityLabel:"Site Analysis" },
   { activity: "report" ,activityLabel:"Report"},
   { activity: "customerConfiguration",activityLabel:"Customer Configuration" },
@@ -91,6 +91,7 @@ const desiredOrder = [
   { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
   { activity: "userSiteMap",activityLabel:"Site Map" }
 ];
+console.log(activity,"activity");
 
 const orderMap = new Map();
 desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));
