@@ -20,7 +20,10 @@ import {
 } from '@/integrations/Services/dropdownService'
 import type { UserDTO, UserUpdateDTO } from '@/modal/userDTO'
 import { fetchUserTypes } from '@/integrations/Services/auth'
-import { commonQuery,commonServices} from '@/integrations/Services/commonService'
+import {
+  commonQuery,
+  commonServices,
+} from '@/integrations/Services/commonService'
 
 interface UserProps extends BaseProps {}
 
@@ -171,42 +174,61 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [edit, setEdit] = useState(false)
   const [tableValue, setTableValue] = useState<Row[]>([])
   const [role, setRole] = useState<Role[]>([])
+  const [maplist, setMaplist] = useState<any[]>([])
   const [sitelist, setSitelist] = useState<any[]>([])
   const [countrytype, setCountrytype] = useState<Country[]>([])
-  const [userTypes, setUserTypes] = useState<userType []>([]);
-const [customerList, setCustomerList] = useState<Customer[]>([]);
+  const [userTypes, setUserTypes] = useState<userType[]>([])
+  const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
+  
+  
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
-     {
+    {
       queryKey: UserQuery.GET_ALL_USERTYPE,
       api: userServices.FetchAllUserType,
       setState: setUserTypes,
     },
   ])
-  console.log(customerList);
+  console.log(customerList)
   useEffect(() => {
     const loadUserTypes = async () => {
       try {
-        const data = await fetchUserTypes();
+        const data = await fetchUserTypes()
         const formattedData = data.map((item: any) => ({
           userTypeId: item.id,
-          userTypeName: item.userType
-        }));
-        setUserTypes(formattedData);
+          userTypeName: item.userType,
+        }))
+        setUserTypes(formattedData)
       } catch (error) {
-        console.error('Error fetching user types:', error);
+        console.error('Error fetching user types:', error)
       }
-    };
-    
-    loadUserTypes();
-  }, []);
-  
+    }
+
+    loadUserTypes()
+  }, [])
+
   const StateCallQuery = [
+    {
+      queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
+      api:
+        session.userTypeName === 'OEM'
+          ? userServices.FetchAllUsersByCompanyId
+          : userServices.FetchAllUsers,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+      },
+      id:
+        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
+    },
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api:
@@ -227,6 +249,13 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
       queryKey: UserQuery.GET_ALL_USER_ROLE,
       api: userServices.FetchAllRole,
       setState: setRole,
+      id:
+        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
+    },
+    {
+      queryKey: UserQuery.GET_ALL_USER_ROLE,
+      api: userServices.FetchAllSitemap,
+      setState: setMaplist,
       id:
         session.userTypeName === 'OEM' ? session.companyId : session.customerId,
     },
@@ -255,8 +284,7 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
       id: companyId,
     },
   ]
-  
-  
+
   useQueriesFnWithId(StateCallQuery)
   console.log(CountryId)
 
@@ -275,23 +303,27 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
     const matchedSites = sitelist
       .filter((site) => (formFields.siteName || []).includes(site.siteName))
       .map((site) => site.siteId)
-    console.log(matchedSites);
-    
+    console.log(matchedSites)
+
     // Find the selected user type from the userTypes array
-    const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeName)
+    const selectedUserType = userTypes.find(
+      (u) => u.userTypeName === data.userTypeName,
+    )
     // Find the selected customer from the customerList array
-    const selectedCustomer = customerList.find(c => c.customerName === data.customerName)
-    
+    const selectedCustomer = customerList.find(
+      (c) => c.customerName === data.customerName,
+    )
+
     const { customerName, userTypeName, roleName, ...filteredData } = data
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId:Number (3),
+      userTypeId: Number(2),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId: Number(selectedCustomer?.customerId) ,
-      roleId:Number (selectRolre?.roleId),
+      customerId: Number(selectedCustomer?.customerId),
+      roleId: Number(selectRolre?.roleId),
       siteIds: matchedSites,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
@@ -308,18 +340,21 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
         },
         onError: (err: any) =>
           // console.log(err.response.data.statusDescription,"err")
-          
-           toast.error(`Failed to add user: ${err.message}  ${err.response.data.statusDescription}`),
+
+          toast.error(
+            `Failed to add user: ${err.message}  ${err.response.data.statusDescription}`,
+          ),
       },
     )
   }
 
   const onUpdate = (data: UserUpdateDTO) => {
     const selectedRole = role.find((r) => r.roleName === data.roleName)
-    if (!selectedRole) {
-      console.warn(`Role not found for roleName: ${data.roleName}`)
-    }
-
+  
+ const matchedSites = sitelist
+      .filter((site) => (formFields.siteName || []).includes(site.siteName))
+      .map((site) => site.siteId)
+    console.log(matchedSites)
     const {
       customerName,
       userTypeName,
@@ -339,18 +374,21 @@ const [customerList, setCustomerList] = useState<Customer[]>([]);
       lastUpdatedDate,
       ...filteredData
     } = data
-const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeName)
- const selectedCustomer = customerList.find(c => c.customerName === data.customerName)
-    
+  
+    const selectedCustomer = customerList.find(
+      (c) => c.customerName === data.customerName,
+    )
+
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId:Number (3),
-      postalCode: String(data.postalCode) ,
+      userTypeId: Number(3),
+      postalCode: String(data.postalCode),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId: Number(selectedCustomer?.customerId) ,
-      roleId: Number(selectedRole?.roleId) ,
+       siteIds: matchedSites,
+      customerId: Number(selectedCustomer?.customerId),
+      roleId: Number(selectedRole?.roleId),
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
     }
@@ -372,17 +410,15 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
     )
   }
 
-
-    const options = {
-    country: countrytype.map((country) => country.countryName ),
+  const options = {
+    country: countrytype.map((country) => country.countryName),
     status: ['Active', 'Inactive'],
     siteName: sitelist.map((site) => site.siteName),
     state: stateDropdown.map((state) => state.stateName),
     roleName: role.map((role) => role.roleName),
-   userTypeName: userTypes.map((u) => u.userTypeName ),  // from API
-  customerName: customerList.map((c) => c.customerName ), // from API
+    userTypeName: userTypes.map((u) => u.userTypeName), // from API
+    customerName: customerList.map((c) => c.customerName), // from API
   }
-
 
   const fields = [
     {
@@ -402,7 +438,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'lastName',
       label: 'Last Name',
       type: 'text',
-         required: true,
+      required: true,
       placeholder: 'Last Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -416,7 +452,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Email ID',
       type: 'text',
       placeholder: 'Email',
-         required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -429,7 +465,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Mobile No',
       type: 'text',
       placeholder: 'Mobile Number',
-         required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -441,9 +477,9 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'country',
       label: 'Country',
       type: 'select',
-       required: true,
+      required: true,
       placeholder: 'Select Country',
-    
+
       onChange: (name: string, value: any) => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
@@ -461,13 +497,13 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
           'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-   
+
     {
       name: 'state',
       label: 'State',
       type: 'select',
       placeholder: 'State',
-         required:false,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -481,7 +517,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'City',
       type: 'text',
       placeholder: 'City',
-         required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -495,7 +531,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Postal Code',
       type: 'text',
       placeholder: 'postalcode',
-         required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -503,28 +539,28 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-//  {
-//     name: 'userTypeName',
-//     label: 'User Type',
-//     type: 'select',
-//     placeholder: 'Select User Type',
-//      required: true,
-//     onChange: (name: string, value: string) => {
-//       setFormFields((prev) => ({ ...prev, [name]: value }))
-//     },
-//     styles: {
-//       wrapper: 'flex flex-col gap-1',
-//       label: 'text-sm font-medium text-gray-500',
-//       input:
-//         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-//     },
-//   },
-   {
+    //  {
+    //     name: 'userTypeName',
+    //     label: 'User Type',
+    //     type: 'select',
+    //     placeholder: 'Select User Type',
+    //      required: true,
+    //     onChange: (name: string, value: string) => {
+    //       setFormFields((prev) => ({ ...prev, [name]: value }))
+    //     },
+    //     styles: {
+    //       wrapper: 'flex flex-col gap-1',
+    //       label: 'text-sm font-medium text-gray-500',
+    //       input:
+    //         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    //     },
+    //   },
+    {
       name: 'customerName',
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Select Country',
-       required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -537,7 +573,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       name: 'designation',
       label: 'Designation',
       type: 'text',
-         required: false,
+      required: false,
       placeholder: 'Designation',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -552,7 +588,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       label: 'Role Name',
       type: 'select',
       placeholder: 'Role Name',
-         required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -560,32 +596,30 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
           'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-   ...(!edit
-    ? [
-        {
-          name: 'siteName',
-          label: 'List of sites accessible by the user',
-          type: 'multiSelect',
-          placeholder: 'Site Name',
-          onChange: (_: any, value: string[]) => {
-            console.log('Selected siteName values:', value)
-            setFormFields({ ...formFields, siteName: value })
-          },
-          value: formFields.siteName,
-             required: true,
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
-        },
-      ]
-    : []),
+
+    {
+      name: 'siteName',
+      label: 'List of sites accessible by the user',
+      type: 'multiSelect',
+      placeholder: 'Site Name',
+      onChange: (_: any, value: string[]) => {
+        console.log('Selected siteName values:', value)
+        setFormFields({ ...formFields, siteName: value })
+      },
+      value: formFields.siteName,
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+
     {
       name: 'status',
       label: 'Status',
-         required: true,
+      required: true,
       type: 'select',
       placeholder: 'Status',
       styles: {
@@ -596,8 +630,6 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       },
     },
   ]
-
-
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
@@ -627,8 +659,13 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
+       const matchedUser = maplist.find((user) => user.userId === row.userId);
+    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName) || [];
+
+    console.log(filteredSiteNames, "Filtered Site Names");
       setCountryId(countryId || 0)
-      setFormFields(row)
+      const datas = {...row, siteName: filteredSiteNames }
+      setFormFields(datas)
       setEdit(true)
       setIsOpen(true)
     }
@@ -667,7 +704,7 @@ const selectedUserType = userTypes.find(u => u.userTypeName === data.userTypeNam
             hidden: false,
             download: false,
             uploadDownload: true,
-              downloadTemplate: true,
+            downloadTemplate: true,
             Delete: true,
           }}
         />

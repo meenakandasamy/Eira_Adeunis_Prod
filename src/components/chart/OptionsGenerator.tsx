@@ -24,6 +24,7 @@ function getResponsiveTitleFontSize(): number {
 
 interface OptionsGeneratorProps {
   metric: METRIC_TYPE
+  siteName: string
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
   originalDateTimeList: Array<any>
@@ -59,9 +60,9 @@ interface OptionsGeneratorProps {
  */
 function generateOptions({
   metric,
+  siteName,
   series,
   xAxisData,
-  originalDateTimeList,
   xRotate = 0,
   xAxisName = '',
   yAxisNames = [],
@@ -243,35 +244,57 @@ function generateOptions({
           title: 'Export to Excel',
           icon: 'path://M10 1v2h4V1h2v2h4V1h2v6H8V1h2zm-1 8h18v13H9V9zm2 2v9h14v-9H11z',
           onclick: async function (chart: any) {
-            const opt = chart.getOption()
-            const xData = opt.xAxis?.[0]?.data || []
-            const seriesData = opt.series || []
+            const opt = chart.getOption();
+            const seriesData = opt.series || [];
 
-            const workbook = new ExcelJS.Workbook()
-            const sheet = workbook.addWorksheet('Chart Data')
+            let xAxisDataExcel = [];
+            let xAxisNameExcel = 'Category';
 
-            // Header row
-            const header = ['Time', ...seriesData.map((s: any) => s.name)]
-            sheet.addRow(header)
-
-            // Data rows
-            for (let i = 0; i < xData.length; i++) {
-              const row = [xData[i]]
-              seriesData.forEach((s: any) => {
-                row.push(s.data?.[i] ?? '')
-              })
-              sheet.addRow(row)
+            if (isTimeSeries) {
+              // Extract timestamp from first value of each data point and format
+              xAxisDataExcel = seriesData[0].data.map((item: any) => {
+                const timestamp = item?.value?.[0];
+                return timestamp ? new Date(timestamp).toLocaleString('en-GB') : '';
+              });
+              xAxisName = 'Time';
+            } else {
+              xAxisDataExcel = opt.xAxis?.[0]?.data || [];
+              xAxisNameExcel = opt.xAxis?.[0]?.name || 'Category';
             }
 
-            const buffer = await workbook.xlsx.writeBuffer()
+            const workbook = new ExcelJS.Workbook();
+            const sheet = workbook.addWorksheet('Analytical Data');
 
-            const titleText = opt.title?.[0]?.text || 'data'
-            const locale = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-            const filename = `${titleText}-${locale}.xlsx`
+            // Header row
+            const header = [xAxisNameExcel, ...seriesData.map((s: any) => s.name)];
+            sheet.addRow(header);
 
-            saveAs(new Blob([buffer]), filename)
+            // Data rows
+            for (let i = 0; i < xAxisDataExcel.length; i++) {
+              const row = [xAxisDataExcel[i]];
+              seriesData.forEach((s: any) => {
+                const val = isTimeSeries
+                  ? s.data?.[i]?.value?.[1] ?? ''
+                  : s.data?.[i] ?? '';
+
+                row.push(typeof val === 'object' && val !== null ? JSON.stringify(val) : val);
+              });
+              sheet.addRow(row);
+            }
+
+            const buffer = await workbook.xlsx.writeBuffer();
+
+            const titleText = opt.title?.[0]?.text || 'data';
+            const locale = new Date().toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric"
+            });
+            const filename = `${titleText} (${siteName})-${locale}.xlsx`;
+
+            saveAs(new Blob([buffer]), filename);
           }
-        },
+        }
       },
       right: 10,
     },
@@ -291,6 +314,7 @@ interface YAxisConfigItem {
 
 export interface FinalOptionsProps {
   metric: METRIC_TYPE
+  siteName: string
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
   xAxisKey: string
@@ -344,6 +368,7 @@ export interface FinalOptionsProps {
  */
 export function generateFinalOptions({
   metric,
+  siteName,
   data,
   seriesConfig,
   xAxisKey,
@@ -420,6 +445,7 @@ export function generateFinalOptions({
    */
   return generateOptions({
     metric,
+    siteName,
     series,
     xAxisData,
     originalDateTimeList,

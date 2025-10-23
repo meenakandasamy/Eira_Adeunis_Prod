@@ -77,6 +77,8 @@ export const Siteoverview = ({ details }: { details: any[] }) => {
   const [energyPerformanceData, setEnergyPerformanceData] = useState([])
   const [allequipment, setAllEquipment] = useState<Array<Equipment>>([])
   const [sensorsData, setSensorsData] = useState<any[]>([])
+  console.log(sensorsData,"sensorsData");
+  
 const ignoredKeys = [
   "displayName",
   "serialNo",
@@ -88,12 +90,24 @@ const ignoredKeys = [
   "lastUpdated",
 ];
 
-const filteredData = sensorsData.map(({ ...rest }) => {
-  ignoredKeys.forEach((key) => {
-    delete rest[key];
-  });
+const summedData = sensorsData.map(({ ...rest }) => {
+  ignoredKeys.forEach((key) => delete rest[key]);
+  for (let key in rest) {
+    if (rest[key] === null) rest[key] = 0;
+  }
   return rest;
 });
+
+// Step 2: Sum values across all objects
+const filter = summedData.reduce((acc, obj) => {
+  for (let key in obj) {
+    acc[key] = (acc[key] || 0) + obj[key];
+  }
+  return acc;
+}, {});
+
+const filteredData = Object.keys(filter).length ? [filter] : [];
+
 console.log(filteredData);
 
 
@@ -301,7 +315,7 @@ console.log(isSingle);
           // datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
         />
         <SummaryBox
-          label="Insolation"
+          label="Isolation"
           value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}
             datalabel="Irradiation"
           datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}

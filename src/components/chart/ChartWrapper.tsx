@@ -17,6 +17,7 @@ import { calculateTotalSelected, groupCategories } from '@/utils/common/analytic
 
 interface ChartWrapperProps {
     chartName: string | null
+    siteName: string
     data: Array<Record<string, any>>
     chartType: CHART_TYPE
     rangeType: RANGE_TYPE
@@ -40,6 +41,7 @@ export interface YAxisConfigItem {
  * If the given data is empty, it renders a centered alert instead of the chart.
  *
  * @param chartName - The name of the chart to render.
+ * @param siteName - The name of the site to render.
  * @param data - The data to render in the chart.
  * @param chartType - The type of the chart to render. Can be either 'line' or 'bar'.
  * @param rangeType - The type of the date range selected. Can be either 'daily', 'weekly', 'monthly', or 'yearly'.
@@ -50,10 +52,19 @@ export interface YAxisConfigItem {
  * @returns A React component that renders a chart based on the given data and type.
  */
 export const ChartWrapper: React.FC<ChartWrapperProps> = (
-    { chartName,
+    {
+        chartName,
+        siteName,
         data,
-        chartType, rangeType, axisMap, equipMaps, dateRange, selectedParams, selectedEquipments, bottomPad, theme
-
+        chartType,
+        rangeType,
+        axisMap,
+        equipMaps,
+        dateRange,
+        selectedParams,
+        selectedEquipments,
+        bottomPad,
+        theme
     }) => {
     if (data.length === 0) {
         return <ChartAlert
@@ -150,6 +161,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
     // Generate the final options using the final configuration
     renderOptions = generateFinalOptions({
         metric: chartName as METRIC_TYPE,
+        siteName,
         data,
         selectedParams,
         bottomPad,
@@ -199,7 +211,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
                 .includes(chartName as METRIC_TYPE))
         && !showTable) {
         return (
-            <div className="w-full h-full flex flex-col items-center px-4 pt-6">
+            <div className="w-full h-full relative flex flex-col items-center px-4 pt-6">
+                <Button
+                    onClick={() => setShowTable(true)}
+                    className="absolute top-6 right-4 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md transition-colors duration-200"
+                >
+                    View Data Table
+                </Button>
+
                 <ChartAlert
                     title="Large Date Range Selected"
                     description={
@@ -210,12 +229,6 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (
                         </p>
                     }
                 />
-                <Button
-                    onClick={() => setShowTable(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-md transition-colors duration-200"
-                >
-                    View Data Table
-                </Button>
             </div>
         );
     }

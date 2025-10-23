@@ -32,12 +32,11 @@ enum ErrorCodeEndpoints {
 
 }
 
-const customerId = 2;
 
-export const FetchAllErrorCodes = async () => {
+export const FetchAllErrorCodes = async (id:Number) => {
   try {
     const response = await baseUrl.get(
-      `${ErrorCodeEndpoints.getAllErrorCodesByCustomerId}/${customerId}`
+      `${ErrorCodeEndpoints.getAllErrorCodesByCustomerId}/${id}`
     );
     return response.data;
   } catch (error: any) {
@@ -58,10 +57,10 @@ export const FetchErrorCodesByEquipmentType = async (equipmentTypeId: number) =>
 };
 
 
-export const FetchCategoryListByCustomerId = async () => {
+export const FetchCategoryListByCustomerId = async (id:Number) => {
   try {
     const response = await baseUrl.get(
-      `${ErrorCodeEndpoints.getAllCategoryListByCustomerId}/${customerId}`
+      `${ErrorCodeEndpoints.getAllCategoryListByCustomerId}/${id}`
     );
     return response.data;
   } catch (error: any) {

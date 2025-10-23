@@ -116,7 +116,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     },
     
     {
-      id: 'ftpbutton',
+      id: 'action',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -128,6 +128,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     ftpuserName: 'eira_hs_qa',
     ftphosturl: 'ftpuserName',
     filepassword: 'hs@123',
+    fileFrequency:"",
     siteName: '',
     siteCode: '',
     installationCapacity: '',
@@ -142,6 +143,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     site_Configurationid: '',
     modeOfTransfer: 'FTP',
     siteId: '',
+   
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -163,6 +165,7 @@ const ftpMode = mode.filter(item => item.fileMode === 'FTP');
             ftpuserName: "eira_hs_qa",
           filepassword: "hs@123",
           ftphosturl: "ftpuserName",
+          modeOfTransfer:"FTP",
         }))
         setTableValue(modified)
       },
@@ -209,7 +212,7 @@ console.log(formFields);
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`)
+          toast.error(`Failed to Update FTP: ${error.message || error}`)
           // setFormFields(defaultValues)
         },
       },
@@ -279,6 +282,7 @@ console.log(formFields);
       label: 'File Type',
       type: 'select',
       placeholder: 'File Type',
+         required:true,
            hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -306,6 +310,7 @@ console.log(formFields);
       type: 'text',
          hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       placeholder: 'Password',
+         required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -318,6 +323,7 @@ console.log(formFields);
       label: 'FTP Host Url',
       type: 'text',
       placeholder: 'Unit Price',
+         required:true,
          hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -331,6 +337,7 @@ console.log(formFields);
       label: 'FTP Folder Name',
       type: 'text',
       placeholder: 'Unit Price',
+         required:true,
          hidden:formFields?.modeOfTransfer==="FTP"?false:true,
 onChange: (name: string, value: string) => {
   // Split the input by backslash (\)

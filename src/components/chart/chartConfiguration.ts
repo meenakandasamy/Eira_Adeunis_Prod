@@ -78,7 +78,7 @@ const chartConfigurations: Partial<
         name:
           chartType === CHART_TYPE.BAR
             ? 'Isolation (kWh/m²)'
-            : 'Irradiance (W/m²)',
+            : 'Irradiation (W/m²)',
         index: 0,
       },
       {
@@ -193,7 +193,7 @@ const chartConfigurations: Partial<
       seriesConfig,
       yAxis: [
         {
-          name: `Energy Generation ${unit}`,
+          name: `${CHART_TYPE.LINE === chartType ? 'Active Power' : 'Energy Generation'} ${unit}`,
           index: 0,
         },
       ],
@@ -233,13 +233,13 @@ const chartConfigurations: Partial<
         key: 'todayEnergy',
         name: 'Energy Generation (kWh)',
         type: CHART_TYPE.BAR,
-        yAxisIndex: 0,
+        yAxisIndex: 1,
       },
       {
         key: 'co2',
         name: 'CO2 Avoidance (T)',
         type: CHART_TYPE.LINE,
-        yAxisIndex: 1,
+        yAxisIndex: 0,
       },
       {
         key: 'treesPlanted',
@@ -249,8 +249,8 @@ const chartConfigurations: Partial<
       },
     ],
     yAxis: [
-      { name: 'CO2 Avoidance (T)', index: 1 },
-      { name: 'Energy Generation (kWh)', index: 0 },
+      { name: 'CO2 Avoidance (T)', index: 0 },
+      { name: 'Energy Generation (kWh)', index: 1 },
       { name: 'Trees Planted', index: 2 },
     ],
     xAxisKey: 'timestamp',

@@ -58,7 +58,7 @@ export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsigh
     { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
     { id: "specificYield", label: "Spec. Yield ", defaultView: true, view: true, filterable: true },
-    { id: "insolation", label: "Insolation (Wh/m²)", defaultView: true, view: true, filterable: true },
+    { id: "insolation", label: "Isolation (KWh/m²)", defaultView: true, view: true, filterable: true },
     
     { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },

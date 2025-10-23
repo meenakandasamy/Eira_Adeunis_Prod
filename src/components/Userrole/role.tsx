@@ -18,6 +18,7 @@ import {
 } from '@/integrations/Services/roleService';
 import type { BaseProps } from '@/types/common';
 import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
+
 // import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 
 interface RoleProps extends BaseProps { }
@@ -57,7 +58,6 @@ export default function RolePage(props: RoleProps): JSX.Element {
     status: 'Active',
   };
   const [formFields, setFormFields] = useState(defaultValues);
-  console.log(formFields,"formFields");
   
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
@@ -65,43 +65,48 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 
 const desiredOrder = [
-  "Select All",
-  "dashboard",
-  "viewAnalytics",
-  "report",
-  "siteList",
-  "customerConfiguration",
-  "companyConfiguration",
-  "siteConfiguration",
-  "equipmentList",
-  "currencyConfiguration",
-  "userConfiguration",
-  "userRoleConfiguration",
-  "customizedAlert",
-  "ftpConfiguration",
-  "equipmentConfiguration",
-  "equipmentCategory",
-  "equipmentTypeConfiguration",
-  "standardParameter",
-  "industryConfiguration",
-  "statusConfiguration",
-  "errorConfiguration",
-  "dataLoggerConfiguration",
-  "defMaster",
-  "userSiteMap"
+  { activity: "Select All",activityLabel:"Select All" },
+  { activity: "dashboard",activityLabel:"Dashboard" },
+    { activity: "siteList" ,activityLabel:"Site summary"},
+  { activity: "viewAnalytics",activityLabel:"Site Analysis" },
+  { activity: "report" ,activityLabel:"Report"},
+  { activity: "customerConfiguration",activityLabel:"Customer Configuration" },
+  { activity: "siteConfiguration",activityLabel:"Site Configuration" },
+  { activity: "equipmentList" ,activityLabel:"Site Equipment"},
+  
+  { activity: "customizedAlert" ,activityLabel:"Customized Alarms"},
+  { activity: "userConfiguration",activityLabel:"User Configuration" },
+  { activity: "userRoleConfiguration",activityLabel:"User Role" },
+  
+  { activity: "ftpConfiguration", activityLabel:"FTP Configuration" },
+  { activity: "equipmentConfiguration",activityLabel:"Equipment Configuration" },
+  { activity: "equipmentCategory",activityLabel:"Equipment Category" },
+  { activity: "equipmentTypeConfiguration",activityLabel:"Equipment Model" },
+  { activity: "standardParameter" ,activityLabel:"Parameters Definition"},
+  { activity: "industryConfiguration",activityLabel:"Manufacturer" },
+  { activity: "statusConfiguration",activityLabel:"Status" },
+   { activity: "currencyConfiguration",activityLabel:"Currency" },
+  { activity: "errorConfiguration",activityLabel:"Error Codes" },
+  { activity: "dataLoggerConfiguration",activityLabel:"Parameters Mapping" },
+  { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
+  { activity: "userSiteMap",activityLabel:"Site Map" }
 ];
 
-// Sort based on the order in desiredOrder
-const orderedActivity = activity.sort((a, b) => {
-  const indexA = desiredOrder.indexOf(a.activityName);
-  const indexB = desiredOrder.indexOf(b.activityName);
-  return indexA - indexB;
-});
+const orderMap = new Map();
+desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));
+
+const filteredAndSorted = activity
+  .filter(act => orderMap.has(act.activityName))
+  .sort((a, b) => orderMap.get(a.activityName).index - orderMap.get(b.activityName).index)
+  .map(act => ({
+    ...act,
+    activityLabel: orderMap.get(act.activityName).label
+  }));
+
 
 
 
   const { isLoading, isError } = useQueriesFn([
-
     {
       queryKey: RoleQuery.GET_ALL_ACTIVITY,
       api: FetchAllActivity,
@@ -125,7 +130,7 @@ const orderedActivity = activity.sort((a, b) => {
    const StateCallQuery = [
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
-      api:  session.userTypeName==='OEM'?FetchCompanyId:FetchAllRoles,
+      api:FetchCompanyId,
    setState: (data: Array<Row>) => {
     const modified = data.map((item) => ({
       ...item,
@@ -133,22 +138,19 @@ const orderedActivity = activity.sort((a, b) => {
     }));
     setTableValue(modified);
   },
-   id:session.userTypeName==="OEM"?session.companyId:session.customerId
+   id:session.companyId
     },
    ]
     useQueriesFnWithId(StateCallQuery);
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {
-
-
-  // Remove "Select All" from data
   const filteredData = { ...data };
   delete filteredData["Select All"];
 
-const userMap = orderedActivity
+const userMap = filteredAndSorted
   .map((activityInfo) => {
-    const permission = filteredData[activityInfo.activityName as keyof RoleDTO] as
+    const permission = filteredData[activityInfo.activityLabel as keyof RoleDTO] as
       | { create: number; edit: number; view: number }
       | undefined;
 
@@ -190,8 +192,6 @@ const payload = {
 
 
   function onUpdate(data: RoleUpdateDTO): void {
-    console.log(data,"update data");
-  // Remove "Select All" from data
  const filteredData = { ...data };
 
  
@@ -204,9 +204,9 @@ const payload = {
     mapId: number;
   };
 
-  const userMap = activity
+  const userMap = filteredAndSorted
     .map(activityInfo => {
-      const permission = (filteredData as any)[activityInfo.activityName] as Permission | undefined;
+      const permission = (filteredData as any)[activityInfo.activityLabel] as Permission | undefined;
 
       return {
         activityId: activityInfo.activityId,
@@ -245,9 +245,10 @@ const payload = {
     );
   }
   const permissionTypes = [
-    { name: 'edit', label: 'Edit' },
+    
+      { name: 'view', label: 'View' },
     { name: 'create', label: 'Create' },
-    { name: 'view', label: 'View' },
+   { name: 'edit', label: 'Edit' },
   ];
 
   const fields: Array<Field> = [
@@ -294,11 +295,11 @@ const payload = {
       },
     },
   ];
-  activity.forEach((activity) => {
+  filteredAndSorted.forEach((activity) => {
     fields.push({
-      name: `${activity.activityName}`,
+      name: `${activity.activityLabel}`,
       type: 'checkbox',
-      label: activity.activityName,
+      label: activity.activityLabel,
       values: permissionTypes,
      
       styles: {
@@ -341,11 +342,23 @@ const payload = {
 
 
   function handleOptionClick(option: string, row: Row) {
-    console.log(row);
     
-    const permissionMap = row.usermap?.reduce(
+ const orderMap = new Map();
+desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));
+const activityName=row.usermap
+const filteredAndSorted = activityName
+  .filter(act => orderMap.has(act.activityName))
+  .sort((a, b) => orderMap.get(a.activityName).index - orderMap.get(b.activityName).index)
+  .map(act => ({
+    ...act,
+    activityLabel: orderMap.get(act.activityName).label
+  }));
+
+console.log(filteredAndSorted);
+    
+    const permissionMap = filteredAndSorted?.reduce(
       (acc: any, item: any) => {
-        acc[item.activityName] = {
+        acc[item.activityLabel] = {
           create: item.create === 1,
           edit: item.edit === 1,
           view: item.view === 1,

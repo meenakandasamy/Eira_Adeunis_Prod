@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import TableCard from '@/components/table/stringTable'
 import { Siteoverview } from '../Site/siteoverview'
 import { Card, CardContent } from '@/components/ui/card'
-
+import { Edit } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -163,46 +163,19 @@ export const LoggerTable = ({
     setCurrentPage(1)
   }
 
-  function optionPopup(row: Row) {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            disabled={!access.hasUpdateAccess}
-            size="icon"
-            className="cursor-pointer dark:text-gray-200"
-          >
-            <EllipsisVertical />
-          </Button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          align="end"
-          className="w-32 cursor-pointer bg-white dark:bg-gray-800"
-        >
-          {editOptions?.map((option, index) => {
-            const isDelete = option === 'Delete'
-            return (
-              <React.Fragment key={index}>
-                {isDelete && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  className={
-                    isDelete
-                      ? 'bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-300 cursor-pointer hover:bg-red-200 dark:hover:bg-red-800'
-                      : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 dark:text-gray-200'
-                  }
-                  onClick={() => optionHandler(option, row)}
-                >
-                  {option}
-                </DropdownMenuItem>
-              </React.Fragment>
-            )
-          })}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    )
-  }
+function optionPopup(row: Row) {
+  return (
+    <Button
+      variant="ghost"
+      disabled={!access.hasUpdateAccess}
+      size="icon"
+      className="cursor-pointer"
+      onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
+    >
+      <Edit className="w-4 h-4" />
+    </Button>
+  );
+}
 
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' }
 

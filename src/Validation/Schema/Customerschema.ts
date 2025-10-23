@@ -1,7 +1,7 @@
 
 import { z } from 'zod';
 const BaseCustomerSchema = z.object({
-  state: z.string(),
+  state: z.string().optional(),
   address: z.string(),
   country: z.string(),
   contactPerson: z.string(),
@@ -10,13 +10,13 @@ const BaseCustomerSchema = z.object({
   logoName: z.string().optional(),
   customerLogoPath: z.string().optional(),
   subscriptionId: z.number(),
-  customerWebsite: z.string(),
+  customerWebsite: z.string().optional(),
   mobileNumber: z.string(),
   emailId: z.string().email(),
   status: z.number(),
   createdBy: z.string().optional(),
   customeradditionalfield: z.array(z.any()),
-  subscriptionName: z.string().optional(),
+  // subscriptionName: z.string().optional(),
   companyId: z.string(),
 });
 

@@ -63,7 +63,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const headCells: Array<HeadCell> = [
     {
       id: 'equipmentType',
-      label: 'Equipment Model Number',
+      label: 'Equipment Model',
       view: true,
       filterable: true,
     },
@@ -249,7 +249,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const fields: Array<Field> = [
     {
       name: 'equipmentType',
-      label: 'Equipment model number',
+      label: 'Equipment Model',
       placeholder: 'Equipment Type',
       type: 'text',
       required: true,
@@ -381,9 +381,9 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   }
 
   const tabs: Array<Tab> = [
-    { label: 'Total Equipment Types', value: 'total' },
-    { label: 'Active Types', value: 'active' },
-    { label: 'Inactive Types', value: 'inactive' },
+    { label: 'Total  Model', value: 'total' },
+    { label: 'Active Model', value: 'active' },
+    { label: 'Inactive Model', value: 'inactive' },
   ]
 
   return (
@@ -391,7 +391,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
       <CustomTable
         headcells={headCells}
         rows={tableValue}
-        pageName="Equipment Model Number"
+        pageName="Equipment Model"
         functions={allFunctions}
         tabsData={[]}
         access={{
