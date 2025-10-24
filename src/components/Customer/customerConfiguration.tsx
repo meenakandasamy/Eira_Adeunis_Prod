@@ -540,7 +540,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       return acc;
     }, {});
 
-    const countryId = countrytype.find(
+     const countryId = countrytype.find(
       (country) => country.countryName === row.country
     )?.countryId;
 
