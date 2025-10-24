@@ -301,7 +301,8 @@ export default function defmaster(): JSX.Element {
       name: 'equipmentMakeName',
      label: 'Manufacturer',
       type: 'select',
-      placeholder: 'Site Name',
+    required:true,
+      placeholder: 'Manufacturer',
 
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -315,6 +316,7 @@ export default function defmaster(): JSX.Element {
       label: 'Master Name',
       type: 'text',
       placeholder: 'datalogger Name',
+        required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -327,6 +329,7 @@ export default function defmaster(): JSX.Element {
       name: 'status',
       label: 'Status',
       type: 'select',
+        required:true,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',

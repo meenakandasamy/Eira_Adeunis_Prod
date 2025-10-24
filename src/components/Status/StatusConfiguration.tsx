@@ -196,7 +196,7 @@ const fields: Array<Field> = [
           name: 'customerName',
           label: 'Customer Name',
           type: 'select',
-          placeholder: 'Sector Type',
+          placeholder: 'Customer Name',
         required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

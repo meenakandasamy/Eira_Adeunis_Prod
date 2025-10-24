@@ -597,6 +597,7 @@ export default function Datalogger(): JSX.Element {
       name: 'siteName',
       label: 'Site Name',
       type: 'select',
+         required:true,
       placeholder: 'Site Name',
  onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
@@ -613,6 +614,7 @@ export default function Datalogger(): JSX.Element {
       label: 'Data Logger Name',
       type: 'text',
       placeholder: 'datalogger Name',
+        required:true,
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -629,6 +631,7 @@ export default function Datalogger(): JSX.Element {
       label: 'Status',
       type: 'select',
       placeholder: 'Unit Price',
+        required:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -1055,6 +1058,7 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
             download: true,
             Delete: true,
             uploadDownload: false,
+             downloadTemplate:false,
           }}
           onTabChange={handletabchange}
         />

@@ -148,6 +148,8 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     condition: 'NONE',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields);
+  
   const [isOpen, setIsOpen] = useState(false)
   const [rawAlerts, setRawAlerts] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -200,7 +202,7 @@ useEffect(() => {
         const conditionMatch = item.conditions.match(
           /(AND\s*\(&&\)|OR\s*\(\|\|\))/i,
         )
-        const condition = conditionMatch ? conditionMatch[0] : '' // e.g. "OR (||)"
+        const condition = conditionMatch ? conditionMatch[0] : '' 
 
         const siteObj = Sitedata.find((v) => v.siteId === item.siteId)
         const statusObj = status.find((v) => v.value === item.status)
@@ -339,7 +341,7 @@ setEquipmentIds(equipmentId)
     }
   }
 
-  const enable = String(data.smsEnabled) === 'Yes';
+ 
 
   const payload: CustomizeAlertDTO = {
     parameters,
@@ -349,7 +351,7 @@ setEquipmentIds(equipmentId)
     equipmentIds: matchedSites,
     status: Number(statusdata?.value),
     priority: data.priority,
-    smsEnabled: enable,
+    smsEnabled: data.smsEnabled,
     fromTime: `${data.fromTime}:00`,
     toTime: `${data.toTime}:00`,
     errorMessage: data.errorMessage,
@@ -418,7 +420,7 @@ setEquipmentIds(equipmentId)
     }
   }
 
-  const enable = String(data.smsEnabled) === 'Yes';
+
 
   const payload: CustomizeAlertUpdateDTO = {
     parameters,
@@ -428,7 +430,7 @@ setEquipmentIds(equipmentId)
      equipmentId:Number(equipmentId?.equipmentId),
     status: Number(statusdata?.value),
     priority: data.priority,
-    smsEnabled: enable,
+    smsEnabled:data.smsEnabled,
     fromTime: `${data.fromTime}:00`,
     toTime: `${data.toTime}:00`,
     errorMessage: data.errorMessage,
@@ -455,7 +457,7 @@ setEquipmentIds(equipmentId)
         },
         onError: (error: any) => {
           toast.error(`Failed to update Customize Alert: ${error.message || error}`)
-          setFormFields(defaultValues)
+          // setFormFields(defaultValues)
         },
       },
     )
@@ -809,12 +811,9 @@ function handleOptionClick(option: string, row: any) {
     // 🔹 Find matching site and equipment details
     const siteIdObj = Sitedata.find((v) => v.siteId === row.siteId);
     const equipmentIdObj = equipmentdata.find((v) => v.equipmentId === row.equipmentId);
-    const statusdata = status.find((v) => v.value === row.status);
-
+ 
     setdatalogger(Number(equipmentIdObj?.dataLoggerId));
     setSiteId(row.siteId);
-
-    // 🔹 Flatten parameters array dynamically
     const parameterFields: Record<string, any> = {};
     row.parameters?.forEach((param: any, index: number) => {
       const suffix = index === 0 ? '' : index; // parameter1, parameter2, etc.
@@ -823,18 +822,28 @@ function handleOptionClick(option: string, row: any) {
       parameterFields[`value${suffix}`] = param.value;
     });
 
-    // 🔹 Extract logical operators from conditions string
-    const operators = (row.conditions || '').match(/(&&|\|\|)/g) || [];
-    const mappedOperators = operators.map((op) =>
-      op === '&&' ? 'AND (&&)' : 'OR (||)'
-    );
+ const operators = (row.conditions || '').match(/(&&|\|\|)/g) || [];
+const mappedOperators = operators.map((op) =>
+  op === '&&' ? 'AND (&&)' : 'OR (||)'
+);
 
-    // Ensure we always have three condition fields
-    const [condition = 'NONE', condition1 = 'NONE', condition2 = 'NONE'] = [
-      mappedOperators[0] || 'AND (&&)',
-      mappedOperators[1] || 'OR (||)',
-      'NONE', // last one always NONE
-    ];
+// Dynamically assign conditions based on length
+let condition = 'NONE';
+let condition1 = 'NONE';
+let condition2 = 'NONE';
+
+if (mappedOperators.length === 1) {
+  condition = mappedOperators[0];
+} else if (mappedOperators.length === 2) {
+  condition = mappedOperators[0];
+  condition1 = mappedOperators[1];
+} else if (mappedOperators.length >= 3) {
+  condition = mappedOperators[0];
+  condition1 = mappedOperators[1];
+  condition2 = mappedOperators[2];
+}
+
+  
 
     // 🔹 Build complete form data
     const dtats = {
@@ -844,8 +853,7 @@ function handleOptionClick(option: string, row: any) {
       condition,
       condition1,
       condition2,
-      status: statusdata?.label,
-      smsEnabled: row?.smsEnabled === true ? 'Yes' : 'No',
+      smsEnabled: row?.smsEnabled 
     };
 
     console.log('Flattened form data:', dtats);

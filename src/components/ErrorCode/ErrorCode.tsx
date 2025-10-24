@@ -360,7 +360,7 @@ approvedBy: String(session.userName),
     },
     {
       id: 'equipmentType',
-      label: 'Equipment Type',
+      label: 'Equipment Model',
       defaultView: true,
       view: true,
       filterable: true,
