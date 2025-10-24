@@ -11,6 +11,7 @@ interface ShadcnDataViewProps {
   option: EChartsOption
   height?: string
   enableDownload?: boolean
+  enableTitle?: boolean
   enableConvertToFullDateTimes?: boolean
   exportName?: string
   isTimeSeries?: boolean
@@ -61,6 +62,7 @@ export function DataViewTable({
   height,
   enableConvertToFullDateTimes = false,
   enableDownload = false,
+  enableTitle = false,
   exportName = 'Chart Data',
   isTimeSeries = false,
   closeDrawer,
@@ -80,7 +82,6 @@ export function DataViewTable({
     if (Array.isArray(option.xAxis)) {
       xAxisData = (option.xAxis[0] as any).data ?? [];
       xAxisName = option.xAxis[0]?.name ?? 'Category';
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     } else if (typeof option.xAxis === 'object' && option.xAxis !== null) {
       xAxisData = (option.xAxis as any).data ?? [];
       xAxisName = option.xAxis.name ?? 'Category';
@@ -91,16 +92,13 @@ export function DataViewTable({
     }
   }
 
-
   const handleDownload = async () => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Chart Data');
 
-    // Add header row
     const headers = [xAxisName, ...series.map((s) => s.name)];
     worksheet.addRow(headers);
 
-    // Add data rows
     xAxisData.forEach((category, index) => {
       const row = [
         category,
@@ -110,46 +108,29 @@ export function DataViewTable({
             : (s.data as Array<any>)[index] ?? '';
           return typeof val === 'object' && val !== null ? JSON.stringify(val) : val;
         }),
-
       ];
       worksheet.addRow(row);
     });
 
     const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
     saveAs(blob, `${exportName}-${format(new Date(), 'dd-MM-yyyy')}.xlsx`);
   };
 
   return (
-    <div className={`max-h-full overflow-y-auto bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-700 ${enableDownload ? 'p-4' : ''}`}>
-      <div className=" flex justify-between">
-        {/* Top Controls */}
-        {enableDownload && (
-          <>
-            {/* Title */}
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              Data Table
-            </h2>
+    <div
+      className={`relative max-h-full overflow-y-auto bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-700 ${enableDownload || enableTitle ? 'p-4 pb-20' : ''
+        }`}
+    >
+      {/* Title */}
+      {enableTitle && (
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+          Data Table
+        </h2>
+      )}
 
-            <div className="flex justify-end mb-4 gap-2">
-              <Button
-                onClick={handleDownload}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
-              >
-                Download
-              </Button>
-              {closeDrawer && (
-                <Button
-                  onClick={closeDrawer}
-                  className="bg-gray-300 hover:bg-gray-400 text-gray-900 px-4 py-2 rounded text-sm"
-                >
-                  Close
-                </Button>
-              )}
-            </div>
-          </>
-        )}
-      </div>
       {/* Data Table */}
       <Table height={height ?? '40dvh'}>
         <thead className="bg-gray-100 dark:bg-gray-800 sticky top-0 z-10">
@@ -173,7 +154,9 @@ export function DataViewTable({
               key={index}
               className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
             >
-              <td className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">{category}</td>
+              <td className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">
+                {category}
+              </td>
               {series.map((s) => (
                 <td key={s.name} className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">
                   {isTimeSeries
@@ -185,9 +168,29 @@ export function DataViewTable({
           ))}
         </tbody>
       </Table>
+
+      {/* Bottom Right Buttons */}
+      <div className="absolute bottom-4 right-4 flex gap-2">
+        {enableDownload && (<Button
+          onClick={handleDownload}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
+        >
+          Download
+        </Button>)}
+        {closeDrawer && (
+          <button
+            onClick={closeDrawer}
+            className="bg-red-700 hover:bg-red-400 text-white dark:text-gray-900 px-1 py-1 rounded text-sm"
+          >
+            Close
+          </button>
+        )}
+      </div>
+
     </div>
   );
 }
+
 
 
 
