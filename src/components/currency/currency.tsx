@@ -377,7 +377,7 @@ const handleOptionClick = async (option: string, row: any) => {
         rows={tableValue}
         pageName="Currency"
         functions={allFunctions}
-        tabsData={tabs}
+        tabsData={[]}
         tablabel="Costs"
         access={{ hasCreateAccess, hasUpdateAccess }}
         customSelectOptions={{
@@ -390,7 +390,6 @@ const handleOptionClick = async (option: string, row: any) => {
         hide={{
           download: true,
           uploadDownload: true,
-          downloadTemplate: true,
           Delete: true
         }}
       />

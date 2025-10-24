@@ -3,6 +3,7 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row } from '@/types/table'
 import type { CustomerUpdateDTO, CustomerDTO } from '@/modal/customerDTO'
+import { FileUpload } from '../form/fileUpload'
 import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime'
@@ -134,7 +135,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     customerLogoPath: '',
     customeradditionalfield: '',
     mobileNumber: '',
-    companyId: '',
+    customerId: '',
 
     status: 'Active',
   }
@@ -200,20 +201,51 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   )
 
   function onSubmit(data: CustomerDTO): void {
+    console.log('Raw submitted data:', data)
+
+    // const subscription = Subscription.find(
+    //   (v) => v.subscriptionName === data.subscriptionName,
+    // )
+    // console.log(subscription)
+
+    // Store logo in session storage if available
+    if (data.customerLogoPath) {
+      console.log("Logo path found, length:", data.customerLogoPath.length)
+      
+      // Check if the logo is a base64 string and handle it properly
+      if (data.customerLogoPath.startsWith('data:image')) {
+        // Store in session storage for display purposes
+        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+        
+        // For API submission, if the base64 string is too long, use a placeholder
+        if (data.customerLogoPath.length > 1000) {
+          console.log("Base64 image is too large, using placeholder for API submission")
+          // We'll keep the original base64 for display but use a placeholder for API
+          const originalBase64 = data.customerLogoPath;
+          data.customerLogoPath = "logo_uploaded_separately";
+          // Store the original base64 for display purposes
+          sessionStorage.setItem('customerLogoPath', originalBase64);
+        }
+      } else {
+        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+      }
+    }
+
     const payload: CustomerDTO = {
       ...data,
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      customerLogoPath: '',
-          subscriptionId:Number(3),
+      customerLogoPath: data.customerLogoPath,
+      subscriptionId: Number(3),
       customeradditionalfield: [],
       companyId: String(session.companyId),
-      status:String(data.status) === 'Active' ? 1 : 0,
+      status: String(data.status) === 'Active' ? 1 : 0,
     }
     postMutation.mutate(
       { customer: payload },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
+          console.log("Add success response:", response)
           toast.success('Customer added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
@@ -221,7 +253,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         onError: (error: any) => {
           console.log(error);
           
-          toast.error(`Failed to add Cutomer: ${error.message || error}`)
+          toast.error(`Failed to add Customer: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -229,29 +261,83 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   }
 
   function onUpdate(data: CustomerUpdateDTO): void {
+    // console.log("Form data received:", data)
+
+    // const subscription = Subscription.find(
+    //   (v) => v.subscriptionName === data.subscriptionName,
+    // )
+
+    // Store logo in session storage if available
+    if (data.customerLogoPath) {
+      console.log("Logo path found, length:", typeof data.customerLogoPath === 'string' ? data.customerLogoPath.length : 'not a string')
+      
+      // Check if the logo is a base64 string and handle it properly
+      if (typeof data.customerLogoPath === 'string' && data.customerLogoPath.startsWith('data:image')) {
+        // Store in session storage for display purposes
+        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+        
+        // For API submission, if the base64 string is too long, use a placeholder
+        // The actual image will be handled separately if needed
+        if (data.customerLogoPath.length > 1000) {
+          console.log("Base64 image is too large, using placeholder for API submission")
+          // We'll keep the original base64 for display but use a placeholder for API
+          const originalBase64 = data.customerLogoPath;
+          data.customerLogoPath = "logo_uploaded_separately";
+          // Store the original base64 for display purposes
+          sessionStorage.setItem('customerLogoPath', originalBase64);
+        }
+      } else if (typeof data.customerLogoPath === 'string') {
+        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+      }
+    } else {
+      // If no new logo was uploaded, check if there's an existing one in the form data
+      const existingLogo = formFields.customerLogoPath;
+      if (existingLogo) {
+        console.log("Using existing logo from form data");
+        data.customerLogoPath = existingLogo;
+        sessionStorage.setItem('customerLogoPath', existingLogo);
+      } else {
+        console.log("No logo path in form data");
+      }
+    }
+
+    // // Ensure companyId is properly set
+    // const companyId = data.companyId || String(session.companyId)
+    // console.log("Using companyId:", companyId)
+
     const payload: CustomerDTO = {
       ...data,
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      subscriptionId:Number(3),
-      customerLogoPath: '',
+      customerLogoPath: data.customerLogoPath || '',
       customeradditionalfield: [],
+      subscriptionId: Number(3),
       companyId: String(session.companyId),
       status: String(data.status) === 'Active' ? 1 : 0,
     }
-    console.log('Data before validation:', payload)
+    console.log('Complete payload for update:', payload)
+
+    // Validate required fields
+    if (!payload.customerName) {
+      console.error("Validation error: customerName is required")
+      toast.error("Customer name is required")
+      return
+    } 
+    console.log("Payload validated, proceeding with update",data)
 
     putMutation.mutate(
-      { CustomerId: data.companyId?.toString() || '', Customer: payload },
+      { CustomerId:data.customerId, Customer: payload },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
+          console.log("Update success response:", response)
           toast.success('Customer updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`)
-          setFormFields(defaultValues)
+          console.error("Update error:", error)
+          toast.error(`Failed to update Customer: ${error.message || error}`)
+          // Don't reset form fields on error to allow user to fix the issue
         },
       },
     )
@@ -384,6 +470,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+  
     {
       name: 'status',
       label: 'Status',
@@ -395,6 +482,30 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+        {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'address',
+         required:true,
+    styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
+      {
+      name: 'customerLogoPath',
+      label: 'Customer Logo',
+      type: 'file',
+      required: false,
+      placeholder: 'Upload Logo',
+      component: FileUpload,
+      onChange: (name: string, value: string) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
     },
   ]

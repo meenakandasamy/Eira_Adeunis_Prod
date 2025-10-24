@@ -9,6 +9,7 @@ import { loginUser } from '@/integrations/Services/auth';
 import { PassEncrypt } from '@/utils/security/PassEncrypt';
 import { useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { commonQuery, commonServices } from '@/integrations/Services/commonService';
+import { FetchCompanybyId } from '@/integrations/Services/customerService';
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -88,6 +89,20 @@ function LoginPage() {
         sessionStorage.setItem('subscriptionName', userData.subscriptionName);
         sessionStorage.setItem('firstLogin', String(userData.first_Login));
         sessionStorage.setItem('companyId', String(userData.companyId));
+
+        // Fetch company logo by customerId (not companyId)
+        try {
+          const companyData = await FetchCompanybyId(userData.customerId);
+          console.log('Fetched customer data:', companyData);
+          if (companyData && companyData.length > 0 && companyData[0].customerLogoPath) {
+            console.log('Setting customer logo path:', companyData[0].customerLogoPath);
+            sessionStorage.setItem('customerLogoPath', companyData[0].customerLogoPath);
+          } else {
+            console.log('No customer logo found for customer ID:', userData.customerId);
+          }
+        } catch (error) {
+          console.error('Error fetching company logo:', error);
+        }
 
         navigate({ to: '/user/home' });
 

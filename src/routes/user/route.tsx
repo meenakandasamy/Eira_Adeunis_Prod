@@ -27,11 +27,19 @@ function RouteComponent() {
   const [userName, setUserName] = useState('');
 
   // ✅ Fetch user name from session/local storage
+  const [customerLogo, setCustomerLogo] = useState('');
+
   useEffect(() => {
     const storedName =
       sessionStorage.getItem('userName') || localStorage.getItem('userName');
     if (storedName) {
       setUserName(storedName);
+    }
+    
+    // Get customer logo from session storage
+    const storedLogo = sessionStorage.getItem('customerLogoPath');
+    if (storedLogo) {
+      setCustomerLogo(storedLogo);
     }
   }, []);
 
@@ -81,6 +89,15 @@ function RouteComponent() {
         </div>
 
         <div className="flex items-center gap-4">
+          {/* Customer Logo */}
+          {customerLogo && (
+            <img
+              src={customerLogo}
+              alt="Customer Logo"
+              className="h-8 w-auto rounded"
+            />
+          )}
+          
           {/* Dark/Light Toggle */}
           <button
             onClick={toggleDarkMode}

@@ -390,15 +390,8 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
           ))}
         </div>
 
-        <div className="flex justify-between items-center mt-6">
-          <Button
-            variant="outline"
-            onClick={addField}
-            className="flex items-center gap-2"
-          >
-            <Plus className="h-4 w-4" />
-            Add Field
-          </Button>
+        <div className="flex justify-end items-center mt-6">
+         
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose}>
