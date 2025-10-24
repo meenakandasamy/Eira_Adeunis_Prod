@@ -207,10 +207,39 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
     }
 
     // Check for date overlaps in the database
-    const hasDateOverlap = fields.some(field => {
+    const hasDateOverlap = fields.some((field, index) => {
       // Check if this date range already exists in the database
       const fromDate = new Date(field.effectiveFrom);
       const toDate = new Date(field.effectiveTo);
+      
+      // Check for overlaps with other fields
+      const overlappingField = fields.find((otherField, otherIndex) => {
+        if (index === otherIndex) return false; // Skip comparing with itself
+        
+        const otherFromDate = new Date(otherField.effectiveFrom);
+        const otherToDate = new Date(otherField.effectiveTo);
+        
+        // Check if date ranges overlap
+        return (
+          (fromDate >= otherFromDate && fromDate <= otherToDate) ||
+          (toDate >= otherFromDate && toDate <= otherToDate) ||
+          (otherFromDate >= fromDate && otherFromDate <= toDate)
+        );
+      });
+      
+      if (overlappingField) {
+        toast.error(`Date range ${field.effectiveFrom} to ${field.effectiveTo} overlaps with another entry`, {
+          style: { border: '1px solid red', borderRadius: '4px' }
+        });
+        
+        // Highlight the field with error
+        setDateErrors(prev => ({
+          ...prev,
+          [field.id]: true
+        }));
+        
+        return true;
+      }
       
       // If dates are invalid, show error
       if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {

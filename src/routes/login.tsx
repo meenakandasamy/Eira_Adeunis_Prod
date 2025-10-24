@@ -72,6 +72,7 @@ function LoginPage() {
         navigate({ to: '/changePassword' });
         sessionStorage.setItem('userId', String(data.userId));
       } else if (data?.accesstoken) {
+        console.log('Login successful:', data);
         const userData = data;
         localStorage.setItem('userToken', data.accesstoken);
         sessionStorage.setItem('session', JSON.stringify(userData));
@@ -89,9 +90,10 @@ function LoginPage() {
         sessionStorage.setItem('subscriptionName', userData.subscriptionName);
         sessionStorage.setItem('firstLogin', String(userData.first_Login));
         sessionStorage.setItem('companyId', String(userData.companyId));
+        sessionStorage.setItem('customerLogoPath', String(userData.customerLogopath));
 
         // Fetch company logo by customerId (not companyId)
-        try {
+       try {
           const companyData = await FetchCompanybyId(userData.customerId);
           console.log('Fetched customer data:', companyData);
           if (companyData && companyData.length > 0 && companyData[0].customerLogoPath) {

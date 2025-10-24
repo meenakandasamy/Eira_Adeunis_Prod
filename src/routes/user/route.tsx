@@ -36,12 +36,27 @@ function RouteComponent() {
       setUserName(storedName);
     }
     
-    // Get customer logo from session storage
+    // Get user's customer ID from session storage
+    const userId = sessionStorage.getItem('userId');
+    const customerId = sessionStorage.getItem('customerId');
+    
+    if (customerId) {
+      // First try to get customer-specific logo from localStorage for persistence
+      const customerSpecificLogo = localStorage.getItem(`customerLogoPath_${customerId}`);
+      if (customerSpecificLogo) {
+        console.log('Using customer-specific logo from localStorage');
+        setCustomerLogo(customerSpecificLogo);
+        return;
+      }
+    }
+    
+    // Fallback to general logo from sessionStorage
     const storedLogo = sessionStorage.getItem('customerLogoPath');
     if (storedLogo) {
+      console.log('Using general logo from sessionStorage');
       setCustomerLogo(storedLogo);
     }
-  }, []);
+  }, [refreshKey]); // Add refreshKey to dependencies to allow refreshing the logo
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
@@ -90,7 +105,7 @@ function RouteComponent() {
 
         <div className="flex items-center gap-4">
           {/* Customer Logo */}
-          {customerLogo && (
+          {customerLogo && customerLogo.startsWith('data:image') && (
             <img
               src={customerLogo}
               alt="Customer Logo"

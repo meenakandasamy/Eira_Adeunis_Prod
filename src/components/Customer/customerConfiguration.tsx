@@ -203,31 +203,22 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   function onSubmit(data: CustomerDTO): void {
     console.log('Raw submitted data:', data)
 
-    // const subscription = Subscription.find(
-    //   (v) => v.subscriptionName === data.subscriptionName,
-    // )
-    // console.log(subscription)
-
-    // Store logo in session storage if available
+    // Store logo in localStorage if available
+    let tempLogoData = null;
     if (data.customerLogoPath) {
       console.log("Logo path found, length:", data.customerLogoPath.length)
       
       // Check if the logo is a base64 string and handle it properly
       if (data.customerLogoPath.startsWith('data:image')) {
-        // Store in session storage for display purposes
-        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+        // Store the original base64 temporarily
+        tempLogoData = data.customerLogoPath;
         
-        // For API submission, if the base64 string is too long, use a placeholder
-        if (data.customerLogoPath.length > 1000) {
-          console.log("Base64 image is too large, using placeholder for API submission")
-          // We'll keep the original base64 for display but use a placeholder for API
-          const originalBase64 = data.customerLogoPath;
-          data.customerLogoPath = "logo_uploaded_separately";
-          // Store the original base64 for display purposes
-          sessionStorage.setItem('customerLogoPath', originalBase64);
-        }
+        // For API submission, always use a placeholder to avoid large payloads
+        // This ensures consistent behavior and prevents API payload size issues
+        console.log("Using placeholder for API submission and storing original in localStorage")
+        data.customerLogoPath = "logo_uploaded_separately";
       } else {
-        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+        console.log("Logo path is not a base64 string, using as is")
       }
     }
 
@@ -246,6 +237,17 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       {
         onSuccess: (response) => {
           console.log("Add success response:", response)
+          
+          // After successful creation, store logo with customer ID if we had a temp logo
+          if (tempLogoData && response && response.data && response.data.customerId) {
+            const customerId = response.data.customerId;
+            // Store with customer ID for proper retrieval in localStorage for persistence
+            localStorage.setItem(`customerLogoPath_${customerId}`, tempLogoData);
+            // Also keep in sessionStorage for immediate display
+            sessionStorage.setItem('customerLogoPath', tempLogoData);
+            console.log(`Stored logo for customer ID: ${customerId}`);
+          }
+          
           toast.success('Customer added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
@@ -267,27 +269,22 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     //   (v) => v.subscriptionName === data.subscriptionName,
     // )
 
-    // Store logo in session storage if available
+    // Store logo in storage if available
+    let tempLogoData = null;
     if (data.customerLogoPath) {
       console.log("Logo path found, length:", typeof data.customerLogoPath === 'string' ? data.customerLogoPath.length : 'not a string')
       
       // Check if the logo is a base64 string and handle it properly
       if (typeof data.customerLogoPath === 'string' && data.customerLogoPath.startsWith('data:image')) {
-        // Store in session storage for display purposes
-        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+        // Store the original base64 temporarily
+        tempLogoData = data.customerLogoPath;
         
-        // For API submission, if the base64 string is too long, use a placeholder
-        // The actual image will be handled separately if needed
-        if (data.customerLogoPath.length > 1000) {
-          console.log("Base64 image is too large, using placeholder for API submission")
-          // We'll keep the original base64 for display but use a placeholder for API
-          const originalBase64 = data.customerLogoPath;
-          data.customerLogoPath = "logo_uploaded_separately";
-          // Store the original base64 for display purposes
-          sessionStorage.setItem('customerLogoPath', originalBase64);
-        }
+        // For API submission, always use a placeholder to avoid large payloads
+        console.log("Using placeholder for API submission and storing original in localStorage")
+        data.customerLogoPath = "logo_uploaded_separately";
       } else if (typeof data.customerLogoPath === 'string') {
-        sessionStorage.setItem('customerLogoPath', data.customerLogoPath);
+        // Non-base64 string, just use as is
+        tempLogoData = data.customerLogoPath;
       }
     } else {
       // If no new logo was uploaded, check if there's an existing one in the form data
@@ -295,7 +292,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       if (existingLogo) {
         console.log("Using existing logo from form data");
         data.customerLogoPath = existingLogo;
-        sessionStorage.setItem('customerLogoPath', existingLogo);
+        tempLogoData = existingLogo;
       } else {
         console.log("No logo path in form data");
       }
@@ -330,6 +327,15 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       {
         onSuccess: (response) => {
           console.log("Update success response:", response)
+          // After successful update, store logo with customer ID if we had a temp logo
+          if (tempLogoData && data.customerId) {
+            const customerId = data.customerId;
+            // Store with customer ID for proper retrieval in localStorage for persistence
+            localStorage.setItem(`customerLogoPath_${customerId}`, tempLogoData);
+            // Also keep in sessionStorage for immediate display
+            sessionStorage.setItem('customerLogoPath', tempLogoData);
+            console.log(`Stored logo for customer ID: ${customerId}`);
+          }
           toast.success('Customer updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
@@ -475,20 +481,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       name: 'status',
       label: 'Status',
       type: 'select',
-      placeholder: 'address',
-         required:true,
-    styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-        {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'address',
+      placeholder: 'Select Status',
          required:true,
     styles: {
         wrapper: 'flex flex-col gap-1',
@@ -503,6 +496,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       type: 'file',
       required: false,
       placeholder: 'Upload Logo',
+      value: formFields.customerLogoPath || '',
       component: FileUpload,
       onChange: (name: string, value: string) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
@@ -537,25 +531,31 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     setFormFields(defaultValues)
   }
 
-  function handleOptionClick(option: string, row: any) {
-    console.log(row)
+ function handleOptionClick(option: string, row: any) {
+  if (option === 'Edit') {
+    const defaultKeys = Object.keys(defaultValues);
 
-    if (option === 'Edit') {
-      const defaultKeys = Object.keys(defaultValues)
+    const datas = defaultKeys.reduce((acc: any, key) => {
+      acc[key] = row[key] ?? defaultValues[key];
+      return acc;
+    }, {});
 
-      const datas = defaultKeys.reduce((acc: any, key) => {
-        acc[key] = row[key] ?? defaultValues[key]
-        return acc
-      }, {})
-      const countryId = countrytype.find(
-        (country) => country.countryName === row.country,
-      )?.countryId
-      setCountryId(countryId || 0)
-      setFormFields(datas)
-      setIsOpen(true)
-      setEdit(true)
-    }
+    const countryId = countrytype.find(
+      (country) => country.countryName === row.country
+    )?.countryId;
+
+    // Use the actual customerLogoPath from row directly
+    datas.customerLogoPath = row.customerLogoPath !== 'logo_uploaded_separately'
+      ? row.customerLogoPath
+      : null; // fallback to null if placeholder
+
+    setCountryId(countryId || 0);
+    setFormFields(datas);
+    setIsOpen(true);
+    setEdit(true);
   }
+}
+
 
   const allFunctions = {
     addFn: handleOpen,

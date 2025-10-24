@@ -388,10 +388,15 @@ const handleOptionClick = async (option: string, row: any) => {
         isdropdown
         labeldata="Site:"
         hide={{
-          download: true,
+          download: false,
           uploadDownload: true,
           Delete: true
         }}
+        downloadableRows={tableValue.map(row => {
+          // Create a new object without the action column
+          const { action, ...rowWithoutAction } = row;
+          return rowWithoutAction;
+        })}
       />
     </div>
   )
