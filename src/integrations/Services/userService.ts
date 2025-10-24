@@ -8,7 +8,7 @@ export enum UserQuery {
   GET_ALL_USER_ROLE = 'getAllUserRole',
   GET_ALL_SITE='getAllsiteList',
   GET_ALL_USERTYPE='getAllUserType',
-  GET_ALL_SITEMA='getAllsiteMap'
+  GET_ALL_SITEMAP='getAllsiteMap'
 }
 
 enum UserEndpoints {

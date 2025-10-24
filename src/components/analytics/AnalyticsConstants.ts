@@ -34,6 +34,20 @@ enum METRIC_TYPE {
   INVERTER_YIELD_RANKING = 'Inverter_yield_ranking',
 }
 
+const METRIC_TYPE_LABELS: Partial<Record<METRIC_TYPE, string>> = {
+  [METRIC_TYPE.DAILY_GENERATION]: 'Daily Generation',
+  [METRIC_TYPE.SPECIFIC_YIELD]: 'Specific Yield',
+  [METRIC_TYPE.INVERTER_EFFICIENCY]: 'Inverter Efficiency',
+  [METRIC_TYPE.ACTIVE_POWER]: 'Active Power',
+  [METRIC_TYPE.CO2_AVOIDANCE]: 'CO2 Avoidance',
+  [METRIC_TYPE.DG_PV_GRID_MANAGEMENT]: 'DG PV Grid Management',
+  [METRIC_TYPE.DEEMED_GENERATION]: 'Deemed Generation',
+  [METRIC_TYPE.STRING_CURRENT]: 'String Current',
+  [METRIC_TYPE.PERFORMANCE_RATIO]: 'Performance Ratio',
+  [METRIC_TYPE.INVERTER_YIELD_RANKING]: 'Inverter Yield Ranking',
+  [METRIC_TYPE.REVENUE_GENERATION]: 'Revenue Generation',
+}
+
 enum CHART_TYPE {
   BAR = 'bar',
   LINE = 'line',
@@ -661,6 +675,7 @@ export {
   METRIC_TYPE,
   CHART_TYPE,
   RANGE_TYPE,
+  METRIC_TYPE_LABELS,
   createPayloadFromState,
   transformData,
   useParameterComparisonMutation,

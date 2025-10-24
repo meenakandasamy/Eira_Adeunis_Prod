@@ -67,6 +67,7 @@ interface Errorcode extends BaseProps {}
   const [equipmentTypeIdd, setEquipmentType] = useState<Array<Equipment>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [equipmenttypeId, setEqiuipmenttypeId] = useState<number | null>(null)
+    const [equipmenttypename, setEqiuipmenttypename] = useState<string | null>(null)
   const [errorCodes, setErrorCodes] = useState<Customer[]>([])
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
@@ -102,7 +103,7 @@ const EquipmentIdds = equipmentTypeIdd
       setEqiuipmenttypeId(EquipmentIdds[0].equipmentTypeId)
     }
   }, [equipmentTypeIdd])
-
+  
   const putMutation = useMutationFn(
     UpdateErrorById,
     ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
@@ -206,6 +207,7 @@ const EquipmentIdds = equipmentTypeIdd
       (data) => data.equipmentType === value,
     )
     console.log(equipment)
+  setEqiuipmenttypename(equipment[0]?.equipmentType)
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
   function onSubmit(data: ErrorcodeDTO): void {
@@ -261,6 +263,8 @@ const EquipmentIdds = equipmentTypeIdd
         onSuccess: () => {
           toast.success('Error added successfully!')
           setIsOpen(false)
+            setEqiuipmenttypename(equipmentTypeId[0]?.equipmentType)
+          setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
@@ -356,7 +360,7 @@ approvedBy: String(session.userName),
     },
     {
       id: 'equipmentType',
-      label: 'Equipment Type',
+      label: 'Equipment Model',
       defaultView: true,
       view: true,
       filterable: true,
@@ -441,6 +445,7 @@ approvedBy: String(session.userName),
     console.log("Selected siteName values:", value);
     setFormFields({ ...formFields, customerName: value });
   },
+  disabled:edit,
   value: formFields.customerName || [],
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -608,7 +613,7 @@ equipmentType: EquipmentIdds.map((e) => e.equipmentType),
           labeldata="Equipment:"
           customSelectOptions={{
             options: options.equipmentType,
-            //  selectedValue:equipmentTypeIdd[0]?.equipmentType,
+             selectedValue:equipmenttypename||EquipmentIdds[0]?.equipmentType,
             onChange: (value: any) => handleEquipmentTypeChange(value),
           }}
           hide={{

@@ -354,7 +354,7 @@ useEffect(() => {
       { equipmentDetails: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Detail added successfully!')
+          toast.success('Site Equipment added successfully!')
           setIsOpen(false)
           const siteId = Number(siteIdObj?.siteId)
           const siteName = String(siteIdObj?.siteName)
@@ -368,7 +368,7 @@ useEffect(() => {
           console.log(error, 'error')
 
           toast.error(
-            `Failed to add equipment details: ${error.response.data.statusDescription || error}`,
+            `Failed to add Site Equipment: ${error.response.data.statusDescription || error}`,
           )
           setFormFields(defaultValues)
         },
@@ -416,12 +416,12 @@ useEffect(() => {
       },
       {
         onSuccess: () => {
-          toast.success('Equipment Detail updated successfully!')
+          toast.success('Site Equipment updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Equipment: ${error.message || error}`)
+          toast.error(`Failed to update Site Equipment: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -711,8 +711,8 @@ useEffect(() => {
               styles={formStyles}
               label={
                 edit
-                  ? 'Update Equipment Details'
-                  : 'Create New Equipment Details'
+                  ? 'Update Site Equipment'
+                  : 'Create Site Equipment'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

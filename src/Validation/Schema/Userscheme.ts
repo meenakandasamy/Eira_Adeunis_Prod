@@ -37,6 +37,7 @@ const BaseUserSchemaupdate = z.object({
   userTypeId: z.number(),
   roleId: z.number(),
   companyId: z.number(),
+  siteIds:z.array(z.number()),
   customerId: z.number(),
   designation: z.string(),
   useradditionalfield: z.array(z.any()),

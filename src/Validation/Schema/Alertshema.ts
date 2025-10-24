@@ -15,7 +15,7 @@ const BaseCustomizeAlertSchema = z.object({
   errorMessage: z.string(),
   status: z.number(),
   userId: z.number().optional(),
-  smsEnabled: z.boolean(),
+  smsEnabled:z.string(),
   creationDate: z.string().datetime({ message: "Invalid ISO datetime format" }),
   fromTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, {
     message: "Invalid time format (HH:mm:ss)",
@@ -40,7 +40,7 @@ const UpdateCustomizeAlertSchema = z.object({
   errorMessage: z.string(),
   status: z.number(),
   userId: z.number().optional(),
-  smsEnabled: z.boolean(),
+  smsEnabled:z.string(),
   creationDate: z.string().datetime({ message: "Invalid ISO datetime format" }),
   fromTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, {
     message: "Invalid time format (HH:mm:ss)",

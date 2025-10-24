@@ -20,6 +20,7 @@ export enum SiteQuery {
 GET_ALL_SITELIST='getsiteListcustomer',
   GET_Site_BY_ID = 'getSiteById',
   GET_ALL_CAPACITY_UNITS = 'getAllSiteCapacityUnits',
+   GET_ALL_SITEMAP='getAllsiteMap'
 }
 enum SiteEndpoints {
   getAllcustomerId = import.meta.env.VITE_GETALL_SITE_CONFIGURATION,
@@ -35,6 +36,7 @@ enum SiteEndpoints {
   addSite = import.meta.env.VITE_SITE_SAVE,
   getsiteListcustomer=import.meta.env.VITE_SITE_LIST_BY_CUSTOMERID,
   getAllSiteCapacityUnits = import.meta.env.VITE_SITE_CAPASITY_UNITS,
+   getAllsiteMap= import.meta.env.VITE_SITE_MAP_LIST_COMPANYID,
 }
 const Id = sessionStorage.getItem("companyId");
 export const FetchAllSites = async () => {
@@ -122,7 +124,15 @@ export const FetchAllState = async () => {
     throw error
   }
 }
-
+export const FetchAllSitemap = async (companyId:number) => {
+  try {
+    const response = await baseUrl.get(`${SiteEndpoints.getAllsiteMap}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Site Map:', error.message);
+    throw error;
+  }
+};
 export const UpdateSiteById = async (data: {
   siteId: string
   site: SiteUpdateDTOType
@@ -186,5 +196,6 @@ export const siteServices = {
   AddNewSite,
   UpdateSiteById,
   DeleteSiteById,
-  FetchSitebycustomerId
+  FetchSitebycustomerId,
+  FetchAllSitemap
 }

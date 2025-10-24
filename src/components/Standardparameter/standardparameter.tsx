@@ -153,7 +153,7 @@ interface Standardparameter extends BaseProps {}
     const payload: standardparameterDTO = {
       ...data,
       status: statusdata?.value,
-      customerId: session.userTypeName==='OEM'?customerr?.customerId:session.customerId ,
+      customerId:customerr?.customerId,
       createdBy: Number(User),
     }
 
@@ -163,12 +163,12 @@ interface Standardparameter extends BaseProps {}
       { standard: [payload] },
       {
         onSuccess: () => {
-          toast.success('Standard Parmeter added successfully!')
+          toast.success('Parameters Definition  added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Site: ${error.message || error}`)
+          toast.error(`Failed to add Parameters Definition : ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -185,7 +185,7 @@ interface Standardparameter extends BaseProps {}
     const payload: standardparameterUpdateDTO = {
       ...data,
       status: statusdata?.value ,
-      customerId: session.userTypeName==='OEM'?customerr?.customerId:session.customerId ,
+      customerId:customerr?.customerId ,
       lastUpdatedBy: Number(User),
     }
 
@@ -195,13 +195,13 @@ interface Standardparameter extends BaseProps {}
       { standardId: data?.stdId, standard: payload },
       {
         onSuccess: () => {
-          toast.success('Standard Parameter updated successfully!')
+          toast.success('Parameters Definition  updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {
           toast.error(
-            `Failed to update standard Parameter: ${error.message || error}`,
+            `Failed to update Parameters Definition : ${error.message || error}`,
           )
           setFormFields(defaultValues)
         },
@@ -248,8 +248,7 @@ const fields: Array<Field> = [
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
   },
-  ...(session.userTypeName === 'OEM'
-    ? [
+
         {
           name: 'customerName',
           label: 'Customer Name',
@@ -263,8 +262,7 @@ const fields: Array<Field> = [
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
         },
-      ]
-    : []),
+
   {
     name: 'status',
     label: 'Status',
@@ -398,7 +396,7 @@ const fields: Array<Field> = [
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Standard Parameter' : 'Create Standard Parameter'
+                edit ? 'Update Parameters Definition ' : 'Create Parameters Definition '
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

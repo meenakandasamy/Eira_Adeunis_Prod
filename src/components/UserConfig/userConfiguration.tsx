@@ -180,6 +180,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
+  console.log(maplist);
   
   
   const { isLoading, isError } = useQueriesFn([
@@ -249,15 +250,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
       queryKey: UserQuery.GET_ALL_USER_ROLE,
       api: userServices.FetchAllRole,
       setState: setRole,
-      id:
-        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
+      id: session.companyId ,
     },
     {
-      queryKey: UserQuery.GET_ALL_USER_ROLE,
+      queryKey: UserQuery.GET_ALL_SITEMAP,
       api: userServices.FetchAllSitemap,
       setState: setMaplist,
-      id:
-        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
+      id:session.companyId
     },
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
@@ -379,7 +378,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       (c) => c.customerName === data.customerName,
     )
 
-    const payload: UserDTO = {
+    const payload: UserUpdateDTO = {
       ...filteredData,
       userTypeId: Number(3),
       postalCode: String(data.postalCode),
@@ -659,10 +658,12 @@ export const UserConfiguration = (props: User): JSX.Element => {
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
+      console.log(maplist);
+      
        const matchedUser = maplist.find((user) => user.userId === row.userId);
     const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName) || [];
-
-    console.log(filteredSiteNames, "Filtered Site Names");
+    console.log(filteredSiteNames,"filteredSiteNames");
+    
       setCountryId(countryId || 0)
       const datas = {...row, siteName: filteredSiteNames }
       setFormFields(datas)

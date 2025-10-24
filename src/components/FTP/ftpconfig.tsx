@@ -296,6 +296,7 @@ console.log(formFields);
       label: 'FTP User Name',
       type: 'text',
       placeholder: 'FTP User Name',
+         required:true,
          hidden:formFields?.modeOfTransfer==="FTP"?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',

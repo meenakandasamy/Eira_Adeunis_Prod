@@ -66,10 +66,10 @@ export default function RolePage(props: RoleProps): JSX.Element {
 
 const desiredOrder = [
   { activity: "Select All",activityLabel:"Select All" },
-  { activity: "dashboard",activityLabel:"Dashboard" },
-    { activity: "siteList" ,activityLabel:"Site summary"},
+  { activity: "dashboard",activityLabel:"Dashboard"},
+    { activity:"siteList",activityLabel:"Site summary"},
   { activity: "viewAnalytics",activityLabel:"Site Analysis" },
-  { activity: "report" ,activityLabel:"Report"},
+  { activity: "report",activityLabel:"Report"},
   { activity: "customerConfiguration",activityLabel:"Customer Configuration" },
   { activity: "siteConfiguration",activityLabel:"Site Configuration" },
   { activity: "equipmentList" ,activityLabel:"Site Equipment"},
@@ -77,7 +77,6 @@ const desiredOrder = [
   { activity: "customizedAlert" ,activityLabel:"Customized Alarms"},
   { activity: "userConfiguration",activityLabel:"User Configuration" },
   { activity: "userRoleConfiguration",activityLabel:"User Role" },
-  
   { activity: "ftpConfiguration", activityLabel:"FTP Configuration" },
   { activity: "equipmentConfiguration",activityLabel:"Equipment Configuration" },
   { activity: "equipmentCategory",activityLabel:"Equipment Category" },
@@ -91,9 +90,11 @@ const desiredOrder = [
   { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
   { activity: "userSiteMap",activityLabel:"Site Map" }
 ];
+console.log(activity,"activity");
 
 const orderMap = new Map();
 desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));
+console.log(activity);
 
 const filteredAndSorted = activity
   .filter(act => orderMap.has(act.activityName))
@@ -121,7 +122,7 @@ const filteredAndSorted = activity
           },
           ...data,
         ];
-        setAllActivity(modifiedData.filter(item => item.status === 1));
+        setAllActivity(modifiedData);
         // setAllActivity(modifiedData);
       },
     },
