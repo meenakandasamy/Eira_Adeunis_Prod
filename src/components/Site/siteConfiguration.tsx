@@ -344,8 +344,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   ]
   useQueriesFnWithId(StateCallQuery)
 
-  const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE)
-  const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
+  const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
+  const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
 
   function onSubmit(data: SiteDTO): void {
     if (data.mobileNumber && data.countryCode) {
