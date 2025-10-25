@@ -256,7 +256,7 @@ function generateOptions({
                 const timestamp = item?.value?.[0];
                 return timestamp ? new Date(timestamp).toLocaleString('en-GB') : '';
               });
-              xAxisName = 'Time';
+              xAxisNameExcel = 'Time';
             } else {
               xAxisDataExcel = opt.xAxis?.[0]?.data || [];
               xAxisNameExcel = opt.xAxis?.[0]?.name || 'Category';
