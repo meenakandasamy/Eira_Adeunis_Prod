@@ -390,13 +390,10 @@ const handleOptionClick = async (option: string, row: any) => {
         hide={{
           download: false,
           uploadDownload: true,
+                        downloadTemplate: true,
           Delete: true
         }}
-        downloadableRows={tableValue.map(row => {
-          // Create a new object without the action column
-          const { action, ...rowWithoutAction } = row;
-          return rowWithoutAction;
-        })}
+       
       />
     </div>
   )
