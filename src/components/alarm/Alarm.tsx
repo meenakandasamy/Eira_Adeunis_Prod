@@ -220,7 +220,7 @@ function handleAcknowledgeChange(updatedRow: Row) {
           onAcknowledgeChange={handleAcknowledgeChange}
             
           access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-          hide={{ add: true, filter: false, hidden: false, download: false, uploadDownload: true, Delete: true }}
+          hide={{ add: true, filter: false, hidden: false, download: false, uploadDownload: true, Delete: true,downloadTemplate:true}}
         />
       )}
 

@@ -490,6 +490,19 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'sele',
+      placeholder: 'Select Status',
+         required:true,
+    styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
       {
       name: 'customerLogoPath',
       label: 'Customer Logo',
@@ -540,14 +553,18 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       return acc;
     }, {});
 
-    const countryId = countrytype.find(
+     const countryId = countrytype.find(
       (country) => country.countryName === row.country
     )?.countryId;
 
     // Use the actual customerLogoPath from row directly
-    datas.customerLogoPath = row.customerLogoPath !== 'logo_uploaded_separately'
-      ? row.customerLogoPath
-      : null; // fallback to null if placeholder
+  if (row.customerLogoPath === 'logo_uploaded_separately') {
+  const storedLogo = localStorage.getItem(`customerLogoPath_${row.customerId}`);
+  datas.customerLogoPath = storedLogo || null;
+} else {
+  datas.customerLogoPath = row.customerLogoPath || null;
+}
+
 
     setCountryId(countryId || 0);
     setFormFields(datas);
