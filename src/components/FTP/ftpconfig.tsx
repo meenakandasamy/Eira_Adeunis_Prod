@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
@@ -27,7 +27,7 @@ import {
   AddNewFtp,
 } from '@/integrations/Services/FTPService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import { FtpQuery, Ftpervices } from '@/integrations/Services/FTPService'
+import { FtpQuery, FtpServices } from '@/integrations/Services/FTPService'
 import { Typography } from '@mui/material'
 
 interface ftpProps extends BaseProps {}
@@ -152,6 +152,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const [fileType, setfileType] = useState<Array<fileType>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [siteTable,setSiteTable] = useState<Array<Row>>([])
+  const[siteIds,setSiteIds]= useState<Array<Number>>([])
+console.log(siteTable);
+
+
 const ftpMode = mode.filter(item => item.fileMode === 'FTP');
 
   const { isLoading, isError } = useQueriesFn([
@@ -167,9 +172,13 @@ const ftpMode = mode.filter(item => item.fileMode === 'FTP');
           ftphosturl: "ftpuserName",
           modeOfTransfer:"FTP",
         }))
+         const filter=modified.map((item)=>item.siteId).join(",")
+      setSiteIds(filter);
+        
         setTableValue(modified)
       },
     },
+     
     {
       queryKey: FtpQuery.GET_ALL_FTP_Mode,
       api: FetchAllMode,
@@ -181,6 +190,18 @@ const ftpMode = mode.filter(item => item.fileMode === 'FTP');
       setState: setfileType,
     },
   ])
+    const StateCallQuery = [
+      {
+        queryKey: FtpQuery.GET_ALL_FTP,
+        api: FtpServices.FetchFtpsite,
+        setState:setSiteTable,
+        id: siteIds,
+      },
+     
+   
+  
+    ]
+    useQueriesFnWithId(StateCallQuery)
   const { hasCreateAccess, hasUpdateAccess, session } = props
 
   const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP)
@@ -409,6 +430,18 @@ onChange: (name: string, value: string) => {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = []
+const UpdatesiteTable=tableValue.map((site)=>{
+  const  match=siteTable.find((sitee)=>sitee.siteId===site.siteId)
+  console.log(match);
+  
+  console.log(match?.fileFrequency);
+  return{
+    ...site,
+     fileFrequency: match?.fileFrequency || "",
+    fileType:match?.fileType || "",
+  }
+  
+})
 
   return (
     <div className="m-2.5">
@@ -419,7 +452,7 @@ onChange: (name: string, value: string) => {
       ) : (
         <CustomTable
           headcells={headCells}
-          rows={tableValue}
+          rows={UpdatesiteTable}
           pageName="FTP Configuration"
           functions={allFunctions}
           access={{

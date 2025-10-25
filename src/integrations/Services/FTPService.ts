@@ -20,13 +20,23 @@ enum FtpEndpoints {
   getAllFtp = import.meta.env.VITE_GET_ALL_FTP,
   getAllFiletype = import.meta.env.VITE_GET_FILE_TYPE,
   getfilemode = import.meta.env.VITE_GET_FILE_MODE,
-  getSave=import.meta.env.VITE_GET_FTP_SAVE
+  getSave=import.meta.env.VITE_GET_FTP_SAVE,
+  getFtpsite=import.meta.env.VITE_GET_FTP_BASED_SITEIDS
 
 }
 const Id = sessionStorage.getItem("companyId");
 export const FetchAllFtp = async () => {
   try {
     const response = await baseUrl.get(`${FtpEndpoints.getAllFtp}/${Id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Ftp:', error.message)
+    throw error
+  }
+}
+export const FetchFtpsite = async (Id:Number) => {
+  try {
+    const response = await baseUrl.get(`${FtpEndpoints.getFtpsite}=${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Ftp:', error.message)
@@ -95,11 +105,12 @@ export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
 }
 
 
-export const Ftpervices = {
+export const FtpServices = {
   FetchAllFtp,
   FetchAllMode,
 FetchAllType,
   AddNewFtp,
   UpdateFtpById,
+  FetchFtpsite,
 
 }
