@@ -26,38 +26,10 @@ function RouteComponent() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [userName, setUserName] = useState('');
 
-  // ✅ Fetch user name from session/local storage
-  const [customerLogo, setCustomerLogo] = useState('');
 
-  useEffect(() => {
-    const storedName =
-      sessionStorage.getItem('userName') || localStorage.getItem('userName');
-    if (storedName) {
-      setUserName(storedName);
-    }
-    
-    // Get user's customer ID from session storage
-    const userId = sessionStorage.getItem('userId');
-    const customerId = sessionStorage.getItem('customerId');
-    
-    if (customerId) {
-      // First try to get customer-specific logo from localStorage for persistence
-      const customerSpecificLogo = localStorage.getItem(`customerLogoPath_${customerId}`);
-      if (customerSpecificLogo) {
-        console.log('Using customer-specific logo from localStorage');
-        setCustomerLogo(customerSpecificLogo);
-        return;
-      }
-    }
-    
-    // Fallback to general logo from sessionStorage
-    const storedLogo = sessionStorage.getItem('customerLogoPath');
-    if (storedLogo) {
-      console.log('Using general logo from sessionStorage');
-      setCustomerLogo(storedLogo);
-    }
-  }, [refreshKey]); // Add refreshKey to dependencies to allow refreshing the logo
-
+ const customerLogo= useState(sessionStorage.getItem('customerLogoPath'));
+ console.log(customerLogo);
+ 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
     sessionStorage.clear();
@@ -105,13 +77,13 @@ function RouteComponent() {
 
         <div className="flex items-center gap-4">
           {/* Customer Logo */}
-          {customerLogo && customerLogo.startsWith('data:image') && (
+          {/* {customerLogo &&(
             <img
               src={customerLogo}
               alt="Customer Logo"
               className="h-8 w-auto rounded"
             />
-          )}
+          )} */}
           
           {/* Dark/Light Toggle */}
           <button
