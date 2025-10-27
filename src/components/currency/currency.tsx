@@ -197,38 +197,32 @@ const handleOptionClick = async (option: string, row: any) => {
 
     try {
       setLoading(true)
-      const payload = await FetchCurrencyData(selectedSiteId)
-      const rows = Array.isArray(payload) ? payload : payload?.data ?? []
+    const normalizeDate = (value: any) => {
+  if (!value) return ''
+  try {
+    const d = new Date(value)
+    return d.toISOString().split('T')[0]
+  } catch {
+    return value
+  }
+}
 
-      if (!rows.length) {
-        toast.error('No records found for this site.')
-        return
-      }
+// Prepare just the clicked record
+const editData = [{
+  id: row.id ?? row.currencyId ?? 0,
+  costOfGrid: String(row.gridCost ?? row.costOfGrid ?? ''),
+  costOfDG: String(row.dgCost ?? row.costOfDG ?? ''),
+  costOfPV: String(row.pvCost ?? row.costOfPV ?? ''),
+  effectiveFrom: normalizeDate(row.effectiveFromDate ?? row.effectiveFrom ?? row.fromDate),
+  effectiveTo: normalizeDate(row.effectiveToDate ?? row.effectiveTo ?? row.toDate),
+  currency: row.currencyUnits ?? row.currency ?? 'USD',
+}]
 
-      const normalizeDate = (value: any) => {
-        if (!value) return ''
-        try {
-          const d = new Date(value)
-          return d.toISOString().split('T')[0]
-        } catch {
-          return value
-        }
-      }
+setFormFields(editData)
+setEdit(true)
+setIsOpen(true)
 
-     const editData = rows.map((r: any, idx: number) => ({
-  id: r.id ?? r.currencyId ?? idx,
-  costOfGrid: String(r.gridCost ?? r.costOfGrid ?? ''),
-  costOfDG: String(r.dgCost ?? r.costOfDG ?? ''),
-  costOfPV: String(r.pvCost ?? r.costOfPV ?? ''),
-  effectiveFrom: normalizeDate(r.effectiveFromDate ?? r.effectiveFrom ?? r.fromDate),
-  effectiveTo: normalizeDate(r.effectiveToDate ?? r.effectiveTo ?? r.toDate),
-  currency: r.currencyUnits ?? r.currency ?? 'USD',
-}))
-
-
-      setFormFields(editData)
-      setEdit(true)
-      setIsOpen(true)
+    
     } catch (err) {
       console.error('Error fetching site currency data:', err)
       toast.error('Failed to load data for editing.')
