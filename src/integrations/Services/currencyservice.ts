@@ -1,4 +1,4 @@
-import { currencyBaseUrl } from './baseUrl'
+import { analyticsBaseUrl } from './baseUrl'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 import {
   CurrencySaveSchema,
@@ -29,7 +29,7 @@ enum currencyEndpoints {
 // ✅ Fetch Currency Data for a site
 export const FetchCurrencyData = async (siteId: number) => {
   try {
-    const response = await currencyBaseUrl.get(`${currencyEndpoints.fetchCurrencyData}?siteId=${siteId}`)
+    const response = await analyticsBaseUrl.get(`${currencyEndpoints.fetchCurrencyData}?siteId=${siteId}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching currency data:', error.message)
@@ -41,7 +41,7 @@ export const DeleteCurrencyData = async (id: string | number) => {
   try {
     if (!id) throw new Error('Invalid currency ID for deletion')
 
-    const response = await currencyBaseUrl.delete(`${currencyEndpoints.deleteCurrencyData}/${id}`)
+    const response = await analyticsBaseUrl.delete(`${currencyEndpoints.deleteCurrencyData}/${id}`)
     return response.data
   } catch (error: any) {
     console.error('Error deleting currency data:', error.message)
@@ -58,7 +58,7 @@ export const AddCurrencyData = async (data: CurrencyDTOType) => {
       console.error('Currency add validation issues:', parsedData.issues)
       throw new Error(parsedData.error)
     }
-    const response = await currencyBaseUrl.post(
+    const response = await analyticsBaseUrl.post(
       `${currencyEndpoints.addCurrencyData}`,
       parsedData.data,
     )
@@ -77,7 +77,7 @@ export const UpdateCurrencyData = async (data: CurrencyUpdateDTOType) => {
       console.error('Currency update validation issues:', parsedData.issues)
       throw new Error(parsedData.error)
     }
-    const response = await currencyBaseUrl.put(
+    const response = await analyticsBaseUrl.put(
       `${currencyEndpoints.updateCurrencyData}/${parsedData.data.id}`,
       parsedData.data,
     )
