@@ -44,6 +44,6 @@ function PublicDashboard() {
   )
 }
 
-export const Route = createFileRoute('/public/dashboard')({
+export const Route = createFileRoute('/public/publicDashboard')({
   component: PublicDashboard,
 })
