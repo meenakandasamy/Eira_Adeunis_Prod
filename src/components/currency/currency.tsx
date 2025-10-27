@@ -35,10 +35,11 @@ export default function CostScreen(props: Cost): JSX.Element {
     { id: 'costOfGrid', label: 'Cost of Grid', defaultView: true, view: true, filterable: true },
     { id: 'costOfDG', label: 'Cost of DG', defaultView: true, view: true, filterable: true },
     { id: 'costOfPV', label: 'Cost of PV', defaultView: true, view: true, filterable: true },
+    { id: 'gridEmissionFactor', label: 'Grid Emission Factor', defaultView: true, view: true, filterable: true },
     { id: 'effectiveFrom', label: 'Effective From', defaultView: true, view: true, filterable: true },
     { id: 'effectiveTo', label: 'Effective To', defaultView: true, view: true, filterable: true },
     { id: 'currency', label: 'Currency', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
+    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: false },
    // { id: 'delete', label: 'Delete', defaultView: true, view: true, filterable: false },
   ]
   console.log('🧱 HeadCells:', headCells)
@@ -97,6 +98,7 @@ export default function CostScreen(props: Cost): JSX.Element {
                    (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
           costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
                    (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
+          gridEmissionFactor: r.gridEmissionFactor ?? '-',
           effectiveFrom:
             r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
           effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
@@ -213,6 +215,7 @@ const editData = [{
   costOfGrid: String(row.gridCost ?? row.costOfGrid ?? ''),
   costOfDG: String(row.dgCost ?? row.costOfDG ?? ''),
   costOfPV: String(row.pvCost ?? row.costOfPV ?? ''),
+  gridEmissionFactor: String(row.gridEmissionFactor ?? ''),
   effectiveFrom: normalizeDate(row.effectiveFromDate ?? row.effectiveFrom ?? row.fromDate),
   effectiveTo: normalizeDate(row.effectiveToDate ?? row.effectiveTo ?? row.toDate),
   currency: row.currencyUnits ?? row.currency ?? 'USD',
@@ -231,6 +234,25 @@ setIsOpen(true)
     }
   }
 }
+
+const getActionButtons = (r: any) => (
+  <div className="flex gap-2">
+    <button
+      onClick={() => handleOptionClick('Edit', r)}
+      className="text-blue-500 hover:text-blue-700 p-1 rounded"
+      title="Edit"
+    >
+      <Edit className="w-5 h-5" />
+    </button>
+    <button
+      onClick={() => handleDelete(r.id ?? r.currencyId)}
+      className="text-red-500 hover:text-red-700 p-1 rounded"
+      title="Delete"
+    >
+      <Trash2 className="w-5 h-5" />
+    </button>
+  </div>
+);
 
 
   const allFunctions = {
@@ -267,6 +289,7 @@ setIsOpen(true)
             dgCost: dgCost,
             pvCost: pvCost,
             effectiveFromDate: item.effectiveFrom,
+                       gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
             effectiveToDate: item.effectiveTo,
             currencyUnits: item.currency,
           }
@@ -278,14 +301,15 @@ setIsOpen(true)
       } else {
         // For add - multiple records
         const payloads = data.map(item => ({
-          siteId: site.siteId,
-          gridCost: item.costOfGrid === '-' ? 0 : Number(item.costOfGrid),
-          dgCost: item.costOfDG === '-' ? 0 : Number(item.costOfDG),
-          pvCost: item.costOfPV === '-' ? 0 : Number(item.costOfPV),
-          effectiveFromDate: item.effectiveFrom,
-          effectiveToDate: item.effectiveTo,
-          currencyUnits: item.currency,
-        }))
+           siteId: site.siteId,
+           gridCost: item.costOfGrid === '-' ? 0 : Number(item.costOfGrid),
+           dgCost: item.costOfDG === '-' ? 0 : Number(item.costOfDG),
+           pvCost: item.costOfPV === '-' ? 0 : Number(item.costOfPV),
+           gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
+           effectiveFromDate: item.effectiveFrom,
+           effectiveToDate: item.effectiveTo,
+           currencyUnits: item.currency,
+         }))
         await AddCurrencyData(payloads)
         toast.success('Costs added successfully!')
       }
@@ -311,26 +335,13 @@ setIsOpen(true)
                        (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
               costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
                        (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
+              gridEmissionFactor: r.gridEmissionFactor ?? '-',
               effectiveFrom:
                 r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
               effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
               currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
-             action: (
-  <div className="flex gap-2">
-    <button
-      onClick={() => handleOptionClick('Edit', r)}
-      className="text-blue-500 hover:text-blue-700 px-2 py-1 rounded"
-    >
-      Edit
-    </button>
-    <button
-      onClick={() => handleDelete(r.id ?? r.currencyId)}
-      className="text-red-500 hover:text-red-700 px-2 py-1 rounded"
-    >
-      Delete
-    </button>
-  </div>
-),
+           action: getActionButtons(r),
+
 
               __raw: r,
             }))

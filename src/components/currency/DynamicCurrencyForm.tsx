@@ -9,6 +9,7 @@ interface CurrencyField {
   costOfGrid: string
   costOfDG: string
   costOfPV: string
+  gridEmissionFactor: string
   effectiveFrom: string
   effectiveTo: string
   currency: string
@@ -54,6 +55,7 @@ export const DynamicCurrencyForm = ({
       costOfGrid: '',
       costOfDG: '',
       costOfPV: '',
+      gridEmissionFactor: '',
       effectiveFrom: '',
       effectiveTo: '',
       currency: 'USD'
@@ -70,6 +72,7 @@ export const DynamicCurrencyForm = ({
       costOfGrid: '',
       costOfDG: '',
       costOfPV: '',
+      gridEmissionFactor: '',
       effectiveFrom: '',
       effectiveTo: '',
       currency: 'USD'
@@ -325,7 +328,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Cost of Grid
@@ -336,6 +339,8 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     value={field.costOfGrid}
                     onChange={(e) => updateField(field.id, 'costOfGrid', e.target.value)}
                     className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    min="0"
+                    step="0.01"
                   />
                 </div>
 
@@ -349,6 +354,8 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     value={field.costOfDG}
                     onChange={(e) => updateField(field.id, 'costOfDG', e.target.value)}
                     className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    min="0"
+                    step="0.01"
                   />
                 </div>
 
@@ -362,6 +369,23 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     value={field.costOfPV}
                     onChange={(e) => updateField(field.id, 'costOfPV', e.target.value)}
                     className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Grid Emission Factor
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="E.g: 0.85"
+                    value={field.gridEmissionFactor}
+                    onChange={(e) => updateField(field.id, 'gridEmissionFactor', e.target.value)}
+                    className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    min="0"
+                    step="0.01"
                   />
                 </div>
 

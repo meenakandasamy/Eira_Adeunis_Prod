@@ -11,6 +11,7 @@ const CurrencyBackendSchema = z.object({
   gridCost: z.number().or(z.string()).transform((val) => Number(val)),
   dgCost: z.number().or(z.string()).transform((val) => Number(val)),
   pvCost: z.number().or(z.string()).transform((val) => Number(val)),
+  gridEmissionFactor: z.number().or(z.string()).transform((val) => Number(val)).optional(),
   effectiveFromDate: z
     .union([z.string(), z.date()])
     .transform((val) => {
