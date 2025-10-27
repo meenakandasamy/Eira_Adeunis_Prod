@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFieldContext } from '../../hooks/app.form-context';
-import { Input } from '../ui/input';
+import { useStore } from '@tanstack/react-form';
 import { ErrorMessages } from './errorMessage';
 import { CloudUpload } from '@mui/icons-material';
+import { Button } from '../ui/button';
 
 export function FileUpload({
   label,
@@ -22,9 +23,10 @@ export function FileUpload({
   const field = useFieldContext<File | string | null>();
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  // const errors = field.state.meta.errors;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const errors = useStore(field.store, (state) => state.meta.errors);
+console.log(field.state.value);
 
-  // 👇 if there's already a value (like an image URL), show it initially
   useEffect(() => {
     if (field.state.value && typeof field.state.value === 'string') {
       setPreview(field.state.value);
@@ -39,51 +41,68 @@ export function FileUpload({
 
     if (selectedFile) {
       const reader = new FileReader();
-      reader.onload = () => {
-        setPreview(reader.result as string);
-      };
+      reader.onload = () => setPreview(reader.result as string);
       reader.readAsDataURL(selectedFile);
     } else {
       setPreview(null);
     }
 
     field.handleChange(selectedFile);
-    field.handleBlur();
     onChange?.(field.name, selectedFile);
   };
 
+  const handleButtonClick = () => {
+    if (!disabled) {
+      inputRef.current?.click();
+    }
+  };
+
   return (
-    <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[300px]'}>
+    <div className={styles?.wrapper ?? 'flex flex-col gap-2 w-[350px]'}>
       <label
-        htmlFor={label}
         className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-300'}
       >
         {label}
         {required && <span className="text-red-400"> *</span>}
       </label>
 
-      <label
-        className={`flex items-center justify-center w-full h-32 border-2 border-dashed rounded-md cursor-pointer
-          ${disabled ? 'opacity-50 pointer-events-none' : 'hover:border-blue-400'} 
+      <div
+        className={`flex items-center justify-between border-2 border-dashed rounded-md p-3 gap-4
+          ${disabled ? 'opacity-50 pointer-events-none' : 'hover:border-blue-400'}
           bg-white dark:bg-zinc-800`}
       >
-        <input
-          type="file"
-          accept="image/*"
-          disabled={disabled}
-          className="hidden"
-          onChange={handleFileChange}
-        />
-        {preview ? (
-          <img src={preview} alt="Preview" className="object-contain w-full h-full p-2" />
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
-            <CloudUpload fontSize="large" />
-            <span>Click or drag to upload image</span>
-          </div>
-        )}
-      </label>
+        {/* Left side: image preview */}
+        <div className="flex-shrink-0 w-24 h-15 border rounded-md overflow-hidden bg-gray-50 dark:bg-zinc-700 flex items-center justify-center">
+          {preview ? (
+            <img src={preview} alt="Preview" className="object-contain w-full h-full" />
+          ) : (
+            <CloudUpload fontSize="large" className="text-gray-400" />
+          )}
+        </div>
 
+        {/* Right side: upload button */}
+        <div className="flex flex-col items-end gap-2 flex-grow justify-center">
+          <input
+            type="file"
+            ref={inputRef}
+            accept="image/*"
+            disabled={disabled}
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={disabled}
+            className="cursor-pointer"
+            onClick={handleButtonClick}
+          >
+            {preview ? 'Change Image' : 'Upload Image'}
+          </Button>
+        </div>
+      </div>
+
+      {/* Uncomment if you want error display */}
       {/* {field.state.meta.isTouched && <ErrorMessages errors={errors} />} */}
     </div>
   );

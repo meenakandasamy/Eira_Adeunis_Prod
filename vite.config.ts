@@ -95,8 +95,6 @@ export default defineConfig({
           // Testing Utilities (only during dev or preview)
           const testUtils = ['@testing-library/react', '@testing-library/dom']
           if (testUtils.includes(name)) return 'testing'
-
-          // Default: vendor splitting
           return `vendor-${name.replace('@', '').replace('/', '-')}`
         },
       },
