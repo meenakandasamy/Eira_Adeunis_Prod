@@ -27,8 +27,10 @@ function RouteComponent() {
   const [userName, setUserName] = useState('');
 
 
- const customerLogo= useState(sessionStorage.getItem('customerLogoPath'));
- console.log(customerLogo);
+const [customerLogo, setCustomerLogo] = useState<string | null>(
+  sessionStorage.getItem('customerLogoPath')
+);
+ console.log(customerLogo,"customerLogo");
  
   const handleLogout = () => {
     localStorage.removeItem('userToken');
@@ -77,13 +79,13 @@ function RouteComponent() {
 
         <div className="flex items-center gap-4">
           {/* Customer Logo */}
-          {/* {customerLogo &&(
+          {customerLogo &&(
             <img
               src={customerLogo}
               alt="Customer Logo"
               className="h-8 w-auto rounded"
             />
-          )} */}
+          )}
           
           {/* Dark/Light Toggle */}
           <button
