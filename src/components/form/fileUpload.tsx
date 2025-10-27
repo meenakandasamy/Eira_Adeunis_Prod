@@ -1,84 +1,109 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useFieldContext } from '../../hooks/app.form-context';
+import { useStore } from '@tanstack/react-form';
+import { ErrorMessages } from './errorMessage';
 import { CloudUpload } from '@mui/icons-material';
+import { Button } from '../ui/button';
 
-interface FileUploadProps {
+export function FileUpload({
+  label,
+  styles,
+  disabled,
+  hidden,
+  required = false,
+  onChange,
+}: {
   label: string;
-  name: string;
-  value?: string | null; // Now we only expect Base64 string or image URL
-  onChange: (name: string, value: string | null) => void;
-}
-
-export const FileUpload = ({ label, name, value, onChange }: FileUploadProps) => {
+  styles?: any;
+  disabled?: boolean;
+  required?: boolean;
+  hidden?: boolean;
+  onChange?: (name: string, value: File | null) => void;
+}) {
+  const field = useFieldContext<File | string | null>();
   const [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const errors = useStore(field.store, (state) => state.meta.errors);
+console.log(field.state.value);
 
-  // when editing: show existing Base64 or URL
   useEffect(() => {
-    if (typeof value === 'string' && value.trim() !== '') {
-      setPreview(value);
+    if (field.state.value && typeof field.state.value === 'string') {
+      setPreview(field.state.value);
+    }
+  }, [field.state.value]);
+
+  if (hidden) return null;
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0] || null;
+    setFile(selectedFile);
+
+    if (selectedFile) {
+      const reader = new FileReader();
+      reader.onload = () => setPreview(reader.result as string);
+      reader.readAsDataURL(selectedFile);
     } else {
       setPreview(null);
     }
-  }, [value]);
 
-  // convert selected file to base64
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    field.handleChange(selectedFile);
+    onChange?.(field.name, selectedFile);
+  };
 
-    if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      alert('Only JPG and PNG formats are allowed.');
-      return;
+  const handleButtonClick = () => {
+    if (!disabled) {
+      inputRef.current?.click();
     }
-
-    if (file.size > 1024 * 1024) {
-      alert('File size must be less than 1MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64String = reader.result as string;
-      setPreview(base64String);
-      onChange(name, base64String); // return base64 string to parent
-    };
-    reader.readAsDataURL(file);
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-gray-500">{label}</label>
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 flex items-center justify-between bg-gray-50">
-        <div className="flex items-center gap-3">
-          <CloudUpload className="text-gray-400" />
-          <div>
-            <p className="text-sm font-medium text-gray-700">Select Logo</p>
-            <p className="text-xs text-gray-400">JPG or PNG, file size no more than 1MB</p>
-          </div>
+    <div className={styles?.wrapper ?? 'flex flex-col gap-2 w-[350px]'}>
+      <label
+        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-300'}
+      >
+        {label}
+        {required && <span className="text-red-400"> *</span>}
+      </label>
+
+      <div
+        className={`flex items-center justify-between border-2 border-dashed rounded-md p-3 gap-4
+          ${disabled ? 'opacity-50 pointer-events-none' : 'hover:border-blue-400'}
+          bg-white dark:bg-zinc-800`}
+      >
+        {/* Left side: image preview */}
+        <div className="flex-shrink-0 w-24 h-15 border rounded-md overflow-hidden bg-gray-50 dark:bg-zinc-700 flex items-center justify-center">
+          {preview ? (
+            <img src={preview} alt="Preview" className="object-contain w-full h-full" />
+          ) : (
+            <CloudUpload fontSize="large" className="text-gray-400" />
+          )}
         </div>
-        <label
-          htmlFor={`file-upload-${name}`}
-          className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1.5 rounded cursor-pointer"
-        >
-          Select File
-        </label>
-        <input
-          id={`file-upload-${name}`}
-          type="file"
-          accept="image/jpeg,image/png"
-          className="hidden"
-          onChange={handleFileChange}
-        />
+
+        {/* Right side: upload button */}
+        <div className="flex flex-col items-end gap-2 flex-grow justify-center">
+          <input
+            type="file"
+            ref={inputRef}
+            accept="image/*"
+            disabled={disabled}
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={disabled}
+            className="cursor-pointer"
+            onClick={handleButtonClick}
+          >
+            {preview ? 'Change Image' : 'Upload Image'}
+          </Button>
+        </div>
       </div>
 
-      {preview && (
-        <div className="mt-2">
-          <img
-            src={preview}
-            alt="Preview"
-            className="w-32 h-32 object-cover border rounded-md shadow-sm"
-          />
-        </div>
-      )}
+      {/* Uncomment if you want error display */}
+      {/* {field.state.meta.isTouched && <ErrorMessages errors={errors} />} */}
     </div>
   );
-};
+}

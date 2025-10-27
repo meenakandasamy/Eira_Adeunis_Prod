@@ -344,61 +344,65 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   ]
   useQueriesFnWithId(StateCallQuery)
 
-  const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE)
-  const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE)
+  const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
+  const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
 
-  function onSubmit(data: SiteDTO): void {
-    if (data.mobileNumber && data.countryCode) {
-      data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
-    }
-    const selectedSector = sectortype.find(
-      (v) => v.sectorName === data.sectorType,
-    )
-    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
-    const onlyTimezone = data.timezoneName.split(')')[1]?.trim()
-    const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === onlyTimezone,
-    )
+ function onSubmit(data: SiteDTO): void {
+  if (data.mobileNumber && data.countryCode) {
+    data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
+  }
 
-    const matchedSites = Userlist.filter((site) =>
-      formFields.userName && Array.isArray(formFields.userName)
-        ? formFields.userName.includes(site.userName)
-        : false,
-    ).map((site) => site.userId)
-    console.log(matchedSites)
+  const selectedSector = sectortype.find(
+    (v) => v.sectorName === data.sectorType
+  );
+  const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+  const onlyTimezone = data.timezoneName.split(")")[1]?.trim();
+  const selectedTimezone = timezone.find(
+    (v) => v.timezoneName === onlyTimezone
+  );
 
-    const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
+  const matchedSites = Userlist.filter((site) =>
+    formFields.userName && Array.isArray(formFields.userName)
+      ? formFields.userName.includes(site.userName)
+      : false
+  ).map((site) => site.userId);
 
-    const energyGenBasedOnValue =
-      String(data.energyGenBasedOn) === 'Inverter' ? 1 : 2
-    const combinedDataLoggerValue =
-      String(data.combinedDataLogger) === 'yes' ? true : false
-    const multipleControllerValue =
-      String(data.multipleController) === 'yes' ? true : false
-    const statusdata = status.find((v) => v.label === String(data.status))
+  const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
 
-    const {
-      energyGenBasedOn,
-      combinedDataLogger,
-      multipleController,
-      siteId,
-      alertsEmailIdToggle,
-      subsEmailIdToggle,
-      mobileNumberToggle,
-      ...filteredData
-    } = data
+  const energyGenBasedOnValue =
+    String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
+  const combinedDataLoggerValue =
+    String(data.combinedDataLogger) === "yes" ? true : false;
+  const multipleControllerValue =
+    String(data.multipleController) === "yes" ? true : false;
+  const statusdata = status.find((v) => v.label === String(data.status));
 
+  const {
+    energyGenBasedOn,
+    combinedDataLogger,
+    multipleController,
+    siteId,
+    alertsEmailIdToggle,
+    subsEmailIdToggle,
+    mobileNumberToggle,
+    ...filteredData
+  } = data;
+
+  const file = data.siteImage;
+
+  // 🟡 Case 1: No image selected → directly submit
+  if (!(file instanceof File)) {
     const payload: SiteDTO = {
       ...filteredData,
       installationCapacity: String(data.installationCapacity),
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: 0,
+      energyGenBasedOn: energyGenBasedOnValue,
       multipleController: multipleControllerValue,
-      siteLocationUrl: 'https://www.google.com/maps',
+      siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
-      energyCounter: '0',
+      energyCounter: "0",
       isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
       isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
       isMobileAlertActive: Boolean(data.mobileNumberToggle),
@@ -407,71 +411,144 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       createdBy: String(User),
       combinedSites: siteName?.siteId,
       sectorTypeId: selectedSector?.sectorTypeId || 1,
-      siteReference: 'IN-ANUT-45',
-      siteImage: data.siteImage || '',
+      siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds: matchedSites,
-    }
-    console.log(payload)
+    };
+
+    console.log("Payload without image:", payload);
 
     postMutation.mutate(
       { Site: payload },
       {
         onSuccess: () => {
-          toast.success('Site added successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues)
+          toast.success("Site added successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Site: ${error.message || error}`)
-          setFormFields(defaultValues)
+          toast.error(`Failed to add Site: ${error.message || error}`);
+          setFormFields(defaultValues);
         },
-      },
-    )
+      }
+    );
+    return;
   }
 
-  function onUpdate(data: SiteUpdateDTO): void {
-    const statusdata = status.find((v) => v.label === String(data.status))
-    const onlyTimezoneUpdate = String(data.timezoneName || '')
-      .split(')')[1]
-      ?.trim()
-    const selectedTimezone = timezone.find(
-      (v) => v.timezoneName === onlyTimezoneUpdate,
-    )
-    const matchedSites = Userlist.filter((site) =>
-      formFields.userName && Array.isArray(formFields.userName)
-        ? formFields.userName.includes(site.userName)
-        : false,
-    ).map((site) => site.userId)
-    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+  // 🟢 Case 2: Image selected → convert to Base64
+  const reader = new FileReader();
 
-    const energyGenBasedOnValue =
-      String(data.energyGenBasedOn) === 'Inverter' ? 1 : 2
-    const combinedDataLoggerValue =
-      String(data.combinedDataLogger) === 'yes' ? true : false
-    const multipleControllerValue =
-      String(data.multipleController) === 'yes' ? true : false
+  reader.onload = () => {
+    const result = reader.result as string | null;
+    const base64String = result ? result.split("base64,")[1] : null;
 
-    const {
-      energyGenBasedOn,
-      combinedDataLogger,
-      multipleController,
-      ...filteredData
-    } = data
+    if (!base64String) {
+      toast.error("Error converting image to Base64");
+      return;
+    }
 
+    const payload: SiteDTO = {
+      ...filteredData,
+      installationCapacity: String(data.installationCapacity),
+      latitude: String(data.latitude),
+      longitude: String(data.longitude),
+      postalCode: String(data.postalCode),
+      energyGenBasedOn: energyGenBasedOnValue,
+      multipleController: multipleControllerValue,
+      siteLocationUrl: "https://www.google.com/maps",
+      timezoneId: Number(selectedTimezone?.timezoneId),
+      energyCounter: "0",
+      isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
+      isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
+      isMobileAlertActive: Boolean(data.mobileNumberToggle),
+      status: Number(statusdata?.value),
+      customerId: Number(CutomerId),
+      createdBy: String(User),
+      combinedSites: siteName?.siteId,
+      sectorTypeId: selectedSector?.sectorTypeId || 1,
+      siteReference: "IN-ANUT-45",
+      siteImage: base64String, // ✅ base64 image here
+      combinedDataLogger: combinedDataLoggerValue,
+      sitedetailadditionalfield: [],
+      siteTypeId: selectedSite?.siteTypeId || 1,
+      userIds: matchedSites,
+    };
+
+    console.log("Payload with Base64 image:", payload);
+
+    postMutation.mutate(
+      { Site: payload },
+      {
+        onSuccess: () => {
+          toast.success("Site added successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to add Site: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+  };
+
+  reader.onerror = () => {
+    toast.error("Failed to read file. Please try again.");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+
+ function onUpdate(data: SiteUpdateDTO): void {
+  const statusdata = status.find((v) => v.label === String(data.status));
+
+  const onlyTimezoneUpdate = String(data.timezoneName || "")
+    .split(")")[1]
+    ?.trim();
+  const selectedTimezone = timezone.find(
+    (v) => v.timezoneName === onlyTimezoneUpdate
+  );
+
+  const matchedSites = Userlist.filter((site) =>
+    formFields.userName && Array.isArray(formFields.userName)
+      ? formFields.userName.includes(site.userName)
+      : false
+  ).map((site) => site.userId);
+
+  const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+
+  const energyGenBasedOnValue =
+    String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
+  const combinedDataLoggerValue =
+    String(data.combinedDataLogger) === "yes" ? true : false;
+  const multipleControllerValue =
+    String(data.multipleController) === "yes" ? true : false;
+
+  const {
+    energyGenBasedOn,
+    combinedDataLogger,
+    multipleController,
+    ...filteredData
+  } = data;
+
+  const file = data.siteImage;
+
+  // 🟡 Case 1: No new image selected → use existing image or empty
+  if (!(file instanceof File)) {
     const payload: SiteUpdateDTO = {
       ...filteredData,
       installationCapacity: String(data.installationCapacity),
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: 0,
+      energyGenBasedOn: energyGenBasedOnValue,
       multipleController: multipleControllerValue,
-      siteLocationUrl: 'https://www.google.com/maps',
+      siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
-      energyCounter: '0',
+      energyCounter: "0",
       isAlertEmailActive: data.alertsEmailIdToggle,
       isSubscriptionEmailActive: data.subsEmailIdToggle,
       isMobileAlertActive: data.mobileNumberToggle,
@@ -479,36 +556,100 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-
       combinedSites: siteName?.siteId,
       sectorTypeId: 1,
-      siteReference: 'IN-ANUT-45',
+      siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       userIds: matchedSites,
       siteTypeId: 1,
       siteImage:
-        (data as any).siteImage && typeof (data as any).siteImage === 'string'
-          ? ((data as any).siteImage as unknown as string)
-          : ((data as any).existingsiteImageUrl as unknown as string) || '',
-           ...(siteName?.length > 0 && { combinedSites: siteName?.siteId }),
-    }
+        (data as any).existingsiteImageUrl ||
+        (typeof (data as any).siteImage === "string"
+          ? (data as any).siteImage
+          : ""),
+    };
 
     putMutation.mutate(
-      { siteId: data.siteId?.toString() || '', site: payload },
+      { siteId: data.siteId?.toString() || "", site: payload },
       {
         onSuccess: () => {
-          toast.success('Site updated successfully!')
-          setIsOpen(false)
-          setFormFields(defaultValues) // Reset form fields
+          toast.success("Site updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`)
-          setFormFields(defaultValues)
+          toast.error(`Failed to update Site: ${error.message || error}`);
+          setFormFields(defaultValues);
         },
-      },
-    )
+      }
+    );
+    return;
   }
+
+  // 🟢 Case 2: New image selected → convert to Base64
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const result = reader.result as string | null;
+    const base64String = result ? result.split("base64,")[1] : null;
+
+    if (!base64String) {
+      toast.error("Error converting image to Base64");
+      return;
+    }
+
+    const payload: SiteUpdateDTO = {
+      ...filteredData,
+      installationCapacity: String(data.installationCapacity),
+      latitude: String(data.latitude),
+      longitude: String(data.longitude),
+      postalCode: String(data.postalCode),
+      energyGenBasedOn: energyGenBasedOnValue,
+      multipleController: multipleControllerValue,
+      siteLocationUrl: "https://www.google.com/maps",
+      timezoneId: Number(selectedTimezone?.timezoneId),
+      energyCounter: "0",
+      isAlertEmailActive: data.alertsEmailIdToggle,
+      isSubscriptionEmailActive: data.subsEmailIdToggle,
+      isMobileAlertActive: data.mobileNumberToggle,
+      status: Number(statusdata?.value),
+      customerId: Number(CutomerId),
+      createdBy: String(User),
+      lastUpdatedBy: String(User),
+      combinedSites: siteName?.siteId,
+      sectorTypeId: 1,
+      siteReference: "IN-ANUT-45",
+      combinedDataLogger: combinedDataLoggerValue,
+      sitedetailadditionalfield: [],
+      userIds: matchedSites,
+      siteTypeId: 1,
+      siteImage: base64String, // ✅ Converted Base64 image
+    };
+
+    putMutation.mutate(
+      { siteId: data.siteId?.toString() || "", site: payload },
+      {
+        onSuccess: () => {
+          toast.success("Site updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Site: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+  };
+
+  reader.onerror = () => {
+    toast.error("Failed to read image file. Please try again.");
+  };
+
+  reader.readAsDataURL(file);
+}
+
   const fields: Array<Field> = [
     {
       name: 'siteName',
@@ -952,7 +1093,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
           row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
         combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
         multipleController: row.multipleController === true ? 'yes' : 'No',
-        siteImage: null, // File input cannot be prefilled
+        siteImage:row.siteImage,
         existingsiteImageUrl: row.siteImage || null, // image preview
       }
 

@@ -470,9 +470,9 @@ approvedBy: String(session.userName),
     },
     {
       name: 'equipmentType',
-      label: 'Equipment Type',
+      label: 'Equipment Model',
       type: 'select',
-      placeholder: 'Equipment Type',
+      placeholder: 'Equipment Model',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

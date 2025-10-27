@@ -175,12 +175,12 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
       { equipmentType: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Model Number added successfully!')
+          toast.success('Equipment Model added successfully!')
           handleClose()
         },
         onError: (error: any) =>
           toast.error(
-            `Failed to add Equipment Model Number: ${error.message || error}`,
+            `Failed to add Equipment Model: ${error.message || error}`,
           ),
       },
     )
@@ -421,7 +421,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
               fields={fields}
               options={options}
               styles={formStyles} // ✅ Pass dark-mode styles
-              label={edit ? 'Update Equipment Type' : 'Add Equipment Type'}
+              label={edit ? 'Update Equipment Model' : 'Add Equipment Model'}
               buttonLabel={edit ? 'Update' : 'Create'}
             />
           </Modal>

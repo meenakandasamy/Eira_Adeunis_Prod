@@ -96,12 +96,7 @@ function LoginPage() {
        try {
           const companyData = await FetchCompanybyId(userData.customerId);
           console.log('Fetched customer data:', companyData);
-          if (companyData && companyData.length > 0 && companyData[0].customerLogoPath) {
-            console.log('Setting customer logo path:', companyData[0].customerLogoPath);
-            sessionStorage.setItem('customerLogoPath', companyData[0].customerLogoPath);
-          } else {
-            console.log('No customer logo found for customer ID:', userData.customerId);
-          }
+        
         } catch (error) {
           console.error('Error fetching company logo:', error);
         }

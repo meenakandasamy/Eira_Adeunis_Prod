@@ -74,7 +74,7 @@ const desiredOrder = [
   { activity: "siteConfiguration",activityLabel:"Site Configuration" },
   { activity: "equipmentList" ,activityLabel:"Site Equipment"},
   
-  { activity: "customizedAlert" ,activityLabel:"Customized Alarms"},
+  { activity: "customizedAlert" ,activityLabel:"Customized Alarms Configuration"},
   { activity: "userConfiguration",activityLabel:"User Configuration" },
   { activity: "userRoleConfiguration",activityLabel:"User Role" },
   { activity: "ftpConfiguration", activityLabel:"FTP Configuration" },

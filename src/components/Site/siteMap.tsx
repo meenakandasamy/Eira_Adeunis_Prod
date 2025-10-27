@@ -75,12 +75,8 @@ interface site extends BaseProps {}
     statusMasterId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields);
-  
   const [isOpen, setIsOpen] = useState(false)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
-  console.log(selectedRows);
-  
   const [selectedRole, setSelectedRole] = useState('')
   const [selectedCustomer, setSelectedCustomer] = useState('')
   const [status, setStatus] = useState<Array<status>>([])
@@ -89,9 +85,6 @@ interface site extends BaseProps {}
   const [siteList, setSiteList] = useState<Array<Row>>([])
   const [userList, setUserlist] = useState<Array<Row>>([])
   const [Customerlist, setCustomerlist] = useState<Array<Row>>([])
-
-  console.log(selectedRole)
-
   const result = tableValue.map((user) => ({
     //  ...tableValue,
     userId: user.userId,
@@ -110,9 +103,6 @@ interface site extends BaseProps {}
         userName: user.userName,
       })),
     )
-  console.log(userfiltermap)
-  console.log(selectedCustomer)
-
   const customerfiltermap = userfiltermap
     .filter((user) => user.customerName.trim() === selectedCustomer.trim())
     .map((site) => ({

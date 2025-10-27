@@ -256,17 +256,18 @@ console.log(formData);
                   ) : fieldItem.type === 'file' ? (
                       <FileUpload
                         label={fieldItem.label}
-                        name={fieldItem.name}
-                        value={
-                          // Prefer current field value; else fallback to existing preview URL in form state
-                          (form.getFieldValue(fieldItem.name) as string | null) ??
-                          (form.getFieldValue('existingPlantPhotoUrl') as string | null) ??
-                          null
+                        // values={options[fieldItem.name]}
+                        placeholder={fieldItem.placeholder}
+                        hidden={fieldItem.hidden}
+                        styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
-                        onChange={(name, base64) => {
-                          fieldItem.onChange?.(name, base64)
-                          form.setFieldValue(name, base64)
+                        onChange={(name, value) => {
+                          fieldItem.onChange?.(name, value, form)
+                          form.setFieldValue(name, value)
                         }}
+                          required={fieldItem.required}
+                        disabled={fieldItem.disabled}
                       />
                     ) : null
 

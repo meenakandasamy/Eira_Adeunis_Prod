@@ -1,6 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { useStore } from '@tanstack/react-form';
 import { Button } from '@/components/ui/button';
+import { useFieldContext } from '../../hooks/app.form-context';
+import { ErrorMessages } from './errorMessage';
 import {
   Popover,
   PopoverContent,
@@ -41,7 +44,8 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<any>(null);
-
+  const field = useFieldContext<string>();
+  const errors = useStore(field.store, (state) => state.meta.errors);
   const handleBlur = () => {
     timeoutRef.current = setTimeout(() => {
       if (onBlur) onBlur();
@@ -139,6 +143,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           </Command>
         </PopoverContent>
       </Popover>
+          {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
     </div>
   );
 };

@@ -290,10 +290,12 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const postMutation = useMutationFn(
     userServices.AddNewUser,
     UserQuery.GET_USERS_BY_CUSTOMER_ID,
+    UserQuery.GET_ALL_SITEMAP
   )
   const putMutation = useMutationFn(
     userServices.UpdateUserById,
     UserQuery.GET_USERS_BY_CUSTOMER_ID,
+    UserQuery.GET_ALL_SITEMAP
   )
 
   const onSubmit = (data: UserDTO) => {
@@ -400,6 +402,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
         onSuccess: () => {
           toast.success('User updated successfully!')
           setIsOpen(false)
+          ,
           setFormFields(defaultValues)
         },
         onError: (err: any) => {

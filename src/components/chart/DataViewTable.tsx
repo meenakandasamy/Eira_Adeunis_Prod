@@ -82,6 +82,7 @@ export function DataViewTable({
     if (Array.isArray(option.xAxis)) {
       xAxisData = (option.xAxis[0] as any).data ?? [];
       xAxisName = option.xAxis[0]?.name ?? 'Category';
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     } else if (typeof option.xAxis === 'object' && option.xAxis !== null) {
       xAxisData = (option.xAxis as any).data ?? [];
       xAxisName = option.xAxis.name ?? 'Category';

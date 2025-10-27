@@ -163,11 +163,12 @@ const useDependentQueriesWithId = (
   }
 }
 // Mutation hook
-const useMutationFn = (api: any, refetch: any) => {
+const useMutationFn = (api: any, refetch: any,fetch?: any) => {
   const mutation = useMutation({
     mutationFn: (data: any) => api(data),
     onSuccess: () => {
       refetchQuery(refetch)
+       refetchQuery(fetch)
     },
     onError: (error: any) => {
       console.error(error)

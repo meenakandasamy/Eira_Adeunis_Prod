@@ -148,8 +148,6 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     condition: 'NONE',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields);
-  
   const [isOpen, setIsOpen] = useState(false)
   const [rawAlerts, setRawAlerts] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -163,8 +161,6 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [status, setStatus] = useState<Array<status>>([])
-  console.log(formFields,"formFields");
-  
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
@@ -213,8 +209,6 @@ useEffect(() => {
         const firstParam = item.parameters?.[0] || {}
         const secondParam = item.parameters?.[1] || {} 
         setdatalogger(Number(equipmentObj?.dataLoggerId))
-console.log();
-
         return {
           ...item,
           siteName: siteObj?.siteName,
@@ -306,21 +300,15 @@ setEquipmentIds(equipmentId)
   const matchedSites = equipmentdata
     .filter((site) => formFields.displayName.includes(site.displayName))
     .map((site) => site.equipmentId);
-
-  console.log(matchedSites);
-
-  // Dynamically collect up to 4 parameters
   const parameters: any[] = [];
 
   for (let i = 0; i < 4; i++) {
-    const suffix = i === 0 ? '' : i; // first field has no suffix
+    const suffix = i === 0 ? '' : i;
     const param = {
       parameter: data[`parameter${suffix}`],
       logic: data[`logic${suffix}`],
       value: Number(data[`value${suffix}`]),
     };
-
-    // Only push valid ones (skip empty)
     if (param.parameter && param.logic && !isNaN(param.value)) {
       parameters.push(param);
     }
@@ -358,10 +346,6 @@ setEquipmentIds(equipmentId)
     creationDate: new Date().toISOString(),
     userId: Number(sessionStorage.getItem('userId')),
   };
-
-  console.log('Payload:', payload);
-
-
   postMutation.mutate(
     { alert: payload },
     {
