@@ -263,6 +263,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
+   const[imagechange,setImagechange]= useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const { isLoading, isError } = useQueriesFn([
     {
@@ -391,7 +392,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const file = data.siteImage;
 
   // 🟡 Case 1: No image selected → directly submit
-  if (!(file instanceof File)) {
+  if (!imagechange) {
     const payload: SiteDTO = {
       ...filteredData,
       installationCapacity: String(data.installationCapacity),
@@ -409,7 +410,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       status: Number(statusdata?.value),
       customerId: Number(CutomerId),
       createdBy: String(User),
-      combinedSites: siteName?.siteId,
+      combinedSites: siteName?.siteId||1,
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
@@ -426,6 +427,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         onSuccess: () => {
           toast.success("Site added successfully!");
           setIsOpen(false);
+          setImagechange(false)
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
@@ -466,7 +468,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       status: Number(statusdata?.value),
       customerId: Number(CutomerId),
       createdBy: String(User),
-      combinedSites: siteName?.siteId,
+      combinedSites: siteName?.siteId||1,
       sectorTypeId: selectedSector?.sectorTypeId || 1,
       siteReference: "IN-ANUT-45",
       siteImage: base64String, // ✅ base64 image here
@@ -484,6 +486,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         onSuccess: () => {
           toast.success("Site added successfully!");
           setIsOpen(false);
+          setImagechange(false)
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
@@ -534,12 +537,13 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     ...filteredData
   } = data;
 
-  const file = data.siteImage;
+  
 
   // 🟡 Case 1: No new image selected → use existing image or empty
-  if (!(file instanceof File)) {
+  if (!imagechange) {
+    const {siteImage,...restdata}=filteredData
     const payload: SiteUpdateDTO = {
-      ...filteredData,
+      ...restdata,
       installationCapacity: String(data.installationCapacity),
       latitude: String(data.latitude),
       longitude: String(data.longitude),
@@ -556,18 +560,14 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId,
+      combinedSites: siteName?.siteId||1,
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       userIds: matchedSites,
       siteTypeId: 1,
-      siteImage:
-        (data as any).existingsiteImageUrl ||
-        (typeof (data as any).siteImage === "string"
-          ? (data as any).siteImage
-          : ""),
+    
     };
 
     putMutation.mutate(
@@ -576,6 +576,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         onSuccess: () => {
           toast.success("Site updated successfully!");
           setIsOpen(false);
+          setImagechange(false)
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
@@ -585,7 +586,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       }
     );
     return;
-  }
+  }const file = data.siteImage;
 
   // 🟢 Case 2: New image selected → convert to Base64
   const reader = new FileReader();
@@ -617,7 +618,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId,
+      combinedSites: siteName?.siteId||1,
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
@@ -634,6 +635,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
           toast.success("Site updated successfully!");
           setIsOpen(false);
           setFormFields(defaultValues);
+          setImagechange(false)
         },
         onError: (error: any) => {
           toast.error(`Failed to update Site: ${error.message || error}`);
@@ -957,9 +959,11 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       // FileUpload will emit a base64 string; store it and keep preview fallback
       onChange: async (name: string, value: any) => {
         setFormFields((prev: any) => ({
+        
           ...prev,
           [name]: value ?? null,
         }))
+          setImagechange(true)
       },
       styles: {
         wrapper: 'flex flex-col gap-1',

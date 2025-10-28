@@ -298,8 +298,9 @@ function onUpdate(data: CustomerUpdateDTO): void {
 
   // Case 1: No image change → insert empty string for image and logoName
   if (!imagechange) {
+    const { image,...restData } = data;
     const payload: CustomerDTO = {
-      ...data,
+      ...restData,
       createdBy: String(User),
       lastUpdatedBy: String(User),
       customerLogoPath: data.customerLogoPath || "",
