@@ -25,7 +25,13 @@ function RouteComponent() {
   const { darkMode, toggleDarkMode } = useDarkMode();
   const [refreshKey, setRefreshKey] = useState(0);
   const [userName, setUserName] = useState('');
-
+  
+  useEffect(() => {
+    const storedUserName = sessionStorage.getItem('userName');
+    if (storedUserName) {
+      setUserName(storedUserName);
+    }
+  }, []);
 
 const [customerLogo, setCustomerLogo] = useState<string | null>(
   sessionStorage.getItem('customerLogoPath')

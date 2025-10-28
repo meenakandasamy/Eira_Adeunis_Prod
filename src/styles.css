@@ -54,6 +54,20 @@ code {
   --sidebar-ring: oklch(0.871 0.006 286.286);
 }
 
+/* Hide default password eye icon */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Custom style for password input with no icon */
+.password-input-no-icon::-webkit-inner-spin-button,
+.password-input-no-icon::-webkit-calendar-picker-indicator,
+.password-input-no-icon::-webkit-clear-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
 .dark {
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
