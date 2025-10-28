@@ -760,7 +760,7 @@ const options = {
   condition: ['AND (&&)', 'OR (||)', 'NONE'],
   condition1: ['AND (&&)', 'OR (||)', 'NONE'],
     condition2: ['AND (&&)', 'OR (||)', 'NONE'],
-     condition3: ['AND (&&)', 'OR (||)', 'NONE'],
+     condition3: [ 'NONE'],
   siteName: Sitedata.map((site) => site.siteName),
 };
 

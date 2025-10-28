@@ -85,13 +85,13 @@ const [customerLogo, setCustomerLogo] = useState<string | null>(
 
         <div className="flex items-center gap-4">
           {/* Customer Logo */}
-          {customerLogo &&(
-            <img
-              src={customerLogo}
-              alt="Customer Logo"
-              className="h-8 w-auto rounded"
-            />
-          )}
+       {customerLogo!=="null" &&(
+  <img
+    src={customerLogo}
+    // alt="Customer Logo"
+    className="h-8 w-auto rounded"
+  />
+)}
           
           {/* Dark/Light Toggle */}
           <button
