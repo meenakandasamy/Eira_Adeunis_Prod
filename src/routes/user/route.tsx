@@ -119,7 +119,7 @@ const [customerLogo, setCustomerLogo] = useState<string | null>(
               <div className="flex flex-col items-center cursor-pointer">
                 <img
                   id="logoutTriggerBtn"
-                  src="/adeuniseira/logout.jpeg"
+                  src="logout.jpeg"
                   alt="User"
                   className="h-8 w-8 rounded-full object-cover"
                 />
