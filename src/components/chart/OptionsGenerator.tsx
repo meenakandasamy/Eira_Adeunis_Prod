@@ -97,14 +97,24 @@ function generateOptions({
       formatter: (params: any) => {
         if (!params || params.length === 0) return '';
         let total = 0;
+
+        const formatValue = (num: number | string): string => {
+          const n = Number(num);
+          if (isNaN(n)) return '0.00';
+          if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+          if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+          if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(2) + 'k';
+          return n.toFixed(2);
+        };
+
         const rows = params.map((item: any) => {
           const val = isTimeSeries ? item.value[1] ?? '0.00' : isNaN(item.value) ? '0.00' : item.value;
           total += Number(val);
-          return `<div>${item.marker} ${item.seriesName}: ${val}</div>`;
+          return `<div>${item.marker} ${item.seriesName}: ${formatValue(val)}</div>`;
         });
 
         if (stacked) {
-          rows.push(`<div style="font-weight:bold; border-top:1px solid #eee; margin-top:5px; padding-top:5px;">Total: ${total}</div>`);
+          rows.push(`<div style="font-weight:bold; border-top:1px solid #eee; margin-top:5px; padding-top:5px;">Total: ${formatValue(total)}</div>`);
         }
 
         const rawTime = params[0]?.axisValueLabel ?? params[0]?.value?.[0];
