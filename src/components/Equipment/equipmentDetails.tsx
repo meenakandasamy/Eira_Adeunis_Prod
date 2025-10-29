@@ -28,9 +28,10 @@ import {
   AddNewEquipmentdetails,
   UpdateEquipmentdetailsById,
   FetchAllEquipmentType,
+  FetchAllPrimaryEquipmentMap
 } from '@/integrations/Services/equipmentdetailsService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
+import { EquipmentdetailsQuery, } from '@/integrations/Services/equipmentdetailsService'
 import {
   commonQuery,
   commonServices,
@@ -61,6 +62,11 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     equipmentCategory?: string
   }
   interface EquipmentType {
+    equipmentTypeId: number
+    equipmentType?: string
+    categoryId?:number
+  }
+  interface EquipmentMap {  
     equipmentTypeId: number
     equipmentType?: string
     categoryId?:number
@@ -142,6 +148,12 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       view: true,
       filterable: true,
     },
+        { id: 'primaryEquipmentMap', 
+          label: 'Primary Equipment Map',
+           defaultView: true,
+            view: true,
+            filterable: true },
+
     {
       id: 'remarks',
       label: 'Remark',
@@ -181,6 +193,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     serialNo: '',
     status: 'Active',
     isPrimaryEquipment: '',
+    primaryEquipmentMap: '',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -188,6 +201,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [equipmentType, setEquipmentType] = useState<Array<EquipmentType>>([])
+  const [equipmentMap, setEquipmentmap] = useState<Array<EquipmentMap>>([])
   const [equipmentdata, setEquipmentdata] = useState<Array<EquipmentType>>([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [siteId, setSiteId] = useState<number>(0)
@@ -248,6 +262,11 @@ useEffect(() => {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_TYPE_LIST,
       api: FetchAllEquipmentType,
       setState: setEquipmentType,
+    },
+    {
+       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_TYPE_LIST,
+      api: FetchAllPrimaryEquipmentMap,
+      setState: setEquipmentmap,
     },
     {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -360,6 +379,8 @@ useEffect(() => {
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
 isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
+primaryEquipmentMap:
+        String(data.isPrimaryEquipment) === 'Yes' ? data.primaryEquipmentMap : '',
     }
     console.log(payload,"payload");
     
@@ -419,6 +440,8 @@ isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
 isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
+primaryEquipmentMap:
+        String(data.isPrimaryEquipment) === 'Yes' ? data.primaryEquipmentMap : '',
     }
 
     console.log('UPDATE PAYLOAD ===>', payload)
@@ -564,19 +587,32 @@ isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
+     {
       name: 'isPrimaryEquipment',
       label: 'Primary Equipment',
       type: 'select',
       required: true,
-      placeholder: 'Select Yes or No',
-       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      options: ['Yes', 'No'],
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({
+          ...prev,
+          [name]: value,
+          primaryEquipmentMap: value === 'Yes' ? prev.primaryEquipmentMap : '', // 🆕 reset if No
+        }))
       },
     },
+    // 🆕 Show conditionally
+    ...(formFields.isPrimaryEquipment === 'Yes'
+      ? [
+          {
+            name: 'primaryEquipmentMap',
+            label: 'Primary Equipment Map',
+            type: 'select', // or text if you prefer
+            required: true,
+            options: equipmentdata.map((v) => v.equipmentType),
+          },
+        ]
+      : []),
     {
       name: 'serialNo',
       label: 'Serial Number',
@@ -620,19 +656,7 @@ isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
 
   console.log(status)
 
-  const options = {
-    status: status
-      .map((state) => state.label)
-      .filter((label): label is string => typeof label === 'string'),
-    isPrimaryEquipment: ['Yes', 'No'],
-    acUnits: ['kw'],
-    dcUnits: ['kwp'],
-    equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
-    siteName: Sitedata.map((site) => site.siteName),
-    equipmentCategory: equipmentcatrgory.map(
-      (state) => state.equipmentCategory || '',
-    ),
-  }
+ 
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
