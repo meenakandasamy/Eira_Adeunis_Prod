@@ -1,52 +1,56 @@
-import React, { useEffect } from 'react'
-import { createFileRoute, useSearch } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
+import React, { useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
 import { SiteStatusCardPage } from '@/components/dashboard/SiteStatusCardPage'
 import { PlantMapCardPage } from '@/components/maps/PlantMapCard'
 import { QuickInsightsTable } from '../user/QuickInsightsTable'
-// import { fakeSiteStatus, fakeMapData, fakeInsights } from '@/mocks/fakeDashboardData'
 
-function PublicDashboard() {
-  const search = useSearch({ from: '/public/publicDashboard' })
-  const token = search?.share
-  const queryClient = useQueryClient()
+export const Route = createFileRoute('/public/publicDashboard')({
+  component: PublicDashboard,
+})
 
-  useEffect(() => {
-    // Pre-fill fake data so components can render normally
-    queryClient.setQueryData(['siteStatus'], fakeSiteStatus)
-    queryClient.setQueryData(['mapData'], fakeMapData)
-    queryClient.setQueryData(['quickInsights'], fakeInsights)
-  }, [queryClient])
-
-  if (!token) {
-    return (
-      <div className="p-8 text-center text-red-500 font-bold text-lg">
-        ❌ No token provided.  
-        Example: <code>?share=fakeToken123</code>
-      </div>
-    )
-  }
+export default function PublicDashboard() {
+  // ✅ Local UI state only (no backend)
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<any>([])
 
   return (
-    <div className="p-4 space-y-4 text-gray-900 dark:text-gray-100">
-      <h1 className="text-2xl font-bold text-center">🌍 Public Dashboard</h1>
-      <p className="text-center text-gray-500">
-        Viewing shared dashboard (fake data preview)
-      </p>
+    <div className="p-4 space-y-6 text-gray-900 dark:text-gray-100">
+      {/* Page Header */}
+      {/* <div className="text-center">
+        <h1 className="text-2xl font-bold">🌍 Public Dashboard</h1>
+        <p className="text-gray-500">Static demo — no API data loaded</p>
+      </div> */}
 
+      {/* Dashboard Grid Layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-<SiteStatusCardPage selectedId={[{ siteId: 1 }, { siteId: 2 }]} />
-        <PlantMapCardPage />
+        {/* ✅ Site Status Card (placeholder data) */}
+        <div className="w-full h-full">
+          <div className="h-full bg-white dark:bg-gray-900 rounded-xl shadow p-4">
+            <SiteStatusCardPage
+              selectStatus={selectedStatus}
+              onSelectStatusChange={setSelectedStatus}
+              selectedId={[{ siteId: 1 }, { siteId: 2 }]} // fake site list
+            />
+          </div>
+        </div>
+
+        {/* ✅ Map Card */}
+        <div className="w-full h-full">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow p-1 h-full min-h-[300px]">
+            <PlantMapCardPage selectedStatus={selectedStatus} />
+          </div>
+        </div>
       </div>
 
-      <QuickInsightsTable />
+      {/* ✅ Quick Insights Table */}
+      <div className="w-full bg-white dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
+        <QuickInsightsTable
+          selectedStatus={selectedStatus}
+          setSelectedId={setSelectedId}
+        />
+      </div>
+
+     
     </div>
   )
 }
-
-export const Route = createFileRoute('/public/publicDashboard')({
-  validateSearch: (search: Record<string, unknown>) => ({
-    share: search.share as string | undefined,
-  }),
-  component: PublicDashboard,
-})

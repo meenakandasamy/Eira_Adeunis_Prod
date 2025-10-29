@@ -11,6 +11,8 @@ import { z } from 'zod'
 import { EquipmentdetailsSaveSchema } from '@/Validation/Schema/Equipmentdetailsshema'
 import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
+import { useQueryClient } from '@tanstack/react-query'
+
 import {
   useMutationFn,
   useQueriesFn,
@@ -48,6 +50,8 @@ import { base64FromFiles } from '@/base64converter'
 interface Equipment extends BaseProps {}
 export default function EquipmentDetails(props: Equipment): JSX.Element {
   const { hasCreateAccess, hasUpdateAccess, session } = props
+  const queryClient = useQueryClient()
+
   interface Site {
     siteId: number
     siteName: string
@@ -131,6 +135,13 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       view: true,
       filterable: true,
     },
+   {
+      id: 'isPrimaryEquipment',
+      label: 'Primary Equipment',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
     {
       id: 'remarks',
       label: 'Remark',
@@ -169,6 +180,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     remarks: '',
     serialNo: '',
     status: 'Active',
+    isPrimaryEquipment: '',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -347,6 +359,7 @@ useEffect(() => {
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
+isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
     }
     console.log(payload,"payload");
     
@@ -405,6 +418,7 @@ useEffect(() => {
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
+isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
     }
 
     console.log('UPDATE PAYLOAD ===>', payload)
@@ -419,6 +433,10 @@ useEffect(() => {
           toast.success('Site Equipment updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+           queryClient.invalidateQueries({
+        queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
+      })
+          
         },
         onError: (error: any) => {
           toast.error(`Failed to update Site Equipment: ${error.message || error}`)
@@ -547,6 +565,19 @@ useEffect(() => {
       },
     },
     {
+      name: 'isPrimaryEquipment',
+      label: 'Primary Equipment',
+      type: 'select',
+      required: true,
+      placeholder: 'Select Yes or No',
+       styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
+    {
       name: 'serialNo',
       label: 'Serial Number',
       type: 'text',
@@ -643,6 +674,7 @@ useEffect(() => {
           row.id ??
           row.EquipmentId ??
           filteredValues.equipmentId,
+          isPrimaryEquipment: row.isPrimaryEquipment === 1 ? 'Yes' : 'No', 
       }
 
       setFormFields(transformedRow)
