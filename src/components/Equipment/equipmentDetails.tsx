@@ -381,13 +381,13 @@ useEffect(() => {
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
-  isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
-primaryEquipMap:
-  String(data.isPrimaryEquipment) === 'Yes'
-    ? ''
-    : data.primaryEquipmentMap
-    ? equipmentMapDisplay[data.primaryEquipmentMap]
-    : null,
+      isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
+      primaryMapEquip:
+        String(data.isPrimaryEquipment) === 'Yes'
+          ? null
+          : data.primaryEquipMap
+          ? Number(equipmentMapDisplay[data.primaryEquipMap])
+          : null,
 
     }
     console.log("Submit payload:", payload);
@@ -447,13 +447,13 @@ primaryEquipMap:
       acCapacity: Number(data.acCapacity) || 0,
       dcCapacity: Number(data.dcCapacity) || 0,
       status: Number(statusdata?.value),
- isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
- primaryEquipMap:
-  String(data.isPrimaryEquipment) === 'Yes'
-    ? ''
-    : data.primaryEquipmentMap
-    ? equipmentMapDisplay[data.primaryEquipmentMap]
-    : null,
+      isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
+      primaryMapEquip:
+        String(data.isPrimaryEquipment) === 'Yes'
+          ? null
+          : data.primaryMapEquip
+          ? Number(equipmentMapDisplay[data.primaryMapEquip])
+          : null,
 
     }
 
@@ -629,6 +629,12 @@ primaryEquipMap:
   label: 'Primary Equipment Map',
   type: 'select',
   required: true,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
 }
 
         ]
@@ -737,6 +743,11 @@ const equipmentMapDisplay = equipmentMap.reduce(
       })
       console.log(row.status)
 
+      const idToDisplayName = equipmentMap.reduce((acc: Record<number, string>, item) => {
+        if (item.displayName) acc[item.equipmentId] = item.displayName
+        return acc
+      }, {} as Record<number, string>)
+
       const transformedRow = {
         ...filteredValues,
         equipmentId:
@@ -745,6 +756,12 @@ const equipmentMapDisplay = equipmentMap.reduce(
           row.EquipmentId ??
           filteredValues.equipmentId,
           isPrimaryEquipment: row.isPrimaryEquipment === 1 ? 'Yes' : 'No', 
+          primaryEquipmentMap:
+            typeof row.primaryMapEquip === 'number'
+              ? idToDisplayName[row.primaryMapEquip] ?? ''
+              : (typeof row.primaryEquipmentMap === 'number'
+                  ? idToDisplayName[row.primaryEquipmentMap] ?? ''
+                  : filteredValues.primaryEquipmentMap),
       }
 
       setFormFields(transformedRow)

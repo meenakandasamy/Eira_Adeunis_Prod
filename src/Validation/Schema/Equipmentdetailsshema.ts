@@ -23,7 +23,7 @@ const BaseEquipmentdetailsSchema = z.object({
   equipmentTypeId: z.number().optional(),
   lastUpdatedBy: z.number().optional(),   
   isPrimaryEquipment: z.number().optional(),
-  primaryMapEquip: z.string().optional(),
+  primaryMapEquip: z.number().nullable().optional(),
 });
 
 
