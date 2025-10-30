@@ -143,18 +143,18 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       view: true,
       filterable: true,
     },
-   {
-      id: 'isPrimaryEquipment',
-      label: 'Primary Equipment',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
-        { id: 'primaryEquipmentMap', 
-          label: 'Primary Equipment Map',
-           defaultView: true,
-            view: true,
-            filterable: true },
+  //  {
+  //     id: 'isPrimaryEquipment',
+  //     label: 'Primary Equipment',
+  //     defaultView: true,
+  //     view: true,
+  //     filterable: true,
+  //   },
+  //       { id: 'primaryEquipmentMap', 
+  //         label: 'Primary Equipment Map',
+  //          defaultView: true,
+  //           view: true,
+  //           filterable: true },
 
     {
       id: 'remarks',
@@ -194,8 +194,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     remarks: '',
     serialNo: '',
     status: 'Active',
-    isPrimaryEquipment: '',
-    primaryEquipmentMap: '',
+    // isPrimaryEquipment: '',
+    // primaryEquipmentMap: '',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -600,45 +600,45 @@ useEffect(() => {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-     {
-      name: 'isPrimaryEquipment',
-      label: 'Primary Equipment',
-      type: 'select',
-      required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-      onChange: (name: string, value: any) => {
-        // When changing isPrimaryEquipment, update the form fields
-        setFormFields((prev: any) => ({
-          ...prev,
-          [name]: value,
-          // Clear primaryEquipmentMap when Yes is selected
-          primaryEquipmentMap: value === 'Yes' ? '' : prev.primaryEquipmentMap,
-        }))
-      },
-    },
-    // Only show Primary Equipment Map field when isPrimaryEquipment is 'No'
-    ...(formFields.isPrimaryEquipment === 'No'
-      ? [
-          {
-  name: 'primaryEquipmentMap',
-  label: 'Primary Equipment Map',
-  type: 'select',
-  required: true,
-     styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-}
+//      {
+//       name: 'isPrimaryEquipment',
+//       label: 'Primary Equipment',
+//       type: 'select',
+//       required: true,
+//       styles: {
+//         wrapper: 'flex flex-col gap-1',
+//         label: 'text-sm font-medium text-gray-500',
+//         input:
+//           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+//       },
+//       onChange: (name: string, value: any) => {
+//         // When changing isPrimaryEquipment, update the form fields
+//         setFormFields((prev: any) => ({
+//           ...prev,
+//           [name]: value,
+//           // Clear primaryEquipmentMap when Yes is selected
+//           primaryEquipmentMap: value === 'Yes' ? '' : prev.primaryEquipmentMap,
+//         }))
+//       },
+//     },
+//     // Only show Primary Equipment Map field when isPrimaryEquipment is 'No'
+//     ...(formFields.isPrimaryEquipment === 'No'
+//       ? [
+//           {
+//   name: 'primaryEquipmentMap',
+//   label: 'Primary Equipment Map',
+//   type: 'select',
+//   required: true,
+//      styles: {
+//         wrapper: 'flex flex-col gap-1',
+//         label: 'text-sm font-medium text-gray-500',
+//         input:
+//           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+//       },
+// }
 
-        ]
-      : []),
+//         ]
+//       : []),
     {
       name: 'serialNo',
       label: 'Serial Number',

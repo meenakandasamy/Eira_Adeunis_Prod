@@ -907,7 +907,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       placeholder: 'Select sites',
       required: false,
       disabled: !formFields?.customerName,
-      onChange: (_: any, value: string[]) => {
+      onChange: (_: any, value: string) => {
         setFormFields({ ...formFields, combinedSites: value })
       },
       value: formFields.combinedSites,

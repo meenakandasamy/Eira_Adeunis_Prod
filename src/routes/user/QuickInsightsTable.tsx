@@ -5,12 +5,10 @@ import {
   dashboardService,
   SiteQuery,
 } from "@/integrations/Services/dashboardService";
-import { formatDateTimeDDMMYYYY } from "@/utils/Dateformat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomTable } from "@/components/table/customTable";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, BarChart3 } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/user/QuickInsightsTable")({
   component: QuickInsightsTable,
@@ -18,11 +16,12 @@ export const Route = createFileRoute("/user/QuickInsightsTable")({
 
 interface QuickInsightPageProps {
   selectedStatus: string | null;
-  setSelectedId:Array
+  setSelectedId: any;
 }
+
 const stripUnits = (val: any) => {
   if (val === null || val === undefined) return "-";
-  if (typeof val === "number") return val; 
+  if (typeof val === "number") return val;
   if (typeof val === "string") {
     const num = val.match(/[\d.]+/g);
     return num ? num.join("") : val;
@@ -30,7 +29,23 @@ const stripUnits = (val: any) => {
   return val;
 };
 
-export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsightPageProps) {
+// 🔹 Helper to get text color class based on site status
+const getStatusColor = (status?: string) => {
+  switch (status?.toLowerCase()) {
+    case "active":
+      return "text-green-600";
+    case "down":
+      return "text-red-600";
+    case "warning":
+      return "text-yellow-500";
+    case "offline":
+      return "text-gray-500";
+    default:
+      return "text-gray-700";
+  }
+};
+
+export function QuickInsightsTable({ selectedStatus, setSelectedId }: QuickInsightPageProps) {
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
@@ -45,7 +60,9 @@ export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsigh
     refetchOnWindowFocus: false,
     staleTime: 0,
   });
-  setSelectedId(data)
+
+  setSelectedId(data);
+
   const headcells: Array<HeadCell> = [
     { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
     { id: "totalportfoliocapacity", label: "Portfolio Cap (kW)", defaultView: true, view: true, filterable: true },
@@ -57,9 +74,8 @@ export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsigh
     { id: "inverter", label: "Inverters", defaultView: true, view: true, filterable: true },
     { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
     { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
-    { id: "specificYield", label: "Spec. Yield ", defaultView: true, view: true, filterable: true },
+    { id: "specificYield", label: "Spec. Yield", defaultView: true, view: true, filterable: true },
     { id: "insolation", label: "Isolation (KWh/m²)", defaultView: true, view: true, filterable: true },
-    
     { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
@@ -88,24 +104,31 @@ export function QuickInsightsTable({ selectedStatus ,setSelectedId}: QuickInsigh
     return data.map((site: any) => {
       return {
         siteId: site.siteId,
-        statussiteName: site.siteName,
+        statussiteName: (
+          <span
+            className={`font-medium cursor-pointer ${getStatusColor(site.siteStatus)}`}
+          >
+            {site.siteName}
+          </span>
+        ),
         totalportfoliocapacity: stripUnits(site.installationCapacity),
         totalenergy: stripUnits(site.sumOfTotalEnergy),
         sumOfTodayEnergy: stripUnits(site.sumOfTodayEnergy),
         sumOfActivePower: stripUnits(site.sumOfActivePower),
         totalGenYr: stripUnits(site.currentYearGen),
         totalGenMonth: stripUnits(site.currentMonthGen),
-       inverter: `${site.activeInverterCount}/${site.inverterCount}`,
+        inverter: `${site.activeInverterCount}/${site.inverterCount}`,
         irradiation: stripUnits(site.latestIrradiation),
         performanceRatio: stripUnits(site.performanceRatio),
         cuf: stripUnits(site.cuf),
         siteStatus: site.siteStatus,
-specificYield: site.specificYield != null 
-  ? stripUnits(site.specificYield.toFixed(2)) 
-  : "-",
+        specificYield:
+          site.specificYield != null
+            ? stripUnits(site.specificYield.toFixed(2))
+            : "-",
         insolation: stripUnits(site.irradiation).toFixed(2),
         co2: stripUnits(site.co2),
-       lastUpdatedTimestamp:
+        lastUpdatedTimestamp:
           site.lastUpdatedTimestamp &&
           !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
             ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
@@ -120,8 +143,8 @@ specificYield: site.specificYield != null
 
   const handleSiteNameClick = (row: any) => {
     console.log(row);
-     localStorage.setItem("selectedSiteId", row.siteId.toString())
-       localStorage.setItem("selectedSiteName", row.statussiteName)
+    localStorage.setItem("selectedSiteId", row.siteId.toString());
+    localStorage.setItem("selectedSiteName", row.statussiteName);
     router.navigate({
       to: "/user/siteoverview",
       search: {
@@ -131,15 +154,16 @@ specificYield: site.specificYield != null
     });
   };
 
- const filteredSites =
-  rows && selectedStatus
-    ? selectedStatus?.toLowerCase() === null
-      ? rows
-      : rows.filter(
-          (site: any) =>
-            site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
-        )
-    : rows;
+  const filteredSites =
+    rows && selectedStatus
+      ? selectedStatus?.toLowerCase() === null
+        ? rows
+        : rows.filter(
+            (site: any) =>
+              site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
+          )
+      : rows;
+
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       <div className="flex items-center justify-between mb-4">
@@ -155,9 +179,10 @@ specificYield: site.specificYield != null
             disabled={isFetching}
             className="dark:border-gray-600 dark:text-gray-200"
           >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+            />
           </Button>
-       
         </div>
       </div>
 
