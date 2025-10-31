@@ -1,26 +1,31 @@
-import { baseUrl,enerparc } from './baseUrl';
+import { baseUrl, enerparc, FTPurl } from './baseUrl'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 import {
   DataloggerSaveSchema,
   DataloggerUpdateSchema,
   ParameterMappingSaveSchema,
   ParameterMappingUpdateSchema,
-  
 } from '@/Validation/Schema/Dataloggerschema'
-import type {DataloggerDTO, DataloggerUpdateDTO,ParameterMappingDTO ,ParameterMappingUpdateDTO} from '@/modal/DataloggerDTO';
-import { Import } from 'lucide-react';
+import type {
+  DataloggerDTO,
+  DataloggerUpdateDTO,
+  ParameterMappingDTO,
+  ParameterMappingUpdateDTO,
+} from '@/modal/DataloggerDTO'
+import { Import } from 'lucide-react'
 export enum DataloggerQuery {
   GET_ALL_DATALOGGER_LIST = 'getAlldataloggerlist',
   GET_ALL_DATALOGGER = 'getAllgetall',
-   GET_ALL_EQUIPMENT_MAKE = 'getEquipmentmake',
- GET_ALL_FILE_PATH = 'getfilepath',
+  GET_ALL_EQUIPMENT_MAKE = 'getEquipmentmake',
+  GET_ALL_FILE_PATH = 'getfilepath',
   CREATE_DATALOGGER_SAVE = 'createdataloggerSave',
   UPDATE_DATALOGGER_UPDATE = 'updatedataloggerSave',
   GET_ALL_PARAMETER = 'getparameter',
-  GET_ALL_STANDARD_PARAMETER='getstdparameter',
-  GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS='getmakeparameter',
-  GET_MAPPING_PARAMETER='getmappingparameter',
-  GET_DEF_PARAMETER_MAPPING='getdefparameter'
+  GET_ALL_STANDARD_PARAMETER = 'getstdparameter',
+  GET_ALL_EQUIPMENT_MAKE_PARAMETERLIS = 'getmakeparameter',
+  GET_MAPPING_PARAMETER = 'getmappingparameter',
+  GET_DEF_PARAMETER_MAPPING = 'getdefparameter',
+  GET_FILES_BY_DIRECTORY = 'getFilePathByDirectory',
 }
 
 // API Endpoints
@@ -31,92 +36,130 @@ const DataloggerEndpoints = {
   createdataloggerSave: import.meta.env.VITE_DATALOGGER_SAVE,
   updatedataloggerSave: import.meta.env.VITE_DATALOGGER_UPDATE,
   getfilepath: import.meta.env.VITE_DATALOGGER_FILE_PATH,
-    getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
-    getmakeparameter: import.meta.env.VITE_EQUIPMENT_MAKE_PARAMETER,
-    getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
-    adddataloggerMapping:import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
-    UpdateParameterMapping:import.meta.env.VITE_PARAMETER_MAPPING_UPDATE,
-      getMappingparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET,
-        getdefparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET
-};
+  getFilePathByDirectory: import.meta.env.VITE_FILE_PATH_BY_DIRECTORY,
+  getFileContentByDirectory: import.meta.env
+    .VITE_READ_FILE_CONTENT_BY_DIRECTORY,
+  getparameter: import.meta.env.VITE_DATALOGGER_STANDARD_PARAMETER,
+  getmakeparameter: import.meta.env.VITE_EQUIPMENT_MAKE_PARAMETER,
+  getstdparameter: import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
+  adddataloggerMapping: import.meta.env.VITE_PARAMETER_MAPPING_SAVE,
+  UpdateParameterMapping: import.meta.env.VITE_PARAMETER_MAPPING_UPDATE,
+  getMappingparameter: import.meta.env.VITE_DATALOGGER_MAPPING_GET,
+  getdefparameter: import.meta.env.VITE_DATALOGGER_MAPPING_GET,
+}
 
-
-export const FetchAlldataloggerlist = async (siteId:any) => {
+export const FetchAlldataloggerlist = async (siteId: any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getAlldataloggerlist}/${siteId}`);
-    return response.data;
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getAlldataloggerlist}/${siteId}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Equipment Make:', error.message);
-    throw error;
+    console.error('Error fetching Equipment Make:', error.message)
+    throw error
   }
-};
-export const FetchAllMappingoggerlist = async (Id:any) => {
+}
+export const FetchAllMappingoggerlist = async (Id: any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getMappingparameter}/${Id}`);
-    return response.data;
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getMappingparameter}/${Id}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Equipment Make:', error.message);
-    throw error;
+    console.error('Error fetching Equipment Make:', error.message)
+    throw error
   }
-};
+}
 
 export const FetchAllStandard = async () => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getstdparameter}`);
-    return response.data;
+    const response = await baseUrl.get(`${DataloggerEndpoints.getstdparameter}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Equipment Make:', error.message);
-    throw error;
+    console.error('Error fetching Equipment Make:', error.message)
+    throw error
   }
-};
-export const FetchAllgetfilapath = async (dataLoggerId:any) => {
+}
+export const FetchAllgetfilapath = async (dataLoggerId: any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getfilepath}/${dataLoggerId}`);
-    return response.data;
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getfilepath}/${dataLoggerId}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
-    throw error;
+    console.error('Error fetching Category List:', error.message)
+    throw error
   }
-};
-export const FetchAllparameter= async (siteId:any,dataLoggerId:any) => {
+}
+export const FetchFilePathByDirectory = async (directory: string) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getparameter}/${siteId}/${dataLoggerId}`);
-    return response.data;
+    const response = await FTPurl.get(
+      `${DataloggerEndpoints.getFilePathByDirectory}/${directory}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
-    throw error;
+    console.error('Error fetching directory file path:', error.message)
+    throw error
   }
-};
+}
+export const FetchFileContentByDirectory = async (directory: string) => {
+  try {
+    const response = await FTPurl.get(
+      `${DataloggerEndpoints.getFileContentByDirectory}/${directory}`,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching directory file content:', error.message)
+    throw error
+  }
+}
+export const FetchAllparameter = async (siteId: any, dataLoggerId: any) => {
+  try {
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getparameter}/${siteId}/${dataLoggerId}`,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message)
+    throw error
+  }
+}
 
-export const FetchAllmakeparameter= async (makeId:any) => {
+export const FetchAllmakeparameter = async (makeId: any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getmakeparameter}/${makeId}`);
-    return response.data;
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getmakeparameter}/${makeId}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
-    throw error;
+    console.error('Error fetching Category List:', error.message)
+    throw error
   }
-};
+}
 
-export const FetchAllgetAll = async (siteId:any) => {
+export const FetchAllgetAll = async (siteId: any) => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getAllgetall}/${siteId}`);
-    return response.data;
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getAllgetall}/${siteId}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
-    throw error;
+    console.error('Error fetching Category List:', error.message)
+    throw error
   }
-};
+}
 
 export const FetchAllEquipmentMake = async () => {
   try {
-    const response = await baseUrl.get(`${DataloggerEndpoints.getEquipmentmake}`);
-    return response.data;
+    const response = await baseUrl.get(
+      `${DataloggerEndpoints.getEquipmentmake}`,
+    )
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching Category List:', error.message);
-    throw error;
+    console.error('Error fetching Category List:', error.message)
+    throw error
   }
-};
+}
 export const AddNewDatalogger = async (data: { datalogger: DataloggerDTO }) => {
   console.log(data)
 
@@ -135,11 +178,16 @@ export const AddNewDatalogger = async (data: { datalogger: DataloggerDTO }) => {
     throw error
   }
 }
-export const AddNewDataloggerMapping = async (data: { datalogger: ParameterMappingDTO }) => {
-  console.log(data,"data");
-  
+export const AddNewDataloggerMapping = async (data: {
+  datalogger: ParameterMappingDTO
+}) => {
+  console.log(data, 'data')
+
   try {
-    const parsedData = Validator.parse(ParameterMappingSaveSchema, data.datalogger)
+    const parsedData = Validator.parse(
+      ParameterMappingSaveSchema,
+      data.datalogger,
+    )
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
@@ -176,13 +224,15 @@ export const UpdateDataloggerById = async (data: {
 }
 
 export const UpdateDataloggerMapppingById = async (data: {
-
   dataLogger: ParameterMappingUpdateDTO
 }) => {
   console.log(data)
 
   try {
-    const parsedData = Validator.parse(ParameterMappingUpdateSchema, data.dataLogger)
+    const parsedData = Validator.parse(
+      ParameterMappingUpdateSchema,
+      data.dataLogger,
+    )
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
@@ -207,5 +257,6 @@ export const dataloggerService = {
   FetchAllparameter,
   FetchAllmakeparameter,
   FetchAllMappingoggerlist,
- 
-};
+  FetchFilePathByDirectory,
+  FetchFileContentByDirectory,
+}

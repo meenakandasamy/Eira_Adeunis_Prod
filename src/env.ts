@@ -14,6 +14,7 @@ export const env = createEnv({
 
   client: {
     VITE_API_BASE_URL: z.url(),
+    VITE_GET_FTP_URL: z.url(),
     VITE_REPORT_SERVICE: z.url(),
     VITE_API_COMMON: z.url(),
     VITE_CURRENCY_DATA_POST_PUT_BASE_URL: z.url(),
