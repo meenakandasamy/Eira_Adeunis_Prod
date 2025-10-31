@@ -9,7 +9,7 @@ import rollupBabel from '@rollup/plugin-babel'
 import viteCompression from 'vite-plugin-compression2'
 
 export default defineConfig({
-  base: '/webdyn/',
+  base: '/adeuniseira/',
   plugins: [
     tanstackRouter({ autoCodeSplitting: true }),
     react({
