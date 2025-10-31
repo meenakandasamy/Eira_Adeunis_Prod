@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { SiteStatusCardPage } from '@/components/dashboard/SiteStatusCardPage'
 import { PlantMapCardPage } from '@/components/maps/PlantMapCard'
 import { QuickInsightsTable } from '../user/QuickInsightsTable'
+import CryptoJS from 'crypto-js'
 
 export const Route = createFileRoute('/public/publicDashboard')({
   component: PublicDashboard,
@@ -12,6 +13,26 @@ export default function PublicDashboard() {
   // ✅ Local UI state only (no backend)
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<any>([])
+  const [publicSession, setPublicSession] = useState<any>(null)
+
+  useEffect(() => {
+    const hash = window.location.hash || ''
+    const query = hash.split('?')[1] || ''
+    const params = new URLSearchParams(query)
+    const token = params.get('token')
+    if (!token) return
+
+    try {
+      const secretKey = 'ADEUNIS_SECURE_KEY_2023'
+      const bytes = CryptoJS.AES.decrypt(decodeURIComponent(token), secretKey)
+      const decrypted = bytes.toString(CryptoJS.enc.Utf8)
+      if (!decrypted) return
+      const data = JSON.parse(decrypted)
+      setPublicSession(data)
+    } catch (err) {
+      console.error('Failed to decrypt token', err)
+    }
+  }, [])
 
   return (
     <div className="p-4 space-y-6 text-gray-900 dark:text-gray-100">

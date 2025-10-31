@@ -3,7 +3,7 @@ import { useState } from "react";
 import CryptoJS from "crypto-js";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { Copy, Share2, Link } from "lucide-react";
 
@@ -15,24 +15,20 @@ export default function HandleGenerateURL() {
     setLoading(true);
     
     try {
-      // Get all necessary session data for the dashboard
+      const sessionRaw = sessionStorage.getItem('session');
+      const session = sessionRaw ? JSON.parse(sessionRaw) : null;
+      const filters = sessionStorage.getItem('dashboardFilters');
       const sessionData = {
-        userId: sessionStorage.getItem("userId"),
-        userName: sessionStorage.getItem("userName"),
-        userRole: sessionStorage.getItem("userRole"),
-        filters: JSON.parse(sessionStorage.getItem("dashboardFilters") || "{}"),
+        session,
+        filters: filters ? JSON.parse(filters) : {},
         timestamp: Date.now(),
-        // Add any other session data needed for the dashboard
       };
       
-      // Use a more secure key (in production, this should be an environment variable)
       const secretKey = "ADEUNIS_SECURE_KEY_2023";
       
-      // Encrypt the session data
       const token = CryptoJS.AES.encrypt(JSON.stringify(sessionData), secretKey).toString();
       
-      // Generate the URL with the encrypted token
-      const url = `https://inspirece.com/webdyn/#/public/publicDashboard?token=${encodeURIComponent(token)}`;
+      const url = `https://inspirece.com/adeuniseira/#/public/publicDashboard?token=${encodeURIComponent(token)}`;
       
       setGeneratedUrl(url);
       toast.success("Dedicated dashboard URL generated successfully!");
@@ -83,9 +79,7 @@ export default function HandleGenerateURL() {
       <Card className="shadow-lg">
         <CardHeader className="bg-[rgb(5,134,142)] text-white rounded-t-lg">
           <CardTitle className="text-2xl">Generate Public Dashboard URL</CardTitle>
-          <CardDescription className="text-gray-100">
             Create a shareable link to your dashboard with your current settings
-          </CardDescription>
         </CardHeader>
         
         <CardContent className="p-6 space-y-6">
@@ -121,7 +115,6 @@ export default function HandleGenerateURL() {
           )}
         </CardContent>
         
-        <CardFooter className="flex justify-between bg-gray-50 dark:bg-gray-800 p-6 rounded-b-lg">
           <Button 
             onClick={handleGenerateURL} 
             disabled={loading}
@@ -149,7 +142,6 @@ export default function HandleGenerateURL() {
               Share
             </Button>
           </div>
-        </CardFooter>
       </Card>
     </div>
   );

@@ -17,12 +17,13 @@ function filterSidebarItems(
   return items
     .map(item => {
       if (item.type === "link") {
-        return accessMap[item.id] ? item : null;
+        const hasAccess = accessMap[item.id] ?? true;
+        return hasAccess ? item : null;
       }
 
       if (item.type === "section") {
         const filteredChildren = (item.items || [])
-          .map(subItem => (accessMap[subItem.id] ? subItem : null))
+          .map(subItem => ((accessMap[subItem.id] ?? true) ? subItem : null))
           .filter(Boolean);
 
         return filteredChildren.length > 0 ? { ...item, items: filteredChildren } : null;
