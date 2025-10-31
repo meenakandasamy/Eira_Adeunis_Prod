@@ -42,7 +42,7 @@ export const LoggerTable = ({
   selectedTab,
   submitFunctionsdata,
   functions = {},
-  onTabChange = () => {},
+  onTabChange = () => { },
   onAcknowledgeChange,
   customSelectOptions: _customSelectOptions,
   buttonLabel,
@@ -61,9 +61,9 @@ export const LoggerTable = ({
   })
 
   const {
-    addFn = () => {},
-    optionHandler = () => {},
-    ExcelUpload = () => {},
+    addFn = () => { },
+    optionHandler = () => { },
+    ExcelUpload = () => { },
   } = functions
 
   const [handledHeadCells, setHandledHeadCells] =
@@ -141,13 +141,13 @@ export const LoggerTable = ({
   const paginatedRows =
     filteredRowsByFilter.length > 0
       ? filteredRowsByFilter.slice(
-          (currentPage - 1) * rowsPerPage,
-          currentPage * rowsPerPage,
-        )
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage,
+      )
       : filteredRows.slice(
-          (currentPage - 1) * rowsPerPage,
-          currentPage * rowsPerPage,
-        )
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage,
+      )
 
   const handleFilterTable = (filteredRow: Array<Row>) => {
     setFilteredRowsByFilter(filteredRow)
@@ -163,19 +163,19 @@ export const LoggerTable = ({
     setCurrentPage(1)
   }
 
-function optionPopup(row: Row) {
-  return (
-    <Button
-      variant="ghost"
-      disabled={!access.hasUpdateAccess}
-      size="icon"
-      className="cursor-pointer"
-      onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
-    >
-      <Edit className="w-4 h-4" />
-    </Button>
-  );
-}
+  function optionPopup(row: Row) {
+    return (
+      <Button
+        variant="ghost"
+        disabled={!access.hasUpdateAccess}
+        size="icon"
+        className="cursor-pointer"
+        onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
+      >
+        <Edit className="w-4 h-4" />
+      </Button>
+    );
+  }
 
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' }
 
@@ -273,7 +273,7 @@ function optionPopup(row: Row) {
                             <form.AppForm>
                               <form.buttonField
                                 label={buttonLabel || 'Submit'}
-                                disabled={disabled}
+                                disabled={disabled || fieldItem.disabled}
                                 className={
                                   styles?.submitButton ||
                                   'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
