@@ -36,13 +36,7 @@ export const sidebarItems: Array<SidebarItem> = [
     to: '/user/home',
     icon: LayoutDashboard ,
   },
-  {
-    type: 'link',
-    label: 'Public Dashboard URL',
-    id: 'publicDashboardURL',
-    to: '/user/handleGenerateURL',
-    icon: BarChart3 ,
-  },
+ 
    
   {
     type: 'section',
@@ -93,7 +87,13 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/sitemap', label: 'Site Map', id: 'userSiteMap', icon: FolderKanban },
     ],
   },
-
+   {
+    type: 'link',
+    label: 'Public Dashboard URL',
+    id: 'publicDashboardURL',
+    to: '/user/handleGenerateURL',
+    icon: BarChart3 ,
+  }
 
 ];
 console.log('Sidebar items:', sidebarItems);
