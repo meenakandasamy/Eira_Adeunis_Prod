@@ -1,11 +1,10 @@
-// components/handleGenerateURL/handleGenerateURL.tsx
 import { useState } from "react";
 import CryptoJS from "crypto-js";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
-import { Copy, Share2, Link } from "lucide-react";
+import { Copy, Share2 } from "lucide-react";
 
 export default function HandleGenerateURL() {
   const [generatedUrl, setGeneratedUrl] = useState<string>("");
@@ -13,25 +12,61 @@ export default function HandleGenerateURL() {
 
   const handleGenerateURL = () => {
     setLoading(true);
-    
+
     try {
-      const sessionRaw = sessionStorage.getItem('session');
+      // 🔹 Get current session & local values
+      const sessionRaw = sessionStorage.getItem("session");
       const session = sessionRaw ? JSON.parse(sessionRaw) : null;
-      const filters = sessionStorage.getItem('dashboardFilters');
+
+      const rootUserId = sessionStorage.getItem("userId");
+      const rootCompanyId = sessionStorage.getItem("companyId");
+      const rootCustomerId = sessionStorage.getItem("customerId");
+      const rootEmail = sessionStorage.getItem("emailId");
+      const rootAccess = sessionStorage.getItem("jwtToken");
+      const rootRoleId = sessionStorage.getItem("roleId");
+      const rootUserName = sessionStorage.getItem("userName");
+      const rootSubscriptionId = sessionStorage.getItem("subscriptionId");
+      const filters = sessionStorage.getItem("dashboardFilters");
+
+      // Validate session
+      if (!session && !rootUserId) {
+        toast.error("Session not found — please log in again.");
+        setLoading(false);
+        return;
+      }
+
+      // Get siteId from localStorage
+      const siteId = localStorage.getItem("selectedSiteId");
+
+      // 🔹 Build a compact but complete payload for the public dashboard
       const sessionData = {
-        session,
+        userId: Number(session?.userId || rootUserId) || null,
+        siteId: Number(siteId) || null,
+        accesstoken: session?.accesstoken || rootAccess || null,
+        customerId: session?.customerId || rootCustomerId || null,
+        companyId: session?.companyId || rootCompanyId || null,
+        emailId: session?.emailId || rootEmail || null,
+        userName: session?.userName || rootUserName || null,
+        roleName: session?.roleName || `Role-${rootRoleId}` || null,
+        subscriptionId: session?.subscriptionId || rootSubscriptionId || null,
         filters: filters ? JSON.parse(filters) : {},
         timestamp: Date.now(),
       };
-      
+
+      console.log("🧩 Session data to encrypt:", sessionData);
+
       const secretKey = "ADEUNIS_SECURE_KEY_2023";
-      
-      const token = CryptoJS.AES.encrypt(JSON.stringify(sessionData), secretKey).toString();
-      
-      const url = `https://inspirece.com/adeuniseira/#/public/publicDashboard?token=${encodeURIComponent(token)}`;
-      
+      const token = CryptoJS.AES.encrypt(
+        JSON.stringify(sessionData),
+        secretKey
+      ).toString();
+
+      const url = `https://inspirece.com/adeuniseira/#/public/publicDashboard?token=${encodeURIComponent(
+        token
+      )}`;
+
       setGeneratedUrl(url);
-      toast.success("Dedicated dashboard URL generated successfully!");
+      toast.success("Public dashboard URL generated successfully!");
     } catch (error) {
       console.error("Error generating URL:", error);
       toast.error("Failed to generate URL. Please try again.");
@@ -45,7 +80,6 @@ export default function HandleGenerateURL() {
       toast.error("Please generate a URL first");
       return;
     }
-    
     navigator.clipboard.writeText(generatedUrl);
     toast.success("URL copied to clipboard!");
   };
@@ -55,7 +89,7 @@ export default function HandleGenerateURL() {
       toast.error("Please generate a URL first");
       return;
     }
-    
+
     if (navigator.share) {
       try {
         await navigator.share({
@@ -70,7 +104,9 @@ export default function HandleGenerateURL() {
       }
     } else {
       copyToClipboard();
-      toast.info("Sharing not supported on this browser. URL copied to clipboard instead.");
+      toast.info(
+        "Sharing not supported on this browser. URL copied to clipboard instead."
+      );
     }
   };
 
@@ -78,34 +114,39 @@ export default function HandleGenerateURL() {
     <div className="container mx-auto p-4 max-w-3xl">
       <Card className="shadow-lg">
         <CardHeader className="bg-[rgb(5,134,142)] text-white rounded-t-lg">
-          <CardTitle className="text-2xl">Generate Public Dashboard URL</CardTitle>
-            Create a shareable link to your dashboard with your current settings
+          <CardTitle className="text-2xl">
+            Generate Public Dashboard URL
+          </CardTitle>
+          <p className="text-sm opacity-90">
+            Create a shareable link to your dashboard with your current settings.
+          </p>
         </CardHeader>
-        
+
         <CardContent className="p-6 space-y-6">
           <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
             <h3 className="text-lg font-medium mb-2">What does this do?</h3>
             <p className="text-gray-600 dark:text-gray-300">
-              This feature creates a dedicated URL that contains your user information and dashboard preferences.
-              Anyone with this link can view your dashboard without needing to log in.
+              This feature creates a dedicated URL that stores your session
+              information securely. Anyone with this link can view your
+              dashboard without needing to log in.
             </p>
           </div>
-          
+
           {generatedUrl && (
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Your Dedicated Dashboard URL:
               </label>
               <div className="flex items-center">
-                <Input 
-                  value={generatedUrl} 
-                  readOnly 
+                <Input
+                  value={generatedUrl}
+                  readOnly
                   className="flex-1 pr-10 font-mono text-sm"
                 />
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={copyToClipboard} 
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={copyToClipboard}
                   className="ml-2"
                 >
                   <Copy size={18} />
@@ -114,34 +155,30 @@ export default function HandleGenerateURL() {
             </div>
           )}
         </CardContent>
-        
-          <Button 
-            onClick={handleGenerateURL} 
+
+        <div className="flex flex-col sm:flex-row gap-2 p-4">
+          <Button
+            onClick={handleGenerateURL}
             disabled={loading}
-            className="bg-[rgb(5,134,142)] hover:bg-[rgb(73,169,169)]"
+            className="bg-[rgb(5,134,142)] hover:bg-[rgb(73,169,169)] w-full sm:w-auto"
           >
             {loading ? "Generating..." : "Generate URL"}
           </Button>
-          
-          <div className="flex gap-2">
-            <Button 
-              variant="outline" 
-              onClick={copyToClipboard}
-              disabled={!generatedUrl}
-            >
-              <Copy size={16} className="mr-2" />
-              Copy URL
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              onClick={shareUrl}
-              disabled={!generatedUrl}
-            >
-              <Share2 size={16} className="mr-2" />
-              Share
-            </Button>
-          </div>
+
+          <Button
+            variant="outline"
+            onClick={copyToClipboard}
+            disabled={!generatedUrl}
+          >
+            <Copy size={16} className="mr-2" />
+            Copy URL
+          </Button>
+
+          <Button variant="outline" onClick={shareUrl} disabled={!generatedUrl}>
+            <Share2 size={16} className="mr-2" />
+            Share
+          </Button>
+        </div>
       </Card>
     </div>
   );
