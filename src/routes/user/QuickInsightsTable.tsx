@@ -164,6 +164,11 @@ export function QuickInsightsTable({ selectedStatus, setSelectedId }: QuickInsig
           )
       : rows;
 
+      console.log(
+  "🧩 Site IDs rendered in QuickInsightsTable:",
+  rows.map((r: any) => r.siteId)
+);
+
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       <div className="flex items-center justify-between mb-4">

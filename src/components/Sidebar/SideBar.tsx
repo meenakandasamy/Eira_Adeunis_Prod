@@ -36,14 +36,48 @@ function filterSidebarItems(
 
 export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   const [openSections, setOpenSections] = React.useState<Record<string, boolean>>({});
+  const [sessionData, setSessionData] = React.useState<any[]>([]);
   const navigate = useNavigate();
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
 
-  // 🔑 Session-based permissions
-  const sessionDatas = JSON.parse(sessionStorage.getItem('session') || '[]');
-  const sessionData = sessionDatas?.userMapDetails || [];
+  // 🧠 Debug log on render
+  console.log('🔄 Sidebar rendering... Current path:', currentPath);
 
+  // ✅ Safe session loader with re-check and debugging
+  React.useEffect(() => {
+    const loadSession = () => {
+      const raw = sessionStorage.getItem('session');
+      console.log('🧾 Raw session string:', raw);
+
+      if (!raw) {
+        console.warn('⚠️ No session found in sessionStorage (yet)');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        console.log('✅ Parsed session object:', parsed);
+
+        if (Array.isArray(parsed?.userMapDetails)) {
+          console.log('✅ Found userMapDetails:', parsed.userMapDetails.length, 'items');
+          setSessionData(parsed.userMapDetails);
+        } else {
+          console.warn('⚠️ userMapDetails missing or invalid in session');
+        }
+      } catch (err) {
+        console.error('❌ Session parse error:', err);
+      }
+    };
+
+    loadSession();
+
+    // ⏱️ Optional: retry once after 500ms in case session is saved late
+    const timer = setTimeout(loadSession, 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // ✅ Build access map
   const accessMap: Record<string, boolean> = sessionData.reduce(
     (acc: Record<string, boolean>, curr: any) => {
       acc[curr.activityName] = curr.view === 1;
@@ -51,6 +85,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     },
     {}
   );
+
+  console.log('🔐 Computed accessMap:', accessMap);
 
   const filteredSidebarItems = filterSidebarItems(sidebarItems, accessMap);
 
@@ -92,10 +128,11 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                 id={`${item.id}Btn`}
                 variant="ghost"
                 onClick={() => {
+                  console.log('🧭 Navigating to:', item.to);
                   navigate({ to: item.to });
                   if (window.innerWidth < 1024) closeSidebar();
                 }}
-                className={`w-full flex items-center gap-2 rounded-lg  // consistent radius
+                className={`w-full flex items-center gap-2 rounded-lg
                   ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
                   hover:bg-[rgb(73,169,169)] hover:text-white 
                   px-3 py-2 text-sm lg:text-base transition`}
@@ -139,6 +176,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                         id={`${subItem.id}Btn`}
                         key={subIdx}
                         onClick={() => {
+                          console.log('🧭 Navigating to sub-item:', subItem.to);
                           navigate({ to: subItem.to });
                           if (window.innerWidth < 1024) closeSidebar();
                         }}
