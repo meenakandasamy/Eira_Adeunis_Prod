@@ -68,6 +68,7 @@ export type TableProps = {
    labeldatas?:string;
     selectedTab?: string;
     setSelectedTab?:string
+    selectedRowId?:number
   tabsData:Array<Tab>;
   isdropdown?:boolean;
   tablabel?:String

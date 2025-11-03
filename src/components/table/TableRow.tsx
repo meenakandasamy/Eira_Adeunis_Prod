@@ -134,7 +134,8 @@ export const TableRowComponent = ({
     borderRadius: '12px',
   }}
 />
-            ):headcell.id === 'check' ? (
+            )
+            :headcell.id === 'check' ? (
 <Checkbox
      checked={row.check}
     onChange={(e) => { 
@@ -149,11 +150,9 @@ headcell.label === 'check' ? (
   <div className="flex items-center gap-2">
     
     <Checkbox
-      checked={row.defMasterId===selectedRowId}
-       onChange={(e) => { 
-        console.log(e);
-        
-        const checked = e.target.checked;
+      checked={row.check}
+    onChange={(e) => { 
+        const checked = e;
         onCheckeddataChange?.({ ...row, check: checked });
         
        

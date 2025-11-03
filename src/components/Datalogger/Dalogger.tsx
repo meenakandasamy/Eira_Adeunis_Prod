@@ -214,6 +214,9 @@ export default function Datalogger(): JSX.Element {
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   console.log(formFields,"formFields");
+  console.log(equipmentmakedata);
+  const [filepathdata,setfilepathdata]= useState<any>(defaultValues)
+  console.log(filepathdata);
   
   useEffect(() => {
   if (siteName.length > 0) {
@@ -394,8 +397,10 @@ export default function Datalogger(): JSX.Element {
   }
   const handleSave = () => {
     const data = formFields
+    console.log(formFields,"formFields");
+    
     try {
-      const payload = Object.keys(data)
+       const payload = Object.keys(data)
         .filter((key) => key.startsWith('stdParameter_'))
         .map((key, index) => {
           const parameter = key.replace('stdParameter_', '').trim()
@@ -414,9 +419,8 @@ export default function Datalogger(): JSX.Element {
             stdParamsId: stdparameter?.stdId,
             uom: String(uomRaw.replace(/[()]/g, '')),
             coEfficient,
-            filePath: !isDatalogger
-              ? String(formFields?.filePath)
-              : String(excelFileName),
+            filePath: String(formFields?.filepath),
+              
             createdBy: Number(userId),
             sequence: index + 1,
             siteId: Number(siteIddata),
@@ -424,6 +428,7 @@ export default function Datalogger(): JSX.Element {
             status: 1,
           }
         })
+
 
       postParameterMutation.mutate(
         { datalogger: payload },
@@ -447,6 +452,7 @@ export default function Datalogger(): JSX.Element {
       toast.error(`Error preparing report: ${errorMessage}`)
     }
   }
+  
   function handleSubmit(data: ParameterMappingDTO): void {
     try {
       const payload = Object.keys(data)
@@ -901,9 +907,9 @@ const parameterNames = Object.keys(formFields)
 const paramsdata = parameterNames.map((name) => ({
   parameterName: name,
 }));
-console.log(paramsdata);
 
-const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
+
+const paramslabel=Isexcel?paramsdata:edit?paramsdata:defmapping
 
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
@@ -956,14 +962,9 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
       'Standard Parameter': '',
       Coefficient: '',
     }))
-  const transformedArray = paramslabel.map((param) => ({
-    parameter: param,
-    stdParameter: formFields[`stdParameter_${param}`] || '',
-    Coefficient: formFields[`Coefficient_${param}`] || '',
-  }))
 
 
-  const dynamicOptions = paramslabel.reduce(
+  const dynamicOptions = defmapping.reduce(
     (acc, param) => {
       acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
         (v) => v.stdParameterName + `,(${v.stdUom})`,
@@ -976,8 +977,18 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
   
 
   function handleCheckboxChange(updatedRow: Row) {
+    console.log(updatedRow,"updatedRow");
+  const updatedData = equipmentmakedata.map((row) => ({
+    ...row,
+    check: row.defMasterId === updatedRow.defMasterId,
+  }));
+  
+setfilepathdata(updatedRow?.defFilePath)
+  setEquipmentmakedata(updatedData);
     setIsdatalogger(true)
     setDefMasterId(updatedRow.defMasterId)
+    console.log(defmapping,"defmapping");
+    
     const formValues: any = {}
     defmapping.forEach((param: any) => {
       formValues[`parameterSelect_${param.parameterName}`] = param.parameterName // label only
@@ -992,20 +1003,19 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
     }
   }
   function handleEyechanged(row: Row) {
-    setDefmapping([])
     setDefMasterId(row.defMasterId)
     setIsdatalogger(true)
 
     const formValues: any = {}
-
-    defmapping.forEach((param: any) => {
-      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName
-      formValues[`stdParameter_${param.parameterName}`] =
-        `${param.stdParameterName},(${param.uom})`
-      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-      formValues[`mapingId_${param.parameterName}`] = param.mapingId
-      formValues[`mapingId_${param.parameterName}`] = param.mapingId
-    })
+      defmapping.forEach((param: any) => {
+        formValues[`parameterSelect_${param.parameterName}`] =
+          param.parameterName
+        formValues[`stdParameter_${param.parameterName}`] =
+          `${param.stdParameterName},(${param.uom})`
+        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
+        formValues[`mapingId_${param.parameterName}`] = param.mapingId
+        formValues[`mapingId_${param.parameterName}`] = param.mapingId
+      })
 
  
 
@@ -1140,6 +1150,7 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
                 uploadDownload: true,
                   downloadTemplate:false,
               }}
+              // selectedRowId={}
               onEyechange={handleEyechanged}
               onCheckeddataChange={handleCheckboxChange}
             />

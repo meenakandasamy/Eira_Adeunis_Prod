@@ -47,6 +47,7 @@ export const CustomTable = ({
   onCheckeddataChange,
   onEyechange,
   exceldata,
+  
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,

@@ -280,8 +280,6 @@ interface site extends BaseProps {}
     setIsOpen(true)
   }
   const handleDeletedata = async () => {
-    console.log(selectedRows)
-
     const UserId = [...new Set(selectedRows.map((row) => row.userId))].join(',')
 
     const payload = { UserId: UserId }

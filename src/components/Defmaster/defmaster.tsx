@@ -53,20 +53,7 @@ export default function defmaster(): JSX.Element {
     loggerFlag: number
     filePath?: string
   }
-  const params = [
-    {
-      parameterName: 'R-N phase',
-      mapingId: 1,
-    },
-    {
-      parameterName: 'Y-N phase - V',
-      mapingId: 2,
-    },
-    {
-      parameterName: 'B-N phase - V',
-      mapingId: 3,
-    },
-  ]
+
   const headCells: Array<HeadCell> = [
     {
       id: 'equipmentMakeName',
@@ -358,7 +345,6 @@ export default function defmaster(): JSX.Element {
         if (!DefId) return
         console.log(DefId);
         
-        setDefmasterId(DefId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
     },
@@ -417,6 +403,7 @@ export default function defmaster(): JSX.Element {
   const handleClose = () => {
     setIsOpen(false)
     setEdit(false)
+    setIsdatalogger(false)
     setFormFields(defaultValues)
   }
 
@@ -432,22 +419,20 @@ export default function defmaster(): JSX.Element {
       setEdit(true)
     }
       if (option === 'Edit' && tabvalue === 'mappedlogger') {
+           setDefmasterId(row?.defMasterId)
       setIsdatalogger(true)
 console.log(mappinglist);
 
       const formValues: any = {}
       mappinglist.forEach((param: any) => {
-        formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName // label only
-        formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName}, (${param.uom})` 
-        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
-      })
+      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName // label only
+      formValues[`stdParameter_${param.parameterName}`] =
+        `${param.stdParameterName}, (${param.uom})`
+      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
+      formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
+    }) 
 
-      console.log(formValues)
-
-      setFormFields(formValues) // ✅ prefill the form
+      setFormFields(formValues) 
       setIsOpen(true)
       setEdit(true)
     }
@@ -542,9 +527,7 @@ const handleExcelUpload = () => {
 const paramsdata = parameterNames.map((name) => ({
   parameterName: name,
 }));
-console.log(paramsdata);
-
-const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
+const paramslabel=Isexcel?paramsdata:edit?paramsdata:mappinglist
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
       name: `parameterSelect_${param.parameterName}`,
