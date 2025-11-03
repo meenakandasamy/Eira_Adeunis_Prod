@@ -46,6 +46,7 @@ import {
 import { Typography } from '@mui/material'
 import type { Field } from '@/types/form'
 
+
 export default function Datalogger(): JSX.Element {
   const userId = Number(sessionStorage.getItem('userId'))
 
@@ -190,7 +191,8 @@ export default function Datalogger(): JSX.Element {
   const [tabvalue, setTabvalue] = useState<String>('dataloggermaster')
 
   const [params, setParams] = useState<any>([])
-
+  console.log(params,"params");
+  
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop, setIsmakepop] = useState(false)
@@ -225,7 +227,6 @@ export default function Datalogger(): JSX.Element {
     dataLoggerId: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields, "formFields");
 
   useEffect(() => {
     if (siteName.length > 0) {
@@ -412,7 +413,7 @@ export default function Datalogger(): JSX.Element {
     setIsmakepop(false)
     setFormFields(defaultValues)
   }
-  const handleSave = () => {
+ const handleSave = () => {
     const data = formFields
     console.log(formFields,"formFields");
     
@@ -471,8 +472,6 @@ export default function Datalogger(): JSX.Element {
   }
   
   function handleSubmit(data: ParameterMappingDTO): void {
-    console.log(data,"data");
-    
     try {
       
       const payload = params.map((param) => {
@@ -523,7 +522,7 @@ export default function Datalogger(): JSX.Element {
         }
       });
 
-      console.log(payload, data, params);
+console.log(payload,"payload");
 
       postParameterMutation.mutate(
         { datalogger: payload },
@@ -540,14 +539,14 @@ export default function Datalogger(): JSX.Element {
           },
         },
       )
-    } catch (error) {
+    } 
+    catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
     }
   }
   function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
-    console.log(data,"data");
     
     try {
       const payload = Object.keys(data)
@@ -610,7 +609,6 @@ export default function Datalogger(): JSX.Element {
   async function readFileContent(directory: string) {
 
     const content = await dataloggerService.FetchFileContentByDirectory(directory)
-    console.log(content);
     function formatParameters(inputArray: Array<string>) {
       return inputArray.map((item, index) => ({
         parameterName: item,
@@ -836,9 +834,6 @@ export default function Datalogger(): JSX.Element {
   }
 
   const handleExcelUpload = () => {
-    console.log(formFields, 'formFields');
-
-
     if (siteIddata === null || dataLoggerId === null) {
       toast.error('Please select Site Name and Data Logger Name');
       return;
@@ -855,47 +850,51 @@ export default function Datalogger(): JSX.Element {
       setExcelFileName(file.name);
 
       const reader = new FileReader();
-      reader.onload = (e: any) => {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-        setIsOpen(true);
+     reader.onload = (e: any) => {
+  const data = new Uint8Array(e.target.result);
+  const workbook = XLSX.read(data, { type: 'array' });
+  const sheetName = workbook.SheetNames[0];
+  const worksheet = workbook.Sheets[sheetName];
+  const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+  setIsOpen(true);
 
-        const newFormFields: Record<string, any> = {};
-        const existingStdParameter = stdParameter; // your state array
+  const newFormFields: Record<string, any> = {};
+  const existingStdParameter = stdParameter;
 
-        console.log('Existing stdParameter:', stdParameter);
-        console.log('Excel Data:', jsonData);
+  // ✅ new array to store parameter objects
+  const parameterList: { parameterName: string; sequence: number }[] = [];
 
-        jsonData.forEach((item: any) => {
-          const parameterName = item['ParameterName'];
-          let stdParameterValue = item['Standard Parameter'];
-          let coefficient = item['Coefficient'];
+  jsonData.forEach((item: any, index: number) => {
+    const parameterName = item['ParameterName'];
+    let stdParameterValue = item['Standard Parameter'];
+    let coefficient = item['Coefficient'];
 
-          // Compare and append stdUom if found
-          const matchedParam = existingStdParameter.find(
-            (param: any) => param.stdParameterName === stdParameterValue
-          );
-          if (matchedParam) {
-            stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
-          }
+    const matchedParam = existingStdParameter.find(
+      (param: any) => param.stdParameterName === stdParameterValue
+    );
 
-          // Handle empty values
-          if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
-          if (!coefficient) coefficient = 1;
+    if (matchedParam) {
+      stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
+    }
+    if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
+    if (!coefficient) coefficient = 1;
 
-          if (parameterName) {
-            newFormFields[`parameterSelect_${parameterName}`] = parameterName;
-            newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
-            newFormFields[`Coefficient_${parameterName}`] = coefficient;
-          }
-        });
+    if (parameterName) {
+      newFormFields[`parameterSelect_${parameterName}`] = parameterName;
+      newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
+      newFormFields[`Coefficient_${parameterName}`] = coefficient;
 
-        console.log(newFormFields, 'newFormFields');
-        setFormFields(newFormFields);
-      };
+      // ✅ Push formatted object
+      parameterList.push({
+        parameterName: parameterName,
+        sequence: index + 1, // sequence starts at 1
+      });
+    }
+  });
+ setParams(parameterList);
+  setFormFields(newFormFields);
+};
+
 
       reader.readAsArrayBuffer(file);
     };
@@ -911,7 +910,7 @@ export default function Datalogger(): JSX.Element {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
-    setParams([])
+
   }
 
   function handleOptionClick(option: string, row: any) {
@@ -967,7 +966,6 @@ export default function Datalogger(): JSX.Element {
   const paramsdata = parameterNames.map((name) => ({
     parameterName: name,
   }));
-  console.log(paramsdata);
 
   const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : params
 
@@ -1012,7 +1010,6 @@ export default function Datalogger(): JSX.Element {
     },
   ])
 
-  // 2️⃣ Combine with your existing static fields
   const combinedFields = [...parameterFields]
 
   const transformed = combinedFields
@@ -1033,21 +1030,17 @@ export default function Datalogger(): JSX.Element {
     },
     {} as Record<string, Array<string>>,
   )
-  console.log(stdParameter);
-
 
   function handleCheckboxChange(updatedRow: Row) {
-    console.log(updatedRow,"updatedRow");
   const updatedData = equipmentmakedata.map((row) => ({
     ...row,
     check: row.defMasterId === updatedRow.defMasterId,
   }));
   
-setfilepathdata(updatedRow?.defFilePath)
+// setfilepathdata(updatedRow?.defFilePath)
   setEquipmentmakedata(updatedData);
     setIsdatalogger(true)
     setDefMasterId(updatedRow.defMasterId)
-    console.log(defmapping,"defmapping");
     
     const formValues: any = {}
     defmapping.forEach((param: any) => {
