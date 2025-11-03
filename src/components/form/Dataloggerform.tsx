@@ -103,6 +103,8 @@ console.log(disabled);
   <div className="w-full space-y-3">
     {Array.from({ length: Math.ceil(fields.length / 3) }).map((_, rowIndex) => {
       const startIndex = rowIndex * 3;
+      console.log(fields,"fields");
+      
       const rowFields = fields.slice(startIndex, startIndex + 3); // group of 3
 
       return (
