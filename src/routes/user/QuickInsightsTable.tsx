@@ -45,7 +45,10 @@ const getStatusColor = (status?: string) => {
   }
 };
 
-export function QuickInsightsTable({ selectedStatus, setSelectedId }: QuickInsightPageProps) {
+export function QuickInsightsTable({
+  selectedStatus,
+  setSelectedId,
+}: QuickInsightPageProps) {
   const userId = sessionStorage.getItem("userId") ?? "3";
   const router = useRouter();
 
@@ -101,40 +104,52 @@ export function QuickInsightsTable({ selectedStatus, setSelectedId }: QuickInsig
       }));
     }
 
-    return data.map((site: any) => {
-      return {
-        siteId: site.siteId,
-        statussiteName: (
-          <span
-            className={`font-medium cursor-pointer ${getStatusColor(site.siteStatus)}`}
-          >
-            {site.siteName}
-          </span>
-        ),
-        totalportfoliocapacity: stripUnits(site.installationCapacity),
-        totalenergy: stripUnits(site.sumOfTotalEnergy),
-        sumOfTodayEnergy: stripUnits(site.sumOfTodayEnergy),
-        sumOfActivePower: stripUnits(site.sumOfActivePower),
-        totalGenYr: stripUnits(site.currentYearGen),
-        totalGenMonth: stripUnits(site.currentMonthGen),
-        inverter: `${site.activeInverterCount}/${site.inverterCount}`,
-        irradiation: stripUnits(site.latestIrradiation),
-        performanceRatio: stripUnits(site.performanceRatio),
-        cuf: stripUnits(site.cuf),
-        siteStatus: site.siteStatus,
-        specificYield:
-          site.specificYield != null
-            ? stripUnits(site.specificYield.toFixed(2))
-            : "-",
-        insolation: stripUnits(site.irradiation).toFixed(2),
-        co2: stripUnits(site.co2),
-        lastUpdatedTimestamp:
-          site.lastUpdatedTimestamp &&
-          !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
-            ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
-            : "-",
-      };
-    });
+    // ✅ Map + sort by latest updated first
+    const sortedData = data
+      .map((site: any) => {
+        return {
+          siteId: site.siteId,
+          statussiteName: (
+            <span
+              className={`font-medium cursor-pointer ${getStatusColor(site.siteStatus)}`}
+            >
+              {site.siteName}
+            </span>
+          ),
+          totalportfoliocapacity: stripUnits(site.installationCapacity),
+          totalenergy: stripUnits(site.sumOfTotalEnergy),
+          sumOfTodayEnergy: stripUnits(site.sumOfTodayEnergy),
+          sumOfActivePower: stripUnits(site.sumOfActivePower),
+          totalGenYr: stripUnits(site.currentYearGen),
+          totalGenMonth: stripUnits(site.currentMonthGen),
+          inverter: `${site.activeInverterCount}/${site.inverterCount}`,
+          irradiation: stripUnits(site.latestIrradiation),
+          performanceRatio: stripUnits(site.performanceRatio),
+          cuf: stripUnits(site.cuf),
+          siteStatus: site.siteStatus,
+          specificYield:
+            site.specificYield != null
+              ? stripUnits(site.specificYield.toFixed(2))
+              : "-",
+          insolation:
+            site.irradiation != null
+              ? stripUnits(site.irradiation).toFixed(2)
+              : "-",
+          co2: stripUnits(site.co2),
+          lastUpdatedTimestamp:
+            site.lastUpdatedTimestamp &&
+            !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
+              ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
+              : "-",
+        };
+      })
+      .sort((a, b) => {
+        const dateA = new Date(a.lastUpdatedTimestamp).getTime() || 0;
+        const dateB = new Date(b.lastUpdatedTimestamp).getTime() || 0;
+        return dateB - dateA; // 🔹 Descending (newest first)
+      });
+
+    return sortedData;
   }, [data, isLoading, isFetching]);
 
   const handleRefresh = async () => {
@@ -164,10 +179,10 @@ export function QuickInsightsTable({ selectedStatus, setSelectedId }: QuickInsig
           )
       : rows;
 
-      console.log(
-  "🧩 Site IDs rendered in QuickInsightsTable:",
-  rows.map((r: any) => r.siteId)
-);
+  console.log(
+    "🧩 Site IDs rendered in QuickInsightsTable:",
+    rows.map((r: any) => r.siteId)
+  );
 
   return (
     <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
