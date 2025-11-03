@@ -739,6 +739,7 @@ export default function defmaster(): JSX.Element {
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
+               hasUploadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false,
           }}
           tabsData={tabs}
           hide={{
@@ -747,7 +748,7 @@ export default function defmaster(): JSX.Element {
             hidden: true,
             download: true,
             Delete: true,
-            uploadDownload:formFields?.defMasterName&&mappeddata.length!==0?true: false,
+            uploadDownload: false,
             downloadTemplate: false,
           }}
           onTabChange={handletabchange}

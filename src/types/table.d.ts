@@ -73,7 +73,7 @@ export type TableProps = {
   isdropdown?:boolean;
   tablabel?:String
   functions?: allFns;
-  access: { hasCreateAccess: boolean; hasUpdateAccess: boolean };
+  access: { hasCreateAccess: boolean; hasUpdateAccess: boolean ;hasUploadAccess?: boolean};
   hide?: hide;
   enblepay?: boolean;
   editOptions?: Array<string>;

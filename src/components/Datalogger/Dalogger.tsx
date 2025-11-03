@@ -11,7 +11,7 @@ import type {
 } from '@/modal/DataloggerDTO'
 import type { DraggableItem } from './../ui/draggableList'
 import type { JSX } from 'react/jsx-runtime'
-
+import Loader from '@/utils/common/components/loader';
 import * as XLSX from 'xlsx'
 import {
   useMutationFn,
@@ -23,7 +23,7 @@ import { LoggerTable } from '@/components/table/LoggercustomTable'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
-import Loader from '@/utils/common/components/loader'
+
 import {
   commonQuery,
   commonServices,
@@ -45,6 +45,7 @@ import {
 } from '@/integrations/Services/reportService'
 import { Typography } from '@mui/material'
 import type { Field } from '@/types/form'
+import { Update } from '@mui/icons-material'
 
 
 export default function Datalogger(): JSX.Element {
@@ -197,6 +198,7 @@ export default function Datalogger(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop, setIsmakepop] = useState(false)
   const [isDatalogger, setIsdatalogger] = useState(false)
+  const [isLoadingdata,setisLoadingdata]= useState(false)
   const [Isexcel, setIsexcel] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
@@ -415,8 +417,6 @@ export default function Datalogger(): JSX.Element {
   }
  const handleSave = () => {
     const data = formFields
-    console.log(formFields,"formFields");
-    
     try {
        const payload = Object.keys(data)
         .filter((key) => key.startsWith('stdParameter_'))
@@ -446,7 +446,6 @@ export default function Datalogger(): JSX.Element {
             status: 1,
           }
         })
-
 
       postParameterMutation.mutate(
         { datalogger: payload },
@@ -582,6 +581,7 @@ console.log(payload,"payload");
             status: 1,
           }
         })
+console.log(payload,"payload");
 
       putParameterMutation.mutate(
         { dataLogger: payload },
@@ -910,6 +910,7 @@ console.log(payload,"payload");
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
+    
 
   }
 
@@ -928,6 +929,7 @@ console.log(payload,"payload");
       setIsdatalogger(true)
 
       const formValues: any = {}
+
 
       row.parameters.forEach((param: any) => {
         formValues[`parameterSelect_${param.parameterName}`] =
@@ -967,7 +969,7 @@ console.log(payload,"payload");
     parameterName: name,
   }));
 
-  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : params
+  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : defmapping
 
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
@@ -1031,34 +1033,49 @@ console.log(payload,"payload");
     {} as Record<string, Array<string>>,
   )
 
-  function handleCheckboxChange(updatedRow: Row) {
+ function handleCheckboxChange(updatedRow: Row) {
   const updatedData = equipmentmakedata.map((row) => ({
     ...row,
     check: row.defMasterId === updatedRow.defMasterId,
   }));
-  
-// setfilepathdata(updatedRow?.defFilePath)
+
   setEquipmentmakedata(updatedData);
-    setIsdatalogger(true)
-    setDefMasterId(updatedRow.defMasterId)
-    
-    const formValues: any = {}
-    defmapping.forEach((param: any) => {
-      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName // label only
-      formValues[`stdParameter_${param.parameterName}`] =
-        `${param.stdParameterName}, (${param.uom})`
-      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-      formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
-    })
+  setIsdatalogger(true);
+  setDefMasterId(updatedRow.defMasterId);
 
-    if (Object.keys(formValues).length > 0) {
-      setFormFields(formValues)
-    }
+  const formValues: any = {};
+  const parameterList: any[] = [];
+
+  defmapping.forEach((param: any, index: number) => {
+    formValues[`parameterSelect_${param.parameterName}`] = param.parameterName; // label only
+    formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName}, (${param.uom})`;
+    formValues[`Coefficient_${param.parameterName}`] = param.coEfficient;
+    formValues[`defMappingId_${param.parameterName}`] = param.defMappingId;
+
+    // 👇 Push parameter details with sequence
+    parameterList.push({
+      parameterName: param.parameterName,
+      sequence: index + 1, // starts at 1
+    });
+  });
+
+  if (Object.keys(formValues).length > 0) {
+    setFormFields(formValues);
   }
-  function handleEyechanged(row: Row) {
-    setDefMasterId(row.defMasterId)
-    setIsdatalogger(true)
 
+  // 👇 Set the parameter list
+  setParams(parameterList);
+}
+
+  function handleEyechanged(row: Row) {
+     setDefMasterId(row.defMasterId)
+    setisLoadingdata(true)
+   
+      setFormFields(row)
+     setIsdatalogger(true)
+   setIsOpen(true)
+      setEdit(true)
+     
     const formValues: any = {}
       defmapping.forEach((param: any) => {
         formValues[`parameterSelect_${param.parameterName}`] =
@@ -1074,10 +1091,8 @@ console.log(payload,"payload");
 
     setFormFields(formValues)
 
-    if (Object.keys(formValues).length > 0) {
-      setIsOpen(true)
-      setEdit(false)
-    }
+   setisLoadingdata(false)
+   
   }
 
   return (
@@ -1106,6 +1121,7 @@ console.log(payload,"payload");
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
+             hasUploadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false,
           }}
           selectedTab={String(tabvalue)}
           tabsData={tabs}
@@ -1130,6 +1146,8 @@ console.log(payload,"payload");
             aria-describedby="modal-modal-description"
           >
             {isDatalogger ? (
+              <div>
+                {isLoadingdata?(  <div><Loader /></div>):(
               <Dataloggerform
                 initialValues={formFields}
                 submitFunctionvalue={(data) =>
@@ -1143,7 +1161,8 @@ console.log(payload,"payload");
                   edit ? 'Update Data Logger' : 'CreateData Logger'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
-              />
+              />)}
+              </div>
             ) : (
               <div>
                 <CustomForm
@@ -1180,6 +1199,7 @@ console.log(payload,"payload");
                 Add New Equipment Make
               </label>
             </div>
+           
             <CustomTable
               headcells={makeheadCells}
               rows={equipmentmakedata}
@@ -1189,6 +1209,7 @@ console.log(payload,"payload");
               access={{
                 hasCreateAccess: true,
                 hasUpdateAccess: true,
+                hasUploadAccess:false
               }}
               hide={{
                 filter: false,
@@ -1217,7 +1238,8 @@ console.log(payload,"payload");
                 className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 
                      focus:outline-none focus:ring-2 focus:ring-red-500 
                      focus:ring-offset-2 transition-colors disabled:opacity-50"
-                onClick={handleClosemake} // ✅ Cancel handler
+                     style={{cursor:'pointer'}}
+                onClick={handleClosemake} 
               >
                 Cancel
               </button>
