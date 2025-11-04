@@ -14,14 +14,6 @@ import TableCard from '@/components/table/stringTable'
 import { Siteoverview } from '../Site/siteoverview'
 import { Card, CardContent } from '@/components/ui/card'
 import { Edit } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-
 import { toast } from 'sonner'
 import ExcelJS from 'exceljs'
 
@@ -44,6 +36,7 @@ export const LoggerTable = ({
   functions = {},
   onTabChange = () => { },
   onAcknowledgeChange,
+  onDownloaddata,
   customSelectOptions: _customSelectOptions,
   buttonLabel,
   disabled,
@@ -175,6 +168,9 @@ export const LoggerTable = ({
         <Edit className="w-4 h-4" />
       </Button>
     );
+  }
+  function handleDownloada(row: Row) {
+    onDownloaddata?.(row);
   }
 
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' }
@@ -324,6 +320,7 @@ export const LoggerTable = ({
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={onClick}
+                      onDownloaddata={handleDownloada}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
                       optioneyePopup={function (data: Row): void {

@@ -10,6 +10,7 @@ import type {
 } from '@/modal/defmasterDTO'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
 import type { JSX } from 'react/jsx-runtime'
+import { exportToExcel } from '@/lib/downloadExcel';
 import {
   useMutationFn,
   useQueriesFn,
@@ -114,7 +115,7 @@ export default function defmaster(): JSX.Element {
       filterable: true,
     },
     {
-      id: 'action',
+      id: 'actiondownload',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -138,8 +139,6 @@ export default function defmaster(): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields,"formFields");
-  
   const [isOpen, setIsOpen] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [excelFileName, setExcelFileName] = useState<any>('')
@@ -147,6 +146,7 @@ export default function defmaster(): JSX.Element {
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [isDatalogger, setIsdatalogger] = useState(false)
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
+  const [Make, setMake] = useState<Array<number>>([])
   const [Isexcel, setIsexcel] = useState(false)
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -156,9 +156,6 @@ export default function defmaster(): JSX.Element {
   const [mappeddata, setMappeddata] = useState<Array<Row>>([])
   const header = tabvalue === 'mappedlogger' ? mappedheadCells : headCells
   const rowdata = tabvalue === 'mappedlogger' ? mappeddata : tableValue
-
-  console.log(mappeddata)
-
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
     {
@@ -201,6 +198,13 @@ export default function defmaster(): JSX.Element {
       setState: setMappinglist,
       id: defmasterId,
     },
+      {
+      queryKey: DefmasterQuery.GET_FILE_PATH,
+      api: DefmasterService.FetchAllgetfilapath,
+      setState: setfilepath,
+      id:Make,
+    },
+    
   ]
 
   useQueriesFnWithId(StateCallQuery)
@@ -222,6 +226,21 @@ export default function defmaster(): JSX.Element {
     AddNewDataloggerMapping,
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
   )
+  const handleDownload = (row:any) => {
+    console.log(row,"row");
+    
+    console.log(row?.filePath,"row");
+    const data = Array.isArray(mappinglist) ? mappinglist : [];
+  
+    // Extract only the required fields
+    const filteredData = data.map((item: any) => ({
+      parameterName: item.parameterName,
+      stdParameterName: item.stdParameterName,
+      coEfficient: item.coEfficient,
+    }));
+    exportToExcel(filteredData,row?.defFilePath);
+    
+   }
   function onSubmit(data: DefmasterDTO): void {
     try {
       const equipmet = equipmentMake.find(
@@ -349,11 +368,12 @@ export default function defmaster(): JSX.Element {
         const DefId = masterlogger.find(
           (site) => site.defMasterName === value,
         )?.defMasterId
+       
         const dataloggermap = tableValue?.filter(
           (data) => data.defMasterName === value,
         )
-        console.log(dataloggermap)
-
+        setMake(dataloggermap[0]?.equipmentMakeName)
+     
         setMappeddata(dataloggermap)
         if (!DefId) return
         setDefmasterId(DefId)
@@ -364,10 +384,14 @@ export default function defmaster(): JSX.Element {
             setMappeddata((prev: any[]) =>
               prev.filter((row) => row.defMasterName !== value),
             )
+            
           } else {
             setMappeddata(dataloggermap)
+           
           }
         }
+        console.log(dataloggermap);
+        
         setTabvalue(String('mappedlogger'))
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -461,6 +485,10 @@ export default function defmaster(): JSX.Element {
     }
   }
   const handleExcelUpload = () => {
+      if (defmasterId) {
+          toast.error(' Master Logger Name');
+          return;
+        }
     const fileInput = document.createElement('input')
     fileInput.type = 'file'
     fileInput.accept = '.xlsx, .xls'
@@ -730,6 +758,7 @@ export default function defmaster(): JSX.Element {
           pageName="Parameters Mapping Template"
           exceldata={transformed}
           functions={allFunctions}
+          onDownloaddata={handleDownload}
           tablabel="Status"
           disabled={!(formFields?.filePath && formFields?.equipmentMake)}
           buttonLabel="Get File"
