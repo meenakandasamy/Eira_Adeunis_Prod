@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 import { RouterProvider, createHashHistory, createRouter } from '@tanstack/react-router';
 import * as TanstackQuery from './integrations/tanstack-query/root-provider';
+import { SetSessionCookie, GetSessionCookie } from '@/utils/common/cookieHandler';
+import { altSession } from '@/utils/common/sessionAltWay';
 
 // Import the generated route tree
 import { routeTree } from './routeTree.gen';
@@ -11,13 +13,43 @@ import reportWebVitals from './reportWebVitals.ts';
 // import { Session } from './types/session.ts';
 import './styles.css';
 
+// Ensure session is initialized before creating the router
+function initializeSession(): Session | null {
+  try {
+    const raw = sessionStorage.getItem('session');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s) return s as Session;
+    }
+
+    const cookieSession = GetSessionCookie();
+    if (cookieSession) {
+      sessionStorage.setItem('session', JSON.stringify(cookieSession));
+      SetSessionCookie(cookieSession);
+      return cookieSession;
+    }
+
+    const devSession = altSession() as unknown as Session | undefined | null;
+    if (devSession) {
+      sessionStorage.setItem('session', JSON.stringify(devSession));
+      SetSessionCookie(devSession);
+      return devSession;
+    }
+  } catch {
+    // no-op: fall through to null
+  }
+  return null;
+}
+
+const initialSession = initializeSession();
+
 // Create a new router instance
 const router = createRouter({
   routeTree,
   history: createHashHistory(),
   context: {
     ...TanstackQuery.getContext(),
-    session:  JSON.parse(sessionStorage.getItem('session')!),
+    session: initialSession,
 
   },
   defaultPreload: 'intent',
