@@ -410,15 +410,16 @@ export default function defmaster(): JSX.Element {
       },
     },
     {
-      name: 'filePath',
+      name: 'getFile',
       label: 'GET FILE',
       type: 'button',
       placeholder: 'datalogger Name',
+      disabled:false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -426,9 +427,11 @@ export default function defmaster(): JSX.Element {
   const options = {
     status: status.map((state) => state.label),
     equipmentMakeName: equipmentMake.map((v) => v.equipmentMakeName),
-    filePath: filepath.map((v) => v.filePath),
+    filePath: filepath.files,
     defMasterName: masterlogger.map((v) => v.defMasterName),
   }
+
+
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
@@ -760,7 +763,7 @@ export default function defmaster(): JSX.Element {
           functions={allFunctions}
           onDownloaddata={handleDownload}
           tablabel="Status"
-          disabled={!(formFields?.filePath && formFields?.equipmentMake)}
+          // disabled={!(formFields?.filePath && formFields?.equipmentMake)}
           buttonLabel="Get File"
           downloadlabel="Download"
           fields={field}

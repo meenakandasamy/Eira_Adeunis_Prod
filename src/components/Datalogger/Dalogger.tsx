@@ -185,6 +185,8 @@ export default function Datalogger(): JSX.Element {
 
   const [tabvalue, setTabvalue] = useState<String>('dataloggermaster')
   const [params, setParams] = useState<any>([])
+  console.log(params,"params");
+  
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop, setIsmakepop] = useState(false)
@@ -225,6 +227,7 @@ export default function Datalogger(): JSX.Element {
   console.log(defmapping,"defmapping");
   
   const [formFields, setFormFields] = useState<any>(defaultValues)
+console.log(formFields);
 
   useEffect(() => {
     if (siteName.length > 0) {
@@ -619,8 +622,16 @@ console.log(payload,"payload");
         sequence: index + 1
       }));
     }
+    console.log(content,"content");
+    
     setParams(formatParameters(content));
     setIsdatalogger(true)
+      const formattedFormFields = content.reduce((acc: any, param: string) => {
+    const key = `parameterSelect_${param}`;
+    acc[key] = param;
+    return acc;
+  }, {});
+ setFormFields(formattedFormFields);
     setIsOpen(true)
   }
 
@@ -729,11 +740,9 @@ console.log(payload,"payload");
           setFormFields((prev: any) => ({ ...prev, [name]: '' }))
           return
         }
-
         const selectedLogger = dataloggerList.find(
           (data) => data.dataLoggerName === value,
         )
-
         const dataLoggerId = selectedLogger?.dataLoggerId
         setTabvalue('datalogger')
         if (!dataLoggerId) return
@@ -896,6 +905,8 @@ console.log(payload,"payload");
     }
   });
  setParams(parameterList);
+ console.log(newFormFields);
+ 
   setFormFields(newFormFields);
 };
 
@@ -987,7 +998,7 @@ console.log(payload,"payload");
     parameterName: name,
   }));
 
-  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : defmapping
+  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata :eyeChanged ? defmapping:params
 
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
@@ -1094,7 +1105,6 @@ console.log(payload,"payload");
           isdropdown={false}
           options={options}
           exceldata={transformed}
-          buttonLabel="Get File"
           pageName="Parameters Mapping"
           functions={allFunctions}
           downloadlabel="Template"
@@ -1149,7 +1159,7 @@ console.log(payload,"payload");
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
-                  edit ? 'Update Data Logger' : 'CreateData Logger'
+                  edit ? 'Update Data Logger' : 'Create Data Logger'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />)}
