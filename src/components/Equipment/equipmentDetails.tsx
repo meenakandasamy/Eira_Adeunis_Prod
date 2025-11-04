@@ -187,8 +187,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
     displayName: '',
     equipmentCategory: '',
     equipmentType: '',
-    acCapacity: 0, // Not ''
-    dcCapacity: 0,
+    acCapacity: '', // Not ''
+    dcCapacity: '',
     installationDate: '',
     warrantyDate: '',
     remarks: '',
@@ -378,8 +378,14 @@ useEffect(() => {
       installationDate: data.installationDate
         ? new Date(data.installationDate).toISOString().split('T')[0]
         : '',
-      acCapacity: Number(data.acCapacity) || 0,
-      dcCapacity: Number(data.dcCapacity) || 0,
+       acCapacity:
+      data.acCapacity !== null && data.acCapacity !== ''
+        ? Number(data.acCapacity)
+        : null,
+    dcCapacity:
+      data.dcCapacity !== null && data.dcCapacity !== ''
+        ? Number(data.dcCapacity)
+        : null,
       status: Number(statusdata?.value),
       isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
       primaryMapEquip:

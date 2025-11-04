@@ -238,6 +238,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     alertsEmailId: '',
     mobileNumber: '',
     siteImage: '',
+    customerName: '',
 
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
@@ -694,7 +695,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       label: ' Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -708,7 +709,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       label: 'Subscription Alerts Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -722,7 +723,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       label: 'Mobile Number',
       type: 'toggletext',
       placeholder: '+91 9876543210',
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -891,7 +892,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       name: 'combinedDataLogger',
       label: 'Combined Sites',
       type: 'select',
-      placeholder: 'No',
+      placeholder: 'Select Combined sites',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
