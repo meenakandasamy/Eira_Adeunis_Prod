@@ -79,14 +79,14 @@ export function Bottomselect({
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
-          className="w-full h-10 px-3 py-2 pr-10 border-0 border-b-2 border-gray-300 focus:border-blue-400 focus:outline-none"
+          className="w-[300px] h-10 px-3 py-2 pr-10 border-0 border-b-2 border-gray-300 focus:border-blue-400 focus:outline-none"
         />
 
         {/* Dropdown toggle icon */}
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
+          className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
         >
           {isOpen ? (
             <ChevronUp className="w-5 h-5" />

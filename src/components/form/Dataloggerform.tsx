@@ -45,7 +45,6 @@ export function Dataloggerform({
       submitFunctionvalue(value);
     },
   });
-console.log(disabled);
 
   const [formData, setFormData] = useState<Record<string, any>>(initialValues);
 
@@ -92,15 +91,15 @@ console.log(disabled);
 <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
 
   {/* Header Row */}
-  <div className="grid grid-cols-4 gap-4 md:gap-6 w-full mb-7 font-semibold text-gray-700">
-    <div className="text-center w-16">S.No</div>
-    <div>Parameter Name</div>
+  <div className="grid grid-cols-4 gap-2 md:gap-2 w-full mb-7 font-semibold text-gray-700">
+    <div className="text-center">S.No</div>
+    <div className="mr-[34px]">Parameter Name</div>
     <div>Standard Parameter</div>
     <div>Coefficient</div>
   </div>
 
   {/* Rows */}
-  <div className="w-full space-y-3">
+  <div className="w-full ">
     {Array.from({ length: Math.ceil(fields.length / 3) }).map((_, rowIndex) => {
       const startIndex = rowIndex * 3;
       console.log(fields,"fields");
@@ -110,10 +109,10 @@ console.log(disabled);
       return (
         <div
           key={rowIndex}
-          className="grid grid-cols-4 gap-4 md:gap-6 items-center"
+          className="grid grid-cols-4 gap-2 md:gap-2 items-center"
         >
           {/* S.No */}
-          <div className="text-center text-gray-700 font-medium w-16">
+          <div className="text-center  text-gray-700 font-medium ">
             {rowIndex + 1}
           </div>
 

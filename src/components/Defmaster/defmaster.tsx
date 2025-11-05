@@ -15,6 +15,7 @@ import {
   useMutationFn,
   useQueriesFn,
   useQueriesFnWithId,
+  useQueriesFnWithIdd
 } from '@/utils/common/queryUtils'
 import * as XLSX from 'xlsx'
 import { LoggerTable } from '@/components/table/LoggercustomTable'
@@ -148,8 +149,10 @@ export default function defmaster(): JSX.Element {
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [Make, setMake] = useState<Array<number>>([])
   const [Isexcel, setIsexcel] = useState(false)
+  const [datavalue, setDatavalue] = useState<Array<any>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
+  const [filepathdata, setFilepathdata] = useState<string>('')
   const [defmasterId, setDefmasterId] = useState<number | null>(null)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [mappinglist, setMappinglist] = useState<Array<Row>>([])
@@ -157,6 +160,7 @@ export default function defmaster(): JSX.Element {
   const header = tabvalue === 'mappedlogger' ? mappedheadCells : headCells
   const rowdata = tabvalue === 'mappedlogger' ? mappeddata : tableValue
   const Id = sessionStorage.getItem('userId')
+   
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: DefmasterQuery.GET_ALL_DEFMASTER_LIST,
@@ -198,6 +202,7 @@ export default function defmaster(): JSX.Element {
       setState: setMappinglist,
       id: defmasterId,
     },
+   
       {
       queryKey: DefmasterQuery.GET_FILE_PATH,
       api: DefmasterService.FetchAllgetfilapath,
@@ -205,9 +210,35 @@ export default function defmaster(): JSX.Element {
       id:Make,
     },
     
+
   ]
 
   useQueriesFnWithId(StateCallQuery)
+const statueinverter = [
+  {
+    queryKey: DefmasterQuery.GET_FILE_DIRECTORY,
+    api: DefmasterService.FetchAllgetfiledirectory,
+    setState: (response) => {
+      // Ensure consistent array structure
+      const formattedResponse = Array.isArray(response) ? response : [response];
+
+      // Transform each response item’s data object into an array
+      const transformed = formattedResponse.map((item) => ({
+        fileName: item.fileName,
+        data: Object.entries(item.data || {}).map(([key, value]) => ({
+          parameterName:`${key},(${value || ''})`, // ✅ format: "ParameterName, (unit)"
+        })),
+      }));
+
+      setDatavalue(transformed);
+    },
+    args: [Make, filepathdata],
+  },
+];
+
+
+  
+    useQueriesFnWithIdd(statueinverter)
   const putMutation = useMutationFn(
     UpdateDefmasterById,
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
@@ -401,6 +432,10 @@ export default function defmaster(): JSX.Element {
       name: 'filePath',
       label: 'File Path',
       type: 'select',
+      onChange: (name: string, value: any) => {
+        setFilepathdata(value)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       placeholder: 'datalogger Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -414,7 +449,7 @@ export default function defmaster(): JSX.Element {
       label: 'GET FILE',
       type: 'button',
       placeholder: 'datalogger Name',
-      disabled:false,
+      // disabled:false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -567,7 +602,9 @@ export default function defmaster(): JSX.Element {
   const paramsdata = parameterNames.map((name) => ({
     parameterName: name,
   }))
-  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : mappinglist
+  console.log(datavalue,"datavalue.data");
+  
+  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : datavalue
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
       name: `parameterSelect_${param.parameterName}`,
