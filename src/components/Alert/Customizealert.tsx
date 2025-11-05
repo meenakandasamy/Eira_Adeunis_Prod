@@ -452,6 +452,7 @@ setEquipmentIds(equipmentId)
       label: 'Site Name',
       type: 'select',
       placeholder: 'Site Name',
+      disabled: edit,
       required: true,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
@@ -515,7 +516,7 @@ setEquipmentIds(equipmentId)
       type: 'multiSelect',
       placeholder: 'Equipment Name',
       required: true,
-      disabled: !formFields?.siteName,
+  disabled: edit ? true : !formFields?.siteName,
       onChange: (_: any, value: string[]) => {
         setFormFields({ ...formFields, displayName: value })
 

@@ -6,30 +6,19 @@ type AccessPermissions = {
 };
 
 export function getAccessPermissions(
-  session: Session | null | undefined,
+  session: Session,
   activityName: string,
 ): AccessPermissions {
-  console.log('🔍 getAccessPermissions called with:', session);
-  console.log('🎯 Activity requested:', activityName);
-
-  // ✅ Guard clause for null/undefined session
-  if (!session || !Array.isArray(session.userMapDetails)) {
-    console.warn('⚠️ Invalid or missing session.userMapDetails');
-    return { view: false, create: false, edit: false };
-  }
-
-  const matchedItem = session.userMapDetails.find(
+  console.log(session,'session in permission');
+  
+  const matchedItem = session.userMapDetails?.find(
     (item: UserRoleMapDetail) => item.activityName === activityName,
   );
+console.log(matchedItem,'matchedItem');
 
-  console.log('🔎 Matched permission item:', matchedItem);
-
-  const result = {
+  return {
     view: !!matchedItem?.view,
     create: !!matchedItem?.create,
     edit: !!matchedItem?.edit,
   };
-
-  console.log('✅ Final permissions:', result);
-  return result;
 }
