@@ -451,7 +451,7 @@ const statueinverter = [
       label: 'GET FILE',
       type: 'button',
       placeholder: 'datalogger Name',
-      // disabled:false,
+      disabled:!filepathdata,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -525,10 +525,10 @@ const statueinverter = [
     }
   }
   const handleExcelUpload = () => {
-      // if (defmasterId) {
-      //     toast.error(' Master Logger Name');
-      //     return;
-      //   }
+      if (formFields?.defMasterName) {
+          toast.error(' Master Logger Name');
+          return;
+        }
     const fileInput = document.createElement('input')
     fileInput.type = 'file'
     fileInput.accept = '.xlsx, .xls'
