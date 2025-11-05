@@ -525,10 +525,10 @@ const statueinverter = [
     }
   }
   const handleExcelUpload = () => {
-      if (formFields?.defMasterName) {
-          toast.error(' Master Logger Name');
-          return;
-        }
+      // if (formFields?.defMasterName) {
+      //     toast.error(' Master Logger Name');
+      //     return;
+      //   }
     const fileInput = document.createElement('input')
     fileInput.type = 'file'
     fileInput.accept = '.xlsx, .xls'
