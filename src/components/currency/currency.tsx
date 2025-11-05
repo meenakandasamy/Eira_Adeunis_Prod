@@ -297,7 +297,7 @@ const getActionButtons = (r: any) => (
         });
         
         await Promise.all(updatePromises);
-        toast.success('Cost updated successfully!')
+        toast.success('Currency updated successfully!')
       } else {
         // For add - multiple records
         const payloads = data.map(item => ({
@@ -311,7 +311,7 @@ const getActionButtons = (r: any) => (
            currencyUnits: item.currency,
          }))
         await AddCurrencyData(payloads)
-        toast.success('Costs added successfully!')
+        toast.success('Currency added successfully!')
       }
 
       // Refresh table

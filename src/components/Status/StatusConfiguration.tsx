@@ -155,7 +155,7 @@ const {customerName,...filter}=data
       { StatusId: data.statusMasterId || '', Status: payload },
       {
         onSuccess: () => {
-          toast.success('Status Masterupdated successfully!');
+          toast.success('Status Master updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
