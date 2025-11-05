@@ -131,7 +131,7 @@ export function Dataloggerform({
           </div>
 
           {/* Standard Parameter (second field in group) */}
-          <div>
+          <div className='gap-2'>
             {rowFields[1] && rowFields[1].type === 'select' && (
               <form.AppField
                 name={rowFields[1].name}
@@ -159,7 +159,7 @@ export function Dataloggerform({
           </div>
 
           {/* Coefficient (third field in group) */}
-          <div>
+          <div className='gap-2'>
             {rowFields[2] && rowFields[2].type === 'number' && (
               <form.AppField
                 name={rowFields[2].name}
