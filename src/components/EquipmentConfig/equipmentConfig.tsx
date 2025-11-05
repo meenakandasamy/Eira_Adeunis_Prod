@@ -119,6 +119,9 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>(
     [],
   )
+
+
+  
   useEffect(() => {
     if (Sitedata.length > 0) {
       // If there's a saved site in localStorage that exists in Sitedata, use it
@@ -275,6 +278,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       options: options.siteName,
       placeholder: 'Site Name',
       required: true,
+       disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -286,9 +290,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       name: 'displayName',
       label: 'Equipment Name',
       type: 'select',
+      
       options: options.displayName,
       placeholder: 'Equipment Name',
       required: true,
+       disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -315,6 +321,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       label: 'Serial No',
       type: 'text',
       placeholder: 'Serial No',
+             disabled: edit, 
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -439,20 +446,60 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const allFunctions = {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
-      setSiteIddata(row.siteId)
-      setFormFields((prev) => {
-        const filteredValues: any = {}
-        Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
-        })
-        return filteredValues
-      })
-      setIsOpen(true)
-      setEdit(true)
+ function handleOptionClick(option: string, row: any) {
+  if (option === 'Edit') {
+    setSiteIddata(row.siteId)
+
+    // Ensure we have equipment list loaded before setting form
+    if (!equipmentsideid || equipmentsideid.length === 0) {
+      console.warn('equipmentsideid not loaded yet')
     }
+
+    setFormFields(() => {
+      const filteredValues: any = {}
+
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]
+      })
+
+      // ✅ 1️⃣ Match equipment name correctly (handle string/number mismatch)
+     console.log(row);
+     console.log(equipmentsideid);
+     
+        const matchedEquip = equipmentsideid.find(
+          (e) => String(e.equipmentId) === String(row.equipmentId),
+        )
+       
+        console.log('Matched Equipment:', matchedEquip) 
+
+      // ✅ 2️⃣ Match Data Logger by ID
+      if (row.dataLoggerId && dataLoggerList.length > 0) {
+        const matchedLogger = dataLoggerList.find(
+          (d) => String(d.dataLoggerId) === String(row.dataLoggerId),
+        )
+        if (matchedLogger) {
+          filteredValues.dataLoggerName = matchedLogger.dataLoggerName || ''
+        }
+      }
+
+      // ✅ 3️⃣ Match Status Master by ID
+      if (row.statusMasterId && statusMasterList.length > 0) {
+        const matchedStatus = statusMasterList.find(
+          (s) => String(s.statusMasterId) === String(row.statusMasterId),
+        )
+        if (matchedStatus) {
+          filteredValues.statusMasterName =
+            matchedStatus.statusMasterName || ''
+        }
+      }
+
+      return filteredValues
+    })
+
+    setEdit(true)
+    setIsOpen(true)
   }
+}
 
   const tabs: Array<Tab> = [
     { label: 'Total Equipment', value: 'total' },
