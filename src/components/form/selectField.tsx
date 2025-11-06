@@ -79,7 +79,7 @@ export function SelectField({
              text-gray-900 dark:text-gray-100
              dark:bg-[var(--background)] cursor-pointer"
         >
-          <SelectValue placeholder={placeholder || `Select ${label}`}  className="text-gray-900 dark:text-[var(--primary-foreground)]"/>
+          <SelectValue placeholder={  `Select ${label}`}  className="text-gray-900 dark:text-[var(--primary-foreground)]"/>
         </SelectTrigger>
 
       <SelectContent
