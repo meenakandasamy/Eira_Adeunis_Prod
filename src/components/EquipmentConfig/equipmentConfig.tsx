@@ -228,25 +228,40 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
 
     console.log(payload)
 
-    putMutation.mutate(
-      {
-        EquipmentId: payload.equipmentId?.toString() || '',
-        Equipmentconfig: payload,
-      },
-      {
-        onSuccess: () => {
-          toast.success(' EquipmentConfig updated successfully!')
-          setIsOpen(false)
-          // setFormFields(defaultValues); // If needed
-        },
-        onError: (error: any) => {
-          toast.error(
-            `Failed to update Equipment Details: ${error.message || error}`,
-          )
-          // setFormFields(defaultValues); // If needed
-        },
-      },
-    )
+  putMutation.mutate(
+  {
+    EquipmentId: payload.equipmentId?.toString() || '',
+    Equipmentconfig: payload,
+  },
+  {
+    onSuccess: async () => {
+      toast.success('EquipmentConfig updated successfully!')
+      setIsOpen(false)
+
+      // 🔁 Fetch updated table data
+      try {
+        const updatedData = await FetchAllEquipmentdetailss(siteIddata ?? '')
+        const modified = updatedData.map((item: any) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+          dailyGenBasedOn:
+            item.dailyGenBasedOn === 1 ? 'Today Energy' : 'Total Energy',
+          energyCounter: item.energyCounter === '1' ? 'Yes' : 'No',
+          prodFlag: String(item.prodFlag),
+        }))
+        setTableValue(modified)
+      } catch (err) {
+        console.error('Failed to refresh data:', err)
+      }
+    },
+    onError: (error: any) => {
+      toast.error(
+        `Failed to update Equipment Details: ${error.message || error}`,
+      )
+    },
+  },
+)
+
   }
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
