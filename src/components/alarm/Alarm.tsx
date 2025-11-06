@@ -20,6 +20,7 @@ interface Site {
 export default function Alarm() {
   const userId = sessionStorage.getItem('userId') || '';
   const [siteData, setSiteData] = useState<Site[]>([]);
+    const [Userdefine, setUserdefine] = useState<Row[]>([]);
   const [selectedSite, setSelectedSite] = useState(getSelectedSiteName());
   const [siteIdData, setSiteIdData] = useState<number | null>(getSelectedSiteId());
 
@@ -27,13 +28,13 @@ export default function Alarm() {
   const [isOpen, setIsOpen] = useState(false);
 
   const headCells: HeadCell[] = [
-    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+    // { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
+    // { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
-    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
-    { id: 'priority', label: 'Priority', view: true, filterable: true },
+    { id: 'timestamp', label: 'Event Time', view: true, filterable: true },
+    // { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
+    // { id: 'priority', label: 'Priority', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
@@ -55,7 +56,7 @@ export default function Alarm() {
   const [tabValue, setTabValue] = useState<string>('activedata');
 
 
-  const rows = tabValue === 'activedata' ? activeData : tableValue;
+  const rows = tabValue === 'activedata' ? Userdefine : tableValue;
   const tableHead = tabValue === 'history' ? history : headCells;
 
 
@@ -112,6 +113,36 @@ lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
       id: siteIdData,
     },
   ];
+const statueinverter = [
+  {
+    queryKey: AlarmQuery.GET_ALL_SITE_DETAILS,
+    api: AlarmService.FetchAllUserDefine,
+    args: [siteIdData, userId],
+    setState: (response: any) => {
+      const formattedData = response.map((item: any) => {
+        // Original example: "05:11:2025 12:35"
+        const [day, month, rest] = item.timestamp.split(':');
+        const [year, time] = rest.trim().split(' ');
+
+        // Construct formatted date string: yyyy-mm-dd hh:mm
+        const formattedTimestamp = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')} ${time}`;
+
+        return {
+          ...item,
+          timestamp: formattedTimestamp,
+        };
+      });
+
+      setUserdefine(formattedData);
+    },
+  },
+];
+
+
+    
+    
+      
+        useQueriesFnWithIdd(statueinverter)
 
   const { isLoading, isError } = useQueriesFnWithId(stateCallQuery);
 

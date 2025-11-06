@@ -158,9 +158,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const manufacturer = manufacturerList.find(
-      (v) => v.manufacture === data.manufacture,
-    )
+  
 
     const payload: Partial<EquipmentTypeSaveDTO> = {
       equipmentType: data.equipmentType || '',
@@ -192,18 +190,19 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-    const manufacturer = manufacturerList.find(
-      (v) => v.manufacture === data.manufacture,
-    )
+ 
 
     const payload: EquipmentTypeUpdateDTO = {
-      ...data,
-      remarks: data.remarks || '',
+manufacturer:data.manufacturer,
+      remarks: data.remarks,
       status: data.status === 'Active' ? 1 : 0,
-      sectorTypeId: sector ? Number(sector.sectorTypeId) : 0,
+      equipmentType: data.equipmentType,
+      lastUpdatedBy: String(session?.userId),
       categoryId: category ? Number(category.categoryId) : 0,
-      manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
+
+
     }
+
 
     putMutation.mutate(
       { equipmentTypeId: data.equipmentTypeId!, equipmentType: payload },
@@ -290,7 +289,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
       },
     },
     {
-      name: 'manufacture',
+      name: 'manufacturer',
       label: 'Manufacturer',
       type: 'select',
       onChange: handleManufacturerChange,
@@ -335,11 +334,10 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const options = {
     sectorName: sectorList.map((s) => s.sectorName || ''),
     equipmentCategory: categoryList.map((c) => c.equipmentCategory || ''),
-    manufacture: manufacturerList.map((m) => m.equipmentMakeName || ''),
+    manufacturer: manufacturerList.map((m) => m.equipmentMakeName || ''),
     status: ['Active', 'Inactive'],
   }
 
-  // 📌 Modal handlers
   const handleOpen = () => {
     setFormFields(defaultValues)
     setEdit(false)
@@ -420,7 +418,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
               onClose={handleClose}
               fields={fields}
               options={options}
-              styles={formStyles} // ✅ Pass dark-mode styles
+              styles={formStyles}
               label={edit ? 'Update Equipment Model' : 'Add Equipment Model'}
               buttonLabel={edit ? 'Update' : 'Create'}
             />

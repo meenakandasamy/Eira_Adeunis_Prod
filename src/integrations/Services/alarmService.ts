@@ -11,7 +11,7 @@ export enum AlarmQuery {
 const SiteDetailsEndpoints = {
   getAllSiteDetails: import.meta.env.VITE_GET_ALL_sitedetails,
   getAllSiteErrorList: import.meta.env.VITE_GET_ALL_siteList_LIST, 
-  getAllUserdefine:import.meta.env.VITE_USER_DEFINE_GETALL,
+  getAllUserdefine:import.meta.env.VITE_GET_ALL_ALARMS_SITEID,
    getActivealarms:import.meta.env.VITE_ACTIVE_ALARMS_GET,
      getUpdate:import.meta.env.VITE_ALARMS_ACKNOWLEDGE,
 
@@ -27,6 +27,7 @@ export const FetchAllSiteDetails = async (userId: string | number) => {
     throw error;
   }
 };
+
 export const UpdateAcknowledge  = async (payload:any) => {
   console.log(payload);
   
@@ -64,6 +65,8 @@ export const FetchAllUserDefine = async (SiteId: string | number,userId:string|n
     throw error
   }
 }
+
+
 
 export const FetchAllActive = async (siteId:any ) => {
   try {
