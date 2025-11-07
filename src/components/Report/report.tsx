@@ -592,7 +592,7 @@ console.log(Availabledata, "Availabledata");
               ondropChange={(newAvailableItems) => {
                 setAvailableParameters(newAvailableItems);
               }}
-              label={edit ? 'Update Report' : 'Create New Report'}
+              label={edit ? 'Update Report Details' : 'Create New Report'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
 
