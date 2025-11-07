@@ -94,7 +94,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   navigate({ to: item.to });
                   if (window.innerWidth < 1024) closeSidebar();
                 }}
-                className={`w-full flex items-center justify-center ${isOpen ? 'lg:justify-start' : 'justify-center'} gap-2 rounded-lg // consistent radius
+                className={`w-full flex items-center justify-center ${isOpen ? 'lg:justify-start' : ''} gap-2 rounded-lg // consistent radius
                   ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
                   hover:bg-[rgb(73,169,169)] hover:text-white 
                   px-3 py-2 text-sm lg:text-base transition`}
