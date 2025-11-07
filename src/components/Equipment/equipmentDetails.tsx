@@ -401,17 +401,23 @@ useEffect(() => {
     postMutation.mutate(
       { equipmentDetails: payload },
       {
-        onSuccess: () => {
-          toast.success('Site Equipment added successfully!')
-          setIsOpen(false)
-          const siteId = Number(siteIdObj?.siteId)
-          const siteName = String(siteIdObj?.siteName)
-          console.log(siteId)
-          setSelectedRole(siteName)
-          saveSelectedSite(siteName, siteId)
-          setSiteIddata(siteId)
-          setFormFields(defaultValues)
-        },
+       onSuccess: async () => {
+  toast.success('Site Equipment added successfully!')
+  setIsOpen(false)
+
+  const siteId = Number(siteIdObj?.siteId)
+  const siteName = String(siteIdObj?.siteName)
+  saveSelectedSite(siteName, siteId)
+  setSiteIddata(siteId)
+  setSelectedRole(siteName)
+  setFormFields(defaultValues)
+
+  // ✅ Refetch the equipment list automatically
+  await queryClient.invalidateQueries({
+    queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
+  })
+},
+
         onError: (error: any) => {
           console.log(error, 'error')
 

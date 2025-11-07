@@ -11,6 +11,7 @@ import { AddCurrencyData, UpdateCurrencyData, FetchCurrencyData } from '@/integr
 import { DynamicCurrencyForm } from './DynamicCurrencyForm'
 import { currencyServices } from '@/integrations/Services/currencyservice'
 import { Edit, Trash2 } from 'lucide-react';
+import { number } from 'zod'
 
 
 
@@ -215,7 +216,7 @@ const editData = [{
   costOfGrid: String(row.gridCost ?? row.costOfGrid ?? ''),
   costOfDG: String(row.dgCost ?? row.costOfDG ?? ''),
   costOfPV: String(row.pvCost ?? row.costOfPV ?? ''),
-  gridEmissionFactor: String(row.gridEmissionFactor ?? ''),
+  gridEmissionFactor: Number(row.gridEmissionFactor ?? ''),
   effectiveFrom: normalizeDate(row.effectiveFromDate ?? row.effectiveFrom ?? row.fromDate),
   effectiveTo: normalizeDate(row.effectiveToDate ?? row.effectiveTo ?? row.toDate),
   currency: row.currencyUnits ?? row.currency ?? 'USD',

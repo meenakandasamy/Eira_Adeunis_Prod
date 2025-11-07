@@ -58,38 +58,39 @@ console.log(field.state.value);
   };
 
   return (
-    <div className={styles?.wrapper ?? 'flex flex-col gap-2 w-[350px]'}>
-      <label
-        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-300'}
-      >
-        {label}
-        {required && <span className="text-red-400"> *</span>}
-      </label>
+  <div className={styles?.wrapper ?? 'flex flex-col gap-2 w-[350px]'}>
+    <label
+      className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-300'}
+    >
+      {label}
+      {required && <span className="text-red-400"> *</span>}
+    </label>
 
-      <div
-        className={`flex items-center justify-between border-2 border-dashed rounded-md p-3 gap-4
-          ${disabled ? 'opacity-50 pointer-events-none' : 'hover:border-blue-400'}
-          bg-white dark:bg-zinc-800`}
-      >
-        {/* Left side: image preview */}
-        <div className="flex-shrink-0 w-24 h-15 border rounded-md overflow-hidden bg-gray-50 dark:bg-zinc-700 flex items-center justify-center">
-          {preview ? (
-            <img src={preview} alt="Preview" className="object-contain w-full h-full" />
-          ) : (
-            <CloudUpload fontSize="large" className="text-gray-400" />
-          )}
-        </div>
+    <div
+      className={`flex items-center justify-between border-2 border-dashed rounded-md p-3 gap-4
+        ${disabled ? 'opacity-50 pointer-events-none' : 'hover:border-blue-400'}
+        bg-white dark:bg-zinc-800`}
+    >
+      {/* Left side: image preview */}
+      <div className="flex-shrink-0 w-24 h-15 border rounded-md overflow-hidden bg-gray-50 dark:bg-zinc-700 flex items-center justify-center">
+        {preview ? (
+          <img src={preview} alt="Preview" className="object-contain w-full h-full" />
+        ) : (
+          <CloudUpload fontSize="large" className="text-gray-400" />
+        )}
+      </div>
 
-        {/* Right side: upload button */}
-        <div className="flex flex-col items-end gap-2 flex-grow justify-center">
-          <input
-            type="file"
-            ref={inputRef}
-            accept="image/*"
-            disabled={disabled}
-            className="hidden"
-            onChange={handleFileChange}
-          />
+      {/* Right side: upload + remove buttons */}
+      <div className="flex flex-col items-end gap-2 flex-grow justify-center">
+        <input
+          type="file"
+          ref={inputRef}
+          accept="image/*"
+          disabled={disabled}
+          className="hidden"
+          onChange={handleFileChange}
+        />
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -99,11 +100,30 @@ console.log(field.state.value);
           >
             {preview ? 'Change Image' : 'Upload Image'}
           </Button>
+
+          {preview && (
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={disabled}
+              className="text-red-600 border border-red-600 text-xs px-2 py-1 rounded hover:bg-red-600 hover:text-white"
+              onClick={() => {
+                setFile(null);
+                setPreview(null);
+                field.handleChange(null);
+                onChange?.(field.name, null);
+              }}
+            >
+              Remove
+            </Button>
+          )}
         </div>
       </div>
-
-      {/* Uncomment if you want error display */}
-      {/* {field.state.meta.isTouched && <ErrorMessages errors={errors} />} */}
     </div>
-  );
+
+    {/* Optional error messages */}
+    {/* {field.state.meta.isTouched && <ErrorMessages errors={errors} />} */}
+  </div>
+);
+
 }

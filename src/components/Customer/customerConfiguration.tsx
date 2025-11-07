@@ -560,18 +560,53 @@ function onUpdate(data: CustomerUpdateDTO): void {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-      {
-      name: 'image',
-      label: 'Customer Logo',
-      type: 'file',
-      required: false,
-      placeholder: 'Upload Logo',
-      component: FileUpload,
-      onChange: (name: string, value: string) => {
-        setImagechange(true)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
-    },
+  {
+  name: 'image',
+  label: 'Customer Logo',
+  type: 'file',
+  required: false,
+  placeholder: 'Upload Logo',
+  component: ({ value, onChange }: any) => (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <FileUpload
+          label="Customer Logo"
+          value={value}
+          onChange={(name: string, val: any) => {
+            setImagechange(true);
+            setFormFields((prev: any) => ({
+              ...prev,
+              image: val,
+              logoRemoved: false, // ✅ reset flag
+            }));
+          }}
+        />
+
+        {formFields?.image && (
+          <button
+            type="button"
+            className="text-red-600 border border-red-600 text-xs px-2 py-1 rounded hover:bg-red-600 hover:text-white transition-all"
+            onClick={() => {
+              setFormFields((prev: any) => ({
+                ...prev,
+                image: '',
+                logoName: '',
+                customerLogoPath: '',
+                logoRemoved: true, // ✅ flag backend to clear it
+              }));
+              console.log("After remove click:", formFields);
+
+              setImagechange(true);
+            }}
+          >
+            Remove Logo
+          </button>
+        )}
+      </div>
+    </div>
+  ),
+},
+
   ]
   const options = {
     status: ['Active', 'In Active'],

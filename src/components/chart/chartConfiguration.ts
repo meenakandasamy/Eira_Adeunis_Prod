@@ -382,7 +382,13 @@ const chartConfigurations: Partial<
     }
   },
 
-  [METRIC_TYPE.REVENUE_GENERATION]: ({ data }) => ({
+  [METRIC_TYPE.REVENUE_GENERATION]: ({ data }) => {
+  // ✅ Determine valid currency unit from data
+  const validCurrency =
+    data?.find((item) => item.currencyUnits && item.currencyUnits !== 'N/A')
+      ?.currencyUnits || 'N/A'
+
+  return {
     seriesConfig: [
       {
         key: 'todayEnergy',
@@ -392,51 +398,53 @@ const chartConfigurations: Partial<
       },
       {
         key: 'pvRevenue',
-        name: `PV Revenue (${data![0].currencyUnits})`,
+        name: `PV Revenue (${validCurrency})`,
         type: CHART_TYPE.BAR,
         yAxisIndex: 1,
       },
       {
         key: 'dgRevenue',
-        name: `DG Revenue (${data![0].currencyUnits})`,
+        name: `DG Revenue (${validCurrency})`,
         type: CHART_TYPE.BAR,
         yAxisIndex: 1,
       },
       {
         key: 'gridRevenue',
-        name: `Grid Revenue (${data![0].currencyUnits})`,
+        name: `Grid Revenue (${validCurrency})`,
         type: CHART_TYPE.BAR,
         yAxisIndex: 1,
       },
       {
         key: 'pvCost',
-        name: `PV Cost (${data![0].currencyUnits})`,
+        name: `PV Cost (${validCurrency})`,
         type: CHART_TYPE.LINE,
         yAxisIndex: 2,
       },
       {
         key: 'dgCost',
-        name: `DG Cost (${data![0].currencyUnits})`,
+        name: `DG Cost (${validCurrency})`,
         type: CHART_TYPE.LINE,
         yAxisIndex: 2,
       },
       {
         key: 'gridCost',
-        name: `Grid Cost (${data![0].currencyUnits})`,
+        name: `Grid Cost (${validCurrency})`,
         type: CHART_TYPE.LINE,
         yAxisIndex: 2,
       },
     ],
     yAxis: [
       { name: 'Energy Generation (kWh)', index: 0 },
-      { name: `Revenue (${data![0].currencyUnits})`, index: 1 },
-      { name: `Cost (${data![0].currencyUnits})`, index: 2 },
+      { name: `Revenue (${validCurrency})`, index: 1 },
+      { name: `Cost (${validCurrency})`, index: 2 },
     ],
     xAxisKey: 'timestamp',
     xAxisName: 'Date',
     showSymbol: true,
     title: 'Revenue Generation',
-  }),
+  }
+},
+
 
   [METRIC_TYPE.INVERTER_YIELD_RANKING]: ({
     chartType,

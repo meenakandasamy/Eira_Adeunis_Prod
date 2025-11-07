@@ -90,7 +90,7 @@ export const sidebarItems: Array<SidebarItem> = [
    {
     type: 'link',
     label: 'Public Dashboard URL',
-    id: 'publicDashboardURL',
+    id: 'userSiteMap',
     to: '/user/handleGenerateURL',
     icon: BarChart3 ,
   }

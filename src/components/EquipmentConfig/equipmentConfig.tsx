@@ -292,7 +292,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'select',
       options: options.siteName,
       placeholder: 'Site Name',
-      required: true,
+      required: false,
        disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -308,7 +308,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       
       options: options.displayName,
       placeholder: 'Equipment Name',
-      required: true,
+      required: false,
        disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -337,7 +337,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'text',
       placeholder: 'Serial No',
              disabled: edit, 
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -398,7 +398,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       label: 'Controller',
       type: 'text',
       placeholder: 'Controller',
-       required: true,
+       required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -438,7 +438,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'select',
       options: options.status,
       placeholder: 'Active',
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
