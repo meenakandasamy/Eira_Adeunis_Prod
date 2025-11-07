@@ -143,6 +143,8 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     site_Configurationid: '',
     modeOfTransfer: 'FTP',
     siteId: '',
+    isDirectoryCreated:'',
+
    
   }
 
@@ -206,8 +208,11 @@ const ftpMode = mode.filter(item => item.fileMode === 'FTP');
 
   const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP)
   const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
+console.log(formFields.isDirectoryCreated);
+console.log(formFields);
 
-  function onUpdate(data: FtpUpdateDTO): void {
+  function onSubmit(data: FtpUpdateDTO): void {
+  const folder=`Webdyn\\${formFields.ftpFolder}`
 
 console.log(formFields);
 
@@ -219,7 +224,7 @@ console.log(formFields);
       siteCode: data.siteCode,
       modeOfTransfer: data.modeOfTransfer,
 
-       ftpFolder: formFields.ftpFolder,
+       ftpFolder: folder,
     }
 
     console.log(payload)
@@ -240,6 +245,44 @@ console.log(formFields);
     )
   }
 
+   function onUpdate(data: FtpUpdateDTO): void {
+  const folder=`Webdyn\\${formFields.ftpFolder}`
+
+console.log(formFields);
+
+    const payload: FtpUpdateDTO = {
+      fileType: data.fileType,
+      fileFrequency:Number(data.fileFrequency),
+      lastUpdatedBy: Number(User),
+      siteId: data.siteId,
+      siteCode: data.siteCode,
+      modeOfTransfer: data.modeOfTransfer,
+       ftpFolder: folder,
+         script_Dir: `${data.siteCode}/SCRIPT`,
+         log_Dir:`${data.siteCode}/LOG`,
+         config_Dir:`${data.siteCode}/CONFIG`,
+         def_Directory: `${data.siteCode}/DEF`,
+         site_Configurationid: (Number`${formFields.site_Configurationid}`),
+       
+    }
+
+    console.log(payload)
+
+    putMutation.mutate(
+      { Ftp: payload },
+      {
+        onSuccess: () => {
+          toast.success('FTP Updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to Update FTP: ${error.message || error}`)
+          // setFormFields(defaultValues)
+        },
+      },
+    )
+  }
   const fields: Array<Field> = [
     {
       name: 'siteName',
@@ -362,18 +405,9 @@ console.log(formFields);
          required:true,
          hidden:formFields?.modeOfTransfer==="FTP"?false:true,
 onChange: (name: string, value: string) => {
-  // Split the input by backslash (\)
-  const segments = value.split("\\");
-  
-  // Take only the last segment and add ./\
-  const folderPath = `./\\${segments[segments.length - 1]}`;
-
-  console.log(folderPath); // -> ./\data
-
-  // Update the form state
   setFormFields((prev: any) => ({ 
     ...prev, 
-    [name]: folderPath 
+    [name]: value 
   }));
 },
       styles: {
@@ -485,7 +519,7 @@ const UpdatesiteTable=tableValue.map((site)=>{
              
             <CustomForm
               initialValues={formFields}
-              submitFunction={(data) => (edit ? onUpdate(data) : '')}
+              submitFunction={(data) => (formFields.isDirectoryCreated==0 ? onSubmit(data) :onUpdate(data))}
               onClose={handleClose}
               fields={fields}
               options={options}

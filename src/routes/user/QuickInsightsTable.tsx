@@ -109,13 +109,7 @@ export function QuickInsightsTable({
       .map((site: any) => {
         return {
           siteId: site.siteId,
-          statussiteName: (
-            <span
-              className={`font-medium cursor-pointer ${getStatusColor(site.siteStatus)}`}
-            >
-              {site.siteName}
-            </span>
-          ),
+          statussiteName:site.siteName,
           totalportfoliocapacity: stripUnits(site.installationCapacity),
           totalenergy: stripUnits(site.sumOfTotalEnergy),
           sumOfTodayEnergy: stripUnits(site.sumOfTodayEnergy),
