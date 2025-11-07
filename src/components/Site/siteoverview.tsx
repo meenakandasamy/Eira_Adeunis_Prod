@@ -374,10 +374,12 @@ datavalue={`${secondValue}`}
               <Card className="h-150 dark:bg-gray-800 dark:text-white">
                 <ChartWrapper
                   chartName={METRIC_TYPE.ACTIVE_POWER}
+                   siteName={sites[0]?.siteName }
                   data={activePowerData}
                   chartType={chartType}
                   rangeType={rangeType}
                   theme={theme}
+
                   bottomPad={180}
                 />
               </Card>
@@ -386,6 +388,7 @@ datavalue={`${secondValue}`}
               <Card className="h-150 dark:bg-gray-800 dark:text-white">
                 <ChartWrapper
                   chartName={METRIC_TYPE.INVERTER_EFFICIENCY}
+                  siteName={sites[0]?.siteName }
                   data={energyPerformanceData}
                   bottomPad={180}
                   theme={theme}

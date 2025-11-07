@@ -456,7 +456,7 @@ console.log(filteredAndSorted);
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Role' : 'Create New Role'}
+              label={edit ? 'Update Role Details' : 'Create New Role'}
             />
           </Modal>
         </div>

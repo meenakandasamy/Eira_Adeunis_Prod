@@ -55,8 +55,6 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
   const User = sessionStorage.getItem('userId')
   const companyId = sessionStorage.getItem('companyId')
-  const customerId = sessionStorage.getItem('customerId')
-  const userTypeId = sessionStorage.getItem('userTypeId')
 
   const headCells: HeadCell[] = [
     {
@@ -725,7 +723,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
               onClose={handleClose}
               fields={fields}
               styles={formStyles}
-              label={edit ? 'Update User' : 'Create New User'}
+              label={edit ? 'Update User Details' : 'Create New User'}
               buttonLabel={edit ? 'Update' : 'Submit'}
               options={options}
             />

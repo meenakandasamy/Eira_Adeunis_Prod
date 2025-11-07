@@ -292,7 +292,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-xl font-semibold">
-            {editMode ? 'Edit Currency Data' : 'Add Currency Data'}
+            {editMode ? 'Update Currency Data Details' : 'Create New Currency Data'}
           </h2>
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="h-4 w-4" />

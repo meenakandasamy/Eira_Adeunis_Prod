@@ -234,7 +234,7 @@ interface Manufacture extends BaseProps {}
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Manufacturer' : 'Create Manufacturer'}
+              label={edit ? 'Update Manufacturer Details' : 'Create New Manufacturer'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

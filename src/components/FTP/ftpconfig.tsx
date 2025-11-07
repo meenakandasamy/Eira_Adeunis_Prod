@@ -491,7 +491,7 @@ const UpdatesiteTable=tableValue.map((site)=>{
               options={options}
               folderPath={formFields?.folderPath}
               styles={formStyles}
-              label={edit ? 'Update FTP Config' : 'Create FTP Config'}
+              label={edit ? 'Update FTP Configuration Details' : 'Create New FTP Configuration'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
 

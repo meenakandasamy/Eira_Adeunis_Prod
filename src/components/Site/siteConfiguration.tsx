@@ -371,14 +371,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
 
-  const energyGenBasedOnValue =
-    String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue =
-    String(data.combinedDataLogger) === "yes" ? true : false;
-  const multipleControllerValue =
-    String(data.multipleController) === "yes" ? true : false;
-  const statusdata = status.find((v) => v.label === String(data.status));
-
   const {
     energyGenBasedOn,
     combinedDataLogger,
@@ -400,7 +392,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -458,7 +450,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn: 0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -478,6 +470,12 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds: matchedSites,
     };
+      if (Array.isArray(siteName?.siteId) && siteName.siteId.length > 0) {
+    payload.combinedSites = siteName.siteId;
+  } else if (siteName?.siteId) {
+    // For single ID (non-array value)
+    payload.combinedSites = siteName.siteId;
+  }
 
     console.log("Payload with Base64 image:", payload);
 
@@ -523,14 +521,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   ).map((site) => site.userId);
 
   const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
-
-  const energyGenBasedOnValue =
-    String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
-  const combinedDataLoggerValue =
-    String(data.combinedDataLogger) === "yes" ? true : false;
-  const multipleControllerValue =
-    String(data.multipleController) === "yes" ? true : false;
-
   const {
     energyGenBasedOn,
     combinedDataLogger,
@@ -549,7 +539,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -561,7 +551,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId||1,
+      combinedSites: siteName?.siteId,
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
@@ -570,6 +560,12 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       siteTypeId: 1,
     
     };
+      if (Array.isArray(siteName?.siteId) && siteName.siteId.length > 0) {
+    payload.combinedSites = siteName.siteId;
+  } else if (siteName?.siteId) {
+    // For single ID (non-array value)
+    payload.combinedSites = siteName.siteId;
+  }
 
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
@@ -607,7 +603,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -628,7 +624,12 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       siteTypeId: 1,
       siteImage: base64String, // ✅ Converted Base64 image
     };
-
+  if (Array.isArray(siteName?.siteId) && siteName.siteId.length > 0) {
+    payload.combinedSites = siteName.siteId;
+  } else if (siteName?.siteId) {
+    // For single ID (non-array value)
+    payload.combinedSites = siteName.siteId;
+  }
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
       {
@@ -975,7 +976,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
   ]
   const options: Record<string, (string | number)[]> = {
-    energyGenBasedOn: ['Inverter', 'Energy Meter'],
     customerName: customer
       .map((v) => v.customerName)
       .filter((name): name is string => Boolean(name)),
@@ -1020,17 +1020,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
   }
-  //   const formStyles = {
-  //   pageName: 'Vendor',
-  //   label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
-  //   container:
-  //     'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
-  //   form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] overflow-y-auto',
-  //   submitButton:
-  //     'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
-  //   cancelButton:
-  //     'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
-  // };
+
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -1045,9 +1035,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
-
-    console.log('kmdsakd', row.siteId)
-    console.log(maplist,"maplist");
     const matchedUsers = maplist
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
@@ -1094,8 +1081,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
         mobileNumberToggle: row.isMobileAlertActive,
-        energyGenBasedOn:
-          row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
+        energyGenBasedOn:0,
         combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
         multipleController: row.multipleController === true ? 'yes' : 'No',
         siteImage:row.siteImage,

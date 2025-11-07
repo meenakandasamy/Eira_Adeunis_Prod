@@ -564,7 +564,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label="Update Equipment Config"
+                label="Update Equipment Configuration Details"
                 buttonLabel="Update"
               />
             </div>
