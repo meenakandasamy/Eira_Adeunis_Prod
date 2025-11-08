@@ -76,8 +76,9 @@ export const FetchAllType= async () => {
 
 
 export const UpdateFtpById = async (data: {
-  FtpId: string
-  Ftp: FtpUpdateDTOType
+    Ftp: FtpUpdateDTOType
+  Id: string
+
 }) => {
   console.log(data)
 
@@ -87,7 +88,7 @@ export const UpdateFtpById = async (data: {
       throw new Error(parsedData.error)
     }
     const response = await baseUrl.put(
-      `${FtpEndpoints.updateFtp}/${data.FtpId}`,
+      `${FtpEndpoints.updateFtp}/${data.Id}`,
       parsedData.data,
     )
     return response.data
@@ -98,8 +99,6 @@ export const UpdateFtpById = async (data: {
 }
 
 export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
-  console.log(data)
-
   try {
     const parsedData = Validator.parse(FtpSaveSchema, data.Ftp)
     if (!parsedData.success) {
@@ -111,7 +110,6 @@ export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
     )
     return response.data
   } catch (error: any) {
-    console.error('Error adding Ftp:', error.message)
     throw error
   }
 }

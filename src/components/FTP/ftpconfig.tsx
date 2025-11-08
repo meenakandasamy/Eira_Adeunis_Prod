@@ -156,7 +156,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteTable,setSiteTable] = useState<Array<Row>>([])
   const[siteIds,setSiteIds]= useState<Array<Number>>([])
-console.log(siteTable);
+console.log(formFields,"formFields");
 
 
 const ftpMode = mode.filter(item => item.fileMode === 'FTP');
@@ -208,14 +208,8 @@ const ftpMode = mode.filter(item => item.fileMode === 'FTP');
 
   const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP)
   const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
-console.log(formFields.isDirectoryCreated);
-console.log(formFields);
-
   function onSubmit(data: FtpUpdateDTO): void {
   const folder=`Webdyn\\${formFields.ftpFolder}`
-
-console.log(formFields);
-
     const payload: FtpUpdateDTO = {
       fileType: data.fileType,
       fileFrequency:Number(data.fileFrequency),
@@ -226,20 +220,16 @@ console.log(formFields);
 
        ftpFolder: folder,
     }
-
-    console.log(payload)
-
     postMutation.mutate(
       { Ftp: payload },
       {
         onSuccess: () => {
-          toast.success('FTP Updated successfully!')
+          toast.success('FTP Created successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to Update FTP: ${error.message || error}`)
-          // setFormFields(defaultValues)
+           //toast.error(`Failed to Update FTP: ${error.response.data || error}`)
         },
       },
     )
@@ -247,29 +237,32 @@ console.log(formFields);
 
    function onUpdate(data: FtpUpdateDTO): void {
   const folder=`Webdyn\\${formFields.ftpFolder}`
-
-console.log(formFields);
-
     const payload: FtpUpdateDTO = {
       fileType: data.fileType,
       fileFrequency:Number(data.fileFrequency),
       lastUpdatedBy: Number(User),
       siteId: data.siteId,
       siteCode: data.siteCode,
-      modeOfTransfer: data.modeOfTransfer,
+     modeOfDataTransfer: data.modeOfTransfer,
        ftpFolder: folder,
+       alarm_Dir:"",
+       bin_Dir:"",
+       cert_Dir:"",
+       cmd_Dir:"",
+       data_Dir:"",
+       def_Dir:"",
          script_Dir: `${data.siteCode}/SCRIPT`,
          log_Dir:`${data.siteCode}/LOG`,
          config_Dir:`${data.siteCode}/CONFIG`,
          def_Directory: `${data.siteCode}/DEF`,
-         site_Configurationid: (Number`${formFields.site_Configurationid}`),
+         site_Configurationid:formFields.site_Configurationid,
        
     }
 
     console.log(payload)
 
     putMutation.mutate(
-      { Ftp: payload },
+      { Ftp: payload , Id: formFields.site_Configurationid},
       {
         onSuccess: () => {
           toast.success('FTP Updated successfully!')
@@ -277,7 +270,7 @@ console.log(formFields);
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to Update FTP: ${error.message || error}`)
+           toast.error(`Failed to Update FTP: ${error.message || error}`)
           // setFormFields(defaultValues)
         },
       },
@@ -403,6 +396,7 @@ console.log(formFields);
       type: 'text',
       placeholder: 'Unit Price',
          required:true,
+         disabled:formFields.isDirectoryCreated==0?false:true,
          hidden:formFields?.modeOfTransfer==="FTP"?false:true,
 onChange: (name: string, value: string) => {
   setFormFields((prev: any) => ({ 
@@ -452,7 +446,18 @@ onChange: (name: string, value: string) => {
     Object.keys(defaultValues).forEach((key) => {
       filteredValues[key] = row[key] ?? defaultValues[key]; 
     });
+setSiteIds(row.siteId);
+// const UpdatesiteTable=row.map((site:any)=>{
+//   const  match=siteTable.find((sitee)=>sitee.siteId===site?.siteId)
 
+//   return{
+//     ...site,
+//      fileFrequency: match?.fileFrequency || "",
+//     fileType:match?.fileType || "",
+//     site_Configurationid: match?.site_Configurationid || "",
+//   }
+  
+// })
       setFormFields(filteredValues);
       setIsOpen(true)
       setEdit(true)
@@ -473,9 +478,11 @@ const UpdatesiteTable=tableValue.map((site)=>{
     ...site,
      fileFrequency: match?.fileFrequency || "",
     fileType:match?.fileType || "",
+    site_Configurationid: match?.site_Configurationid || "",
   }
   
 })
+console.log(UpdatesiteTable,"UpdatesiteTable");
 
   return (
     <div className="m-2.5">

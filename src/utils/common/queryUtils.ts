@@ -178,7 +178,9 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
       let errorMessage =
         error?.response?.data?.statusDescription ||
         error?.response?.data?.message ||
+        error?.response?.data ||
         error?.message ||
+          
         'Something went wrong. Please try again.'
 
       if (typeof errorMessage === 'string') {

@@ -18,11 +18,17 @@ export const FtpupdatePayloadSchema = z.object({
   log_Dir: z.string(),
   config_Dir: z.string(),
   def_Directory: z.string(),
-  modeOfTransfer: z.enum(["FTP"]), 
+ modeOfDataTransfer: z.enum(["FTP"]), 
   lastUpdatedBy: z.number(),
   fileFrequency: z.number(), 
+  alarm_Dir: z.string(),
+  cmd_Dir: z.string(),
+  bin_Dir: z.string(),
+  data_Dir: z.string(),
+  def_Dir: z.string(),
   site_Configurationid: z.number(),
   ftpFolder: z.string(),
+  cert_Dir: z.string(),
 });
 
 export const FtpSaveSchema = FtpPayloadSchema;
