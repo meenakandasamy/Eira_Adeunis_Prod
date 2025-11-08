@@ -86,22 +86,23 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           if (item.type === 'link') {
             const isActive = currentPath === item.to;
             return (
-              <Button
-                key={idx}
-                id={`${item.id}Btn`}
-                variant="ghost"
-                onClick={() => {
-                  navigate({ to: item.to });
-                  if (window.innerWidth < 1024) closeSidebar();
-                }}
-                className={`w-full flex items-center justify-center ${isOpen ? 'lg:justify-start' : ''} gap-2 rounded-lg // consistent radius
-                  ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
-                  hover:bg-[rgb(73,169,169)] hover:text-white 
-                  px-3 py-2 text-sm lg:text-base transition`}
-              >
-                {item.icon && <item.icon size={16} />}
-                {isOpen && <span className="truncate">{item.label}</span>}
-              </Button>
+           <Button
+  key={idx}
+  id={`${item.id}Btn`}
+  variant="ghost"
+  onClick={() => {
+    navigate({ to: item.to });
+    if (window.innerWidth < 1024) closeSidebar();
+  }}
+  className={`font-normal w-full flex items-center ${isOpen ? 'justify-start px-3 gap-1' : 'justify-center'} rounded-lg
+    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
+    hover:bg-[rgb(73,169,169)] hover:text-white 
+    py-2 text-sm lg:text-base transition`}
+>
+  {item.icon && <item.icon size={16} />}
+  {isOpen && <span className="truncate">{item.label}</span>}
+</Button>
+
             );
           }
 
