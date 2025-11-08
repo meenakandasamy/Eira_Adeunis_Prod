@@ -166,7 +166,7 @@ headcell.label === 'check' ? (
     />
   </div>
 )
-:row[headcell.id] == null
+:!row[headcell.id] && row[headcell.id] !== 0
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]
                   ? formatDate(row[headcell.id], 'yyyy-mm-dd')

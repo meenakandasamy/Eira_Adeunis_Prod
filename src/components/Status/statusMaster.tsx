@@ -324,6 +324,14 @@ export default function RouteComponent(): JSX.Element {
       view: true,
       filterable: true,
     },
+    {
+  id: 'description',
+  label: 'Description',
+  defaultView: true,
+  view: true,
+  filterable: true,
+},
+
     // {
     //   id: 'statusMessage',
     //   label: 'Status Message',

@@ -138,7 +138,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
 
     {
       id: 'serialNo',
-      label: 'Serial No',
+      label: 'Serial Number',
       defaultView: true,
       view: true,
       filterable: true,
@@ -401,17 +401,23 @@ useEffect(() => {
     postMutation.mutate(
       { equipmentDetails: payload },
       {
-        onSuccess: () => {
-          toast.success('Site Equipment added successfully!')
-          setIsOpen(false)
-          const siteId = Number(siteIdObj?.siteId)
-          const siteName = String(siteIdObj?.siteName)
-          console.log(siteId)
-          setSelectedRole(siteName)
-          saveSelectedSite(siteName, siteId)
-          setSiteIddata(siteId)
-          setFormFields(defaultValues)
-        },
+       onSuccess: async () => {
+  toast.success('Site Equipment added successfully!')
+  setIsOpen(false)
+
+  const siteId = Number(siteIdObj?.siteId)
+  const siteName = String(siteIdObj?.siteName)
+  saveSelectedSite(siteName, siteId)
+  setSiteIddata(siteId)
+  setSelectedRole(siteName)
+  setFormFields(defaultValues)
+
+  // ✅ Refetch the equipment list automatically
+  await queryClient.invalidateQueries({
+    queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
+  })
+},
+
         onError: (error: any) => {
           console.log(error, 'error')
 
@@ -650,7 +656,7 @@ useEffect(() => {
       label: 'Serial Number',
       type: 'text',
       required: false,
-      placeholder: 'Serial No',
+      placeholder: 'Serial Number',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

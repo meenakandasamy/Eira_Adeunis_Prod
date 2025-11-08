@@ -959,7 +959,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       placeholder: 'Upload Plant Photo',
       required: false,
       // FileUpload will emit a base64 string; store it and keep preview fallback
-      onChange: async (name: string, value: any) => {
+      onChange: async (name: string, value: any) => {c 
         setFormFields((prev: any) => ({
         
           ...prev,

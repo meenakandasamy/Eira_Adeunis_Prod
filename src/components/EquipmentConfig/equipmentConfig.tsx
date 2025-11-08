@@ -294,7 +294,7 @@ console.log(formFields?.multipleController,"formFields");
       type: 'select',
       options: options.siteName,
       placeholder: 'Site Name',
-      required: true,
+      required: false,
        disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -310,7 +310,7 @@ console.log(formFields?.multipleController,"formFields");
       
       options: options.displayName,
       placeholder: 'Equipment Name',
-      required: true,
+      required: false,
        disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -339,7 +339,7 @@ console.log(formFields?.multipleController,"formFields");
       type: 'text',
       placeholder: 'Serial No',
              disabled: edit, 
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -440,7 +440,7 @@ console.log(formFields?.multipleController,"formFields");
       type: 'select',
       options: options.status,
       placeholder: 'Active',
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
