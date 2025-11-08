@@ -32,6 +32,10 @@ export default function CostScreen(props: Cost): JSX.Element {
   const [loading, setLoading] = useState(false)
   const [isSiteLoading, setIsSiteLoading] = useState(true)
 
+   useEffect(() => {
+    console.log('Modal open state changed:', isOpen)
+  }, [isOpen])
+
   const headCells: Array<HeadCell> = [
     { id: 'costOfGrid', label: 'Cost of Grid', defaultView: true, view: true, filterable: true },
     { id: 'costOfDG', label: 'Cost of DG', defaultView: true, view: true, filterable: true },
@@ -311,8 +315,58 @@ const getActionButtons = (r: any) => (
            effectiveToDate: item.effectiveTo,
            currencyUnits: item.currency,
          }))
-        await AddCurrencyData(payloads)
-        toast.success('Currency added successfully!')
+       // Check for overlapping date ranges before submit
+// --- Enhanced overlap detection with detailed feedback and highlighting ---
+// --- Simplified overlap detection with user-friendly toast ---
+// --- Simplified overlap detection with user-friendly toast and form highlighting ---
+let hasOverlap = false
+const overlappingIndices: number[] = []
+let firstOverlap: { from: string; to: string } | null = null
+
+data.forEach((item, idx) => {
+  const fromDate = new Date(item.effectiveFrom)
+  const toDate = new Date(item.effectiveTo)
+
+  tableValue.forEach(row => {
+    const existingFrom = new Date(row.effectiveFrom)
+    const existingTo = new Date(row.effectiveTo)
+
+    if (fromDate <= existingTo && toDate >= existingFrom) {
+      hasOverlap = true
+      overlappingIndices.push(idx)
+      if (!firstOverlap) {
+        firstOverlap = { from: item.effectiveFrom, to: item.effectiveTo }
+      }
+    }
+  })
+})
+
+if (hasOverlap && firstOverlap) {
+  // Show clear toast
+  toast.error(
+    `This date range already exists for the selected site.\n• Your range ${firstOverlap.from} → ${firstOverlap.to} overlaps.`,
+    { duration: 7000 }
+  )
+
+  // Keep all data exactly as user entered, but mark overlaps red
+  setFormFields((prev) =>
+    prev.map((field, index) =>
+      overlappingIndices.includes(index)
+        ? { ...field, highlight: true } // red border only for overlapped
+        : { ...field, highlight: false }
+    )
+  )
+
+  // ❌ Stop submit & do NOT close modal
+  return
+}
+
+
+
+
+await AddCurrencyData(payloads)
+toast.success('Currency added successfully!')
+
       }
 
       // Refresh table
@@ -361,9 +415,13 @@ const getActionButtons = (r: any) => (
     } catch (err: any) {
       console.error('Error saving cost:', err)
       toast.error(err?.message || 'Failed to save cost data')
-    }finally {
-      handleClose()
-    }
+  } finally {
+  // Close the modal only if form submitted successfully and no overlap
+  if (!hasOverlap && !Object.keys(dateErrors).length) {
+    handleClose()
+  }
+}
+
   }
   console.log('📊 TableValue before render:', tableValue)
 
