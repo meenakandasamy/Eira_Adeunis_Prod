@@ -9,7 +9,7 @@ const BaseCustomerSchema = z.object({
   lastUpdatedBy: z.string().optional(),
   customerLogoPath:z.string().optional(),
   logoName: z.string().optional(),
-  image: z.string().optional(),
+  image: z.string().optional().nullable(),
   subscriptionId: z.number(),
   customerWebsite: z.string().optional(),
   mobileNumber: z.string(),

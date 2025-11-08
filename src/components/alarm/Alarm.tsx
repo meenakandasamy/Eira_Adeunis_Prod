@@ -6,7 +6,7 @@ import type { BaseProps } from '@/types/common';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
-import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFnWithIdd,useQueriesmultiiId, useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { AlarmService, AlarmQuery,UpdateAcknowledge } from '@/integrations/Services/alarmService';
 import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage';
 import { formatDateTimeDDMMYYYY,formatDate} from "@/utils/Dateformat";
@@ -26,15 +26,21 @@ export default function Alarm() {
 
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
+const today = new Date();
+const toDate = today.toISOString().split('T')[0]; // e.g. '2025-11-08'
+
+const twoDaysAgo = new Date();
+twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+const fromDate = twoDaysAgo.toISOString().split('T')[0]; 
 
   const headCells: HeadCell[] = [
-    // { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    // { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
+    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'timestamp', label: 'Event Time', view: true, filterable: true },
-    // { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
-    // { id: 'priority', label: 'Priority', view: true, filterable: true },
+    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
+    { id: 'priority', label: 'Priority', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
@@ -45,18 +51,13 @@ export default function Alarm() {
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
-
-    //{ id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ]
-
-  // Removed User Defined columns as per requirement
-
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('activedata');
 
 
-  const rows = tabValue === 'activedata' ? Userdefine : tableValue;
+  const rows = tabValue === 'activedata' ? activeData : tableValue;
   const tableHead = tabValue === 'history' ? history : headCells;
 
 
@@ -94,24 +95,7 @@ lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
       },
       id: siteIdData,
     },
-    {
-      queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
-      api: AlarmService.FetchAllActive,
-      setState: (data: any) => {
-        const formattedData = data.map((item: any) => {
-
-          const site = siteData.find((s) => s.siteId === item.siteId);
-          return {
-            ...item,
-            siteName: site?.siteName || '',
-            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
-            lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
-          };
-        });
-        setActiveAlarms(formattedData);
-      },
-      id: siteIdData,
-    },
+ 
   ];
 const statueinverter = [
   {
@@ -143,6 +127,36 @@ const statueinverter = [
     
       
         useQueriesFnWithIdd(statueinverter)
+      const statusmulti = [
+  {
+    queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
+    api: AlarmService.FetchAllActive,
+    setState: (data: any) => {
+      if (!Array.isArray(data)) return;
+      const formattedData = data.map((item: any) => {
+        const site = siteData?.find((s) => s.siteId === item.siteId);
+        return {
+          ...item,
+          siteName: site?.siteName || "",
+          priority:
+            item.priority === 1
+              ? "Low"
+              : item.priority === 2
+              ? "Medium"
+              : "High",
+          lastOccurence: item.lastOccurence
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : "",
+        };
+      });
+      setActiveAlarms(formattedData);
+    },
+    args: [fromDate, toDate, siteIdData],
+  },
+];
+
+useQueriesmultiiId(statusmulti);
+
 
   const { isLoading, isError } = useQueriesFnWithId(stateCallQuery);
 

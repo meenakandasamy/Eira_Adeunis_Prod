@@ -94,6 +94,25 @@ const useQueriesFnWithIdd = (queryConfig: Array<QueryConfig>) => {
 
   return { response, isLoading, isError }
 }
+const useQueriesmultiiId = (queryConfig: Array<QueryConfig>) => {
+  const response = useQueries({
+    queries: queryConfig.map(({ queryKey, api, setState, args = [] }) => ({
+      queryKey: [queryKey, ...args], // all 3 args included
+      queryFn: async () => {
+        const responseData = await api(...args) // supports any number of args
+        setState?.(responseData)
+        return responseData
+      },
+      enabled: args.every((arg) => arg !== undefined && arg !== null),
+    })),
+  })
+
+  const isLoading = response.some((res) => res.isLoading)
+  const isError = response.some((res) => res.isError)
+
+  return { response, isLoading, isError }
+}
+
 
 const useDependentQueries = (
   dependentStatus: Array<'success' | 'pending' | 'error'>,
@@ -216,6 +235,7 @@ export {
   useQueriesFnWithId,
   useQueriesFnWithIdd,
   useDependentQueries,
+  useQueriesmultiiId,
   useDependentQueriesWithId,
   invalidateQuery,
   refetchQuery,
