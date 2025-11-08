@@ -138,7 +138,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
 
     {
       id: 'serialNo',
-      label: 'Serial No',
+      label: 'Serial Number',
       defaultView: true,
       view: true,
       filterable: true,
@@ -656,7 +656,7 @@ useEffect(() => {
       label: 'Serial Number',
       type: 'text',
       required: false,
-      placeholder: 'Serial No',
+      placeholder: 'Serial Number',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
