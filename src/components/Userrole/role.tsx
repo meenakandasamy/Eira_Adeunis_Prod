@@ -132,13 +132,17 @@ const filteredAndSorted = activity
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
       api:FetchCompanyId,
-   setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
+ setState: (data: Array<Row>) => {
+  const modified = data
+    .map((item) => ({
       ...item,
       status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
+    }))
+    .sort((a, b) => a.roleName.localeCompare(b.roleName));
+
+  setTableValue(modified);
+},
+
    id:session.companyId
     },
    ]

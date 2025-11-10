@@ -98,7 +98,10 @@ export default function CostScreen(props: Cost): JSX.Element {
                    (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
           costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
                    (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
-          gridEmissionFactor: r.gridEmissionFactor ?? '-',
+gridEmissionFactor:
+  r.gridEmissionFactor === 0 || r.gridEmissionFactor == null
+    ? '-'
+    : r.gridEmissionFactor,
           effectiveFrom:
             r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
           effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
@@ -208,18 +211,22 @@ const handleOptionClick = async (option: string, row: any) => {
     return value
   }
 }
+const cleanValue = (v: any) => {
+  return v === 0 || v === '' || v == null ? '' : String(v)
+}
 
 // Prepare just the clicked record
 const editData = [{
   id: row.id ?? row.currencyId ?? 0,
-  costOfGrid: String(row.gridCost ?? row.costOfGrid ?? ''),
-  costOfDG: String(row.dgCost ?? row.costOfDG ?? ''),
-  costOfPV: String(row.pvCost ?? row.costOfPV ?? ''),
-  gridEmissionFactor: String(row.gridEmissionFactor ?? ''),
+  costOfGrid: cleanValue(row.gridCost ?? row.costOfGrid),
+  costOfDG: cleanValue(row.dgCost ?? row.costOfDG),
+  costOfPV: cleanValue(row.pvCost ?? row.costOfPV),
+  gridEmissionFactor: cleanValue(row.gridEmissionFactor),
   effectiveFrom: normalizeDate(row.effectiveFromDate ?? row.effectiveFrom ?? row.fromDate),
   effectiveTo: normalizeDate(row.effectiveToDate ?? row.effectiveTo ?? row.toDate),
   currency: row.currencyUnits ?? row.currency ?? 'USD',
 }]
+
 
 setFormFields(editData)
 setEdit(true)
@@ -348,7 +355,9 @@ const getActionButtons = (r: any) => (
   toast.success('Currency added successfully!')
   handleClose()  // ✅ close modal here too
 }
-
+const formatValue = (v: any) => {
+  return v === 0 || v === '' || v == null || Number.isNaN(v) ? '-' : v
+}
 
     // ✅ Refresh
     if (selectedSiteId) {
@@ -361,13 +370,11 @@ const getActionButtons = (r: any) => (
           const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
             id: r.id ?? r.currencyId ?? idx,
             siteName: r.siteName ?? selectedSite,
-            costOfGrid: r.costOfGrid === 0 || r.gridCost === 0 || r.costGrid === 0 ? '-' :
-              (r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '-'),
-            costOfDG: r.costOfDG === 0 || r.dgCost === 0 || r.costDG === 0 ? '-' :
-              (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
-            costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' :
-              (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
-            gridEmissionFactor: r.gridEmissionFactor ?? '-',
+costOfGrid: formatValue(r.costOfGrid ?? r.gridCost ?? r.costGrid),
+costOfDG: formatValue(r.costOfDG ?? r.dgCost ?? r.costDG),
+costOfPV: formatValue(r.costOfPV ?? r.pvCost ?? r.costPV),
+gridEmissionFactor: formatValue(r.gridEmissionFactor),
+
             effectiveFrom: r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
             effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
             currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
