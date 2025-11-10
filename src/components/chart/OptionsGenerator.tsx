@@ -244,7 +244,7 @@ function generateOptions({
         dataView: {
           backgroundColor: mode ? "#100c2a" : "white",
           textColor: mode ? "white" : "black",
-          readOnly: false, optionToContent: (opt) => {
+          readOnly: true, optionToContent: (opt) => {
             return renderToString(<DataViewTable option={opt as EChartsOption} isTimeSeries={isTimeSeries} />);
           },
         },

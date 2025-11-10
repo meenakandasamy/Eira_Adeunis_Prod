@@ -496,15 +496,14 @@ function CalendarPopover({
     disabled?: boolean
 }) {
     const isMobile = useIsMobile()
-
     const [internalRange, setInternalRange] = useState<DateRange | undefined>(undefined)
+    const [isOpen, setIsOpen] = useState(false)
 
     const normalize = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
     const today = normalize(new Date())
 
     const handleSelect = (date: Date | undefined) => {
         if (!date) return
-
         const normalizedDate = normalize(date)
 
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -515,10 +514,7 @@ function CalendarPopover({
             let from = internalRange.from
             let to = normalizedDate
 
-            // Ensure chronological order
             if (from > to) [from, to] = [to, from]
-
-            // Clamp future dates
             if (to > today) to = today
             if (from > to) from = to
 
@@ -527,11 +523,14 @@ function CalendarPopover({
             // Trigger update
             updateDates(from, to)
             setRangeType(RANGE_TYPE.CUSTOM)
+
+            // Close the popover after both dates are chosen
+            setIsOpen(false)
         }
     }
 
     return (
-        <Popover>
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
@@ -542,7 +541,10 @@ function CalendarPopover({
                                 className={buttonClass}
                                 aria-label="Pick Custom Date"
                                 disabled={disabled}
-                                onClick={() => setInternalRange(undefined)} // Clear internal state when opening
+                                onClick={() => {
+                                    setInternalRange(undefined)
+                                    setIsOpen(true)
+                                }}
                             >
                                 <CalendarIcon className="h-4 w-4 md:h-5 md:w-5" />
                             </Button>
@@ -559,15 +561,9 @@ function CalendarPopover({
                     selected={internalRange}
                     defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
-                    onSelect={(_range, selectedDate) => {
-                        handleSelect(selectedDate)
-                    }}
-                    modifiers={{
-                        today: new Date(),
-                    }}
-                    modifiersClassNames={{
-                        today: "bg-blue-500 text-white rounded-md"
-                    }}
+                    onSelect={(_range, selectedDate) => handleSelect(selectedDate)}
+                    modifiers={{ today: new Date() }}
+                    modifiersClassNames={{ today: "bg-blue-500 text-white rounded-md" }}
                     numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}
                     captionLayout="dropdown"
