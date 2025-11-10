@@ -3,6 +3,7 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type { SiteUpdateDTO, SiteDTO } from '@/modal/siteDTO'
+import { useQueryClient } from "@tanstack/react-query";
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -265,6 +266,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
    const[imagechange,setImagechange]= useState<boolean>(false)
+   const queryClient = useQueryClient();
+
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const { isLoading, isError } = useQueriesFn([
     {
@@ -571,21 +574,26 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     
     };
 
-    putMutation.mutate(
-      { siteId: data.siteId?.toString() || "", site: payload },
-      {
-        onSuccess: () => {
-          toast.success("Site updated successfully!");
-          setIsOpen(false);
-          setImagechange(false)
-          setFormFields(defaultValues);
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update Site: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
-      }
-    );
+   putMutation.mutate(
+  { siteId: data.siteId?.toString() || "", site: payload },
+  {
+    onSuccess: () => {
+      toast.success("Site updated successfully!");
+
+      // ✅ This instantly refreshes your table UI
+      queryClient.invalidateQueries({ queryKey: ["siteList"] });
+
+      setIsOpen(false);
+      setImagechange(false);
+      setFormFields(defaultValues);
+    },
+    onError: (error: any) => {
+      toast.error(`Failed to update Site: ${error.message || error}`);
+      setFormFields(defaultValues);
+    },
+  }
+);
+
     return;
   }const file = data.siteImage;
 
@@ -1045,6 +1053,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
+console.log("MOBILE FROM ROW:", row.mobileNumber);
 
     console.log('kmdsakd', row.siteId)
     console.log(maplist,"maplist");
