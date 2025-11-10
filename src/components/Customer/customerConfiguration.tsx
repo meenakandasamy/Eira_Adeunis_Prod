@@ -595,8 +595,18 @@ function onUpdate(data: CustomerUpdateDTO): void {
   const options = {
     status: ['Active', 'In Active'],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
-    country: countrytype.map((country) => country.countryName),
-    state: stateDropdown.map((state) => state.stateName || ''),
+   country: countrytype
+    .map((country) => country.countryName)
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a === 'India') return -1;   // India goes first
+      if (b === 'India') return 1;    // India goes first
+      return a.localeCompare(b);       // sort others alphabetically
+    }),
+  state: stateDropdown
+    .map((state) => state.stateName || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
   }
 
   const formStyles = {

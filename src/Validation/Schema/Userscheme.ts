@@ -27,7 +27,12 @@ const BaseUserSchemaupdate = z.object({
   country: z.string(),
   createdBy: z.number(),
   lastUpdatedBy: z.number(),
-  emailId: z.string().email(),
+emailId: z
+  .string()
+  .regex(
+    /^([\w.-]+@[\w-]+\.\w+)(\s*,\s*[\w.-]+@[\w-]+\.\w+)*$/,
+    "Please enter valid email IDs separated by commas"
+  ),
   firstName: z.string(),
   lastName: z.string(),
   mobileNo: z.string(),

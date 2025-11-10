@@ -23,12 +23,15 @@ export function validationSchema(field: {
         }
       }
  // ✅ Mobile validation — only if not empty
-    if (field.name === "mobileNumber" && trimmedValue) {
-  const mobileRegex = /^(\+?\d{1,3}\s?\d{10})(\s*,\s*\+?\d{1,3}\s?\d{10})*$/;
+  if (field.name === "mobileNumber" && trimmedValue) {
+  const mobileRegex =
+    /^((\+?\d{1,3}\s?)?\d{10})(\s*,\s*(\+?\d{1,3}\s?)?\d{10})*$/;
+
   if (!mobileRegex.test(trimmedValue)) {
-    return "Please enter valid mobile numbers separated by commas";
+    return "Please enter valid 10-digit mobile numbers separated by commas";
   }
 }
+
 
       return null;
     },

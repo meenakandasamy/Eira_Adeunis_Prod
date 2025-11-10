@@ -92,9 +92,10 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
               styles?.button,
             )}
           >
-            <p className="text-left truncate">
-              {selected.length ? selected.join(', ') : placeholder}
-            </p>
+     <p className="text-left truncate">
+  {selected.length ? selected.join(', ') : `Enter ${label}`}
+</p>
+
             <ChevronDown className="ml-2 h-4 w-4 opacity-50 border-gray-200" />
           </Button>
         </PopoverTrigger>

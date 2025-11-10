@@ -332,11 +332,21 @@ manufacturer:data.manufacturer,
   ]
 
   const options = {
-    sectorName: sectorList.map((s) => s.sectorName || ''),
-    equipmentCategory: categoryList.map((c) => c.equipmentCategory || ''),
-    manufacturer: manufacturerList.map((m) => m.equipmentMakeName || ''),
-    status: ['Active', 'Inactive'],
-  }
+  sectorName: sectorList
+    .map((s) => s.sectorName || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)), // Alphabetical sort
+  equipmentCategory: categoryList
+    .map((c) => c.equipmentCategory || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)), // Alphabetical sort
+  manufacturer: manufacturerList
+    .map((m) => m.equipmentMakeName || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)), // Optional: sort manufacturer too
+  status: ['Active', 'Inactive'],
+}
+
 
   const handleOpen = () => {
     setFormFields(defaultValues)
