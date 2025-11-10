@@ -259,7 +259,10 @@ export default function EquipmentCategory(
 
   const options = {
     status: ['Active', 'Inactive'],
-    sectorTypeId: sectorTypes.map((s) => s.sectorName),
+     sectorTypeId: sectorTypes
+    .map((s) => s.sectorName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)), 
   }
 
   const formStyles = {

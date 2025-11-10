@@ -714,9 +714,10 @@ const equipmentMapDisplay = equipmentMap.reduce(
   dcUnits: ['kwp'],
   equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
   siteName: Sitedata.map((site) => site.siteName),
-  equipmentCategory: equipmentcatrgory.map(
-    (state) => state.equipmentCategory || ''
-  ),
+ equipmentCategory: equipmentcatrgory
+  .map((state) => state.equipmentCategory || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
   primaryEquipmentMap: Object.keys(equipmentMapDisplay),
 
 }

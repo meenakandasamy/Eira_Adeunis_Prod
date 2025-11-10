@@ -3,6 +3,7 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type { SiteUpdateDTO, SiteDTO } from '@/modal/siteDTO'
+import { useQueryClient } from "@tanstack/react-query";
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -74,21 +75,21 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       id: 'alertsEmailId',
-      label: ' Alerts Email Id',
+      label: ' Alarms Email Id',
       defaultView: false,
       view: false,
       filterable: true,
     },
     {
       id: 'subsEmailId',
-      label: ' Subscription Alerts Email Id',
+      label: ' Subscription Alarms Email Id',
       defaultView: false,
       view: false,
       filterable: true,
     },
     {
       id: 'mobileNumber',
-      label: 'Mobile Number',
+      label: 'Alarms Mobile Number',
       defaultView: false,
       view: false,
       filterable: true,
@@ -210,10 +211,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       id: 'action',
       label: 'Action',
       defaultView: false,
-      view: false,
+      view: true,
       filterable: true,
     },
-    { id: 'action', label: 'Action', view: true, filterable: false },
   ]
 
   const User = sessionStorage.getItem('userId')
@@ -265,6 +265,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
    const[imagechange,setImagechange]= useState<boolean>(false)
+   const queryClient = useQueryClient();
+
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const { isLoading, isError } = useQueriesFn([
     {
@@ -373,9 +375,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
 
   const combinedDataLoggerValue =
-    String(data.combinedDataLogger) === "yes" ? true : false;
+    String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
-    String(data.multipleController) === "yes" ? true : false;
+    String(data.multipleController) === "Yes" ? true : false;
   const statusdata = status.find((v) => v.label === String(data.status));
 
   const {
@@ -524,9 +526,9 @@ if (siteNameId) {
 
 
   const combinedDataLoggerValue =
-    String(data.combinedDataLogger) === "yes" ? true : false;
+    String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
-    String(data.multipleController) === "yes" ? true : false;
+    String(data.multipleController) === "Yes" ? true : false;
 
   const {
     energyGenBasedOn,
@@ -694,7 +696,7 @@ if (siteNameId) {
     },
     {
       name: 'alertsEmailId',
-      label: ' Alerts Email Id',
+      label: ' Alarms Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
       required: false,
@@ -708,7 +710,7 @@ if (siteNameId) {
 
     {
       name: 'subsEmailId',
-      label: 'Subscription Alerts Email Id',
+      label: 'Subscription Alarms Email Id',
       type: 'toggletext',
       placeholder: 'Support@eira.io',
       required: false,
@@ -722,7 +724,7 @@ if (siteNameId) {
 
     {
       name: 'mobileNumber',
-      label: 'Mobile Number',
+      label: 'Alarms Mobile Number',
       type: 'toggletext',
       placeholder: '+91 9876543210',
       required: false,
@@ -986,8 +988,8 @@ if (siteNameId) {
     state: stateDropdown
       .map((state) => state.stateName)
       .filter((name): name is string => Boolean(name)),
-    combinedDataLogger: ['yes', 'No'],
-    multipleController: ['yes', 'No'],
+    combinedDataLogger: ['Yes', 'No'],
+    multipleController: ['Yes', 'No'],
     units: unitdata
       .map((unit) => unit.units)
       .filter((unit): unit is string => Boolean(unit)),
@@ -1036,6 +1038,10 @@ if (siteNameId) {
 
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
+console.log("MOBILE FROM ROW:", row.mobileNumber);
+
+    console.log('kmdsakd', row.siteId)
+    console.log(maplist,"maplist");
     const matchedUsers = maplist
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
@@ -1083,8 +1089,8 @@ if (siteNameId) {
         alertsEmailIdToggle: row.isAlertEmailActive,
         mobileNumberToggle: row.isMobileAlertActive,
         energyGenBasedOn:0,
-        combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
-        multipleController: row.multipleController === true ? 'yes' : 'No',
+        combinedDataLogger: row.combinedDataLogger === true ? 'Yes' : 'No',
+        multipleController: row.multipleController === true ? 'Yes' : 'No',
         siteImage:row.siteImage,
         existingsiteImageUrl: row.siteImage || null, // image preview
       }
