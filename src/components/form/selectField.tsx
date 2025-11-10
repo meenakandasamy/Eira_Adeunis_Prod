@@ -34,6 +34,8 @@ export function SelectField({
   onChange?: (name: string, value: any) => void;
   disabledOptions?: Array<string>;
 }) {
+  console.log(values,"");
+  
   const [search, setSearch] = useState('');
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
@@ -44,6 +46,10 @@ export function SelectField({
       return value.toString().toLowerCase().includes(search.toLowerCase());
     });
   }, [search, values]);
+  console.log(search,"search");
+  
+  console.log(filteredValues,"filteredValues");
+  
   const handleChange = (value: string) => {
     field.handleChange(value); // Update TanStack Form
     field.handleBlur();
@@ -57,6 +63,8 @@ export function SelectField({
   //     // force validation or show error toast
   //   }
   // }, [field.state.meta]);
+console.log(field,"field");
+
   return (
     <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[300px]'}>
       <label
@@ -104,7 +112,7 @@ export function SelectField({
           {filteredValues.length > 0 ? (
             filteredValues.map((value) => (
               <SelectItem
-                key={value}
+                // key={value}
                 value={value.toString()}
                 disabled={disabledOptions.includes(value.toString())}
                 className="text-sm text-gray-900 dark:text-gray-100 px-2 py-1.5 hover:bg-blue-100 dark:hover:[color:var(--primary-foreground)] disabled:opacity-50 disabled:pointer-events-none"

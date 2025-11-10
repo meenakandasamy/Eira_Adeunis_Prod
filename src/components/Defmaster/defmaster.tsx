@@ -160,9 +160,9 @@ export default function defmaster(): JSX.Element {
   const [mappinglist, setMappinglist] = useState<Array<Row>>([])
   const [mappeddata, setMappeddata] = useState<Array<Row>>([])
   const header = tabvalue === 'mappedlogger' ? mappedheadCells : headCells
-  const rowdata = tabvalue === 'mappedlogger' ? mappeddata : tableValue
-  const Id = sessionStorage.getItem('userId')
-   
+  const rowdata = tabvalue === 'mappedlogger' ? mappeddata : tableValue 
+  console.log(mappinglist,"mappinglist");
+  
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: DefmasterQuery.GET_ALL_DEFMASTER_LIST,
@@ -244,10 +244,12 @@ const statueinverter = [
   const putMutation = useMutationFn(
     UpdateDefmasterById,
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+     DefmasterQuery.GET_ALL_MASTER_LOGGER_DROPDOWN,
   )
   const postMutation = useMutationFn(
     AddNewDefmaster,
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+       DefmasterQuery.GET_ALL_MASTER_LOGGER_DROPDOWN,
   )
 
   const putParameterMutation = useMutationFn(
@@ -260,8 +262,6 @@ const statueinverter = [
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
   )
   const handleDownload = (row:any) => {
-    console.log(row,"row");
-    
     console.log(row?.filePath,"row");
     const data = Array.isArray(mappinglist) ? mappinglist : [];
   
@@ -310,10 +310,15 @@ const statueinverter = [
       console.error('Submission error:', error)
     }
   }
-  function onSubmitdatas(data: DefmasterDTO): void {
-    setIsdatalogger(true)
-    setIsOpen(true)
+function onSubmitdatas(): void {
+  if (Object.keys(formFields).length === 0) {
+    toast.error("No parameters available.");
+    return;
   }
+  setIsdatalogger(true);
+  setIsOpen(true);
+}
+
 
   function onUpdate(data: DefmasterUpdateDTO): void {
     const equipmet = equipmentMake.find(
@@ -426,7 +431,8 @@ const statueinverter = [
         console.log(dataloggermap);
         
         setTabvalue(String('mappedlogger'))
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        setFormFields((prev: any) => ({ ...prev, 
+          filePath:"",[name]: value }))
       },
     },
 
@@ -489,12 +495,14 @@ const statueinverter = [
   const handleClose = () => {
     setIsOpen(false)
     setEdit(false)
+    setMappinglist([])
     setIsdatalogger(false)
     setFormFields(defaultValues)
   }
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
+  
+    if (option === 'Edit'&&tabvalue === 'masterlogger') {
       const filteredValues: any = {}
       Object.keys(defaultValues).forEach((key) => {
         filteredValues[key] = row[key] ?? defaultValues[key]
@@ -504,31 +512,18 @@ const statueinverter = [
       setIsOpen(true)
       setEdit(true)
     }
-    if (option === 'Edit' && tabvalue === 'mappedlogger') {
+         if (option === 'Edit' && tabvalue === 'mappedlogger') {
       setDefmasterId(row?.defMasterId)
-      setIsdatalogger(true)
-   
- setIsOpen(true)
-      const formValues: any = {}
-      mappinglist.forEach((param: any) => {
-        formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName // label only
-        formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName},(${param.uom})`
-        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
-      })
+ 
 
-      setFormFields(formValues)
-      
+//  setIsdatalogger(true)
+// //       // setFormFields(formValues)
+//       setIsOpen(true)
       setEdit(true)
     }
+ 
   }
   const handleExcelUpload = () => {
-      // if (formFields?.defMasterName) {
-      //     toast.error(' Master Logger Name');
-      //     return;
-      //   }
     const fileInput = document.createElement('input')
     fileInput.type = 'file'
     fileInput.accept = '.xlsx, .xls'
@@ -545,13 +540,19 @@ const statueinverter = [
         const sheetName = workbook.SheetNames[0]
         const worksheet = workbook.Sheets[sheetName]
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
+        console.log(jsonData,"jsonDatajsonData");
+        
+         if (jsonData.length === 1) {
+        toast.error('Uploaded Excel file is empty.')
+        return
+      }
         setIsOpen(true)
 
         const newFormFields: Record<string, any> = {}
         const existingStdParameter = stdParameter // your state array
 
         jsonData.forEach((item: any) => {
-          const parameterName = item['ParameterName']
+          const parameterName = item['Parameter Name']
           let stdParameterValue = item['Standard Parameter']
           let coefficient = item['Coefficient']
 
@@ -624,11 +625,28 @@ useEffect(() => {
     formValues[`Coefficient_${parameterName}`] = param.coEfficient ?? "";
     formValues[`defMappingId_${parameterName}`] = param.defMappingId ?? "";
   });
-
   setFormFields(formValues);
 }, [datavalue]);
 
+useEffect(() => {
+  if (!mappinglist || mappinglist.length === 0) return;
 
+  const formValues: any = {};
+if(edit){
+  mappinglist.forEach((param: any) => {
+    formValues[`parameterSelect_${param.parameterName}`] = param.parameterName; // label only
+    formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName},(${param.uom})`;
+    formValues[`Coefficient_${param.parameterName}`] = param.coEfficient;
+    formValues[`defMappingId_${param.parameterName}`] = param.defMappingId;
+  });}
+ setFormFields(formValues);
+   if (edit&&mappinglist.length===0) {
+    toast.error("No parameters available.");
+    return;
+  }if(edit&&mappinglist.length>0){
+     setIsOpen(true)
+setIsdatalogger(true)}
+}, [mappinglist,edit]);
   const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : formattedData
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
@@ -694,6 +712,14 @@ useEffect(() => {
       'Standard Parameter': '',
       Coefficient: '',
     }))
+    console.log(transformed,"transformed");
+   const exeltemplate= [
+      {
+        "Parameter Name": '',
+      "Standard Parameter":'',
+    Coefficient:''},
+        
+      ]
 function onSubmitExceldata(data: any): void {
   console.log(data, 'data');
   console.log(masterlogger, 'masterlogger');
@@ -734,9 +760,6 @@ function onSubmitExceldata(data: any): void {
         status: 1,
       };
     });
-
-  console.log(payload, 'payload');
-
   postParameterMutation.mutate(
     { datalogger: payload },
     {
@@ -829,11 +852,11 @@ function onSubmitExceldata(data: any): void {
           isdropdown={false}
           options={options}
           pageName="Parameters Mapping Template"
-          exceldata={transformed}
+          exceldata={exeltemplate}
           functions={allFunctions}
           onDownloaddata={handleDownload}
           tablabel="Status"
-          // disabled={!(formFields?.filePath && formFields?.equipmentMake)}
+  
           buttonLabel="Get File"
           downloadlabel="Download"
           fields={field}
@@ -875,7 +898,7 @@ function onSubmitExceldata(data: any): void {
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
-                  edit ? 'Update New Data Logger' : 'Create New Data Logger'
+                  edit ? 'Update New Parameters Mapping' : 'Create New Parameters Mapping'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />
@@ -889,7 +912,7 @@ function onSubmitExceldata(data: any): void {
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label={edit ? 'Update New Master ' : 'Create New  Master'}
+                label={edit ? 'Update New Master' : 'Create New  Master'}
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />
             )}

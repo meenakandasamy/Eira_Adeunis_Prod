@@ -92,7 +92,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     },
     {
       id: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       view: true,
       filterable: true,
     },
@@ -360,20 +360,7 @@ console.log(formFields?.multipleController,"formFields");
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    // {
-    //   name: 'prodFlag',
-    //   label: 'Production Flag',
-    //   type: 'select',
-    //   required: true,
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-    //   },
-    //   options: options.prodFlag,
-    //   placeholder: '1',
-    // },
+   
     { name: 'device_Sn', label: 'Device Sn', required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -410,7 +397,7 @@ console.log(formFields?.multipleController,"formFields");
     },
     {
       name: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       type: 'select',
       placeholder: 'Data Logger',
       required: true,

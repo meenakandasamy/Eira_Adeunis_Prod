@@ -16,7 +16,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Edit } from 'lucide-react';
 import { toast } from 'sonner'
 import ExcelJS from 'exceljs'
-
+import Loader from '@/utils/common/components/loader'
 export const LoggerTable = ({
   headcells,
   rows,
@@ -31,6 +31,7 @@ export const LoggerTable = ({
   initialValues,
   options,
   hide,
+  isTableLoading,
   selectedTab,
   submitFunctionsdata,
   functions = {},
@@ -52,6 +53,9 @@ export const LoggerTable = ({
       submitFunctionsdata?.(value)
     },
   })
+
+  console.log(fields,"dfghjk");
+  
 
   const {
     addFn = () => { },
@@ -124,6 +128,7 @@ export const LoggerTable = ({
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   )
+console.log(downloadableRows,"downloadableRows");
 
   const totalPages = Math.ceil(
     (filteredRowsByFilter.length > 0
@@ -259,8 +264,8 @@ export const LoggerTable = ({
                               label={fieldItem.label}
                               values={options?.[fieldItem.name] ?? []}
                               onChange={(name, value) => {
-                                fieldItem.onChange?.(name, value, form)
-                                form.setFieldValue(name, value)
+                                fieldItem.onChange?.(name, value)
+                                // form.setFieldValue(name, value)
                               }}
                               styles={fieldItem.styles}
                               disabled={fieldItem.disabled}
@@ -268,7 +273,7 @@ export const LoggerTable = ({
                           ) : fieldItem.type === 'button' ? (
                             <form.AppForm>
                               <form.buttonField
-                                label={buttonLabel || 'Submit'}
+                                label={buttonLabel || 'Get File'}
                                 disabled={disabled || fieldItem.disabled}
                                 className={
                                   styles?.submitButton ||
@@ -302,7 +307,15 @@ export const LoggerTable = ({
                   ? 'max-h-[600px] w-full overflow-auto'
                   : 'overflow-visible'
               }
-            >
+            >{isTableLoading?(<div
+  style={{
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    height: "100vh",
+  }}
+>  <Loader /></div>):(
+              <div>
               <Table key={pageName}>
                 <TableHeader>
                   <TableHeaderRow
@@ -341,6 +354,7 @@ export const LoggerTable = ({
                 rowsPerPage={rowsPerPage}
                 onRowsPerPageChange={handlePageSizeChange}
               />
+              </div>)}
             </div>
           </CardContent>
         </Card>

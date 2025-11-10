@@ -165,7 +165,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       id: 'multipleController',
-      label: 'Multiple DataLogger',
+      label: 'Multiple Parameters Mapping',
       defaultView: false,
       view: false,
       filterable: true,
@@ -878,7 +878,7 @@ if (siteNameId) {
     },
     {
       name: 'multipleController',
-      label: 'Multiple DataLogger',
+      label: 'Multiple Parameters Mapping',
       type: 'select',
       placeholder: 'No',
       required: true,

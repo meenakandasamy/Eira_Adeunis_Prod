@@ -50,12 +50,12 @@ type hide = {
 
 export type TableProps = {
   headcells: Array<HeadCell>;
-  options?: Record<string, any[]>;
+  options: Record<string, Array<string | number>>
   details?:Array<Row>
     buttonLabel?: string;
    disabled?:boolean;
      downloadlabel?: string;
-
+isTableLoading?:boolean;
    submitFunctionsdata?: (value: any) => void;
     initialValues?: Record<string, any>;
   rows: Array<Row>;

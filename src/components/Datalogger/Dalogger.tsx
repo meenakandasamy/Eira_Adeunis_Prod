@@ -99,7 +99,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       defaultView: true,
       view: true,
       filterable: true,
@@ -161,7 +161,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       defaultView: true,
       view: true,
       filterable: true,
@@ -185,8 +185,6 @@ export default function Datalogger(): JSX.Element {
 
   const [tabvalue, setTabvalue] = useState<String>('dataloggermaster')
   const [params, setParams] = useState<any>([])
-  console.log(params,"params");
-  
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop, setIsmakepop] = useState(false)
@@ -217,6 +215,9 @@ export default function Datalogger(): JSX.Element {
   const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   const [Checkboxdata,setCheckboxdata]= useState<Array<Row>>([])
+  const[isTableLoading,setisTableLoading]= useState(false)
+  console.log(isTableLoading);
+  
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
     status: 'Active',
@@ -227,13 +228,11 @@ export default function Datalogger(): JSX.Element {
   console.log(defmapping,"defmapping");
   
   const [formFields, setFormFields] = useState<any>(defaultValues)
-console.log(formFields);
+console.log(formFields.dataLoggerName);
 
   useEffect(() => {
     if (siteName.length > 0) {
       setSiteIddata(siteName[0].siteId);
-
-      // Dynamically update form fields when siteName changes
       setFormFields({
         status: 'Active',
         siteName: siteName[0].siteName,
@@ -338,11 +337,13 @@ console.log(formFields);
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
       api: dataloggerService.FetchAllgetAll,
       setState: (data: Array<Row>) => {
+        setisTableLoading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setDatalogger(modified)
+        setisTableLoading(false)
       },
       id: siteIddata,
     },
@@ -367,7 +368,6 @@ if(eyeChanged||checkbox){
         sequence: index + 1,
       });
     });
-    // setCheckboxdata(data);
     setParams(parameterList);
 
     if (Object.keys(formValues).length > 0) {
@@ -388,8 +388,6 @@ if(eyeChanged||checkbox){
       args: [siteIddata, dataLoggerId],
     },
   ]
-
-  // Only run inverter queries when a site is selected
   useQueriesFnWithIdd(statueinverter)
   function onSubmit(data: DataloggerDTO): void {
 
@@ -407,14 +405,14 @@ if(eyeChanged||checkbox){
         { datalogger: payload },
         {
           onSuccess: () => {
-            toast.success('Data Logger added successfully!')
+            toast.success('Parameters Mapping added successfully!')
             setIsOpen(false)
             setFormFields(defaultValues)
           },
           onError: (error: Error) => {
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add Data Logger: ${errorMessage}`)
+            toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
             setFormFields(defaultValues)
           },
         },
@@ -422,7 +420,7 @@ if(eyeChanged||checkbox){
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing Data Logger: ${errorMessage}`)
+      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
     }
   }
 
@@ -453,14 +451,14 @@ const handleSave = () => {
       { datalogger: updatedDefMapping },
       {
         onSuccess: () => {
-          toast.success("Data Loggers added successfully!");
+          toast.success("Parameters Mapping added successfully!");
           setIsmakepop(false);
           setFormFields(defaultValues);
         },
         onError: (error: Error) => {
           const errorMessage =
             error instanceof Error ? error.message : "Unknown error";
-          toast.error(`Failed to add Data Logger: ${errorMessage}`);
+          toast.error(`Failed to add Parameters Mapping: ${errorMessage}`);
           setFormFields(defaultValues);
         },
       }
@@ -468,7 +466,7 @@ const handleSave = () => {
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Submission error";
-    toast.error(`Error preparing Data Logger: ${errorMessage}`);
+    toast.error(`Error preparing Parameters Mapping: ${errorMessage}`);
   }
 };
 
@@ -531,13 +529,13 @@ console.log(payload,"payload");
         { datalogger: payload },
         {
           onSuccess: () => {
-            toast.success('Data Loggeradded successfully!')
+            toast.success('Parameters Mapping added successfully!')
             handleClose()
           },
           onError: (error: Error) => {
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add Data Logger: ${errorMessage}`)
+            toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
             setFormFields(defaultValues)
           },
         },
@@ -546,7 +544,7 @@ console.log(payload,"payload");
     catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing Data Logger: ${errorMessage}`)
+      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
     }
   }
   function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
@@ -592,7 +590,7 @@ console.log(payload,"payload");
         { dataLogger: payload },
         {
           onSuccess: () => {
-            toast.success('Data Logger updated successfully!')
+            toast.success('Parameters Mapping updated successfully!')
             setIsOpen(false)
             setFormFields(defaultValues)
               setEyeChanged(false)
@@ -609,7 +607,7 @@ console.log(payload,"payload");
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing Data Logger: ${errorMessage}`)
+      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
     }
   }
 
@@ -669,7 +667,9 @@ console.log(payload,"payload");
       required: true,
       placeholder: 'Site Name',
       onChange: (name: string, value: any) => {
+   
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
+     
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -680,7 +680,7 @@ console.log(payload,"payload");
     },
     {
       name: 'dataLoggerName',
-      label: 'Data Logger Name',
+      label: 'Parameters Mapping Name',
       type: 'text',
       placeholder: 'datalogger Name',
       required: true,
@@ -717,11 +717,17 @@ console.log(payload,"payload");
       type: 'select',
       placeholder: 'Site Name',
       onChange: (name: string, value: any) => {
+         setisTableLoading(true)
         const sitedata = siteName.find((site) => site.siteName === value)
         if (!sitedata) return
+         setTabvalue('dataloggermaster')
         setSiteIddata(sitedata.siteId)
         setDirectoryName(sitedata.ftpFolder)
-        setFormFields((prev: any) => ({ [name]: value }))
+                setDataLoggerId(null)
+             setFormFields(defaultValues)
+        setDataLogger(null)
+        setFormFields((prev: any) => ({...prev,dataLoggerName:"",equipmentMake:"" ,[name]: value }))
+         setisTableLoading(false)
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -732,10 +738,11 @@ console.log(payload,"payload");
     },
     {
       name: 'dataLoggerName',
-      label: 'Data Logger Name',
+      label: 'Parameters Mapping Name',
       type: 'select',
       placeholder: 'datalogger Name',
       onChange: (name: string, value: any) => {
+         setisTableLoading(true)
         if (!value) {
           setFormFields((prev: any) => ({ ...prev, [name]: '' }))
           return
@@ -748,8 +755,10 @@ console.log(payload,"payload");
         if (!dataLoggerId) return
         setDataLoggerId(dataLoggerId)
         setDataLogger(selectedLogger)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        setFormFields((prev: any) => ({ ...prev,equipmentMake:"" ,filePath:"",[name]: value }))
+          setisTableLoading(false)
       },
+      value:formFields.dataLoggerName,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -772,9 +781,8 @@ console.log(payload,"payload");
         }
         if (!makeId) return
         setEquipmentmakeId(makeId)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        setFormFields((prev: any) => ({ ...prev,filePath:"", [name]: value }))
       },
-      // disabled: !formFields?.dataLoggerName || dataLogger?.loggerFlag === 1,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -848,7 +856,7 @@ console.log(payload,"payload");
 
   const handleExcelUpload = () => {
     if (siteIddata === null || dataLoggerId === null) {
-      toast.error('Please select Site Name and Data Logger Name');
+      toast.error('Please select Site Name and Parameters Mapping Name');
       return;
     }
 
@@ -870,15 +878,16 @@ console.log(payload,"payload");
   const worksheet = workbook.Sheets[sheetName];
   const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
   setIsOpen(true);
-
+   if (jsonData.length === 1) {
+        toast.error('Uploaded Excel file is empty.')
+        return
+      }
   const newFormFields: Record<string, any> = {};
   const existingStdParameter = stdParameter;
-
-  // ✅ new array to store parameter objects
   const parameterList: { parameterName: string; sequence: number }[] = [];
 
   jsonData.forEach((item: any, index: number) => {
-    const parameterName = item['ParameterName'];
+    const parameterName = item['Parameter Name'];
     let stdParameterValue = item['Standard Parameter'];
     let coefficient = item['Coefficient'];
 
@@ -970,8 +979,8 @@ console.log(payload,"payload");
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = [
-    { label: 'Data Logger Master ', value: 'dataloggermaster' },
-    { label: 'Data Logger', value: 'datalogger' },
+    { label: 'Parameters Mapping Master ', value: 'dataloggermaster' },
+    { label: 'Parameters Mapping', value: 'datalogger' },
   ]
 
   const handletabchange = (value: any) => {
@@ -1090,7 +1099,13 @@ console.log(payload,"payload");
      
    
   }
-
+   const exeltemplate= [
+      {
+        "Parameter Name": '',
+      "Standard Parameter":'',
+    Coefficient:''},
+        
+      ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -1104,12 +1119,13 @@ console.log(payload,"payload");
           initialValues={formFields}
           isdropdown={false}
           options={options}
-          exceldata={transformed}
+          exceldata={exeltemplate}
           pageName="Parameters Mapping"
           functions={allFunctions}
           downloadlabel="Template"
           tablabel="Status"
           fields={field}
+          isTableLoading={isTableLoading}
           submitFunctionsdata={async () => {
             await readFileContent(directoryPath!)
           }}
@@ -1159,7 +1175,7 @@ console.log(payload,"payload");
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
-                  edit ? 'Update Data Logger Details' : 'Create New Data Logger'
+                  edit ? 'Update Parameters Mapping Details' : 'Create New Parameters Mapping'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />)}
@@ -1177,8 +1193,8 @@ console.log(payload,"payload");
                   styles={formStyles}
                   label={
                     edit
-                      ? 'Update Data Logger Master Details'
-                      : 'Create New Data Logger Master'
+                      ? 'Update Parameters Mapping Master Details'
+                      : 'Create New Parameters Mapping Master'
                   }
                   buttonLabel={edit ? 'Update' : 'Submit'}
                 />
