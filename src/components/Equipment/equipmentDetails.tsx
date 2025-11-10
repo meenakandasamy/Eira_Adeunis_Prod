@@ -854,8 +854,8 @@ const equipmentMapDisplay = equipmentMap.reduce(
               styles={formStyles}
               label={
                 edit
-                  ? 'Update Site Equipment'
-                  : 'Create Site Equipment'
+                  ? 'Update Site Equipment Details'
+                  : 'Create New Site Equipment'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

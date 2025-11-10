@@ -396,7 +396,7 @@ const fields: Array<Field> = [
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Parameters Definition ' : 'Create Parameters Definition '
+                edit ? ' Update Parameters Definition Details' : 'Create New Parameters Definition'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

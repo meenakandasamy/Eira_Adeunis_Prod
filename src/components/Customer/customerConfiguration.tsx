@@ -238,8 +238,8 @@ function onSubmit(data: CustomerDTO): void {
   // 🟡 CASE 1: No image uploaded
   if (!hasImage) {
     const { image, ...payload } = basePayload;
-    payload.customerLogoPath = ""; // ✅ no image → empty string
-    payload.logoName = ""; // ✅ always empty string
+    payload.customerLogoPath = ""; // 
+    payload.logoName = ""; // 
 
     postMutation.mutate(
       { customer: payload },
@@ -299,10 +299,10 @@ function onSubmit(data: CustomerDTO): void {
 }
 
 
-
 function onUpdate(data: CustomerUpdateDTO): void {
   const file = data.image;
   const hasImage = file instanceof File;
+  console.log(file);
 
   const cleanData = trimPayloadStrings(data);
 
@@ -318,7 +318,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
     customerLogoPath: cleanData.customerLogoPath || "",
   };
 
-  // 🟡 CASE 1: Logo removed manually by user
+  // 🟥 CASE 1: Logo removed
   if (data.logoRemoved) {
     const { image, ...payload } = basePayload;
     payload.logoName = "";
@@ -334,15 +334,35 @@ function onUpdate(data: CustomerUpdateDTO): void {
           setFormFields(defaultValues);
           setImagechange(false);
         },
-        onError: (error: any) => {
-          console.error("Update error:", error);
-        },
+        onError: (error: any) => console.error("Update error:", error),
       }
     );
     return;
   }
 
-  // 🟢 CASE 2: New image uploaded
+  // 🟡 CASE 2: imagechange is true, but file is empty → send blank image
+  if (imagechange && !hasImage) {
+    const { image, ...payload } = basePayload;
+    payload.image = "";
+    payload.logoName = "";
+    payload.customerLogoPath = "";
+
+    putMutation.mutate(
+      { CustomerId: data.customerId, Customer: payload },
+      {
+        onSuccess: () => {
+          toast.success("Customer updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+          setImagechange(false);
+        },
+        onError: (error: any) => console.error("Update error:", error),
+      }
+    );
+    return;
+  }
+
+  // 🟢 CASE 3: New image uploaded
   if (hasImage && imagechange) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -358,7 +378,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
         ...basePayload,
         image: base64String,
         logoName: file.name || "",
-        customerLogoPath: "", // backend may auto-update this after upload
+        customerLogoPath: "",
       };
 
       putMutation.mutate(
@@ -370,9 +390,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
             setFormFields(defaultValues);
             setImagechange(false);
           },
-          onError: (error: any) => {
-            console.error("Update error:", error);
-          },
+          onError: (error: any) => console.error("Update error:", error),
         }
       );
     };
@@ -382,7 +400,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
     return;
   }
 
-  // ⚪ CASE 3: No image change → keep existing logo
+  // ⚪ CASE 4: No image change → keep existing logo
   const { image, ...payload } = basePayload;
   payload.logoName = data.logoName || "";
   payload.customerLogoPath = data.customerLogoPath || "";
@@ -396,12 +414,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
         setFormFields(defaultValues);
         setImagechange(false);
       },
-      onError: (error: any) => {
-        console.error("Update error:", error);
-      },
+      onError: (error: any) => console.error("Update error:", error),
     }
   );
 }
+
 
 
 
@@ -560,53 +577,20 @@ function onUpdate(data: CustomerUpdateDTO): void {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-  {
-  name: 'image',
-  label: 'Customer Logo',
-  type: 'file',
-  required: false,
-  placeholder: 'Upload Logo',
-  component: ({ value, onChange }: any) => (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3">
-        <FileUpload
-          label="Customer Logo"
-          value={value}
-          onChange={(name: string, val: any) => {
-            setImagechange(true);
-            setFormFields((prev: any) => ({
-              ...prev,
-              image: val,
-              logoRemoved: false, // ✅ reset flag
-            }));
-          }}
-        />
-
-        {formFields?.image && (
-          <button
-            type="button"
-            className="text-red-600 border border-red-600 text-xs px-2 py-1 rounded hover:bg-red-600 hover:text-white transition-all"
-            onClick={() => {
-              setFormFields((prev: any) => ({
-                ...prev,
-                image: '',
-                logoName: '',
-                customerLogoPath: '',
-                logoRemoved: true, // ✅ flag backend to clear it
-              }));
-              console.log("After remove click:", formFields);
-
-              setImagechange(true);
-            }}
-          >
-            Remove Logo
-          </button>
-        )}
-      </div>
-    </div>
-  ),
-},
-
+      {
+      name: 'image',
+      label: 'Customer Logo',
+      type: 'file',
+      required: false,
+      placeholder: 'Upload Logo',
+      component: FileUpload,
+      onChange: (name: string, value: string) => {
+        console.log(value);
+        
+        setImagechange(true)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+    },
   ]
   const options = {
     status: ['Active', 'In Active'],

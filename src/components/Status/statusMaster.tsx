@@ -418,7 +418,7 @@ export default function RouteComponent(): JSX.Element {
               styles={formStyles}
            label={
   edit
-    ? `Update Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
+    ? `Update Status Configuration Details of Master ${filteredMaster[0]?.statusMasterName}`
     : `Create New Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
 }
               buttonLabel={edit ? 'Update' : 'Submit'}

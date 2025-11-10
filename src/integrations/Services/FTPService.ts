@@ -1,4 +1,4 @@
-import { baseUrl ,Webdyn,BaseURLcommon} from './baseUrl'
+import { baseUrl ,FTPurl,Webdyn,BaseURLcommon} from './baseUrl'
 
 import {
   FtpSaveSchema,
@@ -21,7 +21,9 @@ enum FtpEndpoints {
   getAllFiletype = import.meta.env.VITE_GET_FILE_TYPE,
   getfilemode = import.meta.env.VITE_GET_FILE_MODE,
   getSave=import.meta.env.VITE_GET_FTP_SAVE,
-  getFtpsite=import.meta.env.VITE_GET_FTP_BASED_SITEIDS
+  updateFtp=import.meta.env.VITE_GET_FTP_UPDATE,
+  getFtpsite=import.meta.env.VITE_GET_FTP_BASED_SITEIDS,
+    // getFileContentByDirectory= import.meta.env.VITE_READ_FILE_CONTENT_BY_DIRECTORY,
 
 }
 const Id = sessionStorage.getItem("companyId");
@@ -43,6 +45,16 @@ export const FetchFtpsite = async (Id:Number) => {
     throw error
   }
 }
+export const UpdateFtp = async (Id:Number) => {
+  try {
+    const response = await baseUrl.get(`${FtpEndpoints.getFtpsite}=${Id}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Ftp:', error.message)
+    throw error
+  }
+}
+
 export const FetchAllMode = async () => {
   try {
     const response = await baseUrl.get(`${FtpEndpoints.getfilemode}`)
@@ -64,8 +76,9 @@ export const FetchAllType= async () => {
 
 
 export const UpdateFtpById = async (data: {
-  FtpId: string
-  Ftp: FtpUpdateDTOType
+    Ftp: FtpUpdateDTOType
+  Id: string
+
 }) => {
   console.log(data)
 
@@ -75,7 +88,7 @@ export const UpdateFtpById = async (data: {
       throw new Error(parsedData.error)
     }
     const response = await baseUrl.put(
-      `${FtpEndpoints.updateFtp}/${data.FtpId}`,
+      `${FtpEndpoints.updateFtp}/${data.Id}`,
       parsedData.data,
     )
     return response.data
@@ -86,20 +99,17 @@ export const UpdateFtpById = async (data: {
 }
 
 export const AddNewFtp = async (data: { Ftp: FtpDTOType }) => {
-  console.log(data)
-
   try {
     const parsedData = Validator.parse(FtpSaveSchema, data.Ftp)
     if (!parsedData.success) {
       throw new Error(parsedData.error)
     }
-    const response = await Webdyn.post(
+    const response = await FTPurl.post(
       `${FtpEndpoints.getSave}`,
       parsedData.data,
     )
     return response.data
   } catch (error: any) {
-    console.error('Error adding Ftp:', error.message)
     throw error
   }
 }

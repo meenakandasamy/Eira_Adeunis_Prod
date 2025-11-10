@@ -1159,7 +1159,7 @@ console.log(payload,"payload");
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
-                  edit ? 'Update Data Logger' : 'Create Data Logger'
+                  edit ? 'Update Data Logger Details' : 'Create New Data Logger'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />)}
@@ -1177,8 +1177,8 @@ console.log(payload,"payload");
                   styles={formStyles}
                   label={
                     edit
-                      ? 'Update  Data Logger Master '
-                      : 'Create  Data Logger Master'
+                      ? 'Update Data Logger Master Details'
+                      : 'Create New Data Logger Master'
                   }
                   buttonLabel={edit ? 'Update' : 'Submit'}
                 />

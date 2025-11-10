@@ -640,7 +640,7 @@ equipmentType: EquipmentIdds.map((e) => e.equipmentType),
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label={edit ? 'Update Error Code' : 'Create New Error Code'}
+                label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />
             </div>

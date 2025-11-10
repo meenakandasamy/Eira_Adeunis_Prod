@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFieldContext } from '../../hooks/app.form-context';
 import { useStore } from '@tanstack/react-form';
 import { ErrorMessages } from './errorMessage';
-import { CloudUpload } from '@mui/icons-material';
+import { CloudUpload, DeleteOutline } from '@mui/icons-material';
 import { Button } from '../ui/button';
 
 export function FileUpload({
@@ -25,7 +25,7 @@ export function FileUpload({
   const [file, setFile] = useState<File | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const errors = useStore(field.store, (state) => state.meta.errors);
-console.log(field.state.value);
+console.log(preview);
 
   useEffect(() => {
     if (field.state.value && typeof field.state.value === 'string') {
@@ -57,6 +57,14 @@ console.log(field.state.value);
     }
   };
 
+  const handleRemove = () => {
+    setFile(null);
+    setPreview(null);
+    field.handleChange(null);
+    onChange?.(field.name, null);
+    if (inputRef.current) inputRef.current.value = ''; // reset file input
+  };
+
   return (
     <div className={styles?.wrapper ?? 'flex flex-col gap-2 w-[350px]'}>
       <label
@@ -73,14 +81,14 @@ console.log(field.state.value);
       >
         {/* Left side: image preview */}
         <div className="flex-shrink-0 w-24 h-15 border rounded-md overflow-hidden bg-gray-50 dark:bg-zinc-700 flex items-center justify-center">
-          {preview ? (
-            <img src={preview} alt="Preview" className="object-contain w-full h-full" />
-          ) : (
-            <CloudUpload fontSize="large" className="text-gray-400" />
-          )}
+       {preview && preview.trim() !== '' ? (
+  <img src={preview} alt="Preview" className="object-contain w-full h-full" />
+) : (
+  <CloudUpload fontSize="large" className="text-gray-400" />
+)}
         </div>
 
-        {/* Right side: upload button */}
+        {/* Right side: upload + remove buttons */}
         <div className="flex flex-col items-end gap-2 flex-grow justify-center">
           <input
             type="file"
@@ -90,6 +98,7 @@ console.log(field.state.value);
             className="hidden"
             onChange={handleFileChange}
           />
+
           <Button
             type="button"
             variant="outline"
@@ -99,10 +108,22 @@ console.log(field.state.value);
           >
             {preview ? 'Change Image' : 'Upload Image'}
           </Button>
+
+          {preview && (
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleRemove}
+              className="flex items-center gap-1 text-sm"
+            >
+              {/* <DeleteOutline fontSize="small" /> */}
+              Remove Image
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Uncomment if you want error display */}
+      {/* Optional error display */}
       {/* {field.state.meta.isTouched && <ErrorMessages errors={errors} />} */}
     </div>
   );

@@ -73,6 +73,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     statusMasterId: '',
     lastUpdatedBy: '',
     serialNo: '',
+    multipleController: '',
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
@@ -106,7 +107,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     { id: 'action', label: 'Action', view: true, filterable: false },
   ]
 
-  const [formFields, setFormFields] = useState<any>({})
+  const [formFields, setFormFields] = useState<any>(defaultValues)
   const [siteId, setSiteId] = useState<number>(getSelectedSiteId() || 0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
@@ -119,6 +120,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>(
     [],
   )
+console.log(formFields?.multipleController,"formFields");
 
 
   
@@ -398,7 +400,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       label: 'Controller',
       type: 'text',
       placeholder: 'Controller',
-       required: false,
+       required:formFields?.multipleController===true? true:false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -476,10 +478,6 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       Object.keys(defaultValues).forEach((key) => {
         filteredValues[key] = row[key] ?? defaultValues[key]
       })
-
-      // ✅ 1️⃣ Match equipment name correctly (handle string/number mismatch)
-     console.log(row);
-     console.log(equipmentsideid);
      
         const matchedEquip = equipmentsideid.find(
           (e) => String(e.equipmentId) === String(row.equipmentId),
@@ -564,7 +562,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label="Update Equipment Config"
+                label="Update Equipment Configuration Details"
                 buttonLabel="Update"
               />
             </div>

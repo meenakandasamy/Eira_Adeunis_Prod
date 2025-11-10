@@ -419,7 +419,7 @@ manufacturer:data.manufacturer,
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Equipment Model' : 'Add Equipment Model'}
+              label={edit ? 'Update Equipment Model Details' : 'Create New Equipment Model'}
               buttonLabel={edit ? 'Update' : 'Create'}
             />
           </Modal>

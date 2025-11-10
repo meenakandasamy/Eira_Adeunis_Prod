@@ -906,7 +906,7 @@ if (mappedOperators.length === 1) {
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Customize Alert' : 'Create New Customized Alert'
+                edit ? 'Update Customized Alarm Details' : 'Create New Customized Alarm'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

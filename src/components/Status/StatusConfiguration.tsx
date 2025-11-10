@@ -334,7 +334,7 @@ const fields: Array<Field> = [
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Status Master ' : 'Create New Status Master'}
+              label={edit ? 'Update Status Master Details' : 'Create New Status Master'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

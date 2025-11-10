@@ -356,11 +356,12 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   if (data.mobileNumber && data.countryCode) {
     data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
   }
+   const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+      const customerName = customer.find((v) => v.customerName === data.customerName);
+   console.log(siteName,"siteName");
+   const siteNameId=siteName?.siteId===undefined?true:false
 
-  const selectedSector = sectortype.find(
-    (v) => v.sectorName === data.sectorType
-  );
-  const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+   
   const onlyTimezone = data.timezoneName.split(")")[1]?.trim();
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezone
@@ -374,8 +375,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
 
-  const energyGenBasedOnValue =
-    String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "yes" ? true : false;
   const multipleControllerValue =
@@ -383,7 +382,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const statusdata = status.find((v) => v.label === String(data.status));
 
   const {
-    energyGenBasedOn,
     combinedDataLogger,
     multipleController,
     siteId,
@@ -403,7 +401,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn: 0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -412,18 +410,22 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
       isMobileAlertActive: Boolean(data.mobileNumberToggle),
       status: Number(statusdata?.value),
-      customerId: Number(CutomerId),
+      customerId: Number(customerName?.customerId),
       createdBy: String(User),
-      combinedSites: siteName?.siteId||1,
-      sectorTypeId: selectedSector?.sectorTypeId || 1,
+      sectorTypeId:1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
-      siteTypeId: selectedSite?.siteTypeId || 1,
+      siteTypeId: selectedSite?.siteTypeId||1,
       userIds: matchedSites,
+ combinedSites: siteName?.siteId ,
+
     };
 
-    console.log("Payload without image:", payload);
+if (siteNameId) {
+  delete payload.combinedSites;
+}
+console.log(payload,"payload");
 
     postMutation.mutate(
       { Site: payload },
@@ -442,8 +444,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     );
     return;
   }
-
-  // 🟢 Case 2: Image selected → convert to Base64
   const reader = new FileReader();
 
   reader.onload = () => {
@@ -461,29 +461,28 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
       energyCounter: "0",
+          customerId: Number(customerName?.customerId),
       isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
       isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
       isMobileAlertActive: Boolean(data.mobileNumberToggle),
       status: Number(statusdata?.value),
-      customerId: Number(CutomerId),
       createdBy: String(User),
-      combinedSites: siteName?.siteId||1,
-      sectorTypeId: selectedSector?.sectorTypeId || 1,
+      sectorTypeId:  1,
       siteReference: "IN-ANUT-45",
-      siteImage: base64String, // ✅ base64 image here
+      siteImage: base64String,
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds: matchedSites,
     };
-
-    console.log("Payload with Base64 image:", payload);
-
+if (siteNameId) {
+  delete payload.combinedSites;
+}
     postMutation.mutate(
       { Site: payload },
       {
@@ -511,24 +510,22 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
  function onUpdate(data: SiteUpdateDTO): void {
   const statusdata = status.find((v) => v.label === String(data.status));
-
   const onlyTimezoneUpdate = String(data.timezoneName || "")
     .split(")")[1]
     ?.trim();
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
   );
-
+      const customerName = customer.find((v) => v.customerName === data.customerName);
+     const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+   const siteNameId=siteName?.siteId===undefined?true:false
   const matchedSites = Userlist.filter((site) =>
     formFields.userName && Array.isArray(formFields.userName)
       ? formFields.userName.includes(site.userName)
       : false
   ).map((site) => site.userId);
 
-  const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
 
-  const energyGenBasedOnValue =
-    String(data.energyGenBasedOn) === "Inverter" ? 1 : 2;
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "yes" ? true : false;
   const multipleControllerValue =
@@ -540,10 +537,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     multipleController,
     ...filteredData
   } = data;
-
-  
-
-  // 🟡 Case 1: No new image selected → use existing image or empty
   if (!imagechange) {
     const {siteImage,...restdata}=filteredData
     const payload: SiteUpdateDTO = {
@@ -552,7 +545,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -561,39 +554,36 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       isSubscriptionEmailActive: data.subsEmailIdToggle,
       isMobileAlertActive: data.mobileNumberToggle,
       status: Number(statusdata?.value),
-      customerId: Number(CutomerId),
+         customerId: Number(customerName?.customerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId||1,
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       userIds: matchedSites,
       siteTypeId: 1,
+      combinedSites: siteName?.siteId,
     
     };
-
-   putMutation.mutate(
-  { siteId: data.siteId?.toString() || "", site: payload },
-  {
-    onSuccess: () => {
-      toast.success("Site updated successfully!");
-
-      // ✅ This instantly refreshes your table UI
-      queryClient.invalidateQueries({ queryKey: ["siteList"] });
-
-      setIsOpen(false);
-      setImagechange(false);
-      setFormFields(defaultValues);
-    },
-    onError: (error: any) => {
-      toast.error(`Failed to update Site: ${error.message || error}`);
-      setFormFields(defaultValues);
-    },
-  }
-);
-
+if (siteNameId) {
+  delete payload.combinedSites;
+}
+    putMutation.mutate(
+      { siteId: data.siteId?.toString() || "", site: payload },
+      {
+        onSuccess: () => {
+          toast.success("Site updated successfully!");
+          setIsOpen(false);
+          setImagechange(false)
+          setFormFields(defaultValues);
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Site: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
     return;
   }const file = data.siteImage;
 
@@ -615,7 +605,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: energyGenBasedOnValue,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -627,16 +617,18 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
-      combinedSites: siteName?.siteId||1,
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       userIds: matchedSites,
       siteTypeId: 1,
-      siteImage: base64String, // ✅ Converted Base64 image
+      combinedSites: siteName?.siteId,
+      siteImage: base64String,
     };
-
+if (siteNameId) {
+  delete payload.combinedSites;
+}
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
       {
@@ -681,6 +673,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       type: 'select',
       placeholder: 'Customer Name',
       required: true,
+      disabled:edit,
       onChange: (name: string, value: any) => {
         const customerId = customer.find(
           (country) => country.customerName === value,
@@ -689,7 +682,11 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
         if (!customerId) return
         setCustomerId(customerId)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+       setFormFields((prev: any) => ({
+  ...prev,
+  combinedSites: "", 
+  [name]: value,
+}));
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -983,7 +980,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
   ]
   const options: Record<string, (string | number)[]> = {
-    energyGenBasedOn: ['Inverter', 'Energy Meter'],
     customerName: customer
       .map((v) => v.customerName)
       .filter((name): name is string => Boolean(name)),
@@ -1021,24 +1017,14 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const formStyles = {
     label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
     container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
+      'flex items-center justify-center min-h-screen p-4  max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
     form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] ',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
   }
-  //   const formStyles = {
-  //   pageName: 'Vendor',
-  //   label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
-  //   container:
-  //     'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
-  //   form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] overflow-y-auto',
-  //   submitButton:
-  //     'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
-  //   cancelButton:
-  //     'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
-  // };
+
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -1079,7 +1065,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
       const selectedTimezone = timezone.find(
         (v) => v.timezoneName === row?.timezoneName,
       )
-      const siteName = sitelist.find((v) => v.siteId === row?.combinedSites)
+      const siteName = sitelist.find((v) => v.siteName === row?.combinedSites)
       const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
       const countryIdd = countrytype.find(
         (country) => country.countryName === datas.country,
@@ -1090,7 +1076,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
 
       const value = {
         ...datas,
-        customerName: datas.customerName || row.customerName || '',
+        customerName: datas.customerName,
         combinedSensors: row.combinedSensors || '',
         sectorType: selectedSector?.sectorName || '',
         timezoneName: selectedTimezone
@@ -1103,8 +1089,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
         mobileNumberToggle: row.isMobileAlertActive,
-        energyGenBasedOn:
-          row.energyGenBasedOn === '1' ? 'Inverter' : 'Energy Meter',
+        energyGenBasedOn:0,
         combinedDataLogger: row.combinedDataLogger === true ? 'yes' : 'No',
         multipleController: row.multipleController === true ? 'yes' : 'No',
         siteImage:row.siteImage,
