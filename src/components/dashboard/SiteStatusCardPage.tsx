@@ -124,7 +124,7 @@ console.log(siteIds);
       ? `${globalSiteDetails.todayPR} %`
       : "-",
     specificYield: globalSiteDetails.todaySpecificYield
-      ? `${globalSiteDetails.todaySpecificYield} %`
+      ? `${globalSiteDetails.todaySpecificYield} `
       : "-",
     cuf: data.totalCuf?.replace("%", " %") ?? "-",
     totalMonthlyEnergy: globalSiteDetails.currentMonthGen ?? "-",

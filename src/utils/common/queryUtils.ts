@@ -202,23 +202,23 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
           
         'Something went wrong. Please try again.'
 
-      if (typeof errorMessage === 'string') {
-        if (
-          errorMessage.toLowerCase().includes('customer') &&
-          errorMessage.toLowerCase().includes('exists')
-        ) {
-          errorMessage = 'Customer name already exists.'
-        } else if (
-          errorMessage.toLowerCase().includes('email') &&
-          errorMessage.toLowerCase().includes('exists')
-        ) {
-          errorMessage = 'Email already exists.'
-        } else if (errorMessage.toLowerCase().includes('duplicate')) {
-          errorMessage = 'Duplicate entry detected.'
-        } else if (errorMessage.length > 120) {
-          errorMessage = 'Something went wrong. Please check your input.'
-        }
-      }
+      // if (typeof errorMessage === 'string') {
+      //   if (
+      //     errorMessage.toLowerCase().includes('customer') &&
+      //     errorMessage.toLowerCase().includes('exists')
+      //   ) {
+      //     errorMessage = 'Customer name already exists.'
+      //   } else if (
+      //     errorMessage.toLowerCase().includes('email') &&
+      //     errorMessage.toLowerCase().includes('exists')
+      //   ) {
+      //     errorMessage = 'Email already exists.'
+      //   } else if (errorMessage.toLowerCase().includes('duplicate')) {
+      //     errorMessage = 'Duplicate entry detected.'
+      //   } else if (errorMessage.length > 120) {
+      //     errorMessage = 'Something went wrong. Please check your input.'
+      //   }
+      // }
 
       toast.error(errorMessage)
     },
