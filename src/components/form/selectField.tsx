@@ -70,8 +70,7 @@ export function SelectField({
       >
         <SelectTrigger
           disabled={disabled}
-          className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 text-sm 
-            text-gray-900 dark:text-gray-100 dark:bg-[var(--background)] cursor-pointer"
+          className= {styles.input||"w-full h-9 px-3 py-2 rounded-md border border-gray-300 text-sm  text-gray-900 dark:text-gray-100 dark:bg-[var(--background)] cursor-pointer"}
         >
           <SelectValue placeholder={placeholder || `Enter ${label}`} />
         </SelectTrigger>

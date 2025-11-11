@@ -69,11 +69,11 @@ const desiredOrder = [
   { activity: "dashboard",activityLabel:"Dashboard"},
     { activity:"siteList",activityLabel:"Site summary"},
   { activity: "viewAnalytics",activityLabel:"Site Analysis" },
+   { activity: "alarms",activityLabel:"Alarms" },
   { activity: "report",activityLabel:"Report"},
   { activity: "customerConfiguration",activityLabel:"Customer Configuration" },
   { activity: "siteConfiguration",activityLabel:"Site Configuration" },
   { activity: "equipmentList" ,activityLabel:"Site Equipment"},
-  
   { activity: "customizedAlert" ,activityLabel:"Customized Alarms Configuration"},
   { activity: "userConfiguration",activityLabel:"User Configuration" },
   { activity: "userRoleConfiguration",activityLabel:"User Role" },
@@ -90,12 +90,8 @@ const desiredOrder = [
   { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
   { activity: "userSiteMap",activityLabel:"Site Map" }
 ];
-console.log(activity,"activity");
-
 const orderMap = new Map();
 desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));
-console.log(activity);
-
 const filteredAndSorted = activity
   .filter(act => orderMap.has(act.activityName))
   .sort((a, b) => orderMap.get(a.activityName).index - orderMap.get(b.activityName).index)

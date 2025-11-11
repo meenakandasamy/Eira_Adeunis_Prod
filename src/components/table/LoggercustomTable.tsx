@@ -236,7 +236,7 @@ console.log(downloadableRows,"downloadableRows");
           >
             <div className="py-2">
               <Card className="dark:bg-gray-800 dark:border-gray-500">
-                <CardContent className="flex flex-col gap-2 items-center sm:flex-row sm:items-center">
+                <CardContent className="flex flex-col sm:grid-cols-5 gap-2 items-center sm:flex-row sm:items-center">
                   {fields?.map((fieldItem: Field) => (
                     <div
                       key={fieldItem.name}
