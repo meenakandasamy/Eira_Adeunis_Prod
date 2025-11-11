@@ -463,8 +463,11 @@ const statueinverter = [
 
   const options = {
     status: status.map((state) => state.label),
-    equipmentMakeName: equipmentMake.map((v) => v.equipmentMakeName),
-    filePath: filepath.files,
+equipmentMakeName: equipmentMake
+  .map((v) => v.equipmentMakeName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
     defMasterName: masterlogger.map((v) => v.defMasterName),
   }
 

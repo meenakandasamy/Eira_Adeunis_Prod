@@ -224,7 +224,10 @@ const fields: Array<Field> = [
 
   const options = {
    status: status.map((state) => state.label ),
-      customerName: customerdata.map((type) => type.customerName || ''),
+customerName: customerdata
+  .map((type) => type.customerName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
 
 
   };

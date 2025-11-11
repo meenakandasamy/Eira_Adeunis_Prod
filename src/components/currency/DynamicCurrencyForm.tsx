@@ -386,7 +386,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     type="date"
                     value={formatDate(field.effectiveFrom)}
                     onChange={(e) => updateField(field.id, 'effectiveFrom', e.target.value)}
-                    className={`w-full h-9 px-3 py-2 rounded-md border ${
+                    className={`w-full h-9 px-3 py-2 rounded-md border text-gray-500 ${
                       dateErrors[field.id] 
                         ? 'border-red-500 focus:ring-red-300' 
                         : 'border-gray-300 focus:ring-blue-300'
@@ -403,7 +403,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                     type="date"
                     value={formatDate(field.effectiveTo)}
                     onChange={(e) => updateField(field.id, 'effectiveTo', e.target.value)}
-                    className={`w-full h-9 px-3 py-2 rounded-md border ${
+                    className={`w-full h-9 px-3 py-2 rounded-md border text-gray-500 ${
                       dateErrors[field.id] 
                         ? 'border-red-500 focus:ring-red-300' 
                         : 'border-gray-300 focus:ring-blue-300'

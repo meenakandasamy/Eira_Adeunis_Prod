@@ -262,9 +262,11 @@ export default function RouteComponent(): JSX.Element {
   const options = {
     status: status.map((item) => item.label || ''),
     statusMasterName: master.map((item) => item.statusMasterName || ''),
-    derivedStatusName: derivedstatus.map(
-      (item) => item.derivedStatusName || '',
-    ),
+   derivedStatusName: derivedstatus
+  .map((item) => item.derivedStatusName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
   }
 
   const formStyles = {
