@@ -24,7 +24,11 @@ import { LoggerTable } from '@/components/table/LoggercustomTable'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
-
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 import {
   commonQuery,
   commonServices,
@@ -215,13 +219,14 @@ export default function Datalogger(): JSX.Element {
   const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   const [Checkboxdata,setCheckboxdata]= useState<Array<Row>>([])
+    const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const[isTableLoading,setisTableLoading]= useState(false)
   console.log(isTableLoading);
   
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
     status: 'Active',
-    siteName: siteName[0]?.siteName,
+    siteName: selectedRole,
     dataLoggerName: '',
     dataLoggerId: '',
   }
@@ -231,16 +236,39 @@ export default function Datalogger(): JSX.Element {
 console.log(formFields);
 
   useEffect(() => {
-    if (siteName.length > 0) {
-      setSiteIddata(siteName[0].siteId);
+      // setSiteIddata(siteName[0].siteId);
       setFormFields({
         status: 'Active',
-        siteName: siteName[0].siteName,
+        siteName: selectedRole,
         dataLoggerName: '',
         dataLoggerId: '',
       });
-    }
-  }, [siteName]);
+
+  }, [selectedRole]);
+  console.log(selectedRole);
+  
+   useEffect(() => {
+      if (siteName.length > 0) {
+        // If there's a saved site in localStorage that exists in Sitedata, use it
+        const savedSiteName = getSelectedSiteName()
+        const savedSite = savedSiteName
+          ? siteName.find((site) => site.siteName === savedSiteName)
+          : null
+  
+        if (savedSite) {
+          setSiteIddata(savedSite.siteId)
+          setSelectedRole(savedSite.siteName || '')
+        } else {
+          // Otherwise use the first site as default
+          setSiteIddata(siteName[0].siteId)
+          setSelectedRole(siteName[0].siteName || '')
+          // Save the default site to localStorage
+          if (siteName[0].siteName) {
+            saveSelectedSite(siteName[0].siteName, siteName[0].siteId)
+          }
+        }
+      }
+    }, [siteName])
   const grouped = Object.values(
     ParameterMapping.reduce((acc, item) => {
       // create a unique key based on siteId, dataLoggerId, and filePath
@@ -253,13 +281,16 @@ console.log(formFields);
           filePath: item.filePath,
           parameters: [],
         }
+    
       }
 
       acc[key].parameters.push(item)
 
       return acc
+     
     }, {}),
   )
+  // setisTableLoading(false);
 
   const headcelldata = tabvalue === 'datalogger' ? headparameter : headCells
   const rowdata = tabvalue === 'datalogger' ? grouped : datalogger
@@ -384,7 +415,8 @@ if(eyeChanged||checkbox){
     {
       queryKey: DataloggerQuery.GET_ALL_PARAMETER,
       api: dataloggerService.FetchAllparameter,
-      setState: setParameterMapping,
+        setState: (data: any[]) => {setisTableLoading(false);setParameterMapping(data)},
+      
       args: [siteIddata, dataLoggerId],
     },
   ]
@@ -426,7 +458,7 @@ if(eyeChanged||checkbox){
 
   const handleClosemake = () => {
     setIsmakepop(false)
-    setFormFields(defaultValues)
+    // setFormFields(defaultValues)
     setEquipmentmakedata([])
     setDefmapping([])
   }
@@ -721,9 +753,12 @@ console.log(payload,"payload");
         const sitedata = siteName.find((site) => site.siteName === value)
         if (!sitedata) return
          setTabvalue('dataloggermaster')
+            setSelectedRole(value)
         setSiteIddata(sitedata.siteId)
+        saveSelectedSite(value, sitedata.siteId)
         setDirectoryName(sitedata.ftpFolder)
                 setDataLoggerId(null)
+                setDirectoryPath("")
              setFormFields(defaultValues)
         setDataLogger(null)
         setFormFields((prev: any) => ({...prev,dataLoggerName:"",equipmentMake:"" ,siteName: value }))
@@ -742,7 +777,7 @@ console.log(payload,"payload");
   label: 'Parameters Mapping Name',
   type: 'select',
   placeholder: 'Select Data Logger',
-  value: formFields.dataLoggerName, // ✅ controlled
+  value: formFields.dataLoggerName, 
   onChange: (name: string, value: any) => {
     setisTableLoading(true);
     if (!value) {
@@ -757,13 +792,14 @@ console.log(payload,"payload");
     setTabvalue('datalogger');
     setDataLoggerId(selectedLogger.dataLoggerId);
     setDataLogger(selectedLogger);
+    setDirectoryPath("")
     setFormFields((prev: any) => ({
       ...prev,
       dataLoggerName: value,
       equipmentMake: '',
       filePath: '',
     }));
-    setisTableLoading(false);
+   
   },
    styles: {
         wrapper: 'flex flex-col gap-1',
@@ -788,8 +824,10 @@ console.log(payload,"payload");
         }
         if (!makeId) return
         setEquipmentmakeId(makeId)
+     
         setFormFields((prev: any) => ({ ...prev,filePath:"", [name]: value }))
       },
+         disabled:ParameterMapping.length==0&&formFields?.dataLoggerName?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -803,8 +841,7 @@ console.log(payload,"payload");
       label: 'File Path',
       type: 'select',
       placeholder: 'datalogger Name',
-      disabled: formFields?.equipmentMake ?
-        !formFields?.equipmentMake : dataLogger?.loggerFlag === 1,
+ disabled:!formFields?.dataLoggerName&&!ismakepop,
       onChange: (name: string, value: any) => {
         setDirectoryPath(value)
       },
@@ -827,7 +864,7 @@ console.log(payload,"payload");
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full  px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]

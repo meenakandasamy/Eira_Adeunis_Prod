@@ -203,7 +203,16 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
         'Something went wrong. Please try again.'
 
       if (typeof errorMessage === 'string') {
-        if (
+           if (
+          errorMessage.toLowerCase().includes('userrole_unique_role_customer') 
+        ) {
+          errorMessage = 'Role Name already exists for this customer.'
+        }   if (
+          errorMessage.toLowerCase().includes('unique_customer_site') 
+        ) {
+          errorMessage = 'This site name has already been added for this customer.'
+        }
+         else if (
           errorMessage.toLowerCase().includes('customer') &&
           errorMessage.toLowerCase().includes('exists')
         ) {

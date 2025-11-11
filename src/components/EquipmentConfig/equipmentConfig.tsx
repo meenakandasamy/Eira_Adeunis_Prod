@@ -120,10 +120,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>(
     [],
   )
-console.log(formFields?.multipleController,"formFields");
 
-
-  
   useEffect(() => {
     if (Sitedata.length > 0) {
       // If there's a saved site in localStorage that exists in Sitedata, use it
@@ -227,8 +224,6 @@ console.log(formFields?.multipleController,"formFields");
       statusMasterId: statusmaster?.statusMasterId,
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
     }
-
-    console.log(payload)
 
   putMutation.mutate(
   {

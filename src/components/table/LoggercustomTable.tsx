@@ -288,15 +288,15 @@ console.log(downloadableRows,"downloadableRows");
                             />
                           ) : fieldItem.type === 'button' ? (
                             <form.AppForm>
-                              <form.buttonField
-                                label={buttonLabel || 'Get File'}
-                                disabled={disabled || fieldItem.disabled}
-                                className={
-                                  styles?.submitButton ||
-                                  'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
-                                }
-                                buttonType="submit"
-                              />
+ <form.buttonField
+  label={buttonLabel || 'Get File'}
+  disabled={disabled || fieldItem.disabled}
+  className={
+    styles?.submitButton ||
+    'w-full h-8 mt-6 sm:w-auto px-6 py-2 flex items-center justify-center disabled:bg-gray-300 bg-blue-700 text-white disabled:text-gray-600 rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
+  }
+  buttonType="submit"
+/>
                             </form.AppForm>
                           ) : null
                         }

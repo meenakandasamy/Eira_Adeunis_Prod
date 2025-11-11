@@ -119,7 +119,6 @@ const filteredAndSorted = activity
           ...data,
         ];
         setAllActivity(modifiedData);
-        // setAllActivity(modifiedData);
       },
     },
   ]);
@@ -184,7 +183,7 @@ const payload = {
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Role: ${error.message || error}`);
+        console.log(error,"");
         setFormFields(defaultValues);
       },
     }

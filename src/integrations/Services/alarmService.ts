@@ -33,7 +33,7 @@ export const UpdateAcknowledge  = async (payload:any) => {
   
   try {
     const response = await baseUrl.put(
-      `${SiteDetailsEndpoints.getUpdate}/${payload.errorId}`,
+      `${SiteDetailsEndpoints.getUpdate}=${payload.alertFlag}`,
       payload.error
     );
   console.log( response.data);

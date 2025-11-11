@@ -27,38 +27,35 @@ export default function Alarm() {
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
 const today = new Date();
-const toDate = today.toISOString().split('T')[0]; // e.g. '2025-11-08'
+const toDate = today.toISOString().split('T')[0]; 
 
 const twoDaysAgo = new Date();
-twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+twoDaysAgo.setDate(twoDaysAgo.getDate() - 7);
 const fromDate = twoDaysAgo.toISOString().split('T')[0]; 
 
   const headCells: HeadCell[] = [
-    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+   { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'timestamp', label: 'Event Time', view: true, filterable: true },
-    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
+    { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
-    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
   ]
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('activedata');
+console.log(activeData);
 
 
   const rows = tabValue === 'activedata' ? activeData : tableValue;
-  const tableHead = tabValue === 'history' ? history : headCells;
+  const tableHead =  tabValue==="history"?history:headCells;
 
 
   useEffect(() => {
@@ -217,12 +214,13 @@ function handleAcknowledgeChange(updatedRow: Row) {
 
   const payload = {
     ackFlag: updatedRow?.ackFlag,
+      errorId:updatedRow?.errorId,
     ackDate: formatDateTime(now), 
   };
 
  putMutation.mutate(
   {
-    errorId: updatedRow?.errorId,
+    alertFlag: updatedRow?.alertFlag,
     error: payload,
   },
   {
