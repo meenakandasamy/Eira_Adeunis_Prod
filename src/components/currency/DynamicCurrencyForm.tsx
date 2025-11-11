@@ -179,31 +179,37 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
       console.log('Submitting fields:', fields)
 
     // Validate fields
-    const invalidFields = fields.filter(f => {
-      // At least one of grid, dg, pv must be filled
-      const hasAtLeastOneCost = 
-        f.costOfGrid.trim() !== '' || 
-        f.costOfDG.trim() !== '' || 
-        f.costOfPV.trim() !== '';
-      
-      // Dates and currency are still required
-      const hasRequiredFields = 
-        f.effectiveFrom.trim() !== '' && 
-        f.effectiveTo.trim() !== '' && 
-        f.currency.trim() !== '';
-      
-      return !hasAtLeastOneCost || !hasRequiredFields;
-    });
+  // ✅ Validate fields
+const invalidFields = fields.filter(f => {
+  // ✅ At least one of the four optional fields is required
+  const hasAtLeastOneCost = 
+    f.costOfGrid.trim() !== '' || 
+    f.costOfDG.trim() !== '' || 
+    f.costOfPV.trim() !== '' || 
+    f.gridEmissionFactor.trim() !== '';
+
+  // ✅ Mandatory fields
+  const hasRequiredFields =
+    f.effectiveFrom.trim() !== '' &&
+    f.effectiveTo.trim() !== '' &&
+    f.currency.trim() !== '';
+
+  return !hasAtLeastOneCost || !hasRequiredFields;
+});
+
     
     if (invalidFields.length > 0) {
       console.error('Invalid fields detected!', invalidFields);
       
-      if (invalidFields.some(f => 
-        f.costOfGrid.trim() === '' && 
-        f.costOfDG.trim() === '' && 
-        f.costOfPV.trim() === '')) {
-        toast.error('At least one cost field (Grid, DG, or PV) must be filled');
-      } else {
+    if (invalidFields.some(f => 
+  f.costOfGrid.trim() === '' &&
+  f.costOfDG.trim() === '' &&
+  f.costOfPV.trim() === '' &&
+  f.gridEmissionFactor.trim() === ''
+)) {
+  toast.error('Please enter at least one value: Grid, DG, PV, or Grid Emission Factor');
+}
+else {
         toast.error('Please fill in all required fields (dates and currency)');
       }
       return;
@@ -380,41 +386,61 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
 
                 <div>
                   <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-                    Effective From
+                    Effective From <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="date"
-                    value={formatDate(field.effectiveFrom)}
-                    onChange={(e) => updateField(field.id, 'effectiveFrom', e.target.value)}
-                    className={`w-full h-9 px-3 py-2 rounded-md border text-gray-500 ${
-                      dateErrors[field.id] 
-                        ? 'border-red-500 focus:ring-red-300' 
-                        : 'border-gray-300 focus:ring-blue-300'
-                    } focus:outline-none focus:ring-2`}
-                    required
-                  />
+                 <input
+  type={field.effectiveFrom ? "date" : "text"}
+  placeholder="dd-mm-yyyy"
+  value={field.effectiveFrom}
+  onFocus={(e) => (e.target.type = "date")}
+  onBlur={(e) => {
+    if (!e.target.value) e.target.type = "text";
+  }}
+  onChange={(e) =>
+    updateField(field.id, "effectiveFrom", e.target.value)
+  }
+  className={`w-full h-9 px-3 py-2 rounded-md border
+    placeholder:text-gray-400
+    text-black
+    ${
+      dateErrors[field.id]
+        ? "border-red-500 focus:ring-red-300"
+        : "border-gray-300 focus:ring-blue-300"
+    } focus:outline-none focus:ring-2`}
+/>
+
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-                    Effective To
+                    Effective To <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="date"
-                    value={formatDate(field.effectiveTo)}
-                    onChange={(e) => updateField(field.id, 'effectiveTo', e.target.value)}
-                    className={`w-full h-9 px-3 py-2 rounded-md border text-gray-500 ${
-                      dateErrors[field.id] 
-                        ? 'border-red-500 focus:ring-red-300' 
-                        : 'border-gray-300 focus:ring-blue-300'
-                    } focus:outline-none focus:ring-2`}
-                    required
-                  />
+                 <input
+  type={field.effectiveTo ? "date" : "text"}
+  placeholder="dd-mm-yyyy"
+  value={field.effectiveTo}
+  onFocus={(e) => (e.target.type = "date")}
+  onBlur={(e) => {
+    if (!e.target.value) e.target.type = "text";
+  }}
+  onChange={(e) =>
+    updateField(field.id, "effectiveTo", e.target.value)
+  }
+  className={`w-full h-9 px-3 py-2 rounded-md border
+    placeholder:text-gray-400
+    text-black
+    ${
+      dateErrors[field.id]
+        ? "border-red-500 focus:ring-red-300"
+        : "border-gray-300 focus:ring-blue-300"
+    } focus:outline-none focus:ring-2`}
+/>
+
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-                    Currency
+                    Currency <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={field.currency}

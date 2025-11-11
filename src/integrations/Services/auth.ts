@@ -76,7 +76,18 @@ export async function signupUser(data: {
   try {
     const response = await baseUrl.post('/signUp', data)
     return response.data
-  } catch (error: any) {
-    throw new Error(error.response?.data?.message || 'Signup failed')
-  }
+ } catch (error: any) {
+  console.log("🔥 BACKEND RESPONSE DATA:", error?.response?.data);
+
+  // Backend sends plain string like: "Customer Name already exists"
+  const backendMessage =
+    typeof error?.response?.data === "string"
+      ? error.response.data
+      : error?.response?.data?.message ||
+        error?.response?.data?.statusDescription ||
+        error?.response?.data?.error ||
+        "Signup failed";
+
+  throw new Error(backendMessage);
+}
 }

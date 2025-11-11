@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import { useQuery } from "@tanstack/react-query";
+import Loader from "@/utils/common/components/loader";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { getDonutChartOptions } from "@/lib/pie3dConfig";
@@ -94,9 +95,13 @@ console.log(siteIds);
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
-  if (isLoading || isSiteLoading) return <div>Loading...</div>;
-  if (isError || isSiteError || !data || !siteParamData)
-    return <div>Error loading data.</div>;
+ if (isLoading || isSiteLoading)
+  return (
+    <div className="w-full h-[300px] flex items-center justify-center">
+      <Loader />
+    </div>
+  );
+
 
   // prepare stats
   const SiteStatistics = {
