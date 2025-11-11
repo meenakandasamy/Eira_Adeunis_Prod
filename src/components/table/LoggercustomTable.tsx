@@ -263,10 +263,26 @@ console.log(downloadableRows,"downloadableRows");
                             <fieldProps.SelectField
                               label={fieldItem.label}
                               values={options?.[fieldItem.name] ?? []}
-                              onChange={(name, value) => {
-                                fieldItem.onChange?.(name, value)
-                                // form.setFieldValue(name, value)
-                              }}
+                          onChange={(name, value) => {
+    fieldItem.onChange?.(name, value);
+
+    // --- dependency clearing logic ---
+    if (name === "siteName") {
+      form.setFieldValue("dataLoggerName", "");
+      form.setFieldValue("equipmentMake", "");
+      form.setFieldValue("filePath", "");
+    } else if (name === "dataLoggerName") {
+      form.setFieldValue("equipmentMake", "");
+      form.setFieldValue("filePath", "");
+    } else if (name === "equipmentMake") {
+      form.setFieldValue("filePath", "");
+    }
+
+    // --- finally, update the field that changed ---
+    form.setFieldValue(name, value);
+
+    console.log("Changed:", name, "→", value);
+  }}
                               styles={fieldItem.styles}
                               disabled={fieldItem.disabled}
                             />
