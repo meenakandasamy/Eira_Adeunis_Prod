@@ -45,7 +45,12 @@ interface Manufacture extends BaseProps {}
       api: equipmentMakeService.FetchAllCategoryList,
       setState: (data: Array<any>) => {
         setCategories(data);
-        setCategoryOptions(data.map((c) => c.equipmentCategory));
+setCategoryOptions(
+  data
+    .map((c) => c.equipmentCategory || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b))
+);
       },
     },
   ]);

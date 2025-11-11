@@ -978,40 +978,76 @@ if (siteNameId) {
       },
     },
   ]
-  const options: Record<string, (string | number)[]> = {
-    customerName: customer
-      .map((v) => v.customerName)
-      .filter((name): name is string => Boolean(name)),
-    status: status
+
+const options: Record<string, (string | number)[]> = {
+  // ✅ Customer sorted
+  customerName: customer
+    .map((v) => v.customerName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
+
+  // ✅ Status sorted
+  status: status
       .map((state) => state.label)
       .filter((label): label is string => Boolean(label)),
-    state: stateDropdown
-      .map((state) => state.stateName)
-      .filter((name): name is string => Boolean(name)),
-    combinedDataLogger: ['Yes', 'No'],
-    multipleController: ['Yes', 'No'],
-    units: unitdata
-      .map((unit) => unit.units)
-      .filter((unit): unit is string => Boolean(unit)),
+
+
+  // ✅ State sorted
+  state: stateDropdown
+    .map((state) => state.stateName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
+
+  combinedDataLogger: ['Yes', 'No'],
+
+  multipleController: ['Yes', 'No'],
+
+  // ✅ Unit sorted
+  units: unitdata
+    .map((unit) => unit.units)
+    .filter((unit): unit is string => Boolean(unit))
+    .sort((a, b) => a.localeCompare(b)),
+
+  // ✅ Sector (sorted)
     sectorType: sectortype
       .map((vendor) => vendor.sectorName)
       .filter((name): name is string => Boolean(name)),
-    siteType: sitetype
+
+  // ✅ Site type sorted
+ siteType: sitetype
       .map((type) => type.siteType)
       .filter((type): type is string => Boolean(type)),
-    userName: Userlist.map((type) => type.userName).filter(
-      (name): name is string => Boolean(name),
+      
+  userName: Userlist
+  .map((u) => u.userName)
+  .filter((name): name is string => Boolean(name))
+  .sort((a, b) => a.localeCompare(b)
     ),
-    timezoneName: timezone
+
+
+
+  // ✅ Timezone sorted
+  timezoneName: timezone
       .map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`)
       .filter((tz): tz is string => Boolean(tz)),
-    country: countrytype
-      .map((country) => country.countryName)
-      .filter((name): name is string => Boolean(name)),
-    combinedSites: sitelist
-      .map((site) => site.siteName)
-      .filter((name): name is string => Boolean(name)),
-  }
+
+
+  // ✅ Country → India first then alphabetical
+  country: countrytype
+    .map((country) => country.countryName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => {
+      if (a === 'India') return -1;
+      if (b === 'India') return 1;
+      return a.localeCompare(b);
+    }),
+
+  // ✅ Combined Sensor sorted
+  combinedSites: sitelist
+    .map((site) => site.siteName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
+};
 
   const formStyles = {
     label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',

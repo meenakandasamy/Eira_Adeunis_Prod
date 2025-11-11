@@ -565,9 +565,21 @@ approvedBy: String(session.userName),
   const options = {
     
     priority: ['High', 'Medium', 'Low'],
-    customerName: errorCodes.map((c) => c.customerName).sort((a, b) => a.localeCompare(b)),
-    equipmentCategory: categoryList.map((c) => c.equipmentCategory).sort((a, b) => a.localeCompare(b)),
-equipmentType: EquipmentIdds.map((e) => e.equipmentType),   
+  customerName: errorCodes
+  .map((c) => c.customerName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
+equipmentCategory: categoryList
+  .map((c) => c.equipmentCategory || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
+equipmentType: EquipmentIdds
+  .map((e) => e.equipmentType || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
     status: statusList.map((s) => s.label),
   }
 

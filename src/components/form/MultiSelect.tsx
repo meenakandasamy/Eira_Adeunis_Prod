@@ -92,7 +92,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
               styles?.button,
             )}
           >
-     <p className="text-left truncate">
+     <p className="text-left truncate text-gray-500">
   {selected.length ? selected.join(', ') : `Enter ${label}`}
 </p>
 
