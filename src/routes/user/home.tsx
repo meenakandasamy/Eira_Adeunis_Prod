@@ -12,12 +12,11 @@ export const Route = createFileRoute('/user/home')({
 export default function HomePage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null) // 👈 Lifted here
-  console.log(selectedStatus, "selectedStatuss");
+  const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null)
+  const [SelectedId, setSelectedId] = React.useState<any>([])
+  const [mapRefreshKey, setMapRefreshKey] = React.useState(0) // 👈 add this
 
-  const [SelectedId, setSelectedId] = React.useState<any>([]) // 👈 Lifted here
-
-console.log(SelectedId,"SelectedId");
+  // ✅ Redirect if not logged in
   useEffect(() => {
     const token = sessionStorage.getItem('jwtToken')
     if (!token) {
@@ -25,6 +24,7 @@ console.log(SelectedId,"SelectedId");
     }
   }, [navigate])
 
+  // ✅ Auto refresh every 5 minutes
   useEffect(() => {
     const interval = setInterval(() => {
       console.log('⏳ Auto refreshing data...')
@@ -38,34 +38,55 @@ console.log(SelectedId,"SelectedId");
     sessionStorage.clear()
     navigate({ to: '/login' })
   }
-console.log(selectedStatus,"selectedStatus");
+
+  // ✅ Handle SiteStatus change
+  const handleStatusChange = (status: string | null) => {
+    console.log('Selected status:', status)
+    setSelectedStatus(status)
+
+    if (status === null) {
+      // 👇 When "Total Sites" is clicked
+      refreshMap()
+    }
+  }
+
+  // ✅ Refresh Map Logic
+  const refreshMap = () => {
+    console.log('🔄 Visually refreshing map — showing all sites')
+
+    // Re-fetch map data (optional if you want API refresh)
+    queryClient.invalidateQueries(['mapData'])
+
+    // 👇 Force map component to re-render visually
+    setMapRefreshKey((prev) => prev + 1)
+  }
 
   return (
     <div className="p-2 space-y-4 text-gray-900 dark:text-gray-100">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="w-full h-full">
           <div className="h-full bg-white dark:bg-gray-900 rounded-xl shadow p-4">
-            {/* 👇 Pass setter */}
-            <SiteStatusCardPage selectStatus={selectedStatus}
-              onSelectStatusChange={setSelectedStatus}
-              selectedId={SelectedId} />
+            <SiteStatusCardPage
+              selectStatus={selectedStatus}
+              onSelectStatusChange={handleStatusChange}
+              selectedId={SelectedId}
+            />
           </div>
         </div>
 
-        {/* Plant Map Card */}
+        {/* 🌍 Map Section */}
         <div className="w-full h-full">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow p-1 h-full min-h-[300px]">
-            {/* 👇 Pass selected value */}
-            <PlantMapCardPage selectedStatus={selectedStatus} />
+            {/* 👇 Use refresh key here */}
+            <PlantMapCardPage key={mapRefreshKey} selectedStatus={selectedStatus} />
           </div>
         </div>
       </div>
 
-      {/* Quick Insights Table */}
+      {/* 📊 Quick Insights Table */}
       <div className="w-full dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
-        <QuickInsightsTable selectedStatus={selectedStatus} setSelectedId={setSelectedId}/>
+        <QuickInsightsTable selectedStatus={selectedStatus} setSelectedId={setSelectedId} />
       </div>
     </div>
   )
 }
-
