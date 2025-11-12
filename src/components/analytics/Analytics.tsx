@@ -394,6 +394,22 @@ export const Analytics = () => {
                 payload.range = "daily";
             }
 
+
+            if ([
+                METRIC_TYPE.INVERTER_YIELD_RANKING
+            ].includes(selectedMetric as METRIC_TYPE)
+                &&
+                [RANGE_TYPE.DAILY,
+                RANGE_TYPE.LAST_7_DAYS,
+                RANGE_TYPE.LAST_30_DAYS,
+                RANGE_TYPE.THIS_MONTH,
+                RANGE_TYPE.WEEKLY,
+                RANGE_TYPE.CUSTOM].includes(rangeType)
+            ) {
+                payload.range = "daily";
+            }
+
+
             // check if the selected metric is applicable for the bar chart
             if ([
                 METRIC_TYPE.INVERTER_EFFICIENCY,
