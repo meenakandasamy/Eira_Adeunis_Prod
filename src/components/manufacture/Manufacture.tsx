@@ -45,7 +45,12 @@ interface Manufacture extends BaseProps {}
       api: equipmentMakeService.FetchAllCategoryList,
       setState: (data: Array<any>) => {
         setCategories(data);
-        setCategoryOptions(data.map((c) => c.equipmentCategory));
+setCategoryOptions(
+  data
+    .map((c) => c.equipmentCategory || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b))
+);
       },
     },
   ]);
@@ -234,7 +239,7 @@ interface Manufacture extends BaseProps {}
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Manufacturer' : 'Create Manufacturer'}
+              label={edit ? 'Update Manufacturer Details' : 'Create New Manufacturer'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

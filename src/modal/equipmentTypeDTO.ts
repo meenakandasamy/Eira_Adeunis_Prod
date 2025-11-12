@@ -21,11 +21,10 @@ export interface EquipmentTypeSaveDTO {
 }
 
 export interface EquipmentTypeUpdateDTO {
-  equipmentTypeId: number;
+    manufacturer?: string;
+      categoryId?: number;
   equipmentType: string;
-  description?: string;
+      lastUpdatedBy: string;
+remarks?: string;
   status: number;
-  lastUpdatedBy: string;
-  customerIds?: number[];
-  companyId?: number;
 }

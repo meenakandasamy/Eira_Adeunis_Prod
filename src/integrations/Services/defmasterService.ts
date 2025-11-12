@@ -1,4 +1,4 @@
-import { baseUrl,enerparc } from './baseUrl';
+import { baseUrl,enerparc,FTPurl } from './baseUrl';
 import { Validator } from '@/Validation/Schema/ValidatorData'
 import {
   DefmasterSaveSchema,
@@ -14,7 +14,9 @@ export enum DefmasterQuery {
    GET_ALL_EQUIPMENT_MAKE = 'getEquipmentmake',
       GET_ALL_MASTER_LOGGER_DROPDOWN = 'getmasterlogger',
       GET_ALL_DROPDOWN_STDPARAMETER='getstdparameter',
-  GET_MAPPING_PARAMETER='getmappingparameter'
+  GET_MAPPING_PARAMETER='getmappingparameter',
+  GET_FILE_PATH='getfilepath',
+    GET_FILE_DIRECTORY='getfiledirectopry'
 
 }
 
@@ -27,9 +29,10 @@ getmasterlogger:import.meta.env.VITE_MASTER_LOGGER_DROPDOWN,
   createdataloggermapping:import.meta.env.VITE_DATALOGGER_MAPPING_SAVE,
    updatedataloggermapping:import.meta.env.VITE_DATALOGGER_MAPPING_UPDATE,
   updateDefmasterSave: import.meta.env.VITE_GET_ALL_DEF_MASTER_UPDATE,
-  getfilepath: import.meta.env.VITE_Defmaster_FILE_PATH,
+  getfilepath: import.meta.env.VITE_DEF_FILE_PATH,
   getstdparameter:import.meta.env.VITE_STANDARD_PARAMETER_GETALL,
-  getMappingparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET
+  getMappingparameter:import.meta.env.VITE_DATALOGGER_MAPPING_GET,
+  getfiledirectopry:import.meta.env.VITE_DEF_DIRECTORY_PATH
 
 };
 
@@ -61,9 +64,24 @@ export const Fetchmasterloggerdropdown = async () => {
     throw error;
   }
 };
-export const FetchAllgetfilapath = async (DefmasterId:any) => {
+export const FetchAllgetfilapath = async (directory:any) => {
   try {
-    const response = await baseUrl.get(`${DefmasterEndpoints.getfilepath}/${DefmasterId}`);
+    const response = await FTPurl.get(`${DefmasterEndpoints.getfilepath}${directory}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+export const FetchAllgetfiledirectory = async (filepath: any, directory: any) => {
+  try {
+    const cleanFilePath = String(filepath).trim();
+    const cleanDirectory = String(directory).trim();
+
+    const response = await FTPurl.get(
+      `${DefmasterEndpoints.getfiledirectopry}${cleanFilePath}&fileName=${cleanDirectory}`
+    );
+
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Category List:', error.message);
@@ -75,6 +93,15 @@ export const FetchAllgetfilapath = async (DefmasterId:any) => {
 
 
 export const FetchAllEquipmentMake = async () => {
+  try {
+    const response = await baseUrl.get(`${DefmasterEndpoints.getEquipmentmake}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
+export const FetchAllFile = async () => {
   try {
     const response = await baseUrl.get(`${DefmasterEndpoints.getEquipmentmake}`);
     return response.data;
@@ -180,6 +207,7 @@ export const DefmasterService = {
   FetchAllmasterloggerlist,
   FetchAllMappingoggerlist,
   Fetchmasterloggerdropdown,
-  FetchAllStandard
+  FetchAllStandard,
+  FetchAllgetfiledirectory
 
 };

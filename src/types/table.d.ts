@@ -50,12 +50,12 @@ type hide = {
 
 export type TableProps = {
   headcells: Array<HeadCell>;
-  options?: Record<string, any[]>;
+  options: Record<string, Array<string | number>>
   details?:Array<Row>
     buttonLabel?: string;
    disabled?:boolean;
      downloadlabel?: string;
-
+isTableLoading?:boolean;
    submitFunctionsdata?: (value: any) => void;
     initialValues?: Record<string, any>;
   rows: Array<Row>;
@@ -68,17 +68,17 @@ export type TableProps = {
    labeldatas?:string;
     selectedTab?: string;
     setSelectedTab?:string
+    selectedRowId?:number
   tabsData:Array<Tab>;
   isdropdown?:boolean;
   tablabel?:String
   functions?: allFns;
-  access: { hasCreateAccess: boolean; hasUpdateAccess: boolean };
+  access: { hasCreateAccess: boolean; hasUpdateAccess: boolean ;hasUploadAccess?: boolean,hasDownloadAccess?:boolean};
   hide?: hide;
   enblepay?: boolean;
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
   onAcknowledgeChange?: (val: any) => void;
-
   onDownloaddata?:(val:any)=>void
   onCheckeddataChange?:(val: any) => void;
   onEyechange?:(val:Row)=>void

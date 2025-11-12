@@ -42,7 +42,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     if (!session) return;
     sessionStorage.setItem('session', JSON.stringify(session));
     SetSessionCookie(session);
-    return;
+    return{session}
   },
   component: () => {
 

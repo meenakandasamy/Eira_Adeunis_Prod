@@ -6,7 +6,7 @@ import type { BaseProps } from '@/types/common';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
-import { useMutationFn, useQueriesFnWithIdd, useQueriesFnWithId } from '@/utils/common/queryUtils';
+import { useMutationFn, useQueriesFnWithIdd,useQueriesmultiiId, useQueriesFnWithId } from '@/utils/common/queryUtils';
 import { AlarmService, AlarmQuery,UpdateAcknowledge } from '@/integrations/Services/alarmService';
 import { saveSelectedSite, getSelectedSiteName, getSelectedSiteId } from '@/utils/siteStorage';
 import { formatDateTimeDDMMYYYY,formatDate} from "@/utils/Dateformat";
@@ -20,43 +20,42 @@ interface Site {
 export default function Alarm() {
   const userId = sessionStorage.getItem('userId') || '';
   const [siteData, setSiteData] = useState<Site[]>([]);
+    const [Userdefine, setUserdefine] = useState<Row[]>([]);
   const [selectedSite, setSelectedSite] = useState(getSelectedSiteName());
   const [siteIdData, setSiteIdData] = useState<number | null>(getSelectedSiteId());
 
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
+const today = new Date();
+const toDate = today.toISOString().split('T')[0]; 
+
+const twoDaysAgo = new Date();
+twoDaysAgo.setDate(twoDaysAgo.getDate() - 7);
+const fromDate = twoDaysAgo.toISOString().split('T')[0]; 
 
   const headCells: HeadCell[] = [
-    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
+   { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
-    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
-    { id: 'errorCode', label: 'Error Code', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
-    { id: 'eventOccurence', label: 'Occurrence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
-
-    //{ id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ]
-
-  // Removed User Defined columns as per requirement
-
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('activedata');
+console.log(activeData);
 
 
   const rows = tabValue === 'activedata' ? activeData : tableValue;
-  const tableHead = tabValue === 'history' ? history : headCells;
+  const tableHead =  tabValue==="history"?history:headCells;
 
 
   useEffect(() => {
@@ -93,25 +92,68 @@ lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
       },
       id: siteIdData,
     },
-    {
-      queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
-      api: AlarmService.FetchAllActive,
-      setState: (data: any) => {
-        const formattedData = data.map((item: any) => {
-
-          const site = siteData.find((s) => s.siteId === item.siteId);
-          return {
-            ...item,
-            siteName: site?.siteName || '',
-            priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
-            lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
-          };
-        });
-        setActiveAlarms(formattedData);
-      },
-      id: siteIdData,
-    },
+ 
   ];
+const statueinverter = [
+  {
+    queryKey: AlarmQuery.GET_ALL_SITE_DETAILS,
+    api: AlarmService.FetchAllUserDefine,
+    args: [siteIdData, userId],
+    setState: (response: any) => {
+      const formattedData = response.map((item: any) => {
+        // Original example: "05:11:2025 12:35"
+        const [day, month, rest] = item.timestamp.split(':');
+        const [year, time] = rest.trim().split(' ');
+
+        // Construct formatted date string: yyyy-mm-dd hh:mm
+        const formattedTimestamp = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')} ${time}`;
+
+        return {
+          ...item,
+          timestamp: formattedTimestamp,
+        };
+      });
+
+      setUserdefine(formattedData);
+    },
+  },
+];
+
+
+    
+    
+      
+        useQueriesFnWithIdd(statueinverter)
+      const statusmulti = [
+  {
+    queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
+    api: AlarmService.FetchAllActive,
+    setState: (data: any) => {
+      if (!Array.isArray(data)) return;
+      const formattedData = data.map((item: any) => {
+        const site = siteData?.find((s) => s.siteId === item.siteId);
+        return {
+          ...item,
+          siteName: site?.siteName || "",
+          priority:
+            item.priority === 1
+              ? "Low"
+              : item.priority === 2
+              ? "Medium"
+              : "High",
+          lastOccurence: item.lastOccurence
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : "",
+        };
+      });
+      setActiveAlarms(formattedData);
+    },
+    args: [fromDate, toDate, siteIdData],
+  },
+];
+
+useQueriesmultiiId(statusmulti);
+
 
   const { isLoading, isError } = useQueriesFnWithId(stateCallQuery);
 
@@ -172,12 +214,13 @@ function handleAcknowledgeChange(updatedRow: Row) {
 
   const payload = {
     ackFlag: updatedRow?.ackFlag,
+      errorId:updatedRow?.errorId,
     ackDate: formatDateTime(now), 
   };
 
  putMutation.mutate(
   {
-    errorId: updatedRow?.errorId,
+    alertFlag: updatedRow?.alertFlag,
     error: payload,
   },
   {

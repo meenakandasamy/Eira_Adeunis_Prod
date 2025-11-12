@@ -45,7 +45,6 @@ export function Dataloggerform({
       submitFunctionvalue(value);
     },
   });
-console.log(disabled);
 
   const [formData, setFormData] = useState<Record<string, any>>(initialValues);
 
@@ -89,224 +88,110 @@ console.log(disabled);
             form.handleSubmit();
           }}
         >
-          <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
+<div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
 
-              <div className="grid grid-cols-3 gap-4 md:gap-6 w-full mb-7 font-semibold text-gray-700">
-    <div>Parameter Name</div>
+  {/* Header Row */}
+  <div className="grid grid-cols-4 gap-2 md:gap-2 w-full mb-7 font-semibold text-gray-700">
+    <div className="text-center">S.No</div>
+    <div className="mr-[34px]">Parameter Name</div>
     <div>Standard Parameter</div>
     <div>Coefficient</div>
   </div>
 
-            <div className="grid grid-cols-3 gap-4 md:gap-6 w-full">
-              {fields.map((fieldItem: Field, index: number) => (
-          
-                <div>
-        
-                  <div className="col-span-3">
-                    <form.AppField
-                      name={fieldItem.name}
-                      validators={validationSchema(fieldItem)}
-                    >
-                      {(fieldProps) =>
-                        fieldItem.type === 'number' ? (
-                          <fieldProps.BottomtextFields
-                            label={fieldItem.label}
-                            placeholder={fieldItem.placeholder}
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value);
-                              form.setFieldValue(name, value);
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        ) 
-                        : fieldItem.type === 'text' ? (
-                          <fieldProps.TextField
-                            label={fieldItem.label}
-                            placeholder={fieldItem.placeholder}
-                            type="number"
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value, form);
-                              form.setFieldValue(name, value);
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        )    : fieldItem.type === 'onlylabel' ? (
-                          <fieldProps.onlylabel
-                            label={fieldItem.label}
-                    
-                          />
-                        ): fieldItem.type === 'select' ? (
-                          <fieldProps.Bottomselect
-                            label={fieldItem.label}
-                            values={options[fieldItem.name]}
-                            placeholder={fieldItem.placeholder}
-                            styles={
-                              fieldItem.styles
-                            }
-                            onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value, form);
-                              form.setFieldValue(name, value);
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        ) : fieldItem.type === 'date' ? (
-                          <fieldProps.DatePicker
-                            label={fieldItem.label}
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            onChange={(_name: string, date: Date) => {
-                              fieldItem.onChange?.(fieldItem.name, date, form);
-                              form.setFieldValue(fieldItem.name, date);
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        ) : fieldItem.type === 'time' ? (
-                          <fieldProps.TimePicker
-                            label={fieldItem.label}
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value, form);
-                              form.setFieldValue(name, value);
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        ) : fieldItem.type === 'productMultiSelect' ? (
-                          <div className="grid grid-cols-2 w-[210%] gap-18 p-4 border border-dashed border-gray-400 rounded-md">
-                            <fieldProps.MultiSelect
-                              label={fieldItem.label}
-                              options={options[fieldItem.name]}
-                              styles={
-                                fieldItem.disabled
-                                  ? disabledStyle
-                                  : fieldItem.styles
-                              }
-                              selected={
-                                fieldItem.value! as Array<string | number>
-                              }
-                              onChange={(value) => {
-                                fieldItem.onChange?.(fieldItem.name, value);
-                              }}
-                              placeholder={
-                                fieldItem.placeholder || 'Select options'
-                              }
-                              disabled={fieldItem.disabled}
-                            />
-                            {fieldItem.name === 'products' && (
-                              <ProductsViewer products={fieldItem.viewer} />
-                            )}
-                          </div>
-                        ) : fieldItem.type === 'multiSelect' ? (
-                          <fieldProps.MultiSelect
-                            label={fieldItem.label}
-                            options={options[fieldItem.name]}
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            selected={
-                              fieldItem.value! as Array<string | number>
-                            }
-                            onChange={(value) => {
-                              fieldItem.onChange?.(fieldItem.name, value);
-                            }}
-                            placeholder={
-                              fieldItem.placeholder || 'Select options'
-                            }
-                            disabled={fieldItem.disabled}
-                          />
-                        ) : fieldItem.type === 'toggle' ? (
-                          <fieldProps.ToggleField
-                            label={fieldItem.label}
-                            placeholder={fieldItem.placeholder}
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value);
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        ) : fieldItem.type === 'toggletext' ? (
-                          <fieldProps.TextFieldWithToggle
-                            label={fieldItem.label}
-                            styles={
-                              fieldItem.disabled
-                                ? disabledStyle
-                                : fieldItem.styles
-                            }
-                            toggleValue={
-                              form.getFieldValue(
-                                `${fieldItem.name}Toggle`
-                              ) ?? false
-                            }
-                            onToggleChange={(name, value) => {
-                              form.setFieldValue(
-                                `${fieldItem.name}Toggle`,
-                                value
-                              );
-                              fieldItem.onChange?.(
-                                `${fieldItem.name}Toggle`,
-                                value
-                              );
-                            }}
-                            disabled={fieldItem.disabled}
-                          />
-                        ) : fieldItem.type === 'file' ? (
-                          <fieldProps.MultiPdfUploader
-                            label={fieldItem.label}
-                            styles={fieldItem.styles}
-                            type={fieldItem.type}
-                            onChange={(name, value) => {
-                              fieldItem.onChange?.(name, value);
-                            }}
-                            placeholder={
-                              fieldItem.placeholder || 'Choose File'
-                            }
-                          />
-                        ) : null
-                      }
-                    </form.AppField>
-                  </div>
-                  </div>
-              
-              ))}
-            </div>
+  {/* Rows */}
+  <div className="w-full ">
+    {Array.from({ length: Math.ceil(fields.length / 3) }).map((_, rowIndex) => {
+      const startIndex = rowIndex * 3;
+      console.log(fields,"fields");
+      
+      const rowFields = fields.slice(startIndex, startIndex + 3); // group of 3
 
-            {availableItems.length > 0 && (
-              <div>
-                <DraggableList
-                  items={availableItems}
-                  selectedItems={selectedItems}
-                  onSelectedChange={(newItems) => {
-                    onSelectedChange?.(newItems);
-                  }}
-                  ondropChange={(newItems) => {
-                    ondropChange?.(newItems);
-                  }}
-                />
-              </div>
+      return (
+        <div
+          key={rowIndex}
+          className="grid grid-cols-4 gap-2 md:gap-2 items-center"
+        >
+          {/* S.No */}
+          <div className="text-center  text-gray-700 font-medium ">
+            {rowIndex + 1}
+          </div>
+
+          {/* Parameter Name (first field in group) */}
+          <div>
+            {rowFields[0] && rowFields[0].type === 'onlylabel' && (
+              <form.AppField
+                name={rowFields[0].name}
+                validators={validationSchema(rowFields[0])}
+              >
+                {(fieldProps) => (
+                  <fieldProps.onlylabel label={rowFields[0].label} />
+                )}
+              </form.AppField>
             )}
           </div>
+
+          {/* Standard Parameter (second field in group) */}
+          <div className='gap-2'>
+            {rowFields[1] && rowFields[1].type === 'select' && (
+              <form.AppField
+                name={rowFields[1].name}
+                validators={validationSchema(rowFields[1])}
+              >
+                {(fieldProps) => (
+                  <fieldProps.Bottomselect
+                    label={rowFields[1].label}
+                    values={options[rowFields[1].name]}
+                    placeholder={rowFields[1].placeholder}
+                    styles={
+                      rowFields[1].disabled
+                        ? disabledStyle
+                        : rowFields[1].styles
+                    }
+                    onChange={(name, value) => {
+                      rowFields[1].onChange?.(name, value, form);
+                      form.setFieldValue(name, value);
+                    }}
+                    disabled={rowFields[1].disabled}
+                  />
+                )}
+              </form.AppField>
+            )}
+          </div>
+
+          {/* Coefficient (third field in group) */}
+          <div className='gap-2'>
+            {rowFields[2] && rowFields[2].type === 'number' && (
+              <form.AppField
+                name={rowFields[2].name}
+                validators={validationSchema(rowFields[2])}
+              >
+                {(fieldProps) => (
+                  <fieldProps.BottomtextFields
+                    label={rowFields[2].label}
+                    placeholder={rowFields[2].placeholder}
+                    styles={
+                      rowFields[2].disabled
+                        ? disabledStyle
+                        : rowFields[2].styles
+                    }
+                    onChange={(name, value) => {
+                      rowFields[2].onChange?.(name, value);
+                      form.setFieldValue(name, value);
+                    }}
+                    disabled={rowFields[2].disabled}
+                  />
+                )}
+              </form.AppField>
+            )}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+
+
 
           {/* Footer Buttons */}
           <div className="bg-white pt-4 pb-2 border-t border-gray-200">

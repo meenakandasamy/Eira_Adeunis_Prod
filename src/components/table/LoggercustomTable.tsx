@@ -14,17 +14,9 @@ import TableCard from '@/components/table/stringTable'
 import { Siteoverview } from '../Site/siteoverview'
 import { Card, CardContent } from '@/components/ui/card'
 import { Edit } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-
 import { toast } from 'sonner'
 import ExcelJS from 'exceljs'
-
+import Loader from '@/utils/common/components/loader'
 export const LoggerTable = ({
   headcells,
   rows,
@@ -39,11 +31,13 @@ export const LoggerTable = ({
   initialValues,
   options,
   hide,
+  isTableLoading,
   selectedTab,
   submitFunctionsdata,
   functions = {},
   onTabChange = () => { },
   onAcknowledgeChange,
+  onDownloaddata,
   customSelectOptions: _customSelectOptions,
   buttonLabel,
   disabled,
@@ -59,6 +53,9 @@ export const LoggerTable = ({
       submitFunctionsdata?.(value)
     },
   })
+
+  console.log(fields,"dfghjk");
+  
 
   const {
     addFn = () => { },
@@ -131,6 +128,7 @@ export const LoggerTable = ({
   const downloadableRows = filteredRows.filter(
     (row) => !excludedDownloadColumns.some((column) => column in row),
   )
+console.log(downloadableRows,"downloadableRows");
 
   const totalPages = Math.ceil(
     (filteredRowsByFilter.length > 0
@@ -175,6 +173,9 @@ export const LoggerTable = ({
         <Edit className="w-4 h-4" />
       </Button>
     );
+  }
+  function handleDownloada(row: Row) {
+    onDownloaddata?.(row);
   }
 
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' }
@@ -235,7 +236,7 @@ export const LoggerTable = ({
           >
             <div className="py-2">
               <Card className="dark:bg-gray-800 dark:border-gray-500">
-                <CardContent className="flex flex-col gap-2 items-center sm:flex-row sm:items-center">
+                <CardContent className="flex flex-col sm:grid-cols-5 gap-2 items-center sm:flex-row sm:items-center">
                   {fields?.map((fieldItem: Field) => (
                     <div
                       key={fieldItem.name}
@@ -262,24 +263,40 @@ export const LoggerTable = ({
                             <fieldProps.SelectField
                               label={fieldItem.label}
                               values={options?.[fieldItem.name] ?? []}
-                              onChange={(name, value) => {
-                                fieldItem.onChange?.(name, value, form)
-                                form.setFieldValue(name, value)
-                              }}
+                          onChange={(name, value) => {
+    fieldItem.onChange?.(name, value);
+
+    // --- dependency clearing logic ---
+    if (name === "siteName") {
+      form.setFieldValue("dataLoggerName", "");
+      form.setFieldValue("equipmentMake", "");
+      form.setFieldValue("filePath", "");
+    } else if (name === "dataLoggerName") {
+      form.setFieldValue("equipmentMake", "");
+      form.setFieldValue("filePath", "");
+    } else if (name === "equipmentMake") {
+      form.setFieldValue("filePath", "");
+    }
+
+    // --- finally, update the field that changed ---
+    form.setFieldValue(name, value);
+
+    console.log("Changed:", name, "→", value);
+  }}
                               styles={fieldItem.styles}
                               disabled={fieldItem.disabled}
                             />
                           ) : fieldItem.type === 'button' ? (
                             <form.AppForm>
-                              <form.buttonField
-                                label={buttonLabel || 'Submit'}
-                                disabled={disabled || fieldItem.disabled}
-                                className={
-                                  styles?.submitButton ||
-                                  'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
-                                }
-                                buttonType="submit"
-                              />
+ <form.buttonField
+  label={buttonLabel || 'Get File'}
+  disabled={disabled || fieldItem.disabled}
+  className={
+    styles?.submitButton ||
+    'w-full h-8 mt-6 sm:w-auto px-6 py-2 flex items-center justify-center disabled:bg-gray-300 bg-blue-700 text-white disabled:text-gray-600 rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
+  }
+  buttonType="submit"
+/>
                             </form.AppForm>
                           ) : null
                         }
@@ -306,7 +323,15 @@ export const LoggerTable = ({
                   ? 'max-h-[600px] w-full overflow-auto'
                   : 'overflow-visible'
               }
-            >
+            >{isTableLoading?(<div
+  style={{
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    height: "100vh",
+  }}
+>  <Loader /></div>):(
+              <div>
               <Table key={pageName}>
                 <TableHeader>
                   <TableHeaderRow
@@ -324,6 +349,7 @@ export const LoggerTable = ({
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={onClick}
+                      onDownloaddata={handleDownloada}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
                       optioneyePopup={function (data: Row): void {
@@ -344,6 +370,7 @@ export const LoggerTable = ({
                 rowsPerPage={rowsPerPage}
                 onRowsPerPageChange={handlePageSizeChange}
               />
+              </div>)}
             </div>
           </CardContent>
         </Card>

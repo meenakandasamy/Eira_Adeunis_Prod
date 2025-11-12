@@ -73,6 +73,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     statusMasterId: '',
     lastUpdatedBy: '',
     serialNo: '',
+    multipleController: '',
   }
   const headCells: Array<HeadCell> = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
@@ -91,7 +92,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     },
     {
       id: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       view: true,
       filterable: true,
     },
@@ -106,7 +107,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     { id: 'action', label: 'Action', view: true, filterable: false },
   ]
 
-  const [formFields, setFormFields] = useState<any>({})
+  const [formFields, setFormFields] = useState<any>(defaultValues)
   const [siteId, setSiteId] = useState<number>(getSelectedSiteId() || 0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
@@ -119,6 +120,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>(
     [],
   )
+
   useEffect(() => {
     if (Sitedata.length > 0) {
       // If there's a saved site in localStorage that exists in Sitedata, use it
@@ -223,27 +225,40 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       lastUpdatedBy: Number(sessionStorage.getItem('userId')),
     }
 
-    console.log(payload)
+  putMutation.mutate(
+  {
+    EquipmentId: payload.equipmentId?.toString() || '',
+    Equipmentconfig: payload,
+  },
+  {
+    onSuccess: async () => {
+      toast.success('EquipmentConfig updated successfully!')
+      setIsOpen(false)
 
-    putMutation.mutate(
-      {
-        EquipmentId: payload.equipmentId?.toString() || '',
-        Equipmentconfig: payload,
-      },
-      {
-        onSuccess: () => {
-          toast.success(' EquipmentConfig updated successfully!')
-          setIsOpen(false)
-          // setFormFields(defaultValues); // If needed
-        },
-        onError: (error: any) => {
-          toast.error(
-            `Failed to update Equipment Details: ${error.message || error}`,
-          )
-          // setFormFields(defaultValues); // If needed
-        },
-      },
-    )
+      // 🔁 Fetch updated table data
+      try {
+        const updatedData = await FetchAllEquipmentdetailss(siteIddata ?? '')
+        const modified = updatedData.map((item: any) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+          dailyGenBasedOn:
+            item.dailyGenBasedOn === 1 ? 'Today Energy' : 'Total Energy',
+          energyCounter: item.energyCounter === '1' ? 'Yes' : 'No',
+          prodFlag: String(item.prodFlag),
+        }))
+        setTableValue(modified)
+      } catch (err) {
+        console.error('Failed to refresh data:', err)
+      }
+    },
+    onError: (error: any) => {
+      toast.error(
+        `Failed to update Equipment Details: ${error.message || error}`,
+      )
+    },
+  },
+)
+
   }
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
@@ -274,7 +289,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'select',
       options: options.siteName,
       placeholder: 'Site Name',
-      required: true,
+      required: false,
+       disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -286,9 +302,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       name: 'displayName',
       label: 'Equipment Name',
       type: 'select',
+      
       options: options.displayName,
       placeholder: 'Equipment Name',
-      required: true,
+      required: false,
+       disabled: edit, 
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -315,7 +333,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       label: 'Serial No',
       type: 'text',
       placeholder: 'Serial No',
-      required: true,
+             disabled: edit, 
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -336,20 +355,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    // {
-    //   name: 'prodFlag',
-    //   label: 'Production Flag',
-    //   type: 'select',
-    //   required: true,
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-    //   },
-    //   options: options.prodFlag,
-    //   placeholder: '1',
-    // },
+   
     { name: 'device_Sn', label: 'Device Sn', required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -376,7 +382,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       label: 'Controller',
       type: 'text',
       placeholder: 'Controller',
-       required: true,
+       required:formFields?.multipleController===true? true:false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -386,7 +392,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     },
     {
       name: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       type: 'select',
       placeholder: 'Data Logger',
       required: true,
@@ -416,7 +422,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'select',
       options: options.status,
       placeholder: 'Active',
-      required: true,
+      required: false,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -439,20 +445,56 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const allFunctions = {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
-      setSiteIddata(row.siteId)
-      setFormFields((prev) => {
-        const filteredValues: any = {}
-        Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
-        })
-        return filteredValues
-      })
-      setIsOpen(true)
-      setEdit(true)
+ function handleOptionClick(option: string, row: any) {
+  if (option === 'Edit') {
+    setSiteIddata(row.siteId)
+
+    // Ensure we have equipment list loaded before setting form
+    if (!equipmentsideid || equipmentsideid.length === 0) {
+      console.warn('equipmentsideid not loaded yet')
     }
+
+    setFormFields(() => {
+      const filteredValues: any = {}
+
+      Object.keys(defaultValues).forEach((key) => {
+        filteredValues[key] = row[key] ?? defaultValues[key]
+      })
+     
+        const matchedEquip = equipmentsideid.find(
+          (e) => String(e.equipmentId) === String(row.equipmentId),
+        )
+       
+        console.log('Matched Equipment:', matchedEquip) 
+
+      // ✅ 2️⃣ Match Data Logger by ID
+      if (row.dataLoggerId && dataLoggerList.length > 0) {
+        const matchedLogger = dataLoggerList.find(
+          (d) => String(d.dataLoggerId) === String(row.dataLoggerId),
+        )
+        if (matchedLogger) {
+          filteredValues.dataLoggerName = matchedLogger.dataLoggerName || ''
+        }
+      }
+
+      // ✅ 3️⃣ Match Status Master by ID
+      if (row.statusMasterId && statusMasterList.length > 0) {
+        const matchedStatus = statusMasterList.find(
+          (s) => String(s.statusMasterId) === String(row.statusMasterId),
+        )
+        if (matchedStatus) {
+          filteredValues.statusMasterName =
+            matchedStatus.statusMasterName || ''
+        }
+      }
+
+      return filteredValues
+    })
+
+    setEdit(true)
+    setIsOpen(true)
   }
+}
 
   const tabs: Array<Tab> = [
     { label: 'Total Equipment', value: 'total' },
@@ -502,7 +544,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label="Update Equipment Config"
+                label="Update Equipment Configuration Details"
                 buttonLabel="Update"
               />
             </div>

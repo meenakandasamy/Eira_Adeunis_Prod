@@ -55,8 +55,6 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
   const User = sessionStorage.getItem('userId')
   const companyId = sessionStorage.getItem('companyId')
-  const customerId = sessionStorage.getItem('customerId')
-  const userTypeId = sessionStorage.getItem('userTypeId')
 
   const headCells: HeadCell[] = [
     {
@@ -413,14 +411,43 @@ export const UserConfiguration = (props: User): JSX.Element => {
   }
 
   const options = {
-    country: countrytype.map((country) => country.countryName),
-    status: ['Active', 'Inactive'],
-    siteName: sitelist.map((site) => site.siteName),
-    state: stateDropdown.map((state) => state.stateName),
-    roleName: role.map((role) => role.roleName),
-    userTypeName: userTypes.map((u) => u.userTypeName), // from API
-    customerName: customerList.map((c) => c.customerName), // from API
-  }
+  country: countrytype
+    .map((c) => c.countryName)
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a === 'India') return -1; // India comes first
+      if (b === 'India') return 1;  // India comes first
+      return a.localeCompare(b);     // Alphabetical for others
+    }),
+
+  status: ['Active', 'Inactive'], // already sorted
+
+  siteName: sitelist
+    .map((site) => site.siteName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
+
+  state: stateDropdown
+    .map((state) => state.stateName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
+
+  roleName: role
+    .map((role) => role.roleName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
+
+  userTypeName: userTypes
+    .map((u) => u.userTypeName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
+
+  customerName: customerList
+    .map((c) => c.customerName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
+};
+
 
   const fields = [
     {
@@ -725,7 +752,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
               onClose={handleClose}
               fields={fields}
               styles={formStyles}
-              label={edit ? 'Update User' : 'Create New User'}
+              label={edit ? 'Update User Details' : 'Create New User'}
               buttonLabel={edit ? 'Update' : 'Submit'}
               options={options}
             />

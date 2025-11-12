@@ -179,31 +179,37 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
       console.log('Submitting fields:', fields)
 
     // Validate fields
-    const invalidFields = fields.filter(f => {
-      // At least one of grid, dg, pv must be filled
-      const hasAtLeastOneCost = 
-        f.costOfGrid.trim() !== '' || 
-        f.costOfDG.trim() !== '' || 
-        f.costOfPV.trim() !== '';
-      
-      // Dates and currency are still required
-      const hasRequiredFields = 
-        f.effectiveFrom.trim() !== '' && 
-        f.effectiveTo.trim() !== '' && 
-        f.currency.trim() !== '';
-      
-      return !hasAtLeastOneCost || !hasRequiredFields;
-    });
+  // ✅ Validate fields
+const invalidFields = fields.filter(f => {
+  // ✅ At least one of the four optional fields is required
+  const hasAtLeastOneCost = 
+    f.costOfGrid.trim() !== '' || 
+    f.costOfDG.trim() !== '' || 
+    f.costOfPV.trim() !== '' || 
+    f.gridEmissionFactor.trim() !== '';
+
+  // ✅ Mandatory fields
+  const hasRequiredFields =
+    f.effectiveFrom.trim() !== '' &&
+    f.effectiveTo.trim() !== '' &&
+    f.currency.trim() !== '';
+
+  return !hasAtLeastOneCost || !hasRequiredFields;
+});
+
     
     if (invalidFields.length > 0) {
       console.error('Invalid fields detected!', invalidFields);
       
-      if (invalidFields.some(f => 
-        f.costOfGrid.trim() === '' && 
-        f.costOfDG.trim() === '' && 
-        f.costOfPV.trim() === '')) {
-        toast.error('At least one cost field (Grid, DG, or PV) must be filled');
-      } else {
+    if (invalidFields.some(f => 
+  f.costOfGrid.trim() === '' &&
+  f.costOfDG.trim() === '' &&
+  f.costOfPV.trim() === '' &&
+  f.gridEmissionFactor.trim() === ''
+)) {
+  toast.error('Please enter at least one value: Grid, DG, PV, or Grid Emission Factor');
+}
+else {
         toast.error('Please fill in all required fields (dates and currency)');
       }
       return;
@@ -291,46 +297,35 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
     >
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">
-            {editMode ? 'Edit Currency Data' : 'Add Currency Data'}
-          </h2>
+<h2 className="text-sm font-bold text-center text-black dark:text-white w-full">
+{editMode ? 'Update Currency Data Details' : 'Create New Currency Data'}
+</h2>
+
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Site Name
-          </label>
-          <input
-            type="text"
-            value={siteName}
-            disabled
-            className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 bg-gray-100 dark:bg-gray-700 dark:border-gray-600"
-          />
-        </div>
+    <div className="border-t border-gray-300 dark:border-gray-600 pt-4 mb-4">
+  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+    Site Name
+  </label>
+  <input
+    type="text"
+    value={siteName}
+    disabled
+    className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-transparent"
+  />
+</div>
 
-        <div className="space-y-6">
+<div className="space-y-6 border-b border-gray-300 dark:border-gray-600 pb-6">
           {fields.map((field, index) => (
-            <div key={field.id} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-medium">Currency Field {index + 1}</h3>
-                {fields.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeField(field.id)}
-                    className="text-red-500 hover:text-red-700"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
+<div key={field.id} className="py-4">
 
+           
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
                     Cost of Grid
                   </label>
                   <input
@@ -345,7 +340,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
                     Cost of DG
                   </label>
                   <input
@@ -360,7 +355,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
                     Cost of PV
                   </label>
                   <input
@@ -375,7 +370,7 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
                     Grid Emission Factor
                   </label>
                   <input
@@ -390,42 +385,62 @@ const updateField = (id: string, field: keyof CurrencyField, value: string) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Effective From
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+                    Effective From <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="date"
-                    value={formatDate(field.effectiveFrom)}
-                    onChange={(e) => updateField(field.id, 'effectiveFrom', e.target.value)}
-                    className={`w-full h-9 px-3 py-2 rounded-md border ${
-                      dateErrors[field.id] 
-                        ? 'border-red-500 focus:ring-red-300' 
-                        : 'border-gray-300 focus:ring-blue-300'
-                    } focus:outline-none focus:ring-2`}
-                    required
-                  />
+                 <input
+  type={field.effectiveFrom ? "date" : "text"}
+  placeholder="dd-mm-yyyy"
+  value={field.effectiveFrom}
+  onFocus={(e) => (e.target.type = "date")}
+  onBlur={(e) => {
+    if (!e.target.value) e.target.type = "text";
+  }}
+  onChange={(e) =>
+    updateField(field.id, "effectiveFrom", e.target.value)
+  }
+  className={`w-full h-9 px-3 py-2 rounded-md border
+    placeholder:text-gray-400
+    text-black
+    ${
+      dateErrors[field.id]
+        ? "border-red-500 focus:ring-red-300"
+        : "border-gray-300 focus:ring-blue-300"
+    } focus:outline-none focus:ring-2`}
+/>
+
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Effective To
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+                    Effective To <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="date"
-                    value={formatDate(field.effectiveTo)}
-                    onChange={(e) => updateField(field.id, 'effectiveTo', e.target.value)}
-                    className={`w-full h-9 px-3 py-2 rounded-md border ${
-                      dateErrors[field.id] 
-                        ? 'border-red-500 focus:ring-red-300' 
-                        : 'border-gray-300 focus:ring-blue-300'
-                    } focus:outline-none focus:ring-2`}
-                    required
-                  />
+                 <input
+  type={field.effectiveTo ? "date" : "text"}
+  placeholder="dd-mm-yyyy"
+  value={field.effectiveTo}
+  onFocus={(e) => (e.target.type = "date")}
+  onBlur={(e) => {
+    if (!e.target.value) e.target.type = "text";
+  }}
+  onChange={(e) =>
+    updateField(field.id, "effectiveTo", e.target.value)
+  }
+  className={`w-full h-9 px-3 py-2 rounded-md border
+    placeholder:text-gray-400
+    text-black
+    ${
+      dateErrors[field.id]
+        ? "border-red-500 focus:ring-red-300"
+        : "border-gray-300 focus:ring-blue-300"
+    } focus:outline-none focus:ring-2`}
+/>
+
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Currency
+                  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+                    Currency <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={field.currency}

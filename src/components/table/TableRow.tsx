@@ -18,8 +18,9 @@ export const TableRowComponent = ({
   onAcknowledgeChange,
   onCheckeddataChange,
   cellRenderers,
-  selectedRowId
-  ,Downloaddata
+  selectedRowId,
+ onDownloaddata
+ 
 }: {
   row: Row;
   selectedRowId:string
@@ -27,12 +28,13 @@ export const TableRowComponent = ({
   optionPopup: (data: Row) => React.ReactNode;
     optioneyePopup: (data: Row) => void;
     handlestatus: (data: Row) => void;
-    Downloaddata?: (data: Row) => void;
+    downloaddata?: (data: any) => void;
     ftpbutton: (data: Row) => void;
   onClick?: (row: Row) => void;
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
-
+downloadExcel?: (row: Row) => void;
+onDownloaddata?: (data: Row) => React.ReactNode;
   onCheckeddataChange: (row: Row) => void; 
   onCheckedChange?: (row: Row) => void; 
   onCheckboxChanges?:(row: Row) => void; 
@@ -69,16 +71,7 @@ export const TableRowComponent = ({
           >
             {headcell.id === 'action'
   ? (React.isValidElement(row.action) ? row.action : optionPopup?.(row) ?? '-')
-              :headcell.id === "actiondownload"
-  ? (
-    <div className="flex items-center gap-2">
-
-      <Download
-        className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
-        onClick={() => Downloaddata(row)} // call your existing popup handler
-      />
-    </div>
-  )
+              
   : cellRenderers?.[headcell.id]
               ? (
                 cellRenderers[headcell.id]({
@@ -134,7 +127,8 @@ export const TableRowComponent = ({
     borderRadius: '12px',
   }}
 />
-            ):headcell.id === 'check' ? (
+            )
+            :headcell.id === 'check' ? (
 <Checkbox
      checked={row.check}
     onChange={(e) => { 
@@ -149,11 +143,9 @@ headcell.label === 'check' ? (
   <div className="flex items-center gap-2">
     
     <Checkbox
-      checked={row.defMasterId===selectedRowId}
-       onChange={(e) => { 
-        console.log(e);
-        
-        const checked = e.target.checked;
+      checked={row.check}
+    onChange={(e) => { 
+        const checked = e;
         onCheckeddataChange?.({ ...row, check: checked });
         
        
@@ -164,8 +156,17 @@ headcell.label === 'check' ? (
       onClick={() => optioneyePopup(row)} 
     />
   </div>
+):
+ headcell.id === 'actiondownload' ? (
+  <div className="flex items-center gap-2">
+    {React.isValidElement(row.action) ? row.action : optionPopup?.(row) ?? '-'}
+    <Download
+      className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
+      onClick={() => onDownloaddata(row)}
+    />
+  </div>
 )
-:row[headcell.id] == null
+:!row[headcell.id] && row[headcell.id] !== 0
                 ? '-'
                 : headcell.id.includes('Date') && row[headcell.id]
                   ? formatDate(row[headcell.id], 'yyyy-mm-dd')

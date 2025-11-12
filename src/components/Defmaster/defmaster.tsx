@@ -2,15 +2,22 @@ import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
-import type { DefmasterDTO, DefmasterUpdateDTO,ParameterMappingDTO,ParameterMappingUpdateDTO } from '@/modal/defmasterDTO'
+import type {
+  DefmasterDTO,
+  DefmasterUpdateDTO,
+  ParameterMappingDTO,
+  ParameterMappingUpdateDTO,
+} from '@/modal/defmasterDTO'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
 import type { JSX } from 'react/jsx-runtime'
+import { exportToExcel } from '@/lib/downloadExcel';
 import {
   useMutationFn,
   useQueriesFn,
-  useQueriesFnWithId
+  useQueriesFnWithId,
+  useQueriesFnWithIdd
 } from '@/utils/common/queryUtils'
-import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx'
 import { LoggerTable } from '@/components/table/LoggercustomTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -27,7 +34,7 @@ import {
   UpdateDefmasterById,
   AddNewDefmaster,
   AddNewDataloggerMapping,
-  UpdateParameterMapping
+  UpdateParameterMapping,
 } from '@/integrations/Services/defmasterService'
 import type { any } from 'zod'
 
@@ -53,24 +60,11 @@ export default function defmaster(): JSX.Element {
     loggerFlag: number
     filePath?: string
   }
-  const params = [
-    {
-      parameterName: 'R-N phase',
-      mapingId: 1,
-    },
-    {
-      parameterName: 'Y-N phase - V',
-      mapingId: 2,
-    },
-    {
-      parameterName: 'B-N phase - V',
-      mapingId: 3,
-    },
-  ]
+
   const headCells: Array<HeadCell> = [
     {
       id: 'equipmentMakeName',
-     label: 'Manufacturer',
+      label: 'Manufacturer',
       defaultView: true,
       view: true,
       filterable: true,
@@ -98,10 +92,10 @@ export default function defmaster(): JSX.Element {
       filterable: true,
     },
   ]
-    const mappedheadCells: Array<HeadCell> = [
+  const mappedheadCells: Array<HeadCell> = [
     {
       id: 'equipmentMakeName',
-     label: 'Manufacturer',
+      label: 'Manufacturer',
       defaultView: true,
       view: true,
       filterable: true,
@@ -122,7 +116,7 @@ export default function defmaster(): JSX.Element {
       filterable: true,
     },
     {
-      id: 'action',
+      id: 'actiondownload',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -131,6 +125,7 @@ export default function defmaster(): JSX.Element {
   ]
 
   const [tabvalue, setTabvalue] = useState<String>('masterlogger')
+  console.log(tabvalue, 'tabvalue')
 
   const defaultValues = {
     status: 'Active',
@@ -145,6 +140,8 @@ export default function defmaster(): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
+  
   const [isOpen, setIsOpen] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [excelFileName, setExcelFileName] = useState<any>('')
@@ -152,19 +149,20 @@ export default function defmaster(): JSX.Element {
   const [stdParameter, setstdParameter] = useState<Array<stdParameter>>([])
   const [isDatalogger, setIsdatalogger] = useState(false)
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
+  const [Make, setMake] = useState<Array<number>>([])
   const [Isexcel, setIsexcel] = useState(false)
+  const [datavalue, setDatavalue] = useState<Array<any>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
   const [edit, setEdit] = useState<boolean>(false)
-    const [defmasterId, setDefmasterId] = useState<number | null>(null)
+  const [filepathdata, setFilepathdata] = useState<string>('')
+  const [defmasterId, setDefmasterId] = useState<number | null>(null)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-   const [mappinglist, setMappinglist] = useState<Array<Row>>([])
-    const [mappeddata, setMappeddata] = useState<Array<Row>>([])
-   const  header=tabvalue ==="mappedlogger"?mappedheadCells:headCells
-    const  rowdata=tabvalue ==="mappedlogger"?mappeddata:tableValue
-
-
-   
-  const Id = sessionStorage.getItem('userId')
+  const [mappinglist, setMappinglist] = useState<Array<Row>>([])
+  const [mappeddata, setMappeddata] = useState<Array<Row>>([])
+  const header = tabvalue === 'mappedlogger' ? mappedheadCells : headCells
+  const rowdata = tabvalue === 'mappedlogger' ? mappeddata : tableValue 
+  console.log(mappinglist,"mappinglist");
+  
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: DefmasterQuery.GET_ALL_DEFMASTER_LIST,
@@ -194,40 +192,88 @@ export default function defmaster(): JSX.Element {
       setState: setstdParameter,
     },
     {
-      queryKey: DefmasterQuery. GET_ALL_EQUIPMENT_MAKE,
+      queryKey: DefmasterQuery.GET_ALL_EQUIPMENT_MAKE,
       api: DefmasterService.FetchAllEquipmentMake,
       setState: setequipmentMake,
     },
   ])
-    const StateCallQuery = [
-      {
-          queryKey: DefmasterQuery.GET_MAPPING_PARAMETER,
+  const StateCallQuery = [
+    {
+      queryKey: DefmasterQuery.GET_MAPPING_PARAMETER,
       api: DefmasterService.FetchAllMappingoggerlist,
-        setState: setMappinglist,
-        id: defmasterId,
-      },
+      setState: setMappinglist,
+      id: defmasterId,
+    },
    
-    ]
+      {
+      queryKey: DefmasterQuery.GET_FILE_PATH,
+      api: DefmasterService.FetchAllgetfilapath,
+      setState: setfilepath,
+      id:Make,
+    },
+    
+
+  ]
+
+  useQueriesFnWithId(StateCallQuery)
+const statueinverter = [
+  {
+    queryKey: DefmasterQuery.GET_FILE_DIRECTORY,
+    api: DefmasterService.FetchAllgetfiledirectory,
+    setState: (response) => {
+      // Ensure consistent array structure
+      const formattedResponse = Array.isArray(response) ? response : [response];
+
+      // Transform each response item’s data object into an array
+      const transformed = formattedResponse.map((item) => ({
+        fileName: item.fileName,
+        data: Object.entries(item.data || {}).map(([key, value]) => ({
+          parameterName:`${key},(${value || ''})`, // ✅ format: "ParameterName, (unit)"
+        })),
+      }));
+
+      setDatavalue(transformed);
+    },
+    args: [Make, filepathdata],
+  },
+];
+
+
   
-    useQueriesFnWithId(StateCallQuery)
+    useQueriesFnWithIdd(statueinverter)
   const putMutation = useMutationFn(
     UpdateDefmasterById,
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+     DefmasterQuery.GET_ALL_MASTER_LOGGER_DROPDOWN,
   )
   const postMutation = useMutationFn(
     AddNewDefmaster,
     DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+       DefmasterQuery.GET_ALL_MASTER_LOGGER_DROPDOWN,
   )
 
-    const putParameterMutation = useMutationFn(
-      UpdateParameterMapping,
-         DefmasterQuery.GET_ALL_DEFMASTER_LIST,
-    )
+  const putParameterMutation = useMutationFn(
+    UpdateParameterMapping,
+    DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+  )
+
+  const postParameterMutation = useMutationFn(
+    AddNewDataloggerMapping,
+    DefmasterQuery.GET_ALL_DEFMASTER_LIST,
+  )
+  const handleDownload = (row:any) => {
+    console.log(row?.filePath,"row");
+    const data = Array.isArray(mappinglist) ? mappinglist : [];
+  
+    // Extract only the required fields
+    const filteredData = data.map((item: any) => ({
+      parameterName: item.parameterName,
+      stdParameterName: item.stdParameterName,
+      coEfficient: item.coEfficient,
+    }));
+    exportToExcel(filteredData,row?.defFilePath);
     
-     const postParameterMutation = useMutationFn(
-      AddNewDataloggerMapping,
-   DefmasterQuery.GET_ALL_DEFMASTER_LIST,
-    )
+   }
   function onSubmit(data: DefmasterDTO): void {
     try {
       const equipmet = equipmentMake.find(
@@ -264,10 +310,15 @@ export default function defmaster(): JSX.Element {
       console.error('Submission error:', error)
     }
   }
-  function onSubmitdatas(data: DefmasterDTO): void {
-    setIsdatalogger(true)
-    setIsOpen(true)
+function onSubmitdatas(): void {
+  if (Object.keys(formFields).length === 0) {
+    toast.error("No parameters available.");
+    return;
   }
+  setIsdatalogger(true);
+  setIsOpen(true);
+}
+
 
   function onUpdate(data: DefmasterUpdateDTO): void {
     const equipmet = equipmentMake.find(
@@ -299,9 +350,9 @@ export default function defmaster(): JSX.Element {
   const fields: Array<Field> = [
     {
       name: 'equipmentMakeName',
-     label: 'Manufacturer',
+      label: 'Manufacturer',
       type: 'select',
-    required:true,
+      required: true,
       placeholder: 'Manufacturer',
 
       styles: {
@@ -316,7 +367,7 @@ export default function defmaster(): JSX.Element {
       label: 'Master Name',
       type: 'text',
       placeholder: 'datalogger Name',
-        required:true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -329,7 +380,7 @@ export default function defmaster(): JSX.Element {
       name: 'status',
       label: 'Status',
       type: 'select',
-        required:true,
+      required: true,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -351,15 +402,37 @@ export default function defmaster(): JSX.Element {
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-         onChange: (name: string, value: any) => {
-        const DefId = masterlogger.find((site) => site.defMasterName === value)?.defMasterId
-       const  dataloggermap=tableValue?.filter((data=>data.defMasterName===value))
-       setMappeddata(dataloggermap)
+      onChange: (name: string, value: any) => {
+        const DefId = masterlogger.find(
+          (site) => site.defMasterName === value,
+        )?.defMasterId
+       
+        const dataloggermap = tableValue?.filter(
+          (data) => data.defMasterName === value,
+        )
+        setMake(dataloggermap[0]?.equipmentMakeName)
+     
+        setMappeddata(dataloggermap)
         if (!DefId) return
-        console.log(DefId);
-        
         setDefmasterId(DefId)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        if (dataloggermap.length > 0) {
+          const { defMappingCount } = dataloggermap[0]
+
+          if (defMappingCount === 0) {
+            setMappeddata((prev: any[]) =>
+              prev.filter((row) => row.defMasterName !== value),
+            )
+            
+          } else {
+            setMappeddata(dataloggermap)
+           
+          }
+        }
+        console.log(dataloggermap);
+        
+        setTabvalue(String('mappedlogger'))
+        setFormFields((prev: any) => ({ ...prev, 
+          filePath:"",[name]: value }))
       },
     },
 
@@ -367,6 +440,10 @@ export default function defmaster(): JSX.Element {
       name: 'filePath',
       label: 'File Path',
       type: 'select',
+      onChange: (name: string, value: any) => {
+        setFilepathdata(value)
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       placeholder: 'datalogger Name',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -376,38 +453,42 @@ export default function defmaster(): JSX.Element {
       },
     },
     {
-      name: 'filePath',
+      name: 'getFile',
       label: 'GET FILE',
       type: 'button',
       placeholder: 'datalogger Name',
+      disabled:!filepathdata,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
 
   const options = {
     status: status.map((state) => state.label),
-    equipmentMakeName: equipmentMake.map((v) => v.equipmentMakeName),
-    filePath: filepath.map((v) => v.filePath),
+equipmentMakeName: equipmentMake
+  .map((v) => v.equipmentMakeName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
     defMasterName: masterlogger.map((v) => v.defMasterName),
   }
+
+
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
-
+  }
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -417,11 +498,14 @@ export default function defmaster(): JSX.Element {
   const handleClose = () => {
     setIsOpen(false)
     setEdit(false)
+    setMappinglist([])
+    setIsdatalogger(false)
     setFormFields(defaultValues)
   }
 
   function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
+  
+    if (option === 'Edit'&&tabvalue === 'masterlogger') {
       const filteredValues: any = {}
       Object.keys(defaultValues).forEach((key) => {
         filteredValues[key] = row[key] ?? defaultValues[key]
@@ -431,96 +515,79 @@ export default function defmaster(): JSX.Element {
       setIsOpen(true)
       setEdit(true)
     }
-      if (option === 'Edit' && tabvalue === 'mappedlogger') {
-      setIsdatalogger(true)
-console.log(mappinglist);
+         if (option === 'Edit' && tabvalue === 'mappedlogger') {
+      setDefmasterId(row?.defMasterId)
+ 
 
-      const formValues: any = {}
-      mappinglist.forEach((param: any) => {
-        formValues[`parameterSelect_${param.parameterName}`] =
-          param.parameterName // label only
-        formValues[`stdParameter_${param.parameterName}`] =
-          `${param.stdParameterName}, (${param.uom})` 
-        formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-        formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
-      })
-
-      console.log(formValues)
-
-      setFormFields(formValues) // ✅ prefill the form
-      setIsOpen(true)
+//  setIsdatalogger(true)
+// //       // setFormFields(formValues)
+//       setIsOpen(true)
       setEdit(true)
     }
-  }
-const handleExcelUpload = () => {
-  console.log(formFields, 'formFields');
-  
  
-//   if (siteIddata === null || dataLoggerId === null) { 
-//   toast.error('Please select Site Name and Data Logger Name');
-//   return;
-// }
-  
+  }
+  const handleExcelUpload = () => {
+    const fileInput = document.createElement('input')
+    fileInput.type = 'file'
+    fileInput.accept = '.xlsx, .xls'
 
-  const fileInput = document.createElement('input');
-  fileInput.type = 'file';
-  fileInput.accept = '.xlsx, .xls';
+    fileInput.onchange = (event: any) => {
+      const file = event.target.files[0]
+      if (!file) return
+      setExcelFileName(file.name)
 
-  fileInput.onchange = (event: any) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    setExcelFileName(file.name);
+      const reader = new FileReader()
+      reader.onload = (e: any) => {
+        const data = new Uint8Array(e.target.result)
+        const workbook = XLSX.read(data, { type: 'array' })
+        const sheetName = workbook.SheetNames[0]
+        const worksheet = workbook.Sheets[sheetName]
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
+        console.log(jsonData,"jsonDatajsonData");
+        
+         if (jsonData.length === 1) {
+        toast.error('Uploaded Excel file is empty.')
+        return
+      }
+        setIsOpen(true)
 
-    const reader = new FileReader();
-    reader.onload = (e: any) => {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const sheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[sheetName];
-      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-      setIsOpen(true);
+        const newFormFields: Record<string, any> = {}
+        const existingStdParameter = stdParameter // your state array
 
-      const newFormFields: Record<string, any> = {};
-      const existingStdParameter = stdParameter; // your state array
+        jsonData.forEach((item: any) => {
+          const parameterName = item['Parameter Name']
+          let stdParameterValue = item['Standard Parameter']
+          let coefficient = item['Coefficient']
 
-      console.log('Existing stdParameter:', stdParameter);
-      console.log('Excel Data:', jsonData);
+          // Compare and append stdUom if found
+          const matchedParam = existingStdParameter.find(
+            (param: any) => param.stdParameterName === stdParameterValue,
+          )
+          if (matchedParam) {
+            stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`
+          }
 
-      jsonData.forEach((item: any) => {
-        const parameterName = item['ParameterName'];
-        let stdParameterValue = item['Standard Parameter'];
-        let coefficient = item['Coefficient'];
+          // Handle empty values
+          if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)'
+          if (!coefficient) coefficient = 1
 
-        // Compare and append stdUom if found
-        const matchedParam = existingStdParameter.find(
-          (param: any) => param.stdParameterName === stdParameterValue
-        );
-        if (matchedParam) {
-          stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
-        }
+          if (parameterName) {
+            newFormFields[`parameterSelect_${parameterName}`] = parameterName
+            newFormFields[`stdParameter_${parameterName}`] = stdParameterValue
+            newFormFields[`Coefficient_${parameterName}`] = coefficient
+          }
+        })
 
-        // Handle empty values
-        if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
-        if (!coefficient) coefficient = 1;
+        setFormFields(newFormFields)
+      }
 
-        if (parameterName) {
-          newFormFields[`parameterSelect_${parameterName}`] = parameterName;
-          newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
-          newFormFields[`Coefficient_${parameterName}`] = coefficient;
-        }
-      });
+      reader.readAsArrayBuffer(file)
+    }
 
-      console.log(newFormFields, 'newFormFields');
-      setFormFields(newFormFields);
-    };
-
-    reader.readAsArrayBuffer(file);
-  };
-
-  fileInput.click();
-  setIsexcel(true);
-  setIsdatalogger(true);
-};
+    fileInput.click()
+    setIsexcel(true)
+    setIsdatalogger(true)
+  }
   const allFunctions = {
     addFn: handleOpen,
     ExcelUpload: handleExcelUpload,
@@ -532,19 +599,58 @@ const handleExcelUpload = () => {
   ]
 
   const handletabchange = (value: any) => {
-    console.log(value)
     setTabvalue(String(value))
   }
   const parameterNames = Object.keys(formFields)
-  .filter((key) => key.startsWith("parameterSelect_"))
-  .map((key) => key.replace("parameterSelect_", ""));
+    .filter((key) => key.startsWith('parameterSelect_'))
+    .map((key) => key.replace('parameterSelect_', ''))
 
-const paramsdata = parameterNames.map((name) => ({
-  parameterName: name,
-}));
-console.log(paramsdata);
+  const paramsdata = parameterNames.map((name) => ({
+    parameterName: name,
+  }))
+  console.log(datavalue,"datavalue.data");
+const formattedData = datavalue?.[0]?.data || [];
 
-const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
+
+useEffect(() => {
+  if (!datavalue || datavalue.length === 0) return;
+
+  const formattedData = datavalue?.[0]?.data || [];
+  const formValues: Record<string, any> = {};
+
+  formattedData.forEach((param: any) => {
+    const parameterName = param.parameterName?.trim() || "";
+
+    formValues[`parameterSelect_${parameterName}`] = parameterName;
+    formValues[`stdParameter_${parameterName}`] = param.stdParameterName
+      ? `${param.stdParameterName}, (${param.uom || ""})`
+      : "";
+    formValues[`Coefficient_${parameterName}`] = param.coEfficient ?? "";
+    formValues[`defMappingId_${parameterName}`] = param.defMappingId ?? "";
+  });
+  setFormFields(formValues);
+}, [datavalue]);
+
+useEffect(() => {
+  if (!mappinglist || mappinglist.length === 0) return;
+
+  const formValues: any = {};
+if(edit){
+  mappinglist.forEach((param: any) => {
+    formValues[`parameterSelect_${param.parameterName}`] = param.parameterName; // label only
+    formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName},(${param.uom})`;
+    formValues[`Coefficient_${param.parameterName}`] = param.coEfficient;
+    formValues[`defMappingId_${param.parameterName}`] = param.defMappingId;
+  });}
+ setFormFields(formValues);
+   if (edit&&mappinglist.length===0) {
+    toast.error("No parameters available.");
+    return;
+  }if(edit&&mappinglist.length>0){
+     setIsOpen(true)
+setIsdatalogger(true)}
+}, [mappinglist,edit]);
+  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : formattedData
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
       name: `parameterSelect_${param.parameterName}`,
@@ -602,117 +708,140 @@ const paramslabel=Isexcel?paramsdata:edit?paramsdata:params
     },
     {} as Record<string, Array<string>>,
   )
-   const transformed = combinedFields
+  const transformed = combinedFields
     .filter((field) => field.type === 'onlylabel')
     .map((field) => ({
-      ParameterName:  '',
+      ParameterName: '',
       'Standard Parameter': '',
       Coefficient: '',
     }))
-  function onSubmitExceldata(data: any): void {
-    console.log(data);
-    
-  try {
-    const payload = Object.keys(data)
-      .filter((key) => key.startsWith("stdParameter_"))
-      .map((key,index) => {
-        const parameter = key.replace("stdParameter_", "").trim()
-        const [stdParameterRaw, uomRaw] = data[key].split(",").map((v: string) => v.trim())
-
-        const coeffKey = key.replace("stdParameter", "Coefficient")
-        const coEfficient = Number(data[coeffKey]) || 1
-  // const statusData = status.find((v) => v.label === String(formFields.status))
-   const stdparameter = stdParameter.find((v) => v.stdParameterName === String(stdParameterRaw))
-        return {
-          parameterName:parameter,
-          stdParamsId: stdparameter?.stdId,
-          uom: String(uomRaw.replace(/[()]/g, "")), 
-          coEfficient,
-          filePath:String(excelFileName),
-          createdBy: Number(userId),
-          sequence:index+1,
-         defMasterId:defmasterId,
-          status: 1,
-        }
-      })
-
-    console.log("Payload for submission:", payload)
-
-    postParameterMutation.mutate(
-      { datalogger: payload },
+    console.log(transformed,"transformed");
+   const exeltemplate= [
       {
-        onSuccess: () => {
-          toast.success("Mapped Logger added successfully!")
-          setIsOpen(false)
-          setFormFields(defaultValues)
-        },
-        onError: (error: Error) => {
-          const errorMessage = error instanceof Error ? error.message : "Unknown error"
-          toast.error(`Failed to add report: ${errorMessage}`)
-          setFormFields(defaultValues)
-        },
+        "Parameter Name": '',
+      "Standard Parameter":'',
+    Coefficient:''},
+        
+      ]
+function onSubmitExceldata(data: any): void {
+  console.log(data, 'data');
+  console.log(masterlogger, 'masterlogger');
+  console.log(formFields, 'masterlogger');
+
+  const payload = Object.keys(data)
+    .filter((key) => key.startsWith('stdParameter_'))
+    .map((key, index) => {
+      const parameter = key.replace('stdParameter_', '').trim();
+      const [stdParameterRaw, uomRaw] = data[key]
+        ?.split(',')
+        ?.map((v: string) => v.trim()) || [];
+
+      const coeffKey = key.replace('stdParameter', 'Coefficient');
+      const coEfficient = Number(data[coeffKey]) || 1;
+
+      // Check if stdParameterRaw is empty or invalid
+      let stdparameter = stdParameter.find(
+        (v) => v.stdParameterName === String(stdParameterRaw)
+      );
+
+      // If no match or empty, use Dummy and (N/A)
+      const stdParamsId = stdparameter?.stdId ?? 181;
+      const stdParameterName = stdParameterRaw && stdparameter
+        ? stdParameterRaw
+        : 'Dummy';
+      const uom = uomRaw ? String(uomRaw.replace(/[()]/g, 'N/A')) : 'N/A';
+
+      return {
+        parameterName: parameter,
+        stdParamsId,
+        uom,
+        coEfficient,
+        filePath: String(excelFileName),
+        createdBy: Number(userId),
+        sequence: index + 1,
+        defMasterId: defmasterId,
+        status: 1,
+      };
+    });
+  postParameterMutation.mutate(
+    { datalogger: payload },
+    {
+      onSuccess: () => {
+        toast.success('Mapped Logger added successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+        setMappinglist([]);
       },
-    )
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Submission error"
-    toast.error(`Error preparing report: ${errorMessage}`)
-    console.error("Submission error:", error)
-  }
-}
-function onUpdateExceldata(data: any): void {
-  try {
-    const payload = Object.keys(data)
-      .filter((key) => key.startsWith("stdParameter_"))
-      .map((key, index) => {
-        const parameter = key.replace("stdParameter_", "").trim();
-        const [stdParameterRaw, uomRaw] = data[key].split(",").map((v: string) => v.trim());
-
-        // coefficient
-        const coeffKey = key.replace("stdParameter", "Coefficient");
-        const coEfficient = Number(data[coeffKey]) || 1;
-
-        // mapingId
-        const mappingKey = key.replace("stdParameter", "defMappingId");
-        const defMapingId = Number(data[mappingKey]) || null;
-      
-
-        const stdparameter = stdParameter.find((v) => v.stdParameterName === String(stdParameterRaw));
-
-        return {
-          parameterName: parameter,
-          stdParamsId: stdparameter?.stdId,
-          uom: String(uomRaw.replace(/[()]/g, "")),
-          coEfficient,
-          defMasterId:defmasterId,
-          filePath:mappeddata[0]?.defFilePath,
-          lastUpdatedBy: Number(userId),
-          sequence: index + 1,
-         defMapingId,
-          status: 1,
-        };
-      });
-    putParameterMutation.mutate(
-      { dataLogger: payload },
-      {
-        onSuccess: () => {
-          toast.success("Mapped Logger updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-        },
-        onError: (error: Error) => {
-          const errorMessage = error instanceof Error ? error.message : "Unknown error";
-          toast.error(`Failed to update : ${errorMessage}`);
-          setFormFields(defaultValues);
-        },
+      onError: (error: Error) => {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        toast.error(`Failed to add report: ${errorMessage}`);
       },
-    );
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Submission error";
-    toast.error(`Error preparing report: ${errorMessage}`);
-    console.error("Submission error:", error);
-  }
+    }
+  );
 }
-const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&formFields?.siteName
+
+  function onUpdateExceldata(data: any): void {
+    try {
+      const payload = Object.keys(data)
+        .filter((key) => key.startsWith('stdParameter_'))
+        .map((key, index) => {
+          const parameter = key.replace('stdParameter_', '').trim()
+          const [stdParameterRaw, uomRaw] = data[key]
+            .split(',')
+            .map((v: string) => v.trim())
+
+          // coefficient
+          const coeffKey = key.replace('stdParameter', 'Coefficient')
+          const coEfficient = Number(data[coeffKey]) || 1
+
+          // mapingId
+          const mappingKey = key.replace('stdParameter', 'defMappingId')
+          const defMapingId = Number(data[mappingKey]) || null
+
+          const stdparameter = stdParameter.find(
+            (v) => v.stdParameterName === String(stdParameterRaw),
+          )
+
+          return {
+            parameterName: parameter,
+            stdParamsId: stdparameter?.stdId,
+            uom: String(uomRaw.replace(/[()]/g, '')),
+            coEfficient,
+            defMasterId: defmasterId,
+            filePath: mappeddata[0]?.defFilePath,
+            lastUpdatedBy: Number(userId),
+            sequence: index + 1,
+            defMapingId,
+            status: 1,
+          }
+        })
+      putParameterMutation.mutate(
+        { dataLogger: payload },
+        {
+          onSuccess: () => {
+            toast.success('Mapped Logger updated successfully!')
+            setIsOpen(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: Error) => {
+            const errorMessage =
+              error instanceof Error ? error.message : 'Unknown error'
+            toast.error(`Failed to update : ${errorMessage}`)
+            setFormFields(defaultValues)
+          },
+        },
+      )
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Submission error'
+      toast.error(`Error preparing report: ${errorMessage}`)
+      console.error('Submission error:', error)
+    }
+  }
+  const disabledata =
+    formFields?.equipmentMakeName &&
+    formFields?.defMasterName &&
+    formFields?.siteName
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -726,14 +855,11 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
           isdropdown={false}
           options={options}
           pageName="Parameters Mapping Template"
-             exceldata={transformed}
+          exceldata={exeltemplate}
           functions={allFunctions}
+          onDownloaddata={handleDownload}
           tablabel="Status"
-              disabled={!(
- 
-  formFields?.filePath &&
-  formFields?.equipmentMake
-)}
+  
           buttonLabel="Get File"
           downloadlabel="Download"
           fields={field}
@@ -741,6 +867,8 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
+               hasUploadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false,
+               hasDownloadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false
           }}
           tabsData={tabs}
           hide={{
@@ -748,9 +876,9 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
             filter: true,
             hidden: true,
             download: true,
-            Delete:true,
-            uploadDownload:false,
-              downloadTemplate:false,
+            Delete: true,
+            uploadDownload: false,
+            downloadTemplate: false,
           }}
           onTabChange={handletabchange}
         />
@@ -774,7 +902,7 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
-                  edit ? 'Update New Data Logger' : 'Create New Data Logger'
+                  edit ? 'Update New Parameters Mapping' : 'Create New Parameters Mapping'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />
@@ -788,7 +916,7 @@ const disabledata=formFields?.equipmentMakeName&&formFields?.defMasterName&&form
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label={edit ? 'Update New Master ' : 'Create New  Master'}
+                label={edit ? 'Update New Master' : 'Create New  Master'}
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />
             )}

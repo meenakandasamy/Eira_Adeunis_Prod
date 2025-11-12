@@ -278,17 +278,17 @@ console.log(formData);
             ))}
           </div>
 
-{label==="Update FTP Config"&&formData?.modeOfTransfer==="FTP"&&(
+{label==="Update FTP Configuration Details"&&formData?.modeOfTransfer==="FTP"&&(
               <div className="mt-6">
           <div className="grid grid-cols-2 gap-1 items-center">
             <div className="dark:bg-[var(--background)]">CONFIG</div>
-            <div>SolarSquare\{formData?.ftpFolder}\CONFIG</div>
+            <div>Webdyn\\{formData?.ftpFolder}\CONFIG</div>
 
             <div className="dark:bg-[var(--background)]">DEF</div>
-            <div>SolarSquare\{formData?.ftpFolder}\DEF</div>
+            <div>Webdyn\\{formData?.ftpFolder}\DEF</div>
 
             <div className="dark:bg-[var(--background)]">DATA</div>
-            <div>SolarSquare\{formData?.ftpFolder}\DATA</div>
+            <div>Webdyn\\{formData?.ftpFolder}\DATA</div>
           </div>
         </div>)}
           {availableItems.length > 0 && (

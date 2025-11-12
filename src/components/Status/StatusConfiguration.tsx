@@ -155,7 +155,7 @@ const {customerName,...filter}=data
       { StatusId: data.statusMasterId || '', Status: payload },
       {
         onSuccess: () => {
-          toast.success('Status Masterupdated successfully!');
+          toast.success('Status Master updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
@@ -224,7 +224,10 @@ const fields: Array<Field> = [
 
   const options = {
    status: status.map((state) => state.label ),
-      customerName: customerdata.map((type) => type.customerName || ''),
+customerName: customerdata
+  .map((type) => type.customerName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
 
 
   };
@@ -334,7 +337,7 @@ const fields: Array<Field> = [
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Status Master ' : 'Create New Status Master'}
+              label={edit ? 'Update Status Master Details' : 'Create New Status Master'}
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
           </Modal>

@@ -25,7 +25,13 @@ function RouteComponent() {
   const { darkMode, toggleDarkMode } = useDarkMode();
   const [refreshKey, setRefreshKey] = useState(0);
   const [userName, setUserName] = useState('');
-
+  
+  useEffect(() => {
+    const storedUserName = sessionStorage.getItem('userName');
+    if (storedUserName) {
+      setUserName(storedUserName);
+    }
+  }, []);
 
 const [customerLogo, setCustomerLogo] = useState<string | null>(
   sessionStorage.getItem('customerLogoPath')
@@ -79,13 +85,13 @@ const [customerLogo, setCustomerLogo] = useState<string | null>(
 
         <div className="flex items-center gap-4">
           {/* Customer Logo */}
-          {customerLogo &&(
-            <img
-              src={customerLogo}
-              alt="Customer Logo"
-              className="h-8 w-auto rounded"
-            />
-          )}
+       {customerLogo!=="null" &&(
+  <img
+    src={customerLogo}
+    // alt="Customer Logo"
+    className="h-8 w-auto rounded"
+  />
+)}
           
           {/* Dark/Light Toggle */}
           <button
@@ -113,7 +119,7 @@ const [customerLogo, setCustomerLogo] = useState<string | null>(
               <div className="flex flex-col items-center cursor-pointer">
                 <img
                   id="logoutTriggerBtn"
-                  src="/adeuniseira/logout.jpeg"
+                  src="logout.jpeg"
                   alt="User"
                   className="h-8 w-8 rounded-full object-cover"
                 />

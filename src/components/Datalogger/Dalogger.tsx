@@ -9,9 +9,10 @@ import type {
   ParameterMappingDTO,
   ParameterMappingUpdateDTO,
 } from '@/modal/DataloggerDTO'
-import type { DraggableItem } from './../ui/draggableList'
+import { exportToExcel } from '@/lib/downloadExcel';
 import type { JSX } from 'react/jsx-runtime'
-
+import { Card, CardContent } from '@/components/ui/card'
+import Loader from '@/utils/common/components/loader';
 import * as XLSX from 'xlsx'
 import {
   useMutationFn,
@@ -23,7 +24,11 @@ import { LoggerTable } from '@/components/table/LoggercustomTable'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import { Dataloggerform } from '@/components/form/Dataloggerform'
-import Loader from '@/utils/common/components/loader'
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 import {
   commonQuery,
   commonServices,
@@ -39,13 +44,8 @@ import {
   AddNewDataloggerMapping,
   UpdateDataloggerMapppingById,
 } from '@/integrations/Services/Dataloggerlist'
-import {
-  ReportsQuery,
-  Reportsservices,
-} from '@/integrations/Services/reportService'
-import { Typography } from '@mui/material'
-import type { Field } from '@/types/form'
 
+import type { Field } from '@/types/form'
 export default function Datalogger(): JSX.Element {
   const userId = Number(sessionStorage.getItem('userId'))
 
@@ -103,7 +103,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       defaultView: true,
       view: true,
       filterable: true,
@@ -165,7 +165,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'dataLoggerName',
-      label: 'Data Logger',
+      label: 'Parameters Mapping',
       defaultView: true,
       view: true,
       filterable: true,
@@ -179,7 +179,7 @@ export default function Datalogger(): JSX.Element {
       filterable: true,
     },
     {
-      id: 'action',
+      id: 'actiondownload',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -188,13 +188,14 @@ export default function Datalogger(): JSX.Element {
   ]
 
   const [tabvalue, setTabvalue] = useState<String>('dataloggermaster')
-
   const [params, setParams] = useState<any>([])
-
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [isOpen, setIsOpen] = useState(false)
   const [ismakepop, setIsmakepop] = useState(false)
   const [isDatalogger, setIsdatalogger] = useState(false)
+  const [isLoadingdata,setisLoadingdata]= useState(false)
+  const [checkbox,setCheckbox]= useState(false)
+  const [eyeChanged,setEyeChanged]= useState(false)
   const [Isexcel, setIsexcel] = useState(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [siteName, setSiteName] = useState<Array<siteName>>([])
@@ -217,29 +218,57 @@ export default function Datalogger(): JSX.Element {
   const [directoryName, setDirectoryName] = useState<string | null>(null)
   const [defMasterId, setDefMasterId] = useState<number | null>(null)
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
+  const [Checkboxdata,setCheckboxdata]= useState<Array<Row>>([])
+    const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
+  const[isTableLoading,setisTableLoading]= useState(false)
+  console.log(isTableLoading);
+  
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
     status: 'Active',
-    siteName: siteName[0]?.siteName,
+    siteName: selectedRole,
     dataLoggerName: '',
     dataLoggerId: '',
   }
+  console.log(defmapping,"defmapping");
+  
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields, "formFields");
+console.log(formFields);
 
   useEffect(() => {
-    if (siteName.length > 0) {
-      setSiteIddata(siteName[0].siteId);
-
-      // Dynamically update form fields when siteName changes
+      // setSiteIddata(siteName[0].siteId);
       setFormFields({
         status: 'Active',
-        siteName: siteName[0].siteName,
+        siteName: selectedRole,
         dataLoggerName: '',
         dataLoggerId: '',
       });
-    }
-  }, [siteName]);
+
+  }, [selectedRole]);
+  console.log(selectedRole);
+  
+   useEffect(() => {
+      if (siteName.length > 0) {
+        // If there's a saved site in localStorage that exists in Sitedata, use it
+        const savedSiteName = getSelectedSiteName()
+        const savedSite = savedSiteName
+          ? siteName.find((site) => site.siteName === savedSiteName)
+          : null
+  
+        if (savedSite) {
+          setSiteIddata(savedSite.siteId)
+          setSelectedRole(savedSite.siteName || '')
+        } else {
+          // Otherwise use the first site as default
+          setSiteIddata(siteName[0].siteId)
+          setSelectedRole(siteName[0].siteName || '')
+          // Save the default site to localStorage
+          if (siteName[0].siteName) {
+            saveSelectedSite(siteName[0].siteName, siteName[0].siteId)
+          }
+        }
+      }
+    }, [siteName])
   const grouped = Object.values(
     ParameterMapping.reduce((acc, item) => {
       // create a unique key based on siteId, dataLoggerId, and filePath
@@ -252,30 +281,23 @@ export default function Datalogger(): JSX.Element {
           filePath: item.filePath,
           parameters: [],
         }
+    
       }
 
       acc[key].parameters.push(item)
 
       return acc
+     
     }, {}),
   )
+  // setisTableLoading(false);
 
   const headcelldata = tabvalue === 'datalogger' ? headparameter : headCells
   const rowdata = tabvalue === 'datalogger' ? grouped : datalogger
 
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
-    // {
-    //   queryKey: ReportsQuery.GET_ALL_REPORTS,
-    //   api: Reportsservices.FetchAllReportss,
-    //   setState: (data: Array<Row>) => {
-    //     const modified = data.map((item) => ({
-    //       ...item,
-    //       status: item.status === 1 ? 'Active' : 'Inactive',
-    //     }))
-    //     setTableValue(modified)
-    //   },
-    // },
+ 
 
     {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -346,34 +368,62 @@ export default function Datalogger(): JSX.Element {
       queryKey: DataloggerQuery.GET_ALL_DATALOGGER,
       api: dataloggerService.FetchAllgetAll,
       setState: (data: Array<Row>) => {
+        setisTableLoading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setDatalogger(modified)
+        setisTableLoading(false)
       },
       id: siteIddata,
     },
-    {
-      queryKey: DataloggerQuery.GET_MAPPING_PARAMETER,
-      api: dataloggerService.FetchAllMappingoggerlist,
-      setState: setDefmapping,
-      id: defMasterId,
-    },
+   {
+  queryKey: DataloggerQuery.GET_MAPPING_PARAMETER,
+  api: dataloggerService.FetchAllMappingoggerlist,
+  id: defMasterId,
+  setState: (data: any[]) => {
+    setDefmapping(data);
+if(eyeChanged||checkbox){
+    const formValues: any = {};
+    const parameterList: any[] = [];
+
+    data.forEach((param: any, index: number) => {
+      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName;
+      formValues[`stdParameter_${param.parameterName}`] = `${param.stdParameterName}, (${param.uom})`;
+      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient;
+      formValues[`defMappingId_${param.parameterName}`] = param.defMappingId;
+
+      parameterList.push({
+        parameterName: param.parameterName,
+        sequence: index + 1,
+      });
+    });
+    setParams(parameterList);
+
+    if (Object.keys(formValues).length > 0) {
+      setFormFields(formValues);
+    }
+    
+   setisLoadingdata(false)}
+  },
+}
+
   ]
   useQueriesFnWithId(StateCallQuery)
   const statueinverter = [
     {
       queryKey: DataloggerQuery.GET_ALL_PARAMETER,
       api: dataloggerService.FetchAllparameter,
-      setState: setParameterMapping,
+        setState: (data: any[]) => {setisTableLoading(false);setParameterMapping(data)},
+      
       args: [siteIddata, dataLoggerId],
     },
   ]
-
-  // Only run inverter queries when a site is selected
   useQueriesFnWithIdd(statueinverter)
   function onSubmit(data: DataloggerDTO): void {
+
+    
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
@@ -387,14 +437,14 @@ export default function Datalogger(): JSX.Element {
         { datalogger: payload },
         {
           onSuccess: () => {
-            toast.success('Report added successfully!')
+            toast.success('Parameters Mapping added successfully!')
             setIsOpen(false)
             setFormFields(defaultValues)
           },
           onError: (error: Error) => {
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add report: ${errorMessage}`)
+            toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
             setFormFields(defaultValues)
           },
         },
@@ -402,71 +452,61 @@ export default function Datalogger(): JSX.Element {
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
+      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
     }
   }
 
   const handleClosemake = () => {
     setIsmakepop(false)
-    setFormFields(defaultValues)
+    // setFormFields(defaultValues)
+    setEquipmentmakedata([])
+    setDefmapping([])
   }
-  const handleSave = () => {
-    const data = formFields
-    try {
-      const payload = Object.keys(data)
-        .filter((key) => key.startsWith('stdParameter_'))
-        .map((key, index) => {
-          const parameter = key.replace('stdParameter_', '').trim()
-          const [stdParameterRaw, uomRaw] = data[key]
-            .split(',')
-            .map((v: string) => v.trim())
+const handleSave = () => {
 
-          const coeffKey = key.replace('stdParameter', 'Coefficient')
-          const coEfficient = Number(data[coeffKey]) || 1
+  try {
+    const updatedDefMapping = defmapping.map((mapItem) => {
+      const matchedEquipment = equipmentmakedata.find(
+        (equip) => equip.defMasterId === mapItem.defMasterId
+      );
 
-          const stdparameter = stdParameter.find(
-            (v) => v.stdParameterName === String(stdParameterRaw),
-          )
-          return {
-            parameterName: parameter,
-            stdParamsId: stdparameter?.stdId,
-            uom: String(uomRaw.replace(/[()]/g, '')),
-            coEfficient,
-            filePath: !isDatalogger
-              ? String(formFields?.filePath)
-              : String(excelFileName),
-            createdBy: Number(userId),
-            sequence: index + 1,
+      const { defMappingId, defMasterName, lastUpdatedBy, ...rest } = mapItem; 
+
+      return {
+        ...rest,
             siteId: Number(siteIddata),
             dataLoggerId: Number(dataLoggerId),
-            status: 1,
-          }
-        })
-
-      postParameterMutation.mutate(
-        { datalogger: payload },
-        {
-          onSuccess: () => {
-            toast.success('Data Loggers added successfully!')
-            setIsmakepop(false)
-            setFormFields(defaultValues)
-          },
-          onError: (error: Error) => {
-            const errorMessage =
-              error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add report: ${errorMessage}`)
-            setFormFields(defaultValues)
-          },
+        filePath: matchedEquipment ? matchedEquipment.defFilePath : null,
+      };
+    });
+    postParameterMutation.mutate(
+      { datalogger: updatedDefMapping },
+      {
+        onSuccess: () => {
+          toast.success("Parameters Mapping added successfully!");
+          setIsmakepop(false);
+          setFormFields(defaultValues);
         },
-      )
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
-    }
+        onError: (error: Error) => {
+          const errorMessage =
+            error instanceof Error ? error.message : "Unknown error";
+          toast.error(`Failed to add Parameters Mapping: ${errorMessage}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Submission error";
+    toast.error(`Error preparing Parameters Mapping: ${errorMessage}`);
   }
+};
+
+
+  
   function handleSubmit(data: ParameterMappingDTO): void {
     try {
+      
       const payload = params.map((param) => {
         const key = `stdParameter_${param.parameterName}`;
         const coeffKey = `Coefficient_${param.parameterName}`;
@@ -515,30 +555,32 @@ export default function Datalogger(): JSX.Element {
         }
       });
 
-      console.log(payload, data, params);
+console.log(payload,"payload");
 
       postParameterMutation.mutate(
         { datalogger: payload },
         {
           onSuccess: () => {
-            toast.success('Report added successfully!')
+            toast.success('Parameters Mapping added successfully!')
             handleClose()
           },
           onError: (error: Error) => {
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add report: ${errorMessage}`)
+            toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
             setFormFields(defaultValues)
           },
         },
       )
-    } catch (error) {
+    } 
+    catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
+      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
     }
   }
   function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
+    
     try {
       const payload = Object.keys(data)
         .filter((key) => key.startsWith('stdParameter_'))
@@ -558,6 +600,7 @@ export default function Datalogger(): JSX.Element {
           const stdparameter = stdParameter.find(
             (v) => v.stdParameterName === String(stdParameterRaw),
           )
+          console.log(defmapping,"dfghj");
 
           return {
             parameterName: parameter,
@@ -573,42 +616,52 @@ export default function Datalogger(): JSX.Element {
             status: 1,
           }
         })
+console.log(payload,"payload");
 
       putParameterMutation.mutate(
         { dataLogger: payload },
         {
           onSuccess: () => {
-            toast.success('Data Logger updated successfully!')
+            toast.success('Parameters Mapping updated successfully!')
             setIsOpen(false)
             setFormFields(defaultValues)
+              setEyeChanged(false)
           },
           onError: (error: Error) => {
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to update : ${errorMessage}`)
-            setFormFields(defaultValues)
+            // setFormFields(defaultValues)
+              setEyeChanged(true)
           },
         },
       )
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing report: ${errorMessage}`)
+      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
     }
   }
 
   async function readFileContent(directory: string) {
 
     const content = await dataloggerService.FetchFileContentByDirectory(directory)
-    console.log(content);
     function formatParameters(inputArray: Array<string>) {
       return inputArray.map((item, index) => ({
         parameterName: item,
         sequence: index + 1
       }));
     }
+    console.log(content,"content");
+    
     setParams(formatParameters(content));
     setIsdatalogger(true)
+      const formattedFormFields = content.reduce((acc: any, param: string) => {
+    const key = `parameterSelect_${param}`;
+    acc[key] = param;
+    return acc;
+  }, {});
+ setFormFields(formattedFormFields);
     setIsOpen(true)
   }
 
@@ -646,7 +699,9 @@ export default function Datalogger(): JSX.Element {
       required: true,
       placeholder: 'Site Name',
       onChange: (name: string, value: any) => {
+   
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
+     
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -657,7 +712,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       name: 'dataLoggerName',
-      label: 'Data Logger Name',
+      label: 'Parameters Mapping Name',
       type: 'text',
       placeholder: 'datalogger Name',
       required: true,
@@ -694,48 +749,66 @@ export default function Datalogger(): JSX.Element {
       type: 'select',
       placeholder: 'Site Name',
       onChange: (name: string, value: any) => {
+         setisTableLoading(true)
         const sitedata = siteName.find((site) => site.siteName === value)
         if (!sitedata) return
+         setTabvalue('dataloggermaster')
+            setSelectedRole(value)
         setSiteIddata(sitedata.siteId)
+        saveSelectedSite(value, sitedata.siteId)
         setDirectoryName(sitedata.ftpFolder)
-        setFormFields((prev: any) => ({ [name]: value }))
+                setDataLoggerId(null)
+                setDirectoryPath("")
+             setFormFields(defaultValues)
+        setDataLogger(null)
+        setFormFields((prev: any) => ({...prev,dataLoggerName:"",equipmentMake:"" ,siteName: value }))
+         setisTableLoading(false)
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-[200px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
+         value:formFields.siteName,
     },
-    {
-      name: 'dataLoggerName',
-      label: 'Data Logger Name',
-      type: 'select',
-      placeholder: 'datalogger Name',
-      onChange: (name: string, value: any) => {
-        if (!value) {
-          setFormFields((prev: any) => ({ ...prev, [name]: '' }))
-          return
-        }
+   {
+  name: 'dataLoggerName',
+  label: 'Parameters Mapping Name',
+  type: 'select',
+  placeholder: 'Select Data Logger',
+  value: formFields.dataLoggerName, 
+  onChange: (name: string, value: any) => {
+    setisTableLoading(true);
+    if (!value) {
+      setFormFields((prev: any) => ({ ...prev, dataLoggerName: '' }));
+      return;
+    }
+    const selectedLogger = dataloggerList.find(
+      (data) => data.dataLoggerName === value
+    );
+    if (!selectedLogger) return;
 
-        const selectedLogger = dataloggerList.find(
-          (data) => data.dataLoggerName === value,
-        )
-
-        const dataLoggerId = selectedLogger?.dataLoggerId
-        setTabvalue('datalogger')
-        if (!dataLoggerId) return
-        setDataLoggerId(dataLoggerId)
-        setDataLogger(selectedLogger)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
+    setTabvalue('datalogger');
+    setDataLoggerId(selectedLogger.dataLoggerId);
+    setDataLogger(selectedLogger);
+    setDirectoryPath("")
+    setFormFields((prev: any) => ({
+      ...prev,
+      dataLoggerName: value,
+      equipmentMake: '',
+      filePath: '',
+    }));
+   
+  },
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-[200px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-    },
+}
+,
 
     {
       name: 'equipmentMake',
@@ -751,23 +824,24 @@ export default function Datalogger(): JSX.Element {
         }
         if (!makeId) return
         setEquipmentmakeId(makeId)
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+     
+        setFormFields((prev: any) => ({ ...prev,filePath:"", [name]: value }))
       },
-      disabled: !formFields?.dataLoggerName || dataLogger?.loggerFlag === 1,
+         disabled:ParameterMapping.length==0&&formFields?.dataLoggerName?false:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-[200px] h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
+         value:formFields.equipmentMake,
     },
     {
       name: 'filePath',
       label: 'File Path',
       type: 'select',
       placeholder: 'datalogger Name',
-      disabled: formFields?.equipmentMake ?
-        !formFields?.equipmentMake : dataLogger?.loggerFlag === 1,
+ disabled:!formFields?.dataLoggerName&&!ismakepop,
       onChange: (name: string, value: any) => {
         setDirectoryPath(value)
       },
@@ -775,8 +849,9 @@ export default function Datalogger(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-[200px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
+         value:formFields.filePath,
     },
 
     {
@@ -789,7 +864,7 @@ export default function Datalogger(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full  px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -826,11 +901,8 @@ export default function Datalogger(): JSX.Element {
   }
 
   const handleExcelUpload = () => {
-    console.log(formFields, 'formFields');
-
-
     if (siteIddata === null || dataLoggerId === null) {
-      toast.error('Please select Site Name and Data Logger Name');
+      toast.error('Please select Site Name and Parameters Mapping Name');
       return;
     }
 
@@ -845,47 +917,54 @@ export default function Datalogger(): JSX.Element {
       setExcelFileName(file.name);
 
       const reader = new FileReader();
-      reader.onload = (e: any) => {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-        setIsOpen(true);
+     reader.onload = (e: any) => {
+  const data = new Uint8Array(e.target.result);
+  const workbook = XLSX.read(data, { type: 'array' });
+  const sheetName = workbook.SheetNames[0];
+  const worksheet = workbook.Sheets[sheetName];
+  const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+  setIsOpen(true);
+   if (jsonData.length === 1) {
+        toast.error('Uploaded Excel file is empty.')
+        return
+      }
+  const newFormFields: Record<string, any> = {};
+  const existingStdParameter = stdParameter;
+  const parameterList: { parameterName: string; sequence: number }[] = [];
 
-        const newFormFields: Record<string, any> = {};
-        const existingStdParameter = stdParameter; // your state array
+  jsonData.forEach((item: any, index: number) => {
+    const parameterName = item['Parameter Name'];
+    let stdParameterValue = item['Standard Parameter'];
+    let coefficient = item['Coefficient'];
 
-        console.log('Existing stdParameter:', stdParameter);
-        console.log('Excel Data:', jsonData);
+    const matchedParam = existingStdParameter.find(
+      (param: any) => param.stdParameterName === stdParameterValue
+    );
 
-        jsonData.forEach((item: any) => {
-          const parameterName = item['ParameterName'];
-          let stdParameterValue = item['Standard Parameter'];
-          let coefficient = item['Coefficient'];
+    if (matchedParam) {
+      stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
+    }
+    if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
+    if (!coefficient) coefficient = 1;
 
-          // Compare and append stdUom if found
-          const matchedParam = existingStdParameter.find(
-            (param: any) => param.stdParameterName === stdParameterValue
-          );
-          if (matchedParam) {
-            stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`;
-          }
+    if (parameterName) {
+      newFormFields[`parameterSelect_${parameterName}`] = parameterName;
+      newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
+      newFormFields[`Coefficient_${parameterName}`] = coefficient;
 
-          // Handle empty values
-          if (!stdParameterValue) stdParameterValue = 'Dummy,(N/A)';
-          if (!coefficient) coefficient = 1;
+      // ✅ Push formatted object
+      parameterList.push({
+        parameterName: parameterName,
+        sequence: index + 1, // sequence starts at 1
+      });
+    }
+  });
+ setParams(parameterList);
+ console.log(newFormFields);
+ 
+  setFormFields(newFormFields);
+};
 
-          if (parameterName) {
-            newFormFields[`parameterSelect_${parameterName}`] = parameterName;
-            newFormFields[`stdParameter_${parameterName}`] = stdParameterValue;
-            newFormFields[`Coefficient_${parameterName}`] = coefficient;
-          }
-        });
-
-        console.log(newFormFields, 'newFormFields');
-        setFormFields(newFormFields);
-      };
 
       reader.readAsArrayBuffer(file);
     };
@@ -901,7 +980,10 @@ export default function Datalogger(): JSX.Element {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
-    setParams([])
+      setEyeChanged(false)
+      setDefMasterId(null)
+    
+
   }
 
   function handleOptionClick(option: string, row: any) {
@@ -919,6 +1001,7 @@ export default function Datalogger(): JSX.Element {
       setIsdatalogger(true)
 
       const formValues: any = {}
+
 
       row.parameters.forEach((param: any) => {
         formValues[`parameterSelect_${param.parameterName}`] =
@@ -942,14 +1025,26 @@ export default function Datalogger(): JSX.Element {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = [
-    { label: 'Data Logger Master ', value: 'dataloggermaster' },
-    { label: 'Data Logger', value: 'datalogger' },
+    { label: 'Parameters Mapping Master ', value: 'dataloggermaster' },
+    { label: 'Parameters Mapping', value: 'datalogger' },
   ]
 
   const handletabchange = (value: any) => {
     setTabvalue(String(value))
   }
-  // Extract unique parameter names from keys
+ const handleDownload = (row:any) => {
+  console.log(row?.filePath,"row");
+  const data = Array.isArray(row?.parameters) ? row.parameters : [];
+
+  // Extract only the required fields
+  const filteredData = data.map((item: any) => ({
+    parameterName: item.parameterName,
+    stdParameterName: item.stdParameterName,
+    coEfficient: item.coEfficient,
+  }));
+  exportToExcel(filteredData,row?.filePath);
+  
+ }
   const parameterNames = Object.keys(formFields)
     .filter((key) => key.startsWith("parameterSelect_"))
     .map((key) => key.replace("parameterSelect_", ""));
@@ -957,9 +1052,8 @@ export default function Datalogger(): JSX.Element {
   const paramsdata = parameterNames.map((name) => ({
     parameterName: name,
   }));
-  console.log(paramsdata);
 
-  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata : params
+  const paramslabel = Isexcel ? paramsdata : edit ? paramsdata :eyeChanged ? defmapping:params
 
   const parameterFields: Array<Field> = paramslabel.flatMap((param) => [
     {
@@ -979,7 +1073,7 @@ export default function Datalogger(): JSX.Element {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-[500px] h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
@@ -1002,7 +1096,6 @@ export default function Datalogger(): JSX.Element {
     },
   ])
 
-  // 2️⃣ Combine with your existing static fields
   const combinedFields = [...parameterFields]
 
   const transformed = combinedFields
@@ -1012,11 +1105,6 @@ export default function Datalogger(): JSX.Element {
       'Standard Parameter': '',
       Coefficient: '',
     }))
-  const transformedArray = paramslabel.map((param) => ({
-    parameter: param,
-    stdParameter: formFields[`stdParameter_${param}`] || '',
-    Coefficient: formFields[`Coefficient_${param}`] || '',
-  }))
 
 
   const dynamicOptions = paramslabel.reduce(
@@ -1028,51 +1116,42 @@ export default function Datalogger(): JSX.Element {
     },
     {} as Record<string, Array<string>>,
   )
-  console.log(stdParameter);
+
+ function handleCheckboxChange(updatedRow: Row) {
+  const updatedData = equipmentmakedata.map((row) => ({
+    ...row,
+    check: row.defMasterId === updatedRow.defMasterId,
+  }));
+  setCheckbox(true)
+
+  setEquipmentmakedata(updatedData);
+  setIsdatalogger(true);
+  setDefMasterId(updatedRow.defMasterId);
 
 
-  function handleCheckboxChange(updatedRow: Row) {
-    setIsdatalogger(true)
-    setDefMasterId(updatedRow.defMasterId)
-    const formValues: any = {}
-    defmapping.forEach((param: any) => {
-      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName // label only
-      formValues[`stdParameter_${param.parameterName}`] =
-        `${param.stdParameterName}, (${param.uom})`
-      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-      formValues[`defMappingId_${param.parameterName}`] = param.defMappingId // coefficient // coefficient
-    })
 
-    if (Object.keys(formValues).length > 0) {
-      setFormFields(formValues)
-    }
-  }
+  // 👇 Set the parameter list
+
+}
+
   function handleEyechanged(row: Row) {
-    setDefmapping([])
-    setDefMasterId(row.defMasterId)
-    setIsdatalogger(true)
-
-    const formValues: any = {}
-
-    defmapping.forEach((param: any) => {
-      formValues[`parameterSelect_${param.parameterName}`] = param.parameterName
-      formValues[`stdParameter_${param.parameterName}`] =
-        `${param.stdParameterName},(${param.uom})`
-      formValues[`Coefficient_${param.parameterName}`] = param.coEfficient
-      formValues[`mapingId_${param.parameterName}`] = param.mapingId
-      formValues[`mapingId_${param.parameterName}`] = param.mapingId
-    })
-
-
-
-    setFormFields(formValues)
-
-    if (Object.keys(formValues).length > 0) {
-      setIsOpen(true)
+     setDefMasterId(row.defMasterId)
+    setisLoadingdata(true)
+   setEyeChanged(true)
+      setFormFields(row)
+     setIsdatalogger(true)
+   setIsOpen(true)
       setEdit(false)
-    }
+     
+   
   }
-
+   const exeltemplate= [
+      {
+        "Parameter Name": '',
+      "Standard Parameter":'',
+    Coefficient:''},
+        
+      ]
   return (
     <div className="m-2.5">
       {isLoading ? (
@@ -1086,19 +1165,22 @@ export default function Datalogger(): JSX.Element {
           initialValues={formFields}
           isdropdown={false}
           options={options}
-          exceldata={transformed}
-          buttonLabel="Get File"
+          exceldata={exeltemplate}
           pageName="Parameters Mapping"
           functions={allFunctions}
           downloadlabel="Template"
           tablabel="Status"
           fields={field}
+          isTableLoading={isTableLoading}
           submitFunctionsdata={async () => {
             await readFileContent(directoryPath!)
           }}
+          onDownloaddata={handleDownload}
           access={{
             hasCreateAccess: true,
             hasUpdateAccess: true,
+             hasUploadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false,
+              hasDownloadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false
           }}
           selectedTab={String(tabvalue)}
           tabsData={tabs}
@@ -1123,6 +1205,13 @@ export default function Datalogger(): JSX.Element {
             aria-describedby="modal-modal-description"
           >
             {isDatalogger ? (
+              <div>
+                {isLoadingdata?(  
+              <div className="flex justify-center items-center w-full h-full">
+  <Card className="p-4 dark:bg-gray-800 dark:border-gray-500 flex justify-center items-center w-[1000px] h-[1000px]">
+    <Loader />
+  </Card>
+</div>):(
               <Dataloggerform
                 initialValues={formFields}
                 submitFunctionvalue={(data) =>
@@ -1133,10 +1222,11 @@ export default function Datalogger(): JSX.Element {
                 options={{ ...options, ...dynamicOptions }}
                 styles={formStyles}
                 label={
-                  edit ? 'Update Data Logger' : 'CreateData Logger'
+                  edit ? 'Update Parameters Mapping Details' : 'Create New Parameters Mapping'
                 }
                 buttonLabel={edit ? 'Update' : 'Submit'}
-              />
+              />)}
+              </div>
             ) : (
               <div>
                 <CustomForm
@@ -1150,8 +1240,8 @@ export default function Datalogger(): JSX.Element {
                   styles={formStyles}
                   label={
                     edit
-                      ? 'Update  Data Logger Master '
-                      : 'Create  Data Logger Master'
+                      ? 'Update Parameters Mapping Master Details'
+                      : 'Create New Parameters Mapping Master'
                   }
                   buttonLabel={edit ? 'Update' : 'Submit'}
                 />
@@ -1173,6 +1263,7 @@ export default function Datalogger(): JSX.Element {
                 Add New Equipment Make
               </label>
             </div>
+           
             <CustomTable
               headcells={makeheadCells}
               rows={equipmentmakedata}
@@ -1182,6 +1273,7 @@ export default function Datalogger(): JSX.Element {
               access={{
                 hasCreateAccess: true,
                 hasUpdateAccess: true,
+                hasUploadAccess:false
               }}
               hide={{
                 filter: false,
@@ -1191,6 +1283,7 @@ export default function Datalogger(): JSX.Element {
                 uploadDownload: true,
                 downloadTemplate: false,
               }}
+              // selectedRowId={}
               onEyechange={handleEyechanged}
               onCheckeddataChange={handleCheckboxChange}
             />
@@ -1209,7 +1302,8 @@ export default function Datalogger(): JSX.Element {
                 className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 
                      focus:outline-none focus:ring-2 focus:ring-red-500 
                      focus:ring-offset-2 transition-colors disabled:opacity-50"
-                onClick={handleClosemake} // ✅ Cancel handler
+                     style={{cursor:'pointer'}}
+                onClick={handleClosemake} 
               >
                 Cancel
               </button>

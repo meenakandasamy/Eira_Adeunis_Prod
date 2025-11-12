@@ -86,22 +86,23 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           if (item.type === 'link') {
             const isActive = currentPath === item.to;
             return (
-              <Button
-                key={idx}
-                id={`${item.id}Btn`}
-                variant="ghost"
-                onClick={() => {
-                  navigate({ to: item.to });
-                  if (window.innerWidth < 1024) closeSidebar();
-                }}
-                className={`w-full flex items-center gap-2 rounded-lg  // consistent radius
-                  ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
-                  hover:bg-[rgb(73,169,169)] hover:text-white 
-                  px-3 py-2 text-sm lg:text-base transition`}
-              >
-                {item.icon && <item.icon size={16} />}
-                {isOpen && <span className="truncate">{item.label}</span>}
-              </Button>
+           <Button
+  key={idx}
+  id={`${item.id}Btn`}
+  variant="ghost"
+  onClick={() => {
+    navigate({ to: item.to });
+    if (window.innerWidth < 1024) closeSidebar();
+  }}
+  className={`font-normal w-full flex items-center ${isOpen ? 'justify-start px-3 gap-1' : 'justify-center'} rounded-lg
+    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
+    hover:bg-[rgb(73,169,169)] hover:text-white 
+    py-2 text-sm lg:text-base transition`}
+>
+  {item.icon && <item.icon size={16} />}
+  {isOpen && <span className="truncate">{item.label}</span>}
+</Button>
+
             );
           }
 
@@ -109,24 +110,31 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           const isOpenSection = openSections[item.label] ?? false;
           return (
             <div key={idx} className="space-y-1">
-              <button
-                id={`${item.id}Btn`}
-                onClick={() => toggleSection(item.label)}
-                className="flex w-full justify-between items-center px-3 py-2 
-                  bg-[rgb(5,134,142)] rounded-lg hover:bg-[rgb(73,169,169)] 
-                  text-white transition text-sm lg:text-base"
-              >
-                <div className="flex items-center gap-2">
-                  {item.icon && <item.icon size={16} />}
-                  {isOpen && <span className="truncate">{item.label}</span>}
-                </div>
-                {isOpen && (
-                  <ChevronDown
-                    size={16}
-                    className={`transition-transform ${isOpenSection ? 'rotate-180' : 'rotate-0'}`}
-                  />
-                )}
-              </button>
+    <button
+  id={`${item.id}Btn`}
+  onClick={() => toggleSection(item.label)}
+  className={`w-full flex flex-col items-center justify-center rounded-lg rounded-2xl
+    ${isOpen ? 'flex-row justify-between px-3' : 'p-3'}
+    bg-[rgb(5,134,142)] hover:bg-[rgb(73,169,169)] text-white
+    py-2 text-sm lg:text-base transition`}
+>
+  {item.icon && (
+    <item.icon
+      size={isOpen ? 16 : 16} // bigger when collapsed
+      className={`${isOpen ? 'mr-2' : ''}`}
+    />
+  )}
+  {isOpen && <span className="truncate">{item.label}</span>}
+  {isOpen && (
+    <ChevronDown
+      size={16}
+      className={`ml-auto transition-transform ${isOpenSection ? 'rotate-180' : 'rotate-0'}`}
+    />
+  )}
+</button>
+
+
+
 
               {/* Sub-menu */}
               {isOpenSection && isOpen && (

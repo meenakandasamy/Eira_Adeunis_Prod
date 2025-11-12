@@ -280,8 +280,9 @@ const fields: Array<Field> = [
 
   const options = {
     status: status.map((state) => state.label || ''),
-    customerName: Customer.map((state) => state.customerName || ''),
-  }
+customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
+    a.localeCompare(b)
+  ),  }
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
@@ -396,7 +397,7 @@ const fields: Array<Field> = [
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Parameters Definition ' : 'Create Parameters Definition '
+                edit ? ' Update Parameters Definition Details' : 'Create New Parameters Definition'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

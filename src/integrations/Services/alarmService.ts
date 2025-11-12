@@ -11,7 +11,7 @@ export enum AlarmQuery {
 const SiteDetailsEndpoints = {
   getAllSiteDetails: import.meta.env.VITE_GET_ALL_sitedetails,
   getAllSiteErrorList: import.meta.env.VITE_GET_ALL_siteList_LIST, 
-  getAllUserdefine:import.meta.env.VITE_USER_DEFINE_GETALL,
+  getAllUserdefine:import.meta.env.VITE_GET_ALL_ALARMS_SITEID,
    getActivealarms:import.meta.env.VITE_ACTIVE_ALARMS_GET,
      getUpdate:import.meta.env.VITE_ALARMS_ACKNOWLEDGE,
 
@@ -27,12 +27,13 @@ export const FetchAllSiteDetails = async (userId: string | number) => {
     throw error;
   }
 };
+
 export const UpdateAcknowledge  = async (payload:any) => {
   console.log(payload);
   
   try {
     const response = await baseUrl.put(
-      `${SiteDetailsEndpoints.getUpdate}/${payload.errorId}`,
+      `${SiteDetailsEndpoints.getUpdate}=${payload.alertFlag}`,
       payload.error
     );
   console.log( response.data);
@@ -65,10 +66,14 @@ export const FetchAllUserDefine = async (SiteId: string | number,userId:string|n
   }
 }
 
-export const FetchAllActive = async (siteId:any ) => {
+
+
+export const FetchAllActive = async ( fromdate:any,todate:any,siteId:any ) => {
+  console.log(fromdate,todate,siteId,"siteId");
+  
   try {
     const response = await baseUrl.get(
-      `${SiteDetailsEndpoints.getActivealarms}/${siteId}`,
+      `${SiteDetailsEndpoints.getActivealarms}=${fromdate}&toDate=${todate}&siteId=${siteId}`,
     )
     return response.data
   } catch (error: any) {

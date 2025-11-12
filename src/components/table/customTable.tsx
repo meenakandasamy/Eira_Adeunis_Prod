@@ -47,6 +47,7 @@ export const CustomTable = ({
   onCheckeddataChange,
   onEyechange,
   exceldata,
+  
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -152,7 +153,8 @@ const downloadableRows = filteredRows.map(row => {
   visibleHeadCells.forEach(cell => {
     const key = cell.label;
     const id = cell.id;
-    if (id in row) {
+    // Skip the action column when creating downloadable rows
+    if (id in row && id !== 'action') {
       newRow[key] = row[id];
     }
   });

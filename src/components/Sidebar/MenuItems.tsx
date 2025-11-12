@@ -36,6 +36,7 @@ export const sidebarItems: Array<SidebarItem> = [
     to: '/user/home',
     icon: LayoutDashboard ,
   },
+ 
    
   {
     type: 'section',
@@ -47,8 +48,6 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/analytics', label: 'Site Analysis', id: 'analytics', icon: ChartBarBig  },
       { to: '/user/alarm', label: 'Alarms', id: 'customizedAlert', icon: AlarmClock },
       { to: '/user/report', label: 'Report', id: 'report', icon: FileText  },
-    
-
     ],
   },
   {
@@ -64,6 +63,7 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/CustomizeAlert',label: 'Customized Alarms',sublabel:"Configuration" ,id: 'customizedAlert', icon: OctagonAlert },
       { to: '/user/user-config',label: 'User Configuration', id: 'userConfiguration', icon: Users  },
       { to: '/user/userRole' ,label: 'User Role', id: 'userRoleConfiguration', icon: ShieldCheck },
+
      
     ],
   },
@@ -87,7 +87,15 @@ export const sidebarItems: Array<SidebarItem> = [
        { to: '/user/sitemap', label: 'Site Map', id: 'userSiteMap', icon: FolderKanban },
     ],
   },
-
+   {
+    type: 'link',
+    label: 'Public Dashboard URL',
+    id: 'userSiteMap',
+    to: '/user/handleGenerateURL',
+    icon: BarChart3 ,
+  }
 
 ];
+console.log('Sidebar items:', sidebarItems);
+
 

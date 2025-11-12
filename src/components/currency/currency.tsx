@@ -98,7 +98,10 @@ export default function CostScreen(props: Cost): JSX.Element {
                    (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
           costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
                    (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
-          gridEmissionFactor: r.gridEmissionFactor ?? '-',
+gridEmissionFactor:
+  r.gridEmissionFactor === 0 || r.gridEmissionFactor == null
+    ? '-'
+    : r.gridEmissionFactor,
           effectiveFrom:
             r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
           effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
@@ -208,18 +211,22 @@ const handleOptionClick = async (option: string, row: any) => {
     return value
   }
 }
+const cleanValue = (v: any) => {
+  return v === 0 || v === '' || v == null ? '' : String(v)
+}
 
 // Prepare just the clicked record
 const editData = [{
   id: row.id ?? row.currencyId ?? 0,
-  costOfGrid: String(row.gridCost ?? row.costOfGrid ?? ''),
-  costOfDG: String(row.dgCost ?? row.costOfDG ?? ''),
-  costOfPV: String(row.pvCost ?? row.costOfPV ?? ''),
-  gridEmissionFactor: String(row.gridEmissionFactor ?? ''),
+  costOfGrid: cleanValue(row.gridCost ?? row.costOfGrid),
+  costOfDG: cleanValue(row.dgCost ?? row.costOfDG),
+  costOfPV: cleanValue(row.pvCost ?? row.costOfPV),
+  gridEmissionFactor: cleanValue(row.gridEmissionFactor),
   effectiveFrom: normalizeDate(row.effectiveFromDate ?? row.effectiveFrom ?? row.fromDate),
   effectiveTo: normalizeDate(row.effectiveToDate ?? row.effectiveTo ?? row.toDate),
   currency: row.currencyUnits ?? row.currency ?? 'USD',
 }]
+
 
 setFormFields(editData)
 setEdit(true)
@@ -264,106 +271,136 @@ const getActionButtons = (r: any) => (
 
   if (isSiteLoading || loading) return <Loader />
 
-  const handleFormSubmit = async (data: any[]) => {
-    try {
-      const site = siteList.find((s) => s.siteName === selectedSite)
-      if (!site) {
-        toast.error('Please select a valid site')
-        return
-      }
-
-      if (edit) {
-        // For update - handle all records in the data array
-        const updatePromises = data.map(async (item) => {
-          // Convert string values to appropriate types
-          const gridCost = item.costOfGrid === '-' ? 0 : Number(item.costOfGrid);
-          const dgCost = item.costOfDG === '-' ? 0 : Number(item.costOfDG);
-          const pvCost = item.costOfPV === '-' ? 0 : Number(item.costOfPV);
-          
-          const payload = {
-            id: item.id,
-            createdBy: Number(userId) || 1,
-            status: 1,
-            siteId: site.siteId,
-            gridCost: gridCost,
-            dgCost: dgCost,
-            pvCost: pvCost,
-            effectiveFromDate: item.effectiveFrom,
-                       gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
-            effectiveToDate: item.effectiveTo,
-            currencyUnits: item.currency,
-          }
-          return UpdateCurrencyData(payload);
-        });
-        
-        await Promise.all(updatePromises);
-        toast.success('Cost updated successfully!')
-      } else {
-        // For add - multiple records
-        const payloads = data.map(item => ({
-           siteId: site.siteId,
-           gridCost: item.costOfGrid === '-' ? 0 : Number(item.costOfGrid),
-           dgCost: item.costOfDG === '-' ? 0 : Number(item.costOfDG),
-           pvCost: item.costOfPV === '-' ? 0 : Number(item.costOfPV),
-           gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
-           effectiveFromDate: item.effectiveFrom,
-           effectiveToDate: item.effectiveTo,
-           currencyUnits: item.currency,
-         }))
-        await AddCurrencyData(payloads)
-        toast.success('Costs added successfully!')
-      }
-
-      // Refresh table
-      if (selectedSiteId) {
-        const controller = new AbortController()
-        const fetchCurrency = async (siteId: number) => {
-          setLoading(true)
-          try {
-            const payload = await FetchCurrencyData(siteId)
-            if (!payload) {
-              setTableValue([])
-              return
-            }
-            const rows = Array.isArray(payload) ? payload : payload.data ?? []
-            const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
-              id: r.id ?? r.currencyId ?? idx,
-              siteName: r.siteName ?? selectedSite,
-              costOfGrid: r.costOfGrid === 0 || r.gridCost === 0 || r.costGrid === 0 ? '-' : 
-                         (r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '-'),
-              costOfDG: r.costOfDG === 0 || r.dgCost === 0 || r.costDG === 0 ? '-' : 
-                       (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
-              costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
-                       (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
-              gridEmissionFactor: r.gridEmissionFactor ?? '-',
-              effectiveFrom:
-                r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
-              effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
-              currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
-           action: getActionButtons(r),
-
-
-              __raw: r,
-            }))
-            setTableValue(mapped)
-          } catch (err: any) {
-            console.error('Error fetching currency data:', err)
-            toast.error('Failed to load currency data')
-          } finally {
-            setLoading(false)
-          }
-        }
-        fetchCurrency(selectedSiteId)
-        return () => controller.abort()
-      }
-      handleClose()
-    } catch (err: any) {
-      console.error('Error saving cost:', err)
-      toast.error(err?.message || 'Failed to save cost data')
-    }finally {
-      handleClose()
+ const handleFormSubmit = async (data: any[]) => {
+  try {
+    const site = siteList.find((s) => s.siteName === selectedSite)
+    if (!site) {
+      toast.error('Please select a valid site')
+      return
     }
+
+    // ✅ Reset previous highlights
+    const resetFields = data.map((item) => ({ ...item, highlightError: false }))
+
+    // ✅ Check for overlapping date ranges
+    const overlapDetails: string[] = []
+    const updatedFields = resetFields.map((newItem) => {
+      const newFrom = new Date(newItem.effectiveFrom)
+      const newTo = new Date(newItem.effectiveTo)
+      let hasOverlap = false
+
+      tableValue.forEach((existing) => {
+        if (edit && existing.id === newItem.id) return
+
+        const existFrom = new Date(existing.effectiveFrom)
+        const existTo = new Date(existing.effectiveTo)
+
+        const isOverlap = existFrom <= newTo && newFrom <= existTo
+        if (isOverlap) {
+          hasOverlap = true
+          overlapDetails.push(
+            `Entered range (${newItem.effectiveFrom} → ${newItem.effectiveTo}) overlaps with existing range (${existing.effectiveFrom} → ${existing.effectiveTo})`
+          )
+        }
+      })
+
+      return { ...newItem, highlightError: hasOverlap }
+    })
+
+    if (overlapDetails.length > 0) {
+      overlapDetails.forEach((msg) => toast.error(msg))
+      // 👇 Highlight rows in red (update your form fields state)
+     // setFields(updatedFields)
+      // ❌ Don’t close modal
+      return
+    }
+
+    // ✅ Proceed with save if no overlaps
+   if (edit) {
+  const updatePromises = updatedFields.map(async (item) => {
+    const gridCost = item.costOfGrid === '-' ? 0 : Number(item.costOfGrid)
+    const dgCost = item.costOfDG === '-' ? 0 : Number(item.costOfDG)
+    const pvCost = item.costOfPV === '-' ? 0 : Number(item.costOfPV)
+
+    const payload = {
+      id: item.id,
+      createdBy: Number(userId) || 1,
+      status: 1,
+      siteId: site.siteId,
+      gridCost,
+      dgCost,
+      pvCost,
+      effectiveFromDate: item.effectiveFrom,
+      effectiveToDate: item.effectiveTo,
+      gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
+      currencyUnits: item.currency,
+    }
+    return UpdateCurrencyData(payload)
+  })
+  await Promise.all(updatePromises)
+  toast.success('Currency updated successfully!')
+  handleClose()  // ✅ close modal here
+} else {
+  const payloads = updatedFields.map(item => ({
+    siteId: site.siteId,
+    gridCost: item.costOfGrid === '-' ? 0 : Number(item.costOfGrid),
+    dgCost: item.costOfDG === '-' ? 0 : Number(item.costOfDG),
+    pvCost: item.costOfPV === '-' ? 0 : Number(item.costOfPV),
+    gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
+    effectiveFromDate: item.effectiveFrom,
+    effectiveToDate: item.effectiveTo,
+    currencyUnits: item.currency,
+  }))
+  await AddCurrencyData(payloads)
+  toast.success('Currency added successfully!')
+  handleClose()  // ✅ close modal here too
+}
+const formatValue = (v: any) => {
+  return v === 0 || v === '' || v == null || Number.isNaN(v) ? '-' : v
+}
+
+    // ✅ Refresh
+    if (selectedSiteId) {
+      const controller = new AbortController()
+      const fetchCurrency = async (siteId: number) => {
+        setLoading(true)
+        try {
+          const payload = await FetchCurrencyData(siteId)
+          const rows = Array.isArray(payload) ? payload : payload.data ?? []
+          const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
+            id: r.id ?? r.currencyId ?? idx,
+            siteName: r.siteName ?? selectedSite,
+costOfGrid: formatValue(r.costOfGrid ?? r.gridCost ?? r.costGrid),
+costOfDG: formatValue(r.costOfDG ?? r.dgCost ?? r.costDG),
+costOfPV: formatValue(r.costOfPV ?? r.pvCost ?? r.costPV),
+gridEmissionFactor: formatValue(r.gridEmissionFactor),
+
+            effectiveFrom: r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
+            effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
+            currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
+            action: getActionButtons(r),
+            __raw: r,
+          }))
+          setTableValue(mapped)
+        } catch (err: any) {
+          console.error('Error fetching currency data:', err)
+          toast.error('Failed to load currency data')
+        } finally {
+          setLoading(false)
+        }
+      }
+      fetchCurrency(selectedSiteId)
+      return () => controller.abort()
+    }
+
+    handleClose()
+  } catch (err: any) {
+    console.error('Error saving cost:', err)
+    toast.error(err?.message || 'Failed to save cost data')
   }
+}
+
+
   console.log('📊 TableValue before render:', tableValue)
 
   return (

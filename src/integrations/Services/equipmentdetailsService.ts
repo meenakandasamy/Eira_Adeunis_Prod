@@ -15,6 +15,7 @@ export enum EquipmentdetailsQuery {
   GET_ALL_EQUIOPMENT_DETAILS = 'getAllEquipmentdetails',
   GET_ALL_EQUIOPMENT_TYPE_LIST = 'getAllEquipmentType',
   GET_ALL_UNIT_LIST = 'getAllUnitList',
+  GET_ALL_PRIMARY_EQUIPMENT_MAP = 'getAllPrimaryEquipmentMap',
 }
 
 enum EquipmentdetailsEndpoints {
@@ -23,6 +24,7 @@ enum EquipmentdetailsEndpoints {
   addEquipmentdetails = import.meta.env.VITE_GETALL_EQUIPMENT_DETAILS_ADD,
   getAllEquipmentType = import.meta.env.VITE_EQUIPMENT_TYPE_LIST,
   getAllUnits = import.meta.env.VITE_UNITLIST_GETALL,
+  getAllPrimaryEquipmentMap = import.meta.env.VITE_GETALL_EQUIPMENT_PRIMARY_MAP,
 }
 
 export const FetchAllEquipmentdetailss = async (siteId: string | number) => {
@@ -34,6 +36,11 @@ export const FetchAllEquipmentType = async () => {
   const res = await baseUrl.get(`${EquipmentdetailsEndpoints.getAllEquipmentType}`);         
   return res.data;
 };
+
+export const FetchAllPrimaryEquipmentMap = async (siteId: string | number) => {
+  const res = await baseUrl.get(`${EquipmentdetailsEndpoints.getAllPrimaryEquipmentMap}/${siteId}`);         
+  return res.data;
+}
 
 export const FetchAllUnits = async () => {
   const res = await baseUrl.get(`${EquipmentdetailsEndpoints.getAllUnits}`);
@@ -87,5 +94,6 @@ export const EquipmentService = {
   FetchAllUnits,
   AddNewEquipmentdetails,
   UpdateEquipmentdetailsById,
+  FetchAllPrimaryEquipmentMap
 };
 

@@ -280,8 +280,6 @@ interface site extends BaseProps {}
     setIsOpen(true)
   }
   const handleDeletedata = async () => {
-    console.log(selectedRows)
-
     const UserId = [...new Set(selectedRows.map((row) => row.userId))].join(',')
 
     const payload = { UserId: UserId }
@@ -418,12 +416,17 @@ interface site extends BaseProps {}
           labeldata="User:"
           labeldatas="Customer:"
           customSelectOptions={{
-            options: userList.map((x) => x.userName),
-            selectedValue: selectedRole,
+options: userList
+    .map((x) => x.userName || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
             selectedValuedata: selectedCustomer,
             onChange: handlechangeUser,
             onChangedata: handlechangeCustomer,
-            optionsdata: Customerlist.map((x) => x.customerName),
+            optionsdata: Customerlist
+    .map((x) => x.customerName || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
           }}
           onCheckeddataChange={handleCheckboxChange}
           tabsData={[]}

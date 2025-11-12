@@ -262,9 +262,11 @@ export default function RouteComponent(): JSX.Element {
   const options = {
     status: status.map((item) => item.label || ''),
     statusMasterName: master.map((item) => item.statusMasterName || ''),
-    derivedStatusName: derivedstatus.map(
-      (item) => item.derivedStatusName || '',
-    ),
+   derivedStatusName: derivedstatus
+  .map((item) => item.derivedStatusName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
   }
 
   const formStyles = {
@@ -324,6 +326,14 @@ export default function RouteComponent(): JSX.Element {
       view: true,
       filterable: true,
     },
+    {
+  id: 'description',
+  label: 'Description',
+  defaultView: true,
+  view: true,
+  filterable: true,
+},
+
     // {
     //   id: 'statusMessage',
     //   label: 'Status Message',
@@ -410,7 +420,7 @@ export default function RouteComponent(): JSX.Element {
               styles={formStyles}
            label={
   edit
-    ? `Update Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
+    ? `Update Status Configuration Details of Master ${filteredMaster[0]?.statusMasterName}`
     : `Create New Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
 }
               buttonLabel={edit ? 'Update' : 'Submit'}

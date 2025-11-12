@@ -565,9 +565,21 @@ approvedBy: String(session.userName),
   const options = {
     
     priority: ['High', 'Medium', 'Low'],
-    customerName: errorCodes.map((c) => c.customerName).sort((a, b) => a.localeCompare(b)),
-    equipmentCategory: categoryList.map((c) => c.equipmentCategory).sort((a, b) => a.localeCompare(b)),
-equipmentType: EquipmentIdds.map((e) => e.equipmentType),   
+  customerName: errorCodes
+  .map((c) => c.customerName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
+equipmentCategory: categoryList
+  .map((c) => c.equipmentCategory || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
+equipmentType: EquipmentIdds
+  .map((e) => e.equipmentType || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
     status: statusList.map((s) => s.label),
   }
 
@@ -640,7 +652,7 @@ equipmentType: EquipmentIdds.map((e) => e.equipmentType),
                 fields={fields}
                 options={options}
                 styles={formStyles}
-                label={edit ? 'Update Error Code' : 'Create New Error Code'}
+                label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
                 buttonLabel={edit ? 'Update' : 'Submit'}
               />
             </div>

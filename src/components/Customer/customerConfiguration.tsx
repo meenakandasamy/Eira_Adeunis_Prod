@@ -170,6 +170,19 @@ console.log(imagechange);
       setState: setCountrytype,
     },
   ])
+
+  const trimPayloadStrings = (obj: any) => {
+  const trimmed: any = {}
+  Object.entries(obj).forEach(([key, value]) => {
+    if (typeof value === "string") {
+      trimmed[key] = value.trim() // remove spaces, tabs, newlines
+    } else {
+      trimmed[key] = value
+    }
+  })
+  return trimmed
+}
+
   
   const StateCallQuery = [
     {
@@ -206,20 +219,27 @@ console.log(imagechange);
 
 function onSubmit(data: CustomerDTO): void {
   console.log("Form data received:", data);
-
   const file = data.image;
-  if (!(file instanceof File)) {
-    const payload: CustomerDTO = {
-      ...data,
-      createdBy: String(User),
-      lastUpdatedBy: String(User),
-      image: "", 
-      logoName: "",
-      subscriptionId: 3,
-      customeradditionalfield: [],
-      companyId: String(session.companyId),
-      status: String(data.status) === "Active" ? 1 : 0,
-    };
+  const hasImage = file instanceof File;
+
+ const cleanData = trimPayloadStrings(data);
+
+  const basePayload: CustomerDTO = {
+    ...cleanData,
+    createdBy: String(User),
+    lastUpdatedBy: String(User),
+    customeradditionalfield: [],
+    subscriptionId: 3,
+    companyId: String(session.companyId),
+    status: String(cleanData.status) === "Active" ? 1 : 0,
+    logoName: cleanData.logoName || "",
+    customerLogoPath: cleanData.customerLogoPath || "",
+  };
+  // 🟡 CASE 1: No image uploaded
+  if (!hasImage) {
+    const { image, ...payload } = basePayload;
+    payload.customerLogoPath = ""; // 
+    payload.logoName = ""; // 
 
     postMutation.mutate(
       { customer: payload },
@@ -232,17 +252,15 @@ function onSubmit(data: CustomerDTO): void {
         },
         onError: (error: any) => {
           console.error("Error:", error);
-          toast.error(`Failed to add Customer: ${error.message || error}`);
-          setFormFields(defaultValues);
+        //  toast.error("Failed to add customer.");
         },
       }
     );
-    return; // Stop execution — no need for file reading
+    return;
   }
 
-  // 🟢 Case 2: Image selected → Convert File → Base64
+  // 🟢 CASE 2: Image uploaded
   const reader = new FileReader();
-
   reader.onload = () => {
     const result = reader.result as string | null;
     const base64String = result ? result.split("base64,")[1] : null;
@@ -252,19 +270,15 @@ function onSubmit(data: CustomerDTO): void {
       return;
     }
 
-    const payload: CustomerDTO = {
-      ...data,
-      createdBy: String(User),
-      lastUpdatedBy: String(User),
+    const payloadWithImage: CustomerDTO = {
+      ...basePayload,
       image: base64String,
       logoName: file.name || "",
-      subscriptionId: 3,
-      customeradditionalfield: [],
-      companyId: String(session.companyId),
-      status: String(data.status) === "Active" ? 1 : 0,
+      customerLogoPath: "", // ✅ still send field
     };
+
     postMutation.mutate(
-      { customer: payload },
+      { customer: payloadWithImage },
       {
         onSuccess: () => {
           toast.success("Customer added successfully!");
@@ -274,124 +288,138 @@ function onSubmit(data: CustomerDTO): void {
         },
         onError: (error: any) => {
           console.error("Error:", error);
-          toast.error(`Failed to add Customer: ${error.message || error}`);
-          setFormFields(defaultValues);
+         // toast.error("Failed to add customer.");
         },
       }
     );
   };
 
-  reader.onerror = () => {
-    toast.error("Failed to read file. Please try again.");
-  };
-
+  reader.onerror = () => toast.error("Failed to read file. Please try again.");
   reader.readAsDataURL(file);
 }
-
-
 
 
 function onUpdate(data: CustomerUpdateDTO): void {
-  console.log("Form data received:", data);
-
   const file = data.image;
+  const hasImage = file instanceof File;
+  console.log(file);
 
-  // Case 1: No image change → insert empty string for image and logoName
-  if (!imagechange) {
-    const payload: CustomerDTO = {
-      ...data,
-      createdBy: String(User),
-      lastUpdatedBy: String(User),
-      customerLogoPath: data.customerLogoPath || "",
-      customeradditionalfield: [],
-      subscriptionId: Number(3),
-      companyId: String(session.companyId),
-      status: String(data.status) === "Active" ? 1 : 0,
+  const cleanData = trimPayloadStrings(data);
 
-    };
-
-    if (!payload.customerName) {
-      toast.error("Customer name is required");
-      return;
-    }
-
-    // Perform update directly (no image conversion needed)
-    putMutation.mutate(
-      { CustomerId: data.customerId, Customer: payload },
-      {
-        onSuccess: (response) => {
-          console.log("Update success response:", response);
-          toast.success("Customer updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-          setImagechange(false);
-        },
-        onError: (error: any) => {
-          console.error("Update error:", error);
-          toast.error(`Failed to update Customer: ${error.message || error}`);
-        },
-      }
-    );
-
-    // Stop further execution here
-    return;
-  }
-
-  // Case 2: Image was changed
-  if (!(file instanceof File)) {
-    submitPayload(data, null);
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-
-  reader.onload = () => {
-    const base64String = reader.result
-      ? (reader.result as string).split("base64,")[1]
-      : null;
-
-    if (!base64String) {
-      toast.error("Error converting image to Base64");
-      return;
-    }
-
-    const payload: CustomerDTO = {
-      ...data,
-      createdBy: String(User),
-      lastUpdatedBy: String(User),
-      customerLogoPath: data.customerLogoPath || "",
-      customeradditionalfield: [],
-      subscriptionId: Number(3),
-      companyId: String(session.companyId),
-      status: String(data.status) === "Active" ? 1 : 0,
-      image: base64String,
-      logoName: file.name,
-    };
-
-    if (!payload.customerName) {
-      toast.error("Customer name is required");
-      return;
-    }
-
-    putMutation.mutate(
-      { CustomerId: data.customerId, Customer: payload },
-      {
-        onSuccess: (response) => {
-          console.log("Update success response:", response);
-          toast.success("Customer updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-          setImagechange(false);
-        },
-        onError: (error: any) => {
-          console.error("Update error:", error);
-          toast.error(`Failed to update Customer: ${error.message || error}`);
-        },
-      }
-    );
+  const basePayload: CustomerDTO = {
+    ...cleanData,
+    createdBy: String(User),
+    lastUpdatedBy: String(User),
+    customeradditionalfield: [],
+    subscriptionId: 3,
+    companyId: String(session.companyId),
+    status: String(cleanData.status) === "Active" ? 1 : 0,
+    logoName: cleanData.logoName || "",
+    customerLogoPath: cleanData.customerLogoPath || "",
   };
+
+  // 🟥 CASE 1: Logo removed
+  if (data.logoRemoved) {
+    const { image, ...payload } = basePayload;
+    payload.logoName = "";
+    payload.customerLogoPath = "";
+    payload.image = "";
+
+    putMutation.mutate(
+      { CustomerId: data.customerId, Customer: payload },
+      {
+        onSuccess: () => {
+          toast.success("Customer updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+          setImagechange(false);
+        },
+        onError: (error: any) => console.error("Update error:", error),
+      }
+    );
+    return;
+  }
+
+  // 🟡 CASE 2: imagechange is true, but file is empty → send blank image
+  if (imagechange && !hasImage) {
+    const { image, ...payload } = basePayload;
+    payload.image = "";
+    payload.logoName = "";
+    payload.customerLogoPath = "";
+
+    putMutation.mutate(
+      { CustomerId: data.customerId, Customer: payload },
+      {
+        onSuccess: () => {
+          toast.success("Customer updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+          setImagechange(false);
+        },
+        onError: (error: any) => console.error("Update error:", error),
+      }
+    );
+    return;
+  }
+
+  // 🟢 CASE 3: New image uploaded
+  if (hasImage && imagechange) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string | null;
+      const base64String = result ? result.split("base64,")[1] : null;
+
+      if (!base64String) {
+        toast.error("Error converting image to Base64");
+        return;
+      }
+
+      const payloadWithImage: CustomerDTO = {
+        ...basePayload,
+        image: base64String,
+        logoName: file.name || "",
+        customerLogoPath: "",
+      };
+
+      putMutation.mutate(
+        { CustomerId: data.customerId, Customer: payloadWithImage },
+        {
+          onSuccess: () => {
+            toast.success("Customer updated successfully!");
+            setIsOpen(false);
+            setFormFields(defaultValues);
+            setImagechange(false);
+          },
+          onError: (error: any) => console.error("Update error:", error),
+        }
+      );
+    };
+
+    reader.onerror = () => toast.error("Failed to read file. Please try again.");
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  // ⚪ CASE 4: No image change → keep existing logo
+  const { image, ...payload } = basePayload;
+  payload.logoName = data.logoName || "";
+  payload.customerLogoPath = data.customerLogoPath || "";
+
+  putMutation.mutate(
+    { CustomerId: data.customerId, Customer: payload },
+    {
+      onSuccess: () => {
+        toast.success("Customer updated successfully!");
+        setIsOpen(false);
+        setFormFields(defaultValues);
+        setImagechange(false);
+      },
+      onError: (error: any) => console.error("Update error:", error),
+    }
+  );
 }
+
+
 
 
   const fields: Array<Field> = [
@@ -557,6 +585,8 @@ function onUpdate(data: CustomerUpdateDTO): void {
       placeholder: 'Upload Logo',
       component: FileUpload,
       onChange: (name: string, value: string) => {
+        console.log(value);
+        
         setImagechange(true)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -565,8 +595,18 @@ function onUpdate(data: CustomerUpdateDTO): void {
   const options = {
     status: ['Active', 'In Active'],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
-    country: countrytype.map((country) => country.countryName),
-    state: stateDropdown.map((state) => state.stateName || ''),
+   country: countrytype
+    .map((country) => country.countryName)
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a === 'India') return -1;   // India goes first
+      if (b === 'India') return 1;    // India goes first
+      return a.localeCompare(b);       // sort others alphabetically
+    }),
+  state: stateDropdown
+    .map((state) => state.stateName || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)),
   }
 
   const formStyles = {
@@ -628,6 +668,8 @@ customerLogoPath:row.customerLogoPath
     { label: 'Active Customer', value: 'active' },
     { label: 'Inactive Customer', value: 'inactive' },
   ]
+
+  
   return (
     <div className="m-2.5">
       {isLoading ? (

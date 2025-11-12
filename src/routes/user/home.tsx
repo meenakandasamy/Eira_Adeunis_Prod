@@ -9,7 +9,7 @@ export const Route = createFileRoute('/user/home')({
   component: HomePage,
 })
 
-function HomePage() {
+export default function HomePage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null) // 👈 Lifted here

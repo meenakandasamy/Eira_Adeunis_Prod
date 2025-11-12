@@ -29,10 +29,10 @@ export function onlylabel({
 
  
   return (
-    <div className={styles.wrapper || 'mb-4'}>
+    <div >
       <label
         htmlFor={field.name}
-        className={styles.label || 'block mb-6 font-medium text-gray-700'}
+        className={ 'block  font-medium text-gray-700'}
       >
         {label}
       </label>

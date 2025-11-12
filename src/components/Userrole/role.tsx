@@ -69,11 +69,11 @@ const desiredOrder = [
   { activity: "dashboard",activityLabel:"Dashboard"},
     { activity:"siteList",activityLabel:"Site summary"},
   { activity: "viewAnalytics",activityLabel:"Site Analysis" },
+   { activity: "alarms",activityLabel:"Alarms" },
   { activity: "report",activityLabel:"Report"},
   { activity: "customerConfiguration",activityLabel:"Customer Configuration" },
   { activity: "siteConfiguration",activityLabel:"Site Configuration" },
   { activity: "equipmentList" ,activityLabel:"Site Equipment"},
-  
   { activity: "customizedAlert" ,activityLabel:"Customized Alarms Configuration"},
   { activity: "userConfiguration",activityLabel:"User Configuration" },
   { activity: "userRoleConfiguration",activityLabel:"User Role" },
@@ -90,12 +90,8 @@ const desiredOrder = [
   { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
   { activity: "userSiteMap",activityLabel:"Site Map" }
 ];
-console.log(activity,"activity");
-
 const orderMap = new Map();
 desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));
-console.log(activity);
-
 const filteredAndSorted = activity
   .filter(act => orderMap.has(act.activityName))
   .sort((a, b) => orderMap.get(a.activityName).index - orderMap.get(b.activityName).index)
@@ -123,7 +119,6 @@ const filteredAndSorted = activity
           ...data,
         ];
         setAllActivity(modifiedData);
-        // setAllActivity(modifiedData);
       },
     },
   ]);
@@ -132,13 +127,17 @@ const filteredAndSorted = activity
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
       api:FetchCompanyId,
-   setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
+ setState: (data: Array<Row>) => {
+  const modified = data
+    .map((item) => ({
       ...item,
       status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
+    }))
+    .sort((a, b) => a.roleName.localeCompare(b.roleName));
+
+  setTableValue(modified);
+},
+
    id:session.companyId
     },
    ]
@@ -184,7 +183,7 @@ const payload = {
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Role: ${error.message || error}`);
+        console.log(error,"");
         setFormFields(defaultValues);
       },
     }
@@ -456,7 +455,7 @@ console.log(filteredAndSorted);
               fields={fields}
               options={options}
               styles={formStyles}
-              label={edit ? 'Update Role' : 'Create New Role'}
+              label={edit ? 'Update Role Details' : 'Create New Role'}
             />
           </Modal>
         </div>

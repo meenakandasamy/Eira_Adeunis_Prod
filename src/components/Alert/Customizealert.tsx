@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
+import TimePicker from 'react-time-picker'
+import 'react-time-picker/dist/TimePicker.css'
+import 'react-clock/dist/Clock.css'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type {
@@ -452,6 +455,7 @@ setEquipmentIds(equipmentId)
       label: 'Site Name',
       type: 'select',
       placeholder: 'Site Name',
+      disabled: edit,
       required: true,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
@@ -515,7 +519,7 @@ setEquipmentIds(equipmentId)
       type: 'multiSelect',
       placeholder: 'Equipment Name',
       required: true,
-      disabled: !formFields?.siteName,
+  disabled: edit ? true : !formFields?.siteName,
       onChange: (_: any, value: string[]) => {
         setFormFields({ ...formFields, displayName: value })
 
@@ -760,7 +764,7 @@ const options = {
   condition: ['AND (&&)', 'OR (||)', 'NONE'],
   condition1: ['AND (&&)', 'OR (||)', 'NONE'],
     condition2: ['AND (&&)', 'OR (||)', 'NONE'],
-     condition3: ['AND (&&)', 'OR (||)', 'NONE'],
+     condition3: [ 'NONE'],
   siteName: Sitedata.map((site) => site.siteName),
 };
 
@@ -902,7 +906,7 @@ if (mappedOperators.length === 1) {
               options={options}
               styles={formStyles}
               label={
-                edit ? 'Update Customize Alert' : 'Create New Customized Alert'
+                edit ? 'Update Customized Alarm Details' : 'Create New Customized Alarm'
               }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />

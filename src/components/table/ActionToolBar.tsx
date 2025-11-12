@@ -4,12 +4,7 @@ import { HandleTableFilter } from './HandleTableFilter';
 import type { HeadCell, Row } from '@/types/table';
 import { exportToExcel } from '@/lib/downloadExcel';
 import CustomTooltip from '@/utils/common/components/CustomTooltip';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+
 
 export const ToolbarActions = ({
   access,
@@ -105,7 +100,11 @@ export const ToolbarActions = ({
         content="downloadTemplate"
         children={
           <Download 
-            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+            className={`h-4 w-4 ${
+              access.hasDownloadAccess
+                ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
+                : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
+            }`}
              style={{ cursor: 'pointer' }}
     onClick={() => exportToExcel(downloadexceltemplate, pageName)}
           />
@@ -117,8 +116,12 @@ export const ToolbarActions = ({
         content="Upload"
         children={
           <Upload 
-            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
-             style={{ cursor: 'pointer' }}
+            className={`h-4 w-4 ${
+              access.hasUploadAccess
+                ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
+                : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
+            }`}
+              style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
      onClick={() =>  ExcelUpload()}
           />
         }
