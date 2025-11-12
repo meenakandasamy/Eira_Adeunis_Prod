@@ -15,6 +15,7 @@ export function Bottomselect({
   values: Array<string | number>;
   styles?: any;
   disabled?: boolean;
+  placeholder?: string;
   onChange?: (name: string, value: any) => void;
 }) {
   const field = useFieldContext<string>();
@@ -24,8 +25,9 @@ export function Bottomselect({
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [filteredValues, setFilteredValues] = useState(values);
+console.log(filteredValues);
 
-  // 🔹 Close dropdown when clicking outside
+  // ✅ Reset dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -36,27 +38,32 @@ export function Bottomselect({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // 🔹 Filter values whenever searchTerm changes
-  useEffect(() => {
-    const normalize = (str: string) =>
-      str
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+  // ✅ Filter & reset list when searchTerm changes
+useEffect(() => {
+  if (!searchTerm.trim()) {
+    setFilteredValues(values); // Show full list when no search
+    return;
+  }
 
-    const cleanSearch = normalize(searchTerm.trim());
+  const normalize = (str: string) =>
+    str
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, ""); // removes diacritics
 
-    if (cleanSearch === "") {
-      setFilteredValues(values); // show all when empty
-    } else {
-      const filtered = values.filter((v) =>
-        normalize(v.toString()).includes(cleanSearch)
-      );
-      setFilteredValues(filtered);
-    }
-  }, [searchTerm, values]);
+  const cleanSearch = normalize(searchTerm);
 
-  // 🔹 Handle auto-select when single value available
+  // Filter values properly
+  const filtered = values.filter((v) =>
+    normalize(v.toString()).includes(cleanSearch)
+  );
+
+  setFilteredValues(filtered);
+  console.log("Filtered results:", filtered);
+}, [searchTerm, values]);
+
+
+  // ✅ Handle auto-select when only one value available
   useEffect(() => {
     if (values.length === 1 && field.state.value !== values[0]) {
       field.handleChange(values[0]);
@@ -69,7 +76,7 @@ export function Bottomselect({
     onChange?.(field.name, value);
     setSearchTerm("");
     setIsOpen(false);
-    setFilteredValues(values); // reset to full list after selection
+    setFilteredValues(values); // ✅ Reset list after selecting
   };
 
   return (
@@ -88,7 +95,7 @@ export function Bottomselect({
         <input
           type="text"
           disabled={disabled}
-          value={searchTerm || field.state.value || ""}
+          value={isOpen ? searchTerm : field.state.value || ""}
           placeholder={label ? `Enter ${label}` : "Select an option"}
           onChange={(e) => {
             const value = e.target.value;
@@ -97,8 +104,9 @@ export function Bottomselect({
           }}
           onFocus={() => {
             setIsOpen(true);
+            setFilteredValues(values); // ✅ ensure full list on focus
           }}
-          className="w-full h-10 px-3 py-2 pr-10 border-0 border-b-2 border-gray-300 focus:border-blue-400 focus:outline-none"
+          className="w-full h-10 px-3 py-2 gap-4 pr-10 border-0 border-b-2 border-gray-300 focus:border-blue-400 focus:outline-none"
         />
 
         <button
@@ -110,28 +118,33 @@ export function Bottomselect({
               setFilteredValues(values);
             }
           }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
         >
-          {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          {isOpen ? (
+            <ChevronUp className="w-5 h-5" />
+          ) : (
+            <ChevronDown className="w-5 h-5" />
+          )}
         </button>
 
-        {isOpen && (
-          <ul className="absolute z-10 bg-white border border-gray-200 w-full max-h-52 overflow-y-auto shadow-md rounded-md mt-1">
-            {filteredValues.length > 0 ? (
-              filteredValues.map((val, idx) => (
-                <li
-                  key={idx}
-                  className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
-                  onClick={() => handleSelect(val)}
-                >
-                  {val}
-                </li>
-              ))
-            ) : (
-              <li className="px-3 py-2 text-gray-400">No results found</li>
-            )}
-          </ul>
-        )}
+      {isOpen && (
+  <ul className="absolute z-10 bg-white border border-gray-200 w-full max-h-40 overflow-y-auto shadow-md rounded-md mt-1">
+    {filteredValues.length > 0 ? (
+      filteredValues.map((val, index) => (
+        <li
+          key={`${val}-${index}`}
+          className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
+          onClick={() => handleSelect(val)}
+        >
+          {val}
+        </li>
+      ))
+    ) : (
+      <li className="px-3 py-2 text-gray-400">No results found</li>
+    )}
+  </ul>
+)}
+
       </div>
 
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
