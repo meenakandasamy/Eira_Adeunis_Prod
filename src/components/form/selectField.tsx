@@ -41,15 +41,18 @@ export function SelectField({
 
   // ✅ filter search results efficiently
   const filteredValues = useMemo(() => {
+      console.log(values,"values");
     return values.filter((val) =>
+    
+      
       val?.toString().toLowerCase().includes(search.toLowerCase())
     );
   }, [search, values]);
 
   const handleChange = (val: string) => {
-    field.handleChange(val); // update TanStack form
+    field.handleChange(val); 
     field.handleBlur();
-    onChange?.(field.name, val); // trigger custom handler from parent
+    onChange?.(field.name, val);
   };
 
   if (hidden) return null;
@@ -72,7 +75,7 @@ export function SelectField({
           disabled={disabled}
           className= {styles.input||"w-full h-9 px-3 py-2 rounded-md border border-gray-300 text-sm  text-gray-900 dark:text-gray-100 dark:bg-[var(--background)] cursor-pointer"}
         >
-          <SelectValue placeholder={placeholder || `Enter ${label}`} />
+          <SelectValue placeholder={ `Enter ${label}`} />
         </SelectTrigger>
 
         <SelectContent
@@ -89,6 +92,7 @@ export function SelectField({
               placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+               onKeyDown={(e) => e.stopPropagation()} 
               className="w-full pl-9 pr-3 py-1.5 text-sm border-b border-gray-300 dark:border-gray-600 
                 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
             />
