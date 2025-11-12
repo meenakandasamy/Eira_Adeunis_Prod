@@ -100,7 +100,11 @@ export const ToolbarActions = ({
         content="downloadTemplate"
         children={
           <Download 
-            className="h-4 w-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+            className={`h-4 w-4 ${
+              access.hasDownloadAccess
+                ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
+                : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
+            }`}
              style={{ cursor: 'pointer' }}
     onClick={() => exportToExcel(downloadexceltemplate, pageName)}
           />

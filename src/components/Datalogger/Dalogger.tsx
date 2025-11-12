@@ -1180,6 +1180,7 @@ console.log(payload,"payload");
             hasCreateAccess: true,
             hasUpdateAccess: true,
              hasUploadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false,
+              hasDownloadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false
           }}
           selectedTab={String(tabvalue)}
           tabsData={tabs}
