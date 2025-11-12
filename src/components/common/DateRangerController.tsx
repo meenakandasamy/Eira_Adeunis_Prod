@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import {
     addDays,
     addMonths,
+    addYears,
     endOfMonth,
     endOfWeek,
     endOfYear,
@@ -168,36 +169,40 @@ export function DateRangeController(props: DateRangeControllerProps) {
             case RANGE_TYPE.DAILY:
                 start = end = referenceDate
                 break
+
             case RANGE_TYPE.WEEKLY:
                 start = startOfWeek(referenceDate, { weekStartsOn: 1 })
                 end = endOfWeek(referenceDate, { weekStartsOn: 1 })
                 break
+
             case RANGE_TYPE.THIS_MONTH:
                 start = startOfMonth(referenceDate)
                 end = endOfMonth(referenceDate)
                 break
+
+            case RANGE_TYPE.YEARLY:
             case RANGE_TYPE.MONTHLY:
                 start = startOfYear(referenceDate)
                 end = endOfYear(referenceDate)
                 break
-            case RANGE_TYPE.YEARLY:
-                start = startOfYear(referenceDate)
-                end = endOfYear(referenceDate)
-                break
+
             case RANGE_TYPE.LAST_7_DAYS:
                 end = referenceDate
                 start = addDays(referenceDate, -6)
                 break
+
             case RANGE_TYPE.LAST_30_DAYS:
                 end = referenceDate
                 start = addDays(referenceDate, -29)
                 break
+
             case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
                 end = customRange.to || new Date()
                 break
         }
 
+        // Clamp to today
         if (end > today) end = today
         if (start > end) start = end
 
@@ -222,18 +227,20 @@ export function DateRangeController(props: DateRangeControllerProps) {
             case RANGE_TYPE.DAILY:
                 reference = addDays(startDate, factor)
                 break
+
             case RANGE_TYPE.WEEKLY:
                 reference = addDays(startDate, 7 * factor)
                 break
+
             case RANGE_TYPE.THIS_MONTH:
                 reference = addMonths(startOfMonth(startDate), factor)
                 break
-            case RANGE_TYPE.MONTHLY:
-                reference = addDays(startOfYear(startDate), 365 * factor)
-                break
+
             case RANGE_TYPE.YEARLY:
-                reference = addDays(startOfYear(startDate), 365 * factor)
+            case RANGE_TYPE.MONTHLY:
+                reference = addYears(startOfYear(startDate), factor)
                 break
+
             case RANGE_TYPE.LAST_7_DAYS: {
                 const newStart = addDays(startDate, 7 * factor)
                 const newEnd = addDays(endDate, 7 * factor)
@@ -248,6 +255,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_7_DAYS)
                 return
             }
+
             case RANGE_TYPE.LAST_30_DAYS: {
                 const newStart = addDays(startDate, 30 * factor)
                 const newEnd = addDays(endDate, 30 * factor)
@@ -262,6 +270,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_30_DAYS)
                 return
             }
+
             case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
                 const newStart = addDays(startDate, factor)
@@ -273,6 +282,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 return
             }
         }
+        console.log(reference);
 
         updateRange(rangeType, reference)
     }
