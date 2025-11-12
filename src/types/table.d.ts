@@ -73,7 +73,7 @@ isTableLoading?:boolean;
   isdropdown?:boolean;
   tablabel?:String
   functions?: allFns;
-  access: { hasCreateAccess: boolean; hasUpdateAccess: boolean ;hasUploadAccess?: boolean};
+  access: { hasCreateAccess: boolean; hasUpdateAccess: boolean ;hasUploadAccess?: boolean,hasDownloadAccess?:boolean};
   hide?: hide;
   enblepay?: boolean;
   editOptions?: Array<string>;

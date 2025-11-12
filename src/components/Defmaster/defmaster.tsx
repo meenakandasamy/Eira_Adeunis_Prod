@@ -868,6 +868,7 @@ function onSubmitExceldata(data: any): void {
             hasCreateAccess: true,
             hasUpdateAccess: true,
                hasUploadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false,
+               hasDownloadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false
           }}
           tabsData={tabs}
           hide={{
