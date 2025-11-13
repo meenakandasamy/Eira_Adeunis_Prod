@@ -26,9 +26,8 @@ enum CustomizeAlertEndpoints {
   getAllCustomizeAlertType = import.meta.env.VITE_CustomizeAlert_TYPE_LIST,
   getParameter=import.meta.env.VITE_GET_PARAMS_USING_DATALOGGERID
 }
-const id = sessionStorage.getItem("userId");
 
-export const FetchAllCustomizeAlerts = async () => {
+export const FetchAllCustomizeAlerts = async (id:any) => {
   try {
     const response = await Datacollect.get(`${CustomizeAlertEndpoints.getCustomizeAlert}=${id}`);
     return response.data;

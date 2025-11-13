@@ -241,20 +241,7 @@ useEffect(() => {
   }, [rawAlerts, Sitedata, allequipmentlist, status])
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-      api: customerServices.FetchAllCustomizeAlerts,
-      setState: (res: any) => {
-        const data = Array.isArray(res) ? res : [res]
-         const equipmentId = data
-    .map(item => item.equipmentId)
-    .filter(id => id !== null) 
-    .join(","); 
-setEquipmentIds(equipmentId)
-  console.log("Equipment IDs:", equipmentIds); 
-        setRawAlerts(data)
-      },
-    },
+   
 
     {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -268,6 +255,21 @@ setEquipmentIds(equipmentId)
       api: commonServices.FetchAllEquipmentsBySiteId,
       setState: setEquipment,
       id: siteId,
+    },
+     {
+      queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+      api: customerServices.FetchAllCustomizeAlerts,
+      setState: (res: any) => {
+        const data = Array.isArray(res) ? res : [res]
+         const equipmentId = data
+    .map(item => item.equipmentId)
+    .filter(id => id !== null) 
+    .join(","); 
+setEquipmentIds(equipmentId)
+  console.log("Equipment IDs:", equipmentIds); 
+        setRawAlerts(data)
+      },
+      id:session.userId
     },
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,

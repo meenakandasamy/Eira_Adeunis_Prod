@@ -880,7 +880,7 @@ if (siteNameId) {
     },
     {
       name: 'multipleController',
-      label: 'Multiple Parameters Mapping',
+      label: 'Multiple Data Logger',
       type: 'select',
       placeholder: 'No',
       required: true,
