@@ -42,6 +42,10 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     countryId: number
     countryName?: string
   }
+  interface datalogger {  
+    dataLoggerId: number
+    siteName?: string
+  }
   interface units {
     unitsId: number
     units?: string
@@ -254,6 +258,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [timezone, setTimezone] = useState<Array<any>>([])
   const [sectortype, setSectortype] = useState<Array<any>>([])
   const [countrytype, setCountrytype] = useState<Array<country>>([])
+  const [combineddataloggersite, setCombineddataloggersite] = useState<Array<datalogger>>([])
   const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
@@ -295,6 +300,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
+
     {
       queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
       api: siteServices.FetchAllUnits,
@@ -857,19 +863,50 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       },
     },
 
-    {
-      name: 'combinedDataLogger',
-      label: 'Combined Sites',
-      type: 'select',
-      placeholder: 'Select Combined sites',
-      required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+   {
+  name: 'combinedDataLogger',
+  label: 'Combined Sites',
+  type: 'select',
+  placeholder: 'Select Combined sites',
+  required: true,
+  onChange: (name: string, value: any) => {
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value,
+    }))
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+  },
+},
+
+// ✅ Conditionally show when "Combined Sites" = Yes
+...(formFields?.combinedDataLogger === 'Yes'
+  ? [
+      {
+        name: 'listCombinedDataloggerSites',
+        label: 'Select Site Names',
+        type: 'multiSelect',
+        placeholder: 'Select sites',
+        required: true,
+        //options: siteList.map((s) => s.siteName), // or however you get your list
+        onChange: (_: any, value: string[]) => {
+          setFormFields({ ...formFields, siteNames: value })
+        },
+        value: formFields.siteNames,
+        styles: {
+          wrapper: 'flex flex-col gap-1',
+          label: 'text-sm font-medium text-gray-500',
+          input:
+            'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
+        },
       },
-    },
+    ]
+  : []),
+
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
@@ -906,7 +943,8 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
+   
+     {
       name: 'status',
       label: 'Status',
       type: 'select',
@@ -919,7 +957,8 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-
+    
+   
     {
       name: 'siteImage',
       label: 'Plant Photo',
@@ -942,6 +981,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+    
   ]
 
 const options: Record<string, (string | number)[]> = {
@@ -1009,6 +1049,11 @@ const options: Record<string, (string | number)[]> = {
 
   // ✅ Combined Sensor sorted
   combinedSites: sitelist
+    .map((site) => site.siteName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
+
+    listCombinedDataloggerSites: combineddataloggersite
     .map((site) => site.siteName)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
