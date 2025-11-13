@@ -25,6 +25,7 @@ interface CustomFormProps {
   selectedItems?: DraggableItem[]
   onSelectedChange?: (items: DraggableItem[]) => void
   ondropChange?: (newItems: DraggableItem[]) => void
+  footerNote?: string
 }
 
 export function CustomForm({
@@ -42,6 +43,7 @@ export function CustomForm({
   selectedItems = [],
   onSelectedChange,
   ondropChange,
+  footerNote,
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
@@ -219,7 +221,8 @@ console.log(formData);
                         }
                         selected={fieldItem.value! as Array<string | number>}
                         onChange={(value) => {
-                          fieldItem.onChange?.(fieldItem.name, value)
+                          fieldItem.onChange?.(fieldItem.name, value, form)
+                          form.setFieldValue(fieldItem.name, value)
                         }}
                         required={fieldItem.required}
                         placeholder={fieldItem.placeholder || 'Select options'}
@@ -311,39 +314,46 @@ console.log(formData);
           
         </div>
 
-        {/* Fixed footer buttons */}
-      {/* Footer Buttons */}
-          <div className="bg-white pt-4 pb-2 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
-              <form.AppForm>
-                <form.buttonField
-                  label="Cancel"
-                  className={
-                    styles?.cancelButton ||
-                    'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
-                  }
-                  buttonType="reset"
-                  onClick={() => {
-                    form.reset();
-                    onClose();
-                  }}
-                />
-              </form.AppForm>
-              <form.AppForm>
-                <form.ParameterButton
-                  label={buttonLabel || 'Submit'}
-                  //  disabled={disabled}
-                  className={
-                   
-                    styles?.submitButton ||
-                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
-                  }
-                  buttonType="submit"
-                />
-              </form.AppForm>
-            </div>
-          </div>
+        {/* Footer Section */}
+<div className="bg-white pt-4 pb-2 border-t border-gray-200">
+  <div className="flex flex-col sm:flex-row justify-between items-center px-4">
+    {/* Left Side - Note */}
+    {footerNote && (
+      <p className="text-xs text-gray-500 dark:text-gray-400 text-center sm:text-left mb-2 sm:mb-0">
+        {footerNote}
+      </p>
+    )}
+
+    {/* Right Side - Buttons */}
+    <div className="flex flex-col sm:flex-row justify-end gap-3">
+      <form.AppForm>
+        <form.buttonField
+          label="Cancel"
+          className={
+            styles?.cancelButton ||
+            'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
+          }
+          buttonType="reset"
+          onClick={() => {
+            form.reset()
+            onClose()
+          }}
+        />
+      </form.AppForm>
+      <form.AppForm>
+        <form.ParameterButton
+          label={buttonLabel || 'Submit'}
+          className={
+            styles?.submitButton ||
+            'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+          }
+          buttonType="submit"
+        />
+      </form.AppForm>
+    </div>
+  </div>
+</div>
       </form>
     </div>
-  )
+  ) 
 }

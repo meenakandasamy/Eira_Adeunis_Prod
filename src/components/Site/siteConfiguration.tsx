@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
@@ -250,6 +250,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     status: 'Active',
     userName: [], // Add userName as empty array for multiselect
     combinedSites: '', // Add combinedSites as empty array for multiselect
+    listCombinedDataloggerSites: [],
+    siteNames: [],
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -354,6 +356,60 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   ]
   useQueriesFnWithId(StateCallQuery)
 
+  useEffect(() => {
+    if (Array.isArray(sitelist) && sitelist.length > 0) {
+      setCombineddataloggersite(
+        sitelist.map((siteItem) => ({
+          siteId: Number(siteItem.siteId),
+          siteName: siteItem.siteName,
+        })),
+      )
+    } else {
+      setCombineddataloggersite([])
+    }
+  }, [sitelist])
+
+  useEffect(() => {
+    setFormFields((prev: any) => {
+      const ids = prev.listCombinedDataloggerSites
+      if (!Array.isArray(ids) || ids.length === 0) {
+        if (!Array.isArray(prev.siteNames) || prev.siteNames.length === 0) {
+          return prev
+        }
+        return {
+          ...prev,
+          siteNames: [],
+        }
+      }
+
+      const selectedNames = combineddataloggersite
+        .filter((siteItem) =>
+          ids
+            .map((id: number | string) => Number(id))
+            .includes(Number(siteItem.siteId)),
+        )
+        .map((siteItem) => siteItem.siteName)
+        .filter((name): name is string => Boolean(name))
+
+      const currentNames = Array.isArray(prev.siteNames)
+        ? prev.siteNames
+        : []
+
+      const hasChanged =
+        selectedNames.length !== currentNames.length ||
+        selectedNames.some((name) => !currentNames.includes(name))
+
+      if (!hasChanged) {
+        return prev
+      }
+
+      return {
+        ...prev,
+        siteNames: selectedNames,
+      }
+    })
+  }, [combineddataloggersite, formFields.listCombinedDataloggerSites])
+
   const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
 
@@ -393,8 +449,15 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     alertsEmailIdToggle,
     subsEmailIdToggle,
     mobileNumberToggle,
+    siteNames: _siteNames,
     ...filteredData
-  } = data;
+  } = data as SiteDTO & { siteNames?: string[] };
+
+  const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
+    ? formFields.listCombinedDataloggerSites
+        .map((id: number | string) => Number(id))
+        .filter((id: number) => !Number.isNaN(id))
+    : []
 
   const file = data.siteImage;
 
@@ -423,6 +486,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId||1,
       userIds: matchedSites,
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? combinedSiteIds
+        : [],
  combinedSites: siteName?.siteId ,
 
     };
@@ -484,6 +550,9 @@ console.log(payload,"payload");
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds: matchedSites,
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? combinedSiteIds
+        : [],
     };
 if (siteNameId) {
   delete payload.combinedSites;
@@ -534,8 +603,15 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
     energyGenBasedOn,
     combinedDataLogger,
     multipleController,
+    siteNames: _siteNames,
     ...filteredData
-  } = data;
+  } = data as SiteUpdateDTO & { siteNames?: string[] };
+
+  const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
+    ? formFields.listCombinedDataloggerSites
+        .map((id: number | string) => Number(id))
+        .filter((id: number) => !Number.isNaN(id))
+    : []
 
   const file = data.siteImage;
 
@@ -578,6 +654,9 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       userIds: matchedSites,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? combinedSiteIds
+        : [],
     };
 
     // ✅ Handle siteImage logic
@@ -873,6 +952,12 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
     setFormFields((prev: any) => ({
       ...prev,
       [name]: value,
+      ...(value === 'Yes'
+        ? {}
+        : {
+            listCombinedDataloggerSites: [],
+            siteNames: [],
+          }),
     }))
   },
   styles: {
@@ -887,14 +972,25 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
 ...(formFields?.combinedDataLogger === 'Yes'
   ? [
       {
-        name: 'listCombinedDataloggerSites',
+        name: 'siteNames',
         label: 'Select Site Names',
         type: 'multiSelect',
         placeholder: 'Select sites',
         required: true,
-        //options: siteList.map((s) => s.siteName), // or however you get your list
         onChange: (_: any, value: string[]) => {
-          setFormFields({ ...formFields, siteNames: value })
+          const selectedIds = combineddataloggersite
+            .filter((site) => value.includes(site.siteName ?? ''))
+            .map((site) => site.siteId)
+            .filter(
+              (id): id is number =>
+                typeof id === 'number' && !Number.isNaN(id),
+            )
+
+          setFormFields((prev: any) => ({
+            ...prev,
+            siteNames: value,
+            listCombinedDataloggerSites: selectedIds,
+          }))
         },
         value: formFields.siteNames,
         styles: {
@@ -966,7 +1062,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       placeholder: 'Upload Plant Photo',
       required: false,
       // FileUpload will emit a base64 string; store it and keep preview fallback
-      onChange: async (name: string, value: any) => {c 
+      onChange: async (name: string, value: any) => {
         setFormFields((prev: any) => ({
         
           ...prev,
@@ -1056,20 +1152,11 @@ const options: Record<string, (string | number)[]> = {
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
 
-    // ✅ Updated to map actual site names for the selected site's listCombinedDataloggerSites
-    
-listCombinedDataloggerSites:
-  combineddataloggersite && formFields?.listCombinedDataloggerSites?.length
-    ? combineddataloggersite
-        .filter((site) =>
-          formFields.listCombinedDataloggerSites
-            .map(Number)
-            .includes(Number(site.siteId))
-        )
-        .map((site) => site.siteName)
-        .filter((name): name is string => Boolean(name))
-        .sort((a, b) => a.localeCompare(b))
-    : [],
+  // ✅ Site names for combined datalogger selection
+  siteNames: combineddataloggersite
+    .map((site) => site.siteName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
 
 
 
@@ -1127,7 +1214,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
       const selectedTimezone = timezone.find(
         (v) => v.timezoneName === row?.timezoneName,
       )
-      const siteName = sitelist.find((v) => v.siteName === row?.combinedSites)
+      const siteName = sitelist.find((v) => v.siteId === row?.combinedSites)
       const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
       const countryIdd = countrytype.find(
         (country) => country.countryName === datas.country,
@@ -1156,6 +1243,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         siteImage:row.siteImage,
         existingsiteImageUrl: row.siteImage || null, // image preview
         listCombinedDataloggerSites: row.listCombinedDataloggerSites || [],
+        siteNames: [],
       }
 
       setFormFields(value)
@@ -1226,6 +1314,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
+              footerNote="Note: You can add multiple email IDs and Mobile Numbers by separating them with a comma."
             />
           </Modal>
         </div>

@@ -757,6 +757,7 @@ return (
             label={edit ? 'Update User Details' : 'Create New User'}
             buttonLabel={edit ? 'Update' : 'Submit'}
             options={options}
+            footerNote="Note: You can add multiple email IDs and Mobile Numbers by separating them with a comma."
           />
         </Modal>
       </div>
