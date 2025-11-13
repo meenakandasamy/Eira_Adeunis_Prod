@@ -43,7 +43,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     countryName?: string
   }
   interface datalogger {  
-    dataLoggerId: number
+    siteId: number
     siteName?: string
   }
   interface units {
@@ -983,6 +983,9 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
     },
     
   ]
+console.log("FormFields:", formFields);
+console.log("listCombinedDataloggerSites IDs:", formFields?.listCombinedDataloggerSites);
+console.log("combineddataloggersite:", combineddataloggersite);
 
 const options: Record<string, (string | number)[]> = {
   // ✅ Customer sorted
@@ -1053,10 +1056,24 @@ const options: Record<string, (string | number)[]> = {
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
 
-    listCombinedDataloggerSites: combineddataloggersite
-    .map((site) => site.siteName)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => a.localeCompare(b)),
+    // ✅ Updated to map actual site names for the selected site's listCombinedDataloggerSites
+    
+listCombinedDataloggerSites:
+  combineddataloggersite && formFields?.listCombinedDataloggerSites?.length
+    ? combineddataloggersite
+        .filter((site) =>
+          formFields.listCombinedDataloggerSites
+            .map(Number)
+            .includes(Number(site.siteId))
+        )
+        .map((site) => site.siteName)
+        .filter((name): name is string => Boolean(name))
+        .sort((a, b) => a.localeCompare(b))
+    : [],
+
+
+
+
 };
 
   const formStyles = {
@@ -1138,6 +1155,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         multipleController: row.multipleController === true ? 'Yes' : 'No',
         siteImage:row.siteImage,
         existingsiteImageUrl: row.siteImage || null, // image preview
+        listCombinedDataloggerSites: row.listCombinedDataloggerSites || [],
       }
 
       setFormFields(value)
@@ -1157,12 +1175,14 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
     { label: 'Inactive Site', value: 'inactive' },
   ]
 
-  return (
+   return (
     <div className="m-2.5">
-      {isLoading ? (
-        <Loader />
+      {isLoading || tableValue.length === 0 ? (   // 👈 Show loader until data arrives
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
       ) : isError ? (
-        toast.error('Failed to load products!')
+        toast.error('Failed to load site data!')
       ) : (
         <CustomTable
           headcells={headCells}
@@ -1186,6 +1206,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
           }}
         />
       )}
+
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal
@@ -1211,4 +1232,5 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
       )}
     </div>
   )
+
 }
