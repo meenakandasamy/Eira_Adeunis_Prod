@@ -3,6 +3,7 @@ import { useStore } from "@tanstack/react-form";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useFieldContext } from "../../hooks/app.form-context";
 import { ErrorMessages } from "./errorMessage";
+import ReactDOM from "react-dom";
 
 export function SelectField({
   label,
@@ -119,27 +120,44 @@ export function SelectField({
         </button>
 
         {/* Dropdown list */}
-        {isOpen && (
-          <ul className="absolute z-50 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-gray-700 w-full max-h-40 overflow-y-auto shadow-md rounded-md mt-1">
-            {filteredValues.length > 0 ? (
-              filteredValues.map((val, index) => (
-                <li
-                  key={`${val}-${index}`}
-                  onClick={() => handleSelect(val)}
-                  className={`px-3 py-2 text-sm cursor-pointer ${
-                    disabledOptions.includes(val.toString())
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:bg-blue-100 dark:hover:bg-zinc-800"
-                  }`}
-                >
-                  {val}
-                </li>
-              ))
-            ) : (
-              <li className="px-3 py-2 text-gray-400 text-sm">No results found</li>
-            )}
-          </ul>
-        )}
+      {isOpen &&
+  ReactDOM.createPortal(
+    <ul
+      style={{
+        position: "absolute",
+        top:
+          dropdownRef.current?.getBoundingClientRect().bottom +
+          window.scrollY +
+          "px",
+        left:
+          dropdownRef.current?.getBoundingClientRect().left +
+          window.scrollX +
+          "px",
+        width: dropdownRef.current?.offsetWidth,
+      }}
+      className="z-[9999] bg-white dark:bg-zinc-900 border border-gray-200 dark:border-gray-700 max-h-40 overflow-y-auto shadow-lg rounded-md"
+    >
+      {filteredValues.length > 0 ? (
+        filteredValues.map((val, index) => (
+          <li
+            key={`${val}-${index}`}
+            onClick={() => handleSelect(val)}
+            className={`px-3 py-2 text-sm cursor-pointer ${
+              disabledOptions.includes(val.toString())
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:bg-blue-100 dark:hover:bg-zinc-800"
+            }`}
+          >
+            {val}
+          </li>
+        ))
+      ) : (
+        <li className="px-3 py-2 text-gray-400 text-sm">No results found</li>
+      )}
+    </ul>,
+    document.body
+  )}
+
       </div>
 
       {/* Error messages */}
