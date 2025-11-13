@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import {
     addDays,
     addMonths,
+    addYears,
     endOfMonth,
     endOfWeek,
     endOfYear,
@@ -168,36 +169,40 @@ export function DateRangeController(props: DateRangeControllerProps) {
             case RANGE_TYPE.DAILY:
                 start = end = referenceDate
                 break
+
             case RANGE_TYPE.WEEKLY:
                 start = startOfWeek(referenceDate, { weekStartsOn: 1 })
                 end = endOfWeek(referenceDate, { weekStartsOn: 1 })
                 break
+
             case RANGE_TYPE.THIS_MONTH:
                 start = startOfMonth(referenceDate)
                 end = endOfMonth(referenceDate)
                 break
+
+            case RANGE_TYPE.YEARLY:
             case RANGE_TYPE.MONTHLY:
                 start = startOfYear(referenceDate)
                 end = endOfYear(referenceDate)
                 break
-            case RANGE_TYPE.YEARLY:
-                start = startOfYear(referenceDate)
-                end = endOfYear(referenceDate)
-                break
+
             case RANGE_TYPE.LAST_7_DAYS:
                 end = referenceDate
                 start = addDays(referenceDate, -6)
                 break
+
             case RANGE_TYPE.LAST_30_DAYS:
                 end = referenceDate
                 start = addDays(referenceDate, -29)
                 break
+
             case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
                 end = customRange.to || new Date()
                 break
         }
 
+        // Clamp to today
         if (end > today) end = today
         if (start > end) start = end
 
@@ -222,18 +227,20 @@ export function DateRangeController(props: DateRangeControllerProps) {
             case RANGE_TYPE.DAILY:
                 reference = addDays(startDate, factor)
                 break
+
             case RANGE_TYPE.WEEKLY:
                 reference = addDays(startDate, 7 * factor)
                 break
+
             case RANGE_TYPE.THIS_MONTH:
                 reference = addMonths(startOfMonth(startDate), factor)
                 break
-            case RANGE_TYPE.MONTHLY:
-                reference = addDays(startOfYear(startDate), 365 * factor)
-                break
+
             case RANGE_TYPE.YEARLY:
-                reference = addDays(startOfYear(startDate), 365 * factor)
+            case RANGE_TYPE.MONTHLY:
+                reference = addYears(startOfYear(startDate), factor)
                 break
+
             case RANGE_TYPE.LAST_7_DAYS: {
                 const newStart = addDays(startDate, 7 * factor)
                 const newEnd = addDays(endDate, 7 * factor)
@@ -248,6 +255,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_7_DAYS)
                 return
             }
+
             case RANGE_TYPE.LAST_30_DAYS: {
                 const newStart = addDays(startDate, 30 * factor)
                 const newEnd = addDays(endDate, 30 * factor)
@@ -262,6 +270,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_30_DAYS)
                 return
             }
+
             case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
                 const newStart = addDays(startDate, factor)
@@ -273,6 +282,7 @@ export function DateRangeController(props: DateRangeControllerProps) {
                 return
             }
         }
+        console.log(reference);
 
         updateRange(rangeType, reference)
     }
@@ -496,15 +506,14 @@ function CalendarPopover({
     disabled?: boolean
 }) {
     const isMobile = useIsMobile()
-
     const [internalRange, setInternalRange] = useState<DateRange | undefined>(undefined)
+    const [isOpen, setIsOpen] = useState(false)
 
     const normalize = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
     const today = normalize(new Date())
 
     const handleSelect = (date: Date | undefined) => {
         if (!date) return
-
         const normalizedDate = normalize(date)
 
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -515,10 +524,7 @@ function CalendarPopover({
             let from = internalRange.from
             let to = normalizedDate
 
-            // Ensure chronological order
             if (from > to) [from, to] = [to, from]
-
-            // Clamp future dates
             if (to > today) to = today
             if (from > to) from = to
 
@@ -527,11 +533,14 @@ function CalendarPopover({
             // Trigger update
             updateDates(from, to)
             setRangeType(RANGE_TYPE.CUSTOM)
+
+            // Close the popover after both dates are chosen
+            setIsOpen(false)
         }
     }
 
     return (
-        <Popover>
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
@@ -542,7 +551,10 @@ function CalendarPopover({
                                 className={buttonClass}
                                 aria-label="Pick Custom Date"
                                 disabled={disabled}
-                                onClick={() => setInternalRange(undefined)} // Clear internal state when opening
+                                onClick={() => {
+                                    setInternalRange(undefined)
+                                    setIsOpen(true)
+                                }}
                             >
                                 <CalendarIcon className="h-4 w-4 md:h-5 md:w-5" />
                             </Button>
@@ -559,15 +571,9 @@ function CalendarPopover({
                     selected={internalRange}
                     defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
-                    onSelect={(_range, selectedDate) => {
-                        handleSelect(selectedDate)
-                    }}
-                    modifiers={{
-                        today: new Date(),
-                    }}
-                    modifiersClassNames={{
-                        today: "bg-blue-500 text-white rounded-md"
-                    }}
+                    onSelect={(_range, selectedDate) => handleSelect(selectedDate)}
+                    modifiers={{ today: new Date() }}
+                    modifiersClassNames={{ today: "bg-blue-500 text-white rounded-md" }}
                     numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}
                     captionLayout="dropdown"
