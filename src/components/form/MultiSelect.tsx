@@ -87,10 +87,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           onChange={(e) => setSearch(e.target.value)}
           onFocus={() => setOpen(true)}
           disabled={disabled}
-          className={cn(
-            "w-full outline-none bg-transparent placeholder-gray-400",
-          
-          )}
+          className="w-full outline-none bg-transparent text-gray-700 placeholder-gray-400"
         />
         <ChevronDown className="ml-2 h-4 w-4 text-gray-500" />
       </div>
