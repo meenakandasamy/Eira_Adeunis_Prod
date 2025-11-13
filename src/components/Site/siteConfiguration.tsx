@@ -22,6 +22,7 @@ import {
   FetchAllSites,
   AddNewSite,
   UpdateSiteById,
+  DeleteSiteImage,
   FetchSitebycompanyId,
 } from '@/integrations/Services/siteService'
 import {
@@ -349,6 +350,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
+  const deleteMutation = useMutationFn(DeleteSiteImage, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
 
  function onSubmit(data: SiteDTO): void {
@@ -536,7 +538,7 @@ if (siteNameId) {
     multipleController,
     ...filteredData
   } = data;
-  if (!imagechange) {
+  if (!imagechange||data.siteImage===null) {
     const {siteImage,...restdata}=filteredData
     const payload: SiteUpdateDTO = {
       ...restdata,
@@ -568,6 +570,22 @@ if (siteNameId) {
 if (siteNameId) {
   delete payload.combinedSites;
 }
+data.siteImage === null &&
+  deleteMutation.mutate(
+    { siteId: data.siteId?.toString() || "", site: payload },
+    {
+      onSuccess: () => {
+        //toast.success("site Image successfully!");
+        setIsOpen(false);
+        setImagechange(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to update Site: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
       {
@@ -1100,7 +1118,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
       const selectedTimezone = timezone.find(
         (v) => v.timezoneName === row?.timezoneName,
       )
-      const siteName = sitelist.find((v) => v.siteName === row?.combinedSites)
+      const siteName = sitelist.find((v) => v.siteId === row?.combinedSites)
       const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
       const countryIdd = countrytype.find(
         (country) => country.countryName === datas.country,

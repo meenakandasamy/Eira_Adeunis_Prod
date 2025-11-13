@@ -33,6 +33,7 @@ enum SiteEndpoints {
   getSiteId = import.meta.env.VITE_GET_Site_BY_ID,
   deleteSite = import.meta.env.VITE_DELETE_Site_BY_ID,
   updateSite = import.meta.env.VITE_SITE_UPDATE,
+  DeleteImage=import.meta.env.VITE_SITE_IMAGE_DELETE,
   addSite = import.meta.env.VITE_SITE_SAVE,
   getsiteListcustomer=import.meta.env.VITE_SITE_LIST_BY_CUSTOMERID,
   getAllSiteCapacityUnits = import.meta.env.VITE_SITE_CAPASITY_UNITS,
@@ -147,6 +148,23 @@ export const UpdateSiteById = async (data: {
     const response = await baseUrl.put(
       `${SiteEndpoints.updateSite}/${data.siteId}`,
       parsedData.data,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error updating Site:', error.message)
+    throw error
+  }
+}
+export const DeleteSiteImage = async (data: {
+  siteId: string
+}) => {
+  console.log(data)
+
+  try {
+    
+    const response = await baseUrl.delete(
+      `${SiteEndpoints.DeleteImage}/${data.siteId}`,
+    
     )
     return response.data
   } catch (error: any) {

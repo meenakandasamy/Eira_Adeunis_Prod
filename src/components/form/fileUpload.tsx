@@ -109,7 +109,7 @@ console.log(preview);
             {preview ? 'Change Image' : 'Upload Image'}
           </Button>
 
-          {/* {preview && (
+          {preview && (
             <Button
               type="button"
               variant="destructive"
@@ -119,7 +119,7 @@ console.log(preview);
           
               Remove Image
             </Button>
-          )} */}
+          )}
         </div>
       </div>
 

@@ -23,6 +23,7 @@ enum CustomerEndpoints {
   deleteCustomer = import.meta.env.VITE_DELETE_Customer_BY_ID,
   updateCustomer = import.meta.env.VITE_CUSTOMER_UPDATE,
   addCustomer = import.meta.env.VITE_CUSTOMER_SAVE,
+  Deletelogo= import.meta.env.VITE_CUSTOMER_DELETE_LOGO,
    getAllSubscription = import.meta.env.VITE_GETALL_SUBSCRIPTION,
 
 }
@@ -71,11 +72,7 @@ export const UpdateCustomerById = async (data: {
   CustomerId: string;
   Customer: CustomerUpdateDTO;
 }) => {
-  console.group("🧩 UpdateCustomerById Debug");
-  console.log("📥 Raw update data:", data);
-
   try {
-    // 🧹 Clean null / undefined logo path — always send empty string if missing
     const cleanedCustomer = {
       ...data.Customer,
       customerLogoPath:
@@ -84,51 +81,26 @@ export const UpdateCustomerById = async (data: {
           : "",
     };
 
-    console.log("🧹 Cleaned update data:", cleanedCustomer);
-
-    // ✅ Validate
     const parsedData = Validator.parse(CustomerUpdateSchema, cleanedCustomer);
-    console.log("🧪 Validation result:", parsedData);
-
     if (!parsedData.success) {
-      console.error("❌ Validation failed:");
-      console.dir(parsedData.error, { depth: null });
-
-      if (parsedData.error?.issues) {
-        parsedData.error.issues.forEach((issue: any, i: number) => {
-          console.error(`🧱 Issue #${i + 1}:`, issue.path.join('.'), "-", issue.message);
-        });
-      }
-
       throw new Error("Customer update validation failed. See console for details.");
     }
 
-    console.log("✅ Validation passed:", parsedData.data);
-
-    // 🚀 API call
     const response = await baseUrl.put(
       `${CustomerEndpoints.updateCustomer}/${data.CustomerId}`,
       parsedData.data
     );
-
-    console.log("📤 API response:", response.data);
-    console.groupEnd();
     return response.data;
 
   } catch (error: any) {
-    console.error("🔥 Error in UpdateCustomerById:", error);
-    console.groupEnd();
     throw error;
   }
 };
 
 
 export const AddNewCustomer = async (data: { customer: CustomerDTO }) => {
-  console.group("🧩 AddNewCustomer Debug");
-  console.log("📥 Raw customer data:", data.customer);
 
   try {
-    // 🧹 Clean null / undefined logo path
     const cleanedCustomer = {
       ...data.customer,
       customerLogoPath:
@@ -138,45 +110,35 @@ export const AddNewCustomer = async (data: { customer: CustomerDTO }) => {
           : data.customer.customerLogoPath,
     };
 
-    console.log("🧹 Cleaned customer data:", cleanedCustomer);
 
-    // ✅ Validate
     const parsedData = Validator.parse(CustomerSaveSchema, cleanedCustomer);
-    console.log("🧪 Validation result:", parsedData);
 
     if (!parsedData.success) {
-      console.error("❌ Validation failed:");
-      console.dir(parsedData.error, { depth: null });
-
-      if (parsedData.error?.issues) {
-        parsedData.error.issues.forEach((issue: any, i: number) => {
-          console.error(`🧱 Issue #${i + 1}:`, issue.path.join('.'), "-", issue.message);
-        });
-      }
-
       throw new Error("Customer validation failed. See console for details.");
     }
-
-    console.log("✅ Validation passed:", parsedData.data);
-
-    // 🚀 API call
     const response = await baseUrl.post(
       `${CustomerEndpoints.addCustomer}`,
       parsedData.data
     );
-
-    console.log("📤 API response:", response.data);
-    console.groupEnd();
     return response.data;
 
   } catch (error: any) {
-    console.error("🔥 Error in AddNewCustomer:", error);
-    console.groupEnd();
     throw error;
   }
 };
 
+export const Deletelogo= async (data: { customerId: CustomerDTO }) => {
+  try {
+    const response = await baseUrl.delete(
+      `${CustomerEndpoints.Deletelogo}/${data.customerId}`,
+    );
+    return response.data;
 
+  } catch (error: any) {
+    console.error("🔥 Error in AddNewCustomer:", error);
+    throw error;
+  }
+};
 export const DeleteCustomerById = async (data: { CustomerId: string }) => {
   try {
     const response = await baseUrl.delete(
@@ -195,6 +157,7 @@ export const customerServices = {
   AddNewCustomer,
   UpdateCustomerById,
   DeleteCustomerById,
-  FetchCompanybyId
+  FetchCompanybyId,
+  Deletelogo
 
 };

@@ -26,6 +26,9 @@ export default function Alarm() {
 
   const [formFields, setFormFields] = useState<any>({});
   const [isOpen, setIsOpen] = useState(false);
+const siteId=siteIdData
+  console.log(siteIdData,"siteIdData");
+  
 const today = new Date();
 const toDate = today.toISOString().split('T')[0]; 
 
@@ -39,20 +42,28 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
+     { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
+    { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
+     { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
+       { id: 'ackDate', label: 'Ack Date', view: true, filterable: true },
   ]
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
   const [tabValue, setTabValue] = useState<string>('activedata');
-console.log(activeData);
-
+useEffect(() => {
+  if (siteIdData === null) {
+    const storedId = getSelectedSiteId();
+    if (storedId) setSiteIdData(storedId);
+  }
+}, [siteIdData]);
 
   const rows = tabValue === 'activedata' ? activeData : tableValue;
   const tableHead =  tabValue==="history"?history:headCells;
@@ -148,7 +159,7 @@ const statueinverter = [
       });
       setActiveAlarms(formattedData);
     },
-    args: [fromDate, toDate, siteIdData],
+    args: [fromDate, toDate, siteId],
   },
 ];
 
@@ -200,6 +211,7 @@ useQueriesmultiiId(statusmulti);
 const putMutation = useMutationFn(
      UpdateAcknowledge,
      AlarmQuery.GET_ACTIVE_ALARMS,
+     AlarmQuery.GET_ALL_SITE_ERROR_LIST
   )
 function handleAcknowledgeChange(updatedRow: Row) {
   console.log(updatedRow);
