@@ -392,7 +392,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     },
     {
       name: 'dataLoggerName',
-      label: 'Parameters Mapping',
+      label: 'Parameters Mapping Name',
       type: 'select',
       placeholder: 'Data Logger',
       required: true,

@@ -109,17 +109,17 @@ console.log(preview);
             {preview ? 'Change Image' : 'Upload Image'}
           </Button>
 
-          {preview && (
+          {/* {preview && (
             <Button
               type="button"
               variant="destructive"
               onClick={handleRemove}
               className="flex items-center gap-1 text-sm"
             >
-              {/* <DeleteOutline fontSize="small" /> */}
+          
               Remove Image
             </Button>
-          )}
+          )} */}
         </div>
       </div>
 

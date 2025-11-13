@@ -507,22 +507,28 @@ if (siteNameId) {
 }
 
 
-async function onUpdate(data: SiteUpdateDTO): Promise<void> {
+ function onUpdate(data: SiteUpdateDTO): void {
   const statusdata = status.find((v) => v.label === String(data.status));
-  const onlyTimezoneUpdate = String(data.timezoneName || "").split(")")[1]?.trim();
-  const selectedTimezone = timezone.find((v) => v.timezoneName === onlyTimezoneUpdate);
-  const customerName = customer.find((v) => v.customerName === data.customerName);
-  const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
-  const siteNameId = siteName?.siteId === undefined ? true : false;
-
+  const onlyTimezoneUpdate = String(data.timezoneName || "")
+    .split(")")[1]
+    ?.trim();
+  const selectedTimezone = timezone.find(
+    (v) => v.timezoneName === onlyTimezoneUpdate
+  );
+      const customerName = customer.find((v) => v.customerName === data.customerName);
+     const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+   const siteNameId=siteName?.siteId===undefined?true:false
   const matchedSites = Userlist.filter((site) =>
     formFields.userName && Array.isArray(formFields.userName)
       ? formFields.userName.includes(site.userName)
       : false
   ).map((site) => site.userId);
 
-  const combinedDataLoggerValue = String(data.combinedDataLogger) === "Yes";
-  const multipleControllerValue = String(data.multipleController) === "Yes";
+
+  const combinedDataLoggerValue =
+    String(data.combinedDataLogger) === "Yes" ? true : false;
+  const multipleControllerValue =
+    String(data.multipleController) === "Yes" ? true : false;
 
   const {
     energyGenBasedOn,
@@ -530,30 +536,15 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
     multipleController,
     ...filteredData
   } = data;
-
-  const file = data.siteImage;
-
-  // ✅ Helper function for Base64 conversion
-  const convertToBase64 = (file: File): Promise<string | null> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result as string;
-        resolve(result ? result.split("base64,")[1] : null);
-      };
-      reader.onerror = (error) => reject(error);
-      reader.readAsDataURL(file);
-    });
-
-  // ✅ Build base payload
-  const buildPayload = async (): Promise<SiteUpdateDTO> => {
+  if (!imagechange) {
+    const {siteImage,...restdata}=filteredData
     const payload: SiteUpdateDTO = {
-      ...filteredData,
+      ...restdata,
       installationCapacity: String(data.installationCapacity),
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: 0,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -562,7 +553,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       isSubscriptionEmailActive: data.subsEmailIdToggle,
       isMobileAlertActive: data.mobileNumberToggle,
       status: Number(statusdata?.value),
-      customerId: Number(customerName?.customerId),
+         customerId: Number(customerName?.customerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
       sectorTypeId: 1,
@@ -572,38 +563,18 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       userIds: matchedSites,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
+    
     };
-
-    // ✅ Handle siteImage logic
-    if (!imagechange) {
-      delete payload.siteImage;
-    } else if (imagechange && file === null) {
-      payload.siteImage = null;
-    } else if (imagechange && file) {
-      const base64String = await convertToBase64(file);
-      if (!base64String) throw new Error("Error converting image to Base64");
-      payload.siteImage = base64String;
-    }
-
-    if (siteNameId) {
-      delete payload.combinedSites;
-    }
-
-    return payload;
-  };
-
-  try {
-    const payload = await buildPayload();
-    console.log("✅ Final Payload:", payload);
-
-    // ✅ API Call
+if (siteNameId) {
+  delete payload.combinedSites;
+}
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
       {
         onSuccess: () => {
           toast.success("Site updated successfully!");
           setIsOpen(false);
-          setImagechange(false);
+          setImagechange(false)
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
@@ -612,9 +583,73 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
         },
       }
     );
-  } catch (error: any) {
-    toast.error(error.message || "Unexpected error during update");
-  }
+    return;
+  }const file = data.siteImage;
+
+  // 🟢 Case 2: New image selected → convert to Base64
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const result = reader.result as string | null;
+    const base64String = result ? result.split("base64,")[1] : null;
+
+    if (!base64String) {
+      toast.error("Error converting image to Base64");
+      return;
+    }
+
+    const payload: SiteUpdateDTO = {
+      ...filteredData,
+      installationCapacity: String(data.installationCapacity),
+      latitude: String(data.latitude),
+      longitude: String(data.longitude),
+      postalCode: String(data.postalCode),
+      energyGenBasedOn:0,
+      multipleController: multipleControllerValue,
+      siteLocationUrl: "https://www.google.com/maps",
+      timezoneId: Number(selectedTimezone?.timezoneId),
+      energyCounter: "0",
+      isAlertEmailActive: data.alertsEmailIdToggle,
+      isSubscriptionEmailActive: data.subsEmailIdToggle,
+      isMobileAlertActive: data.mobileNumberToggle,
+      status: Number(statusdata?.value),
+      customerId: Number(CutomerId),
+      createdBy: String(User),
+      lastUpdatedBy: String(User),
+      sectorTypeId: 1,
+      siteReference: "IN-ANUT-45",
+      combinedDataLogger: combinedDataLoggerValue,
+      sitedetailadditionalfield: [],
+      userIds: matchedSites,
+      siteTypeId: 1,
+      combinedSites: siteName?.siteId,
+      siteImage: base64String,
+    };
+if (siteNameId) {
+  delete payload.combinedSites;
+}
+    putMutation.mutate(
+      { siteId: data.siteId?.toString() || "", site: payload },
+      {
+        onSuccess: () => {
+          toast.success("Site updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+          setImagechange(false)
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Site: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+  };
+
+  reader.onerror = () => {
+    toast.error("Failed to read image file. Please try again.");
+  };
+
+  reader.readAsDataURL(file);
 }
 
   const fields: Array<Field> = [
@@ -845,7 +880,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
     },
     {
       name: 'multipleController',
-      label: 'Multiple Data Logger',
+      label: 'Multiple Parameters Mapping',
       type: 'select',
       placeholder: 'No',
       required: true,
@@ -1085,6 +1120,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         combinedSites: siteName?.siteName,
         siteType: selectedSite?.siteType || '',
         userName:matchedUsers,
+
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
         mobileNumberToggle: row.isMobileAlertActive,

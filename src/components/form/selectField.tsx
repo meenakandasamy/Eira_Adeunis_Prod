@@ -1,16 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useStore } from '@tanstack/react-form';
-import { Search } from 'lucide-react';
-import { useFieldContext } from '../../hooks/app.form-context';
-import { Input } from '../ui/input';
-import { ErrorMessages } from './errorMessage';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import React, { useEffect, useState, useRef } from "react";
+import { useStore } from "@tanstack/react-form";
+import { useFieldContext } from "../../hooks/app.form-context";
+import { ErrorMessages } from "./errorMessage";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 export function SelectField({
   label,
@@ -22,7 +14,6 @@ export function SelectField({
   onChange,
   required = false,
   disabledOptions = [],
-  value, // ✅ added to support controlled behavior
 }: {
   label: string;
   values: Array<string | number>;
@@ -33,96 +24,150 @@ export function SelectField({
   placeholder?: string;
   onChange?: (name: string, value: any) => void;
   disabledOptions?: Array<string>;
-  value?: string | number; // ✅ optional controlled value
 }) {
-  const [search, setSearch] = useState('');
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // ✅ filter search results efficiently
-  const filteredValues = useMemo(() => {
-      console.log(values,"values");
-    return values.filter((val) =>
-    
-      
-      val?.toString().toLowerCase().includes(search.toLowerCase())
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredValues, setFilteredValues] = useState(values);
+
+  // ✅ Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // ✅ Filter values live while typing
+  useEffect(() => {
+    if (!searchTerm.trim()) {
+      setFilteredValues(values);
+      return;
+    }
+
+    const normalize = (str: string) =>
+      str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    const cleanSearch = normalize(searchTerm);
+
+    const filtered = values.filter((v) =>
+      normalize(v.toString()).includes(cleanSearch)
     );
-  }, [search, values]);
 
-  const handleChange = (val: string) => {
-    field.handleChange(val); 
-    field.handleBlur();
+    setFilteredValues(filtered);
+  }, [searchTerm, values]);
+
+  // ✅ Auto-select if only one option
+  useEffect(() => {
+    if (values.length === 1 && field.state.value !== values[0]) {
+      field.handleChange(values[0].toString());
+      onChange?.(field.name, values[0]);
+    }
+  }, [values, field, onChange]);
+
+  const handleSelect = (val: string | number) => {
+    field.handleChange(val.toString());
     onChange?.(field.name, val);
+    setSearchTerm(val.toString());
+    setIsOpen(false);
   };
 
   if (hidden) return null;
 
   return (
-    <div className={styles?.wrapper ?? 'flex flex-col gap-1 w-[300px]'}>
+    <div
+      ref={dropdownRef}
+      className={styles?.wrapper ?? "flex flex-col gap-1 w-[300px] relative"}
+    >
       <label
         htmlFor={label}
-        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-300'}
+        className={
+          styles?.label ??
+          "text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+        }
       >
         {label} {required && <span className="text-red-400">*</span>}
       </label>
 
-      <Select
-        onValueChange={handleChange}
-        // ✅ prioritize parent-controlled value
-        value={ field.state.value?.toString() ?? ''}
-      >
-        <SelectTrigger
+      <div className="relative">
+        {/* Input acts as both value and search box */}
+        <input
+          type="text"
           disabled={disabled}
-          className= {styles.input||"w-full h-9 px-3 py-2 rounded-md border border-gray-300 text-sm  text-gray-900 dark:text-gray-100 dark:bg-[var(--background)] cursor-pointer"}
-        >
-          <SelectValue placeholder={ `Enter ${label}`} />
-        </SelectTrigger>
+          value={isOpen ? searchTerm : field.state.value || ""}
+          placeholder={ `Enter ${label}`}
+          onFocus={() => {
+            setIsOpen(true);
+            setFilteredValues(values);
+          }}
+          onChange={(e) => {
+            const value = e.target.value;
+            setSearchTerm(value);
+            if (!isOpen) setIsOpen(true);
+          }}
+          className={
+            styles?.input ||
+            "w-full h-10 px-3 py-2 pr-10 border border-gray-300 rounded-md text-sm text-gray-900 dark:text-gray-100 dark:bg-[var(--background)] focus:border-blue-400 focus:outline-none"
+          }
+        />
 
-        <SelectContent
-          className="z-50 p-1 rounded-md shadow-md border border-gray-200 dark:border-gray-700 
-            bg-white dark:bg-zinc-900 dark:text-[var(--primary-foreground)]"
-          style={{ zIndex: 9999 }}
+        {/* Dropdown toggle icon */}
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen((prev) => !prev);
+            if (!isOpen) {
+              setSearchTerm("");
+              setFilteredValues(values);
+            }
+          }}
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
         >
-          {/* 🔍 Search Box */}
-          <div className="relative px-2 py-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 dark:text-gray-500" />
-            <Input
-              type="text"
-              id="search"
-              placeholder="Search..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-               onKeyDown={(e) => e.stopPropagation()} 
-              className="w-full pl-9 pr-3 py-1.5 text-sm border-b border-gray-300 dark:border-gray-600 
-                bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-0"
-            />
-          </div>
+          {isOpen ? (
+            <ChevronUp className="w-5 h-5" />
+          ) : (
+            <ChevronDown className="w-5 h-5" />
+          )}
+        </button>
 
-          {/* 🔽 Filtered List */}
-          <div className="max-h-48 overflow-y-auto pr-1">
+        {/* Dropdown list */}
+        {isOpen && (
+          <ul className="absolute z-10 bg-white border border-gray-200 dark:border-gray-700 w-full max-h-48 overflow-y-auto shadow-md rounded-md mt-1">
             {filteredValues.length > 0 ? (
-              filteredValues.map((val) => (
-                <SelectItem
-                  key={val.toString()}
-                  value={val.toString()}
-                  disabled={disabledOptions.includes(val.toString())}
-                  className="text-sm text-gray-900 dark:text-gray-100 px-2 py-1.5 
-                    hover:bg-blue-100 dark:hover:[color:var(--primary-foreground)] 
-                    disabled:opacity-50 disabled:pointer-events-none"
+              filteredValues.map((val, index) => (
+                <li
+                  key={`${val}-${index}`}
+                  onClick={() =>
+                    !disabledOptions.includes(val.toString()) && handleSelect(val)
+                  }
+                  className={`px-3 py-2 text-sm hover:bg-blue-100 cursor-pointer ${
+                    disabledOptions.includes(val.toString())
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
                 >
                   {val}
-                </SelectItem>
+                </li>
               ))
             ) : (
-              <div className="px-4 py-2 text-gray-400 dark:text-gray-500 text-sm">
-                No matching options
-              </div>
+              <li className="px-3 py-2 text-gray-400 text-sm">
+                No results found
+              </li>
             )}
-          </div>
-        </SelectContent>
-      </Select>
+          </ul>
+        )}
+      </div>
 
-      {/* 🧩 Validation Error Messages */}
+      {/* Validation Errors */}
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
     </div>
   );
