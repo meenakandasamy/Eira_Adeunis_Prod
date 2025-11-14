@@ -347,63 +347,62 @@ customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
   console.log(headCells)
 
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading || tableValue.length === 0 ? ( // Show loader when data fetching or temporarily empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Parameters Definition"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          tabsData={tabs}
-          labeldata={''}
-          isdropdown={false}
-          tablabel="Site"
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: true,
-          }}
-          onClick={handleSiteNameClick}
-          clickableColumn="siteName"
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load products!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        tabsData={tabs}
+        pageName="Parameters Definition"
+        tablabel="Site"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+        onClick={handleSiteNameClick}
+        clickableColumn="siteName"
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit ? ' Update Parameters Definition Details' : 'Create New Parameters Definition'
-              }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+            fields={fields}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Parameters Definition Details'
+                : 'Create New Parameters Definition'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            options={options}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

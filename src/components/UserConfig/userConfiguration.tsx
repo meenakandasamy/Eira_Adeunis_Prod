@@ -712,54 +712,58 @@ console.log(data.customerName);
     { label: 'Active User', value: 'active' },
     { label: 'Inactive User', value: 'inactive' },
   ]
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+return (
+  <div className="m-2.5">
+    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader when data fetching or temporarily empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load users!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          tabsData={tabs}
-          pageName="User Configuration"
-          tablabel="User"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-            downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load users!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        tabsData={tabs}
+        pageName="User Configuration"
+        tablabel="User"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
 
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              styles={formStyles}
-              label={edit ? 'Update User Details' : 'Create New User'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-              options={options}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
+            onClose={handleClose}
+            fields={fields}
+            styles={formStyles}
+            label={edit ? 'Update User Details' : 'Create New User'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            options={options}
+            footerNote="Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

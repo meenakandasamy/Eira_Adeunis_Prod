@@ -41,7 +41,9 @@ const SitePayloadSchema = z.object({
   isSubscriptionEmailActive: z.boolean(),
   isMobileAlertActive: z.boolean(),
   userIds:z.array(z.number()),
-  siteImage:string().optional().nullable()
+  siteImage:string().optional().nullable(),
+    listCombinedDataloggerSites: z.array(z.number()).optional(),
+
 });
 
 export const SiteSaveSchema = SitePayloadSchema;

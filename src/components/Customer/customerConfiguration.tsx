@@ -652,12 +652,14 @@ customerLogoPath:row.customerLogoPath
   ]
 
   
-  return (
+   return (
     <div className="m-2.5">
-      {isLoading&&Tableloading ? (
-        <Loader />
+      {isLoading || tableValue.length === 0 ? (  // 👈 Added condition for loader
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
       ) : isError ? (
-        toast.error('Failed to load products!')
+        toast.error('Failed to load customers!')
       ) : (
         <CustomTable
           headcells={headCells}
@@ -679,8 +681,8 @@ customerLogoPath:row.customerLogoPath
             Delete: true,
             downloadTemplate: true,
           }}
-          labeldata={''} // ✅ Add this
-          isdropdown={false} // ✅ Or false, depending on your use case
+          labeldata={''}
+          isdropdown={false}
         />
       )}
 
@@ -709,4 +711,5 @@ customerLogoPath:row.customerLogoPath
       )}
     </div>
   )
+
 }

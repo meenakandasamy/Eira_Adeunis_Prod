@@ -102,8 +102,16 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const [sectorId, setSectorId] = useState<number | null>(null)
   const [categoryId, setCategoryId] = useState<number | null>(null)
 
-  // 📌 Fetch Queries (SectorType + EquipmentType)
-  useQueriesFn([
+  // ---------------------------
+  // 🔁 Fetch Queries (with returned loading/error)
+  // ---------------------------
+
+  // Note: useQueriesFn is expected to return an object that includes isLoading/isError.
+  const {
+    // primary queries (sector + equipment)
+    isLoading: primaryLoading,
+    isError: primaryError,
+  } = useQueriesFn([
     {
       queryKey: EquipmentTypeQuery.GET_ALL_SECTOR_TYPES,
       api: FetchAllSectorTypes,
@@ -114,10 +122,13 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
       api: FetchAllEquipmentTypes,
       setState: setEquipmentList,
     },
-  ])
+  ]) as { isLoading?: boolean; isError?: boolean } // cast in case of custom return shape
 
-  // 📌 Dependent Queries: Category → Manufacturer
-  useQueriesFnWithId([
+  // Dependent queries return loading/error too
+  const {
+    isLoading: dependentLoading,
+    isError: dependentError,
+  } = useQueriesFnWithId([
     {
       queryKey: EquipmentTypeQuery.GET_CATEGORIES_BY_SECTOR,
       api: FetchCategoryListBySectorTypeId,
@@ -130,7 +141,11 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
       setState: setManufacturerList,
       id: categoryId,
     },
-  ])
+  ]) as { isLoading?: boolean; isError?: boolean }
+
+  // Combined loading / error (Option A)
+  const isLoading = Boolean(primaryLoading) || Boolean(dependentLoading)
+  const isError = Boolean(primaryError) || Boolean(dependentError)
 
   // Map status for table display
   useEffect(() => {
@@ -142,7 +157,9 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     setTableValue(modified)
   }, [equipmentList])
 
+  // ---------------------------
   // 📌 Mutations
+  // ---------------------------
   const postMutation = useMutationFn(
     AddNewEquipmentType,
     EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
@@ -152,13 +169,17 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     EquipmentTypeQuery.GET_ALL_EQUIPMENT_TYPES,
   )
 
+  // ---------------------------
   // 📌 Submit Handler
+  // ---------------------------
   function onSubmit(data: z.infer<typeof EquipmentTypeSaveSchema>): void {
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
-  
+    const manufacturer = manufacturerList.find(
+      (m) => m.equipmentMakeName === data.manufacturer,
+    )
 
     const payload: Partial<EquipmentTypeSaveDTO> = {
       equipmentType: data.equipmentType || '',
@@ -184,25 +205,28 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     )
   }
 
+  // ---------------------------
   // 📌 Update Handler
+  // ---------------------------
   function onUpdate(data: EquipmentTypeUpdateDTO): void {
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
- 
+    const manufacturer = manufacturerList.find(
+      (m) => m.equipmentMakeName === data.manufacturer,
+    )
 
     const payload: EquipmentTypeUpdateDTO = {
-manufacturer:data.manufacturer,
+      manufacturer: data.manufacturer,
       remarks: data.remarks,
       status: data.status === 'Active' ? 1 : 0,
       equipmentType: data.equipmentType,
       lastUpdatedBy: String(session?.userId),
       categoryId: category ? Number(category.categoryId) : 0,
-
-
+      // Optionally include manufacturerId if API expects it
+      // manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
     }
-
 
     putMutation.mutate(
       { equipmentTypeId: data.equipmentTypeId!, equipmentType: payload },
@@ -219,7 +243,9 @@ manufacturer:data.manufacturer,
     )
   }
 
-  // 📌 Handlers for dependent dropdowns
+  // ---------------------------
+  // Handlers for dependent dropdowns
+  // ---------------------------
   const handleSectorChange = (name: string, value: string) => {
     const selectedSector = sectorList.find((s) => s.sectorName === value)
     setSectorId(selectedSector?.sectorTypeId || null)
@@ -244,7 +270,9 @@ manufacturer:data.manufacturer,
     setFormFields((prev: any) => ({ ...prev, [name]: value }))
   }
 
-  // 📌 Fields
+  // ---------------------------
+  // Fields
+  // ---------------------------
   const fields: Array<Field> = [
     {
       name: 'equipmentType',
@@ -332,21 +360,20 @@ manufacturer:data.manufacturer,
   ]
 
   const options = {
-  sectorName: sectorList
-    .map((s) => s.sectorName || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)), // Alphabetical sort
-  equipmentCategory: categoryList
-    .map((c) => c.equipmentCategory || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)), // Alphabetical sort
-  manufacturer: manufacturerList
-    .map((m) => m.equipmentMakeName || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)), // Optional: sort manufacturer too
-  status: ['Active', 'Inactive'],
-}
-
+    sectorName: sectorList
+      .map((s) => s.sectorName || '')
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)), // Alphabetical sort
+    equipmentCategory: categoryList
+      .map((c) => c.equipmentCategory || '')
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)), // Alphabetical sort
+    manufacturer: manufacturerList
+      .map((m) => m.equipmentMakeName || '')
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)), // Optional: sort manufacturer too
+    status: ['Active', 'Inactive'],
+  }
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -396,35 +423,41 @@ manufacturer:data.manufacturer,
 
   return (
     <div className="m-2.5">
-      <CustomTable
-        headcells={headCells}
-        rows={tableValue}
-        pageName="Equipment Model"
-        functions={allFunctions}
-        tabsData={[]}
-        access={{
-          hasCreateAccess: hasCreateAccess,
-          hasUpdateAccess: hasUpdateAccess,
-        }}
-        hide={{
-          add: !hasCreateAccess,
-          filter: false,
-          hidden: false,
-          download: false,
-          uploadDownload: true,
-          downloadTemplate: true,
-          Delete: true,
-        }}
-      />
+      {isLoading || tableValue.length === 0 ? ( // 👈 Show loader until both API data are ready
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
+      ) : isError ? (
+        toast.error('Failed to load data!')
+      ) : (
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Equipment Model"
+          functions={allFunctions}
+          tabsData={[]}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+            downloadTemplate: true,
+            Delete: true,
+          }}
+        />
+      )}
 
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal open={isOpen} onClose={handleClose}>
             <CustomForm
               initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
+              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
               onClose={handleClose}
               fields={fields}
               options={options}
