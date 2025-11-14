@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface MultiSelectProps {
   label: string;
-  options: Array<string | number>;
+  options: Array<string>;
   selected: Array<string>;
   onChange: (selected: Array<string>) => void;
   placeholder?: string;
@@ -29,41 +29,34 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filtered, setFiltered] = useState(options);
-
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // ✅ Correct field type: string array
-  const field = useFieldContext<string[]>();
+  const field = useFieldContext<Array<string>>();
   const errors = useStore(field.store, (state) => state.meta.errors);
-console.log(field);
 
-  // 🔍 Filtering
+  /* ---------------- FILTER LOGIC ---------------- */
   useEffect(() => {
     if (!search.trim()) {
       setFiltered(options);
     } else {
       const lower = search.toLowerCase();
-      setFiltered(
-        options.filter((opt) =>
-          String(opt).toLowerCase().includes(lower)
-        )
-      );
+      setFiltered(options.filter((opt) => opt.toLowerCase().includes(lower)));
     }
   }, [search, options]);
 
-  // Click Outside Close
+  /* ---------------- CLICK OUTSIDE ---------------- */
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setOpen(false);
-        field.handleBlur();
+        // field.handleBlur(); // mark touched ONLY when dropdown closes
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Toggle selection
+  /* ---------------- SELECT / UNSELECT ---------------- */
   const toggleOption = (option: string) => {
     let updated: string[];
 
@@ -73,13 +66,11 @@ console.log(field);
       updated = [...selected, option];
     }
 
-    // Update parent
     onChange(updated);
-
-    // Update form field (MUST send array)
-    field.handleChange(updated);
-    field.handleBlur();
+    field.handleChange(updated); // store array (correct)
   };
+
+  const displayText = selected.length ? selected.join(", ") : "";
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
@@ -91,7 +82,7 @@ console.log(field);
         {required && <span className="text-red-400"> *</span>}
       </label>
 
-      {/* Input */}
+      {/* Input Box */}
       <div
         className={cn(
           "w-full border rounded-md px-3 py-2 flex items-center justify-between bg-white cursor-text",
@@ -103,41 +94,42 @@ console.log(field);
         <input
           type="text"
           value={search}
-          placeholder={selected.length ? selected.join(", ") : placeholder}
+          placeholder={displayText || placeholder}
           onChange={(e) => setSearch(e.target.value)}
           onFocus={() => setOpen(true)}
-          onBlur={() => field.handleBlur()}
           disabled={disabled}
           className="w-full outline-none bg-transparent text-gray-700 placeholder-gray-400"
         />
+
         <ChevronDown className="ml-2 h-4 w-4 text-gray-500" />
       </div>
 
-      {/* Dropdown */}
+      {/* Dropdown List */}
       {open && (
         <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-md max-h-48 overflow-y-auto">
           {filtered.length > 0 ? (
             filtered.map((opt) => (
               <div
                 key={opt}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => toggleOption(String(opt))}
+                onMouseDown={(e) => e.preventDefault()} // prevent blur
+                onClick={() => toggleOption(opt)}
                 className={cn(
                   "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm text-gray-700",
-                  selected.includes(String(opt)) && "bg-gray-50 font-medium"
+                  selected.includes(opt) && "bg-gray-50 font-medium"
                 )}
               >
                 <div
                   className={cn(
                     "h-4 w-4 border rounded-sm flex items-center justify-center",
-                    selected.includes(String(opt))
+                    selected.includes(opt)
                       ? "bg-primary text-white border-primary"
                       : "border-gray-300"
                   )}
                 >
-                  {selected.includes(String(opt)) && <Check className="h-3 w-3" />}
+                  {selected.includes(opt) && <Check className="h-3 w-3" />}
                 </div>
-                {String(opt)}
+
+                {opt}
               </div>
             ))
           ) : (
@@ -146,7 +138,8 @@ console.log(field);
         </div>
       )}
 
-      {field.state.meta.isTouched && field.state.value.length === 0 && (
+      {/* ERROR MESSAGE (Correct Condition) */}
+      {field.state.meta.isTouched && selected.length === 0 && (
         <ErrorMessages errors={errors} />
       )}
     </div>

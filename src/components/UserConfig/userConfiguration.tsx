@@ -276,7 +276,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api: commonServices.FetchAllCustomerr,
+      api: commonServices.FetchfindAllCustomer,
       setState: setCustomerList,
       id: companyId,
     },

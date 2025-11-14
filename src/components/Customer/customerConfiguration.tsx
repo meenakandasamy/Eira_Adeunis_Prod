@@ -155,8 +155,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   const [CountryId, setCountryId] = useState<number>(0)
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  console.log(formFields,"formFields")
-console.log(imagechange);
+  const [Tableloading, setTableloading]= useState<boolean>(true)
 
   const { isLoading, isError } = useQueriesFn([
 
@@ -197,6 +196,7 @@ console.log(imagechange);
       queryKey: CustomerQuery.GET_ALL_CUSTOMER,
       api:FetchCompanybyId,
       setState: (res: any) => {
+        setTableloading(true)
         const data = Array.isArray(res) ? res : [res]
         const modified = data.map((item) => ({
           ...item,
@@ -204,6 +204,7 @@ console.log(imagechange);
         created:formatDate(item.createdDate)
         }))
         setTableValue(modified)
+         setTableloading(false)
       },
       id:session.companyId,
     },
@@ -653,7 +654,7 @@ customerLogoPath:row.customerLogoPath
   
   return (
     <div className="m-2.5">
-      {isLoading ? (
+      {isLoading&&Tableloading ? (
         <Loader />
       ) : isError ? (
         toast.error('Failed to load products!')
