@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface MultiSelectProps {
   label: string;
-  options: Array<string>;
+  options: Array<string | number>;
   selected: Array<string>;
   onChange: (selected: Array<string>) => void;
   placeholder?: string;
@@ -29,36 +29,56 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filtered, setFiltered] = useState(options);
+
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const field = useFieldContext<string>();
+  // ✅ Correct field type: string array
+  const field = useFieldContext<string[]>();
   const errors = useStore(field.store, (state) => state.meta.errors);
+console.log(field);
 
+  // 🔍 Filtering
   useEffect(() => {
-    if (search.trim() === "") setFiltered(options);
-    else {
+    if (!search.trim()) {
+      setFiltered(options);
+    } else {
       const lower = search.toLowerCase();
-      setFiltered(options.filter((opt) => opt.toLowerCase().includes(lower)));
+      setFiltered(
+        options.filter((opt) =>
+          String(opt).toLowerCase().includes(lower)
+        )
+      );
     }
   }, [search, options]);
 
-  // Close when clicking outside
+  // Click Outside Close
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setOpen(false);
+        field.handleBlur();
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Toggle selection
   const toggleOption = (option: string) => {
+    let updated: string[];
+
     if (selected.includes(option)) {
-      onChange(selected.filter((v) => v !== option));
+      updated = selected.filter((v) => v !== option);
     } else {
-      onChange([...selected, option]);
+      updated = [...selected, option];
     }
+
+    // Update parent
+    onChange(updated);
+
+    // Update form field (MUST send array)
+    field.handleChange(updated);
+    field.handleBlur();
   };
 
   return (
@@ -71,7 +91,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         {required && <span className="text-red-400"> *</span>}
       </label>
 
-      {/* Main input (acts as search + trigger) */}
+      {/* Input */}
       <div
         className={cn(
           "w-full border rounded-md px-3 py-2 flex items-center justify-between bg-white cursor-text",
@@ -86,6 +106,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           placeholder={selected.length ? selected.join(", ") : placeholder}
           onChange={(e) => setSearch(e.target.value)}
           onFocus={() => setOpen(true)}
+          onBlur={() => field.handleBlur()}
           disabled={disabled}
           className="w-full outline-none bg-transparent text-gray-700 placeholder-gray-400"
         />
@@ -99,23 +120,24 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             filtered.map((opt) => (
               <div
                 key={opt}
-                onClick={() => toggleOption(opt)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => toggleOption(String(opt))}
                 className={cn(
                   "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm text-gray-700",
-                  selected.includes(opt) && "bg-gray-50 font-medium"
+                  selected.includes(String(opt)) && "bg-gray-50 font-medium"
                 )}
               >
                 <div
                   className={cn(
                     "h-4 w-4 border rounded-sm flex items-center justify-center",
-                    selected.includes(opt)
+                    selected.includes(String(opt))
                       ? "bg-primary text-white border-primary"
                       : "border-gray-300"
                   )}
                 >
-                  {selected.includes(opt) && <Check className="h-3 w-3" />}
+                  {selected.includes(String(opt)) && <Check className="h-3 w-3" />}
                 </div>
-                {opt}
+                {String(opt)}
               </div>
             ))
           ) : (
@@ -124,7 +146,9 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         </div>
       )}
 
-      {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
+      {field.state.meta.isTouched && field.state.value.length === 0 && (
+        <ErrorMessages errors={errors} />
+      )}
     </div>
   );
 };
