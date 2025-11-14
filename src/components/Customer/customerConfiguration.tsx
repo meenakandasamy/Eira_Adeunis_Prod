@@ -304,8 +304,7 @@ function onSubmit(data: CustomerDTO): void {
 
 function onUpdate(data: CustomerUpdateDTO): void {
   const file = data.image;
-  const hasImage = file instanceof File;
-
+  const hasImage = file instanceof File
   const cleanData = trimPayloadStrings(data);
 console.log(hasImage,"hasImage");
 console.log(file,"file");
@@ -611,6 +610,8 @@ file === null &&
   }
 
  function handleOptionClick(option: string, row: any) {
+  console.log(row,"row");
+  
   if (option === 'Edit') {
     const defaultKeys = Object.keys(defaultValues);
 
