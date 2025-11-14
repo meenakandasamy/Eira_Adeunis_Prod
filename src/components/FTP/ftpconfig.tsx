@@ -480,68 +480,72 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   })
   console.log(UpdatesiteTable, 'UpdatesiteTable')
 
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || UpdatesiteTable.length === 0 ? ( // 👈 Show loader until FTP data is ready
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={UpdatesiteTable}
-          pageName="FTP Configuration"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: true,
-          }}
-          labeldata={''}
-          isdropdown={false}
-          tabsData={tabs}
-          hide={{
-            add: true,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-            downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <div>
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={(data) =>
-                  formFields.isDirectoryCreated == 0
-                    ? onSubmit(data)
-                    : onUpdate(data)
-                }
-                onClose={handleClose}
-                fields={fields}
-                options={options}
-                folderPath={formFields?.folderPath}
-                styles={formStyles}
-                label={
-                  edit
-                    ? 'Update FTP Configuration Details'
-                    : 'Create New FTP Configuration'
-                }
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
-            </div>
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load FTP data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={UpdatesiteTable}
+        pageName="FTP Configuration"
+        functions={allFunctions}
+        tabsData={tabs}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: true,
+        }}
+        labeldata=""
+        isdropdown={false}
+        hide={{
+          add: true,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <div>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                formFields.isDirectoryCreated == 0
+                  ? onSubmit(data)
+                  : onUpdate(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              folderPath={formFields?.folderPath}
+              styles={formStyles}
+              label={
+                edit
+                  ? 'Update FTP Configuration Details'
+                  : 'Create New FTP Configuration'
+              }
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

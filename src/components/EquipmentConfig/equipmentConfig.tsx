@@ -501,56 +501,59 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     { label: 'Active Equipment', value: 'active' },
     { label: 'Inactive Equipment', value: 'inactive' },
   ]
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader until all data loads
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load data!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Equipment Configuration"
-          functions={allFunctions}
-          tabsData={tabs}
-          labeldata="Site:"
-          customSelectOptions={{
-            options: Sitedata.map((x) => x.siteName),
-            selectedValue:selectedRole,
-            onChange: handlechangeSite,
-          }}
-          access={{ hasCreateAccess: false, hasUpdateAccess: hasUpdateAccess }}
-          hide={{
-            add: !false,
-            filter: false,
-            hidden: false,
-            download: false,
-            Delete: true,
-              downloadTemplate: true,
-            uploadDownload: true,
-          }}
-        />
-      )}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Configuration"
+        functions={allFunctions}
+        tabsData={tabs}
+        labeldata="Site:"
+        customSelectOptions={{
+          options: Sitedata.map((x) => x.siteName),
+          selectedValue: selectedRole,
+          onChange: handlechangeSite,
+        }}
+        access={{ hasCreateAccess: false, hasUpdateAccess: hasUpdateAccess }}
+        hide={{
+          add: !false,
+          filter: false,
+          hidden: false,
+          download: false,
+          Delete: true,
+          downloadTemplate: true,
+          uploadDownload: true,
+        }}
+      />
+    )}
 
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-            <div className="max-h-[90vh] overflow-auto">
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={onUpdate}
-                onClose={() => setIsOpen(false)}
-                fields={fields}
-                options={options}
-                styles={formStyles}
-                label="Update Equipment Configuration Details"
-                buttonLabel="Update"
-              />
-            </div>
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+          <div className="max-h-[90vh] overflow-auto">
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={onUpdate}
+              onClose={() => setIsOpen(false)}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label="Update Equipment Configuration Details"
+              buttonLabel="Update"
+            />
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

@@ -843,86 +843,92 @@ function onSubmitExceldata(data: any): void {
     formFields?.defMasterName &&
     formFields?.siteName
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading || rowdata.length === 0 ? (
+      // Show loader when loading or no data
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Status!')
-      ) : (
-        <LoggerTable
-          headcells={header}
-          rows={rowdata}
-          isdropdown={false}
-          options={options}
-          pageName="Parameters Mapping Template"
-          exceldata={exeltemplate}
-          functions={allFunctions}
-          onDownloaddata={handleDownload}
-          tablabel="Status"
-  
-          buttonLabel="Get File"
-          downloadlabel="Download"
-          fields={field}
-          submitFunctionsdata={(data) => onSubmitdatas(data)}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-               hasUploadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false,
-               hasDownloadAccess:formFields?.defMasterName&&mappeddata.length===0?true: false
-          }}
-          tabsData={tabs}
-          hide={{
-            add: false,
-            filter: true,
-            hidden: true,
-            download: true,
-            Delete: true,
-            uploadDownload: false,
-            downloadTemplate: false,
-          }}
-          onTabChange={handletabchange}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            {isDatalogger ? (
-              <Dataloggerform
-                initialValues={formFields}
-                submitFunctionvalue={(data) =>
-                  edit ? onUpdateExceldata(data) : onSubmitExceldata(data)
-                }
-                onClose={handleClose}
-                fields={combinedFields}
-                options={{ ...options, ...dynamicOptions }}
-                styles={formStyles}
-                label={
-                  edit ? 'Update New Parameters Mapping' : 'Create New Parameters Mapping'
-                }
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
-            ) : (
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={(data) =>
-                  edit ? onUpdate(data) : onSubmit(data)
-                }
-                onClose={handleClose}
-                fields={fields}
-                options={options}
-                styles={formStyles}
-                label={edit ? 'Update New Master' : 'Create New  Master'}
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
-            )}
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Status!')
+    ) : (
+      <LoggerTable
+        headcells={header}
+        rows={rowdata}
+        isdropdown={false}
+        options={options}
+        pageName="Parameters Mapping Template"
+        exceldata={exeltemplate}
+        functions={allFunctions}
+        onDownloaddata={handleDownload}
+        tablabel="Status"
+        buttonLabel="Get File"
+        downloadlabel="Download"
+        fields={field}
+        submitFunctionsdata={(data) => onSubmitdatas(data)}
+        access={{
+          hasCreateAccess: true,
+          hasUpdateAccess: true,
+          hasUploadAccess:
+            formFields?.defMasterName && mappeddata.length === 0 ? true : false,
+          hasDownloadAccess:
+            formFields?.defMasterName && mappeddata.length === 0 ? true : false,
+        }}
+        tabsData={tabs}
+        hide={{
+          add: false,
+          filter: true,
+          hidden: true,
+          download: true,
+          Delete: true,
+          uploadDownload: false,
+          downloadTemplate: false,
+        }}
+        onTabChange={handletabchange}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          {isDatalogger ? (
+            <Dataloggerform
+              initialValues={formFields}
+              submitFunctionvalue={(data) =>
+                edit ? onUpdateExceldata(data) : onSubmitExceldata(data)
+              }
+              onClose={handleClose}
+              fields={combinedFields}
+              options={{ ...options, ...dynamicOptions }}
+              styles={formStyles}
+              label={
+                edit ? 'Update New Parameters Mapping' : 'Create New Parameters Mapping'
+              }
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          ) : (
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label={edit ? 'Update New Master' : 'Create New Master'}
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          )}
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

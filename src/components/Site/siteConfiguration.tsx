@@ -716,34 +716,39 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
           'w-full h-9 px-2  py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    {
-      name: 'customerName',
-      label: 'Customer Name',
-      type: 'select',
-      placeholder: 'Customer Name',
-      required: true,
-      disabled:edit,
-      onChange: (name: string, value: any) => {
-        const customerId = customer.find(
-          (country) => country.customerName === value,
-        )?.customerId
-        console.log(customerId)
+   {
+  name: 'customerName',
+  label: 'Customer Name',
+  type: 'select',
+  placeholder: 'Customer Name',
+  required: true,
+  disabled: edit,
+  onChange: (name: string, value: any) => {
+    const customerId = customer.find(
+      (c) => c.customerName === value
+    )?.customerId;
 
-        if (!customerId) return
-        setCustomerId(customerId)
-       setFormFields((prev: any) => ({
-  ...prev,
-  combinedSites: "", 
-  [name]: value,
-}));
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
+    if (!customerId) return;
+
+    setCustomerId(customerId);
+
+    // Clear site-related fields when customer changes
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value,
+      siteNames: [],                   // clear selected sites
+      listCombinedDataloggerSites: [], // clear ids
+      combinedSites: "",
+    }));
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+  },
+},
+
     {
       name: 'alertsEmailId',
       label: ' Alarms Email Id',
@@ -971,35 +976,37 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
 // ✅ Conditionally show when "Combined Sites" = Yes
 ...(formFields?.combinedDataLogger === 'Yes'
   ? [
-      {
-        name: 'siteNames',
-        label: 'Select Site Names',
-        type: 'multiSelect',
-        placeholder: 'Select sites',
-        required: true,
-        onChange: (_: any, value: string[]) => {
-          const selectedIds = combineddataloggersite
-            .filter((site) => value.includes(site.siteName ?? ''))
-            .map((site) => site.siteId)
-            .filter(
-              (id): id is number =>
-                typeof id === 'number' && !Number.isNaN(id),
-            )
+    {
+  name: 'siteNames',
+  label: 'Select Site Names',
+  type: 'multiSelect',
+  placeholder: 'Select sites',
+  required: false,
+  disabled: !formFields.customerName,   // 🔥 disable until customer is chosen
+  onChange: (_: any, value: string[]) => {
+    const selectedIds = combineddataloggersite
+      .filter((site) => value.includes(site.siteName ?? ''))
+      .map((site) => site.siteId)
+      .filter(
+        (id): id is number =>
+          typeof id === 'number' && !Number.isNaN(id),
+      );
 
-          setFormFields((prev: any) => ({
-            ...prev,
-            siteNames: value,
-            listCombinedDataloggerSites: selectedIds,
-          }))
-        },
-        value: formFields.siteNames,
-        styles: {
-          wrapper: 'flex flex-col gap-1',
-          label: 'text-sm font-medium text-gray-500',
-          input:
-            'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
-        },
-      },
+    setFormFields((prev: any) => ({
+      ...prev,
+      siteNames: value,
+      listCombinedDataloggerSites: selectedIds,
+    }));
+  },
+  value: formFields.siteNames,
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
+  },
+},
+
     ]
   : []),
 
@@ -1314,7 +1321,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
-              footerNote="Note: You can add multiple email IDs and Mobile Numbers by separating them with a comma."
+              footerNote="Note: You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>

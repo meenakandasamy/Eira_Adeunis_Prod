@@ -604,61 +604,66 @@ equipmentType: EquipmentIdds
     { label: 'Active Errors', value: 'active' },
     { label: 'Inactive Errors', value: 'inactive' },
   ]
-  return (
-    <div className="m-4">
-      {isLoading ? (
+ return (
+  <div className="m-4">
+    {isLoading || tableValue.length === 0 ? (
+      // Show loader when loading or table is empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Erroe!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Error Codes"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          tabsData={tabs}
-          isdropdown={true}
-          labeldata="Equipment:"
-          customSelectOptions={{
-            options: options.equipmentType,
-             selectedValue:equipmenttypename||EquipmentIdds[0]?.equipmentType,
-            onChange: (value: any) => handleEquipmentTypeChange(value),
-          }}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-            <div className="max-h-[90vh] overflow-auto">
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={(data) =>
-                  edit ? onUpdate(data) : onSubmit(data)
-                }
-                onClose={handleClose}
-                fields={fields}
-                options={options}
-                styles={formStyles}
-                label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
-            </div>
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Error Codes!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Error Codes"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        tabsData={tabs}
+        isdropdown={true}
+        labeldata="Equipment:"
+        customSelectOptions={{
+          options: options.equipmentType,
+          selectedValue: equipmenttypename || EquipmentIdds[0]?.equipmentType,
+          onChange: (value: any) => handleEquipmentTypeChange(value),
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+          <div className="max-h-[90vh] overflow-auto">
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

@@ -323,61 +323,65 @@ export default function EquipmentCategory(
     { label: 'Inactive Equipment', value: 'inactive' },
   ]
 
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader until both API data are ready
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load data!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Equipment Category"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          isdropdown={true}
-          tablabel="Equipment"
-          tabsData={tabs}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            Delete: true,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-          }}
-          details={[]}
-          labeldata=""
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit
-                  ? 'Update Equipment Category'
-                  : 'Create New Equipment Category'
-              }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-              ondropChange={() => {}}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Category"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        isdropdown={true}
+        tablabel="Equipment"
+        tabsData={tabs}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          Delete: true,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+        }}
+        details={[]}
+        labeldata=""
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
+            onClose={handleClose}
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Equipment Category'
+                : 'Create New Equipment Category'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            ondropChange={() => {}}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

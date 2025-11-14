@@ -389,81 +389,85 @@ interface site extends BaseProps {}
   const handlechangeCustomer = (value: string) => {
     setSelectedCustomer(value)
   }
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || result.length === 0 ? (   // 👈 Same loader behavior
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Status!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={
-            selectedCustomer && selectedRole
-              ? customerfiltermap
-              : selectedRole
-                ? userfiltermap
-                : result
-          }
-          isdropdown={false}
-          pageName="User Site Map"
-          functions={allFunctions}
-          tablabel="Site Map"
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          labeldata="User:"
-          labeldatas="Customer:"
-          customSelectOptions={{
-options: userList
-    .map((x) => x.userName || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
-            selectedValuedata: selectedCustomer,
-            onChange: handlechangeUser,
-            onChangedata: handlechangeCustomer,
-            optionsdata: Customerlist
-    .map((x) => x.customerName || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
-          }}
-          onCheckeddataChange={handleCheckboxChange}
-          tabsData={[]}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: selectedRows.length === 0 ? true : false,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Status!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={
+          selectedCustomer && selectedRole
+            ? customerfiltermap
+            : selectedRole
+              ? userfiltermap
+              : result
+        }
+        isdropdown={false}
+        pageName="User Site Map"
+        functions={allFunctions}
+        tablabel="Site Map"
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        labeldata="User:"
+        labeldatas="Customer:"
+        customSelectOptions={{
+          options: userList
+            .map((x) => x.userName || '')
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b)),
+          selectedValuedata: selectedCustomer,
+          onChange: handlechangeUser,
+          onChangedata: handlechangeCustomer,
+          optionsdata: Customerlist
+            .map((x) => x.customerName || '')
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b)),
+        }}
+        onCheckeddataChange={handleCheckboxChange}
+        tabsData={[]}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: selectedRows.length === 0 ? true : false,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Site Map' : 'Create New Site Map'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={edit ? 'Update Site Map' : 'Create New Site Map'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }
