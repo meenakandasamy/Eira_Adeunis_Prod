@@ -113,6 +113,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
@@ -181,6 +182,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
       setState: (data: Array<Row>) => {
+                  setTableloading(true)
+
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -190,6 +193,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
           prodFlag: String(item.prodFlag),
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
       id: siteIddata ?? '',
     },
@@ -504,7 +508,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   ]
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader until all data loads
+    {isLoading || Tableloading ? ( // 👈 Show loader until all data loads
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

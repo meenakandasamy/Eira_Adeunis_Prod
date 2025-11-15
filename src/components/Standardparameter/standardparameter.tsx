@@ -31,6 +31,7 @@ import {
   standardparameterServices,
   standardparameterQuery,
 } from '@/integrations/Services/standardParameterService'
+import { se } from 'date-fns/locale'
 interface Standardparameter extends BaseProps {}
 
   export const Standardparameter = (props: Standardparameter): JSX.Element => {
@@ -101,6 +102,7 @@ interface Standardparameter extends BaseProps {}
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [status, setStatus] = useState<Array<status>>([])
   const [Customer, setCustomer] = useState<customer[]>([])
 
@@ -111,11 +113,13 @@ interface Standardparameter extends BaseProps {}
       queryKey: standardparameterQuery.GET_ALL_STANDARDPARAMETER,
       api: FetchAllstandardparameters,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
     },
     {
@@ -348,7 +352,7 @@ customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
 
   return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // Show loader when data fetching or temporarily empty
+    {isLoading ||Tableloading ? ( // Show loader when data fetching or temporarily empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

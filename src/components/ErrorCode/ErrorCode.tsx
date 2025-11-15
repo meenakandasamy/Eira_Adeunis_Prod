@@ -71,6 +71,7 @@ interface Errorcode extends BaseProps {}
   const [errorCodes, setErrorCodes] = useState<Customer[]>([])
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
 const EquipmentIdds = equipmentTypeIdd
   .map(item => ({
@@ -137,6 +138,7 @@ const EquipmentIdds = equipmentTypeIdd
       queryKey: ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
       api: FetchErrorCodesByEquipmentType,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -148,6 +150,7 @@ const EquipmentIdds = equipmentTypeIdd
                 : 'High',
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
       id: equipmenttypeId ?? '',
     },
@@ -606,7 +609,7 @@ equipmentType: EquipmentIdds
   ]
  return (
   <div className="m-4">
-    {isLoading || tableValue.length === 0 ? (
+    {isLoading || Tableloading ? (
       // Show loader when loading or table is empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />

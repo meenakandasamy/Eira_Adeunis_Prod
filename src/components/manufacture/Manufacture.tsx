@@ -30,6 +30,7 @@ interface Manufacture extends BaseProps {}
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [equipmentMakes, setEquipmentMakes] = useState<Array<any>>([]);
+  const [Tableloading, setTableloading] = useState<boolean>(true);
   const [categories, setCategories] = useState<Array<any>>([]);
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
 

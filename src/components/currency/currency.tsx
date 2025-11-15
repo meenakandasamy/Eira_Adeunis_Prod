@@ -25,6 +25,7 @@ export default function CostScreen(props: Cost): JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState(false)
   const [formFields, setFormFields] = useState<any[]>([])
+  const [Tableloading, setTableloading] = useState(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [loading, setLoading] = useState(false)
   const [isSiteLoading, setIsSiteLoading] = useState(true)
@@ -71,6 +72,7 @@ export default function CostScreen(props: Cost): JSX.Element {
 
     const controller = new AbortController()
     const fetchCurrency = async () => {
+      setTableloading(true)
       setLoading(true)
       try {
         const payload = await FetchCurrencyData(selectedSiteId)
@@ -98,6 +100,7 @@ export default function CostScreen(props: Cost): JSX.Element {
           __raw: r,
         }))
         setTableValue(mapped)
+        setTableloading(false)
       } catch (err: any) {
         console.error('Error fetching currency data:', err)
         toast.error('Failed to load currency data')
@@ -175,7 +178,7 @@ export default function CostScreen(props: Cost): JSX.Element {
       )}
 
       {/* Loader */}
-      {isSiteLoading || loading ? (
+      {isSiteLoading || loading || Tableloading ? (
         <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>

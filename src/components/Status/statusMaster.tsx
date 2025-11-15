@@ -65,6 +65,7 @@ export default function RouteComponent(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [status, setStatus] = useState<Array<StatusOption>>([])
   const [edit, setEdit] = useState<boolean>(false)
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
 
   const [derivedstatus, setDriviedstatus] = useState<Array<derivedstatus>>([])
@@ -86,11 +87,13 @@ export default function RouteComponent(): JSX.Element {
       queryKey: statusQuery.GET_ALL_STATUS,
       api: statusServices.FetchAllstatuss,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
       id: statusMasterId,
     },
@@ -377,7 +380,7 @@ export default function RouteComponent(): JSX.Element {
 
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // Show loader when loading or table empty
+    {isLoading || Tableloading ? ( // Show loader when loading or table empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>
