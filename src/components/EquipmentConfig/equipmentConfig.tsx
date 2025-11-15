@@ -148,16 +148,17 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
   )
 
-  const { isLoading, isError } = useQueriesFn([
-    {
+ useQueriesFn([
+
+  ])
+
+  const Id = sessionStorage.getItem('userId')
+  const { isLoading, isError } = useQueriesFnWithId([
+        {
       queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
       api: FetchStatusListByCompanyId,
       setState: setStatusMasterList,
     },
-  ])
-
-  const Id = sessionStorage.getItem('userId')
-  const StateCallQuery = [
     {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
       api: FetchAllEquipmentsBySiteId,
@@ -192,8 +193,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       },
       id: siteIddata ?? '',
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+
 
   function onUpdate(data: EquipmentconfigUpdateDTO): void {
     const daily = String(data.dailyGenBasedOn) === 'Today Energy' ? 1 : 2
