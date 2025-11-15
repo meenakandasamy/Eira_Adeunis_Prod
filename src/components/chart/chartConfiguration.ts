@@ -48,7 +48,7 @@ const chartConfigurations: Partial<
         ? [
             {
               key: 'irradiation',
-              name: 'Isolation (kWh/m²)',
+              name: 'Insolation (kWh/m²)',
               type: CHART_TYPE.LINE,
               yAxisIndex: 0,
             },
@@ -77,7 +77,7 @@ const chartConfigurations: Partial<
       {
         name:
           chartType === CHART_TYPE.BAR
-            ? 'Isolation (kWh/m²)'
+            ? 'Insolation (kWh/m²)'
             : 'Irradiation (W/m²)',
         index: 0,
       },
