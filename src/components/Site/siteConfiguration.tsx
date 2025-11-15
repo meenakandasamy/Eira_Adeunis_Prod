@@ -240,7 +240,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     mobileNumber: '',
     siteImage: '',
     customerName: '',
-
+siteNames:"",
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
@@ -510,20 +510,22 @@ if (siteNameId) {
   const onlyTimezoneUpdate = String(data.timezoneName || "")
     .split(")")[1]
     ?.trim();
-    const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
-    ? formFields.listCombinedDataloggerSites
-        .map((id: number | string) => Number(id))
-        .filter((id: number) => !Number.isNaN(id))
-    : []
+    // const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
+    // ? formFields.listCombinedDataloggerSites
+    //     .map((id: number | string) => Number(id))
+    //     .filter((id: number) => !Number.isNaN(id))
+    // : []
+    console.log( formFields.siteNames," formFields.siteNames");
+    
+    const idss = formFields.siteNames.map(v => Number(v.split("-")[1]));
+    console.log(idss,"idss");
+    
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
   );
       const customerName = customer.find((v) => v.customerName === data.customerName);
      const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
    const siteNameId=siteName?.siteId===undefined?true:false
- 
-console.log(formFields.userName);
-
 const ids = formFields.userName.map(v => Number(v.split("-")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
@@ -558,7 +560,7 @@ const ids = formFields.userName.map(v => Number(v.split("-")[1]));
       lastUpdatedBy: String(User),
       sectorTypeId: 1,
       listCombinedDataloggerSites: combinedDataLoggerValue
-        ? combinedSiteIds
+        ? idss
         : [],
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
@@ -633,7 +635,7 @@ data.siteImage === null &&
       createdBy: String(User),
       lastUpdatedBy: String(User),
       listCombinedDataloggerSites: combinedDataLoggerValue
-        ? combinedSiteIds
+        ? idss
         : [],
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
@@ -949,21 +951,11 @@ if (siteNameId) {
   required: false,
   disabled: !formFields.customerName,   // 🔥 disable until customer is chosen
   onChange: (_: any, value: string[]) => {
-    const selectedIds = combineddataloggersite
-      .filter((site) => value.includes(site.siteName ?? ''))
-      .map((site) => site.siteId)
-      .filter(
-        (id): id is number =>
-          typeof id === 'number' && !Number.isNaN(id),
-      );
+        console.log('Selected siteName values:', value)
+        setFormFields({ ...formFields, siteNames: value })
+      },
+      value: formFields.siteNames,
 
-    setFormFields((prev: any) => ({
-      ...prev,
-      siteNames: value,
-      listCombinedDataloggerSites: selectedIds,
-    }));
-  },
-  value: formFields.siteNames,
   styles: {
     wrapper: 'flex flex-col gap-1',
     label: 'text-sm font-medium text-gray-500',
@@ -1056,7 +1048,7 @@ const options: Record<string, (string | number)[]> = {
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
   siteNames: sitelist
-    .map((site) => site.siteName)
+    .map((site) => site.siteName+"-"+site.siteId)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
   status: status
@@ -1147,6 +1139,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
   )
+   
   .map((user: any) => user.userName+"-"+user.userId);
     
     if (option === 'Edit') {

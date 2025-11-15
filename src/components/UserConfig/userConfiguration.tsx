@@ -300,10 +300,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const onSubmit = (data: UserDTO) => {
     const selectRolre = role.find((r) => r.roleName === data.roleName)
     // Add null check for formFields.siteName to prevent filter error
-    const matchedSites = sitelist
-      .filter((site) => (formFields.siteName || []).includes(site.siteName))
-      .map((site) => site.siteId)
-    console.log(matchedSites)
+  const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
 
     // Find the selected user type from the userTypes array
     const selectedUserType = userTypes.find(
@@ -324,7 +321,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       companyId: Number(companyId),
       customerId: Number(selectedCustomer?.customerId),
       roleId: Number(selectRolre?.roleId),
-      siteIds: matchedSites,
+      siteIds: ids,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
     }
@@ -351,10 +348,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const onUpdate = (data: UserUpdateDTO) => {
     const selectedRole = role.find((r) => r.roleName === data.roleName)
   
- const matchedSites = sitelist
-      .filter((site) => (formFields.siteName || []).includes(site.siteName))
-      .map((site) => site.siteId)
-    console.log(matchedSites)
+
     const {
       userTypeName,
       roleName,
@@ -373,7 +367,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       lastUpdatedDate,
       ...filteredData
     } = data
-  
+  const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
@@ -387,7 +381,7 @@ console.log(data.customerName);
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-       siteIds: matchedSites,
+       siteIds: ids,
       customerId: Number(selectedCustomer?.customerId),
       roleId: Number(selectedRole?.roleId),
       status: data.status === 'Active' ? 1 : 0,
@@ -425,7 +419,7 @@ console.log(data.customerName);
   status: ['Active', 'Inactive'],
 
   siteName: sitelist
-    .map((site) => site.siteName)
+    .map((site) => site.siteName+"-"+site.siteId)
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b)),
 
@@ -693,9 +687,11 @@ console.log(data.customerName);
       console.log(maplist);
       
        const matchedUser = maplist.find((user) => user.userId === row.userId);
-    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName) || [];
-    console.log(filteredSiteNames,"filteredSiteNames");
-    
+       console.log(matchedUser);
+       
+    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"-"+site.siteId) ;
+console.log(filteredSiteNames);
+
       setCountryId(countryId || 0)
       const datas = {...row, siteName: filteredSiteNames }
       setFormFields(datas)
