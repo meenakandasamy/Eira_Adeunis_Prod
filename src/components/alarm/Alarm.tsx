@@ -49,7 +49,6 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
@@ -93,7 +92,7 @@ useEffect(() => {
          
           return {
             ...item,
-               priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
+               priority:item.priority===1?"Low":item.priority===2?"Medium":'High',
                
 lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
           };

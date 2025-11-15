@@ -160,6 +160,7 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [datalogger, setdatalogger] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
+    const [Tableloading, setTableloading]= useState<boolean>(true)
   const [equipmentIds,setEquipmentIds] = useState<string>("")
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -250,6 +251,7 @@ useEffect(() => {
     },
   ])
   const StateCallQuery = [
+    
     {
       queryKey: commonQuery.GET_EQUIPMENT_BY_SITE_ID,
       api: commonServices.FetchAllEquipmentsBySiteId,
@@ -260,6 +262,7 @@ useEffect(() => {
       queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
       api: customerServices.FetchAllCustomizeAlerts,
       setState: (res: any) => {
+        setTableloading(true)
         const data = Array.isArray(res) ? res : [res]
          const equipmentId = data
     .map(item => item.equipmentId)
@@ -268,6 +271,7 @@ useEffect(() => {
 setEquipmentIds(equipmentId)
   console.log("Equipment IDs:", equipmentIds); 
         setRawAlerts(data)
+          setTableloading(false)
       },
       id:session.userId
     },
@@ -869,7 +873,7 @@ if (mappedOperators.length === 1) {
   ]
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader when data loading or temporarily empty
+    {isLoading || Tableloading ? ( // 👈 Show loader when data loading or temporarily empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

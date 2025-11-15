@@ -221,8 +221,6 @@ export default function Datalogger(): JSX.Element {
   const [Checkboxdata,setCheckboxdata]= useState<Array<Row>>([])
     const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const[isTableLoading,setisTableLoading]= useState(false)
-  console.log(isTableLoading);
-  
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
     status: 'Active',
@@ -1155,7 +1153,7 @@ stdParameterName: stdParameter.map((v) => v.stdUom).sort((a, b) => a.localeCompa
   return (
   <div className="m-2.5">
     {/* MAIN LOADER */}
-    {isLoading || rowdata.length === 0 ? (
+    {isLoading? (
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

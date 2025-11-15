@@ -162,6 +162,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       queryKey: FtpQuery.GET_ALL_FTP,
       api: FetchAllFtp,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -192,10 +193,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     {
       queryKey: FtpQuery.GET_ALL_FTP,
       api: FtpServices.FetchFtpsite,
-      setState: (data:Array<Row>)=>{
-setTableValue(data)
-setTableloading(false)
-      },
+      setState: setSiteTable,
       id: siteIds,
     },
   ]
@@ -470,21 +468,20 @@ setTableloading(false)
   const tabs: Array<Tab> = []
   const UpdatesiteTable = tableValue.map((site) => {
     const match = siteTable.find((sitee) => sitee.siteId === site.siteId)
-    console.log(match)
-
-    console.log(match?.fileFrequency)
+setTableloading(false);
     return {
       ...site,
       fileFrequency: match?.fileFrequency || '',
       fileType: match?.fileType || '',
       site_Configurationid: match?.site_Configurationid || '',
+      // setTableloading(false)
     }
   })
   console.log(UpdatesiteTable, 'UpdatesiteTable')
 
  return (
   <div className="m-2.5">
-    {isLoading && Tableloading ? ( // 👈 Show loader until FTP data is ready
+    {isLoading || Tableloading? ( // 👈 Show loader until FTP data is ready
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

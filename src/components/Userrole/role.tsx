@@ -100,11 +100,8 @@ const filteredAndSorted = activity
     activityLabel: orderMap.get(act.activityName).label
   }));
 
-
-
-
-  const { isLoading, isError } = useQueriesFn([
-    {
+   const { isLoading, isError } =useQueriesFnWithId( [
+        {
       queryKey: RoleQuery.GET_ALL_ACTIVITY,
       api: FetchAllActivity,
       setState: (data: any) => {
@@ -121,9 +118,6 @@ const filteredAndSorted = activity
         setAllActivity(modifiedData);
       },
     },
-  ]);
-
-   const StateCallQuery = [
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
       api:FetchCompanyId,
@@ -140,8 +134,8 @@ const filteredAndSorted = activity
 
    id:session.companyId
     },
-   ]
-    useQueriesFnWithId(StateCallQuery);
+   ])
+
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {
