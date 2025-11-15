@@ -415,7 +415,7 @@ console.log(data.customerName);
       return a.localeCompare(b);     // Alphabetical for others
     }),
 
-  status: ['Active', 'Inactive'], // already sorted
+  status: ['Active', 'Inactive'],
 
   siteName: sitelist
     .map((site) => site.siteName)

@@ -269,9 +269,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
    const queryClient = useQueryClient();
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-
-const { isLoading, isError } = useQueriesFnWithId([
-        {
+  const state=  [{
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
       setState: setSitetype,
@@ -301,7 +299,10 @@ const { isLoading, isError } = useQueriesFnWithId([
       queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
       api: siteServices.FetchAllUnits,
       setState: setUnits,
-    },
+    },]
+useQueriesFn(state)
+const { isLoading, isError } = useQueriesFnWithId([
+      
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -367,13 +368,7 @@ const { isLoading, isError } = useQueriesFnWithId([
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezone
   );
-
-  const matchedSites = Userlist.filter((site) =>
-    formFields.userName && Array.isArray(formFields.userName)
-      ? formFields.userName.includes(site.userName)
-      : false
-  ).map((site) => site.userId);
-
+const ids = formFields.userName.map(v => Number(v.split("-")[1]));
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
 
   const combinedDataLoggerValue =
@@ -418,7 +413,7 @@ const { isLoading, isError } = useQueriesFnWithId([
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId||1,
-      userIds: matchedSites,
+      userIds: ids,
  combinedSites: siteName?.siteId ,
 
     };
@@ -479,7 +474,7 @@ console.log(payload,"payload");
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
-      userIds: matchedSites,
+      userIds: ids
     };
 if (siteNameId) {
   delete payload.combinedSites;
@@ -525,13 +520,10 @@ if (siteNameId) {
       const customerName = customer.find((v) => v.customerName === data.customerName);
      const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
    const siteNameId=siteName?.siteId===undefined?true:false
-  const matchedSites = Userlist.filter((site) =>
-    formFields.userName && Array.isArray(formFields.userName)
-      ? formFields.userName.includes(site.userName)
-      : false
-  ).map((site) => site.userId);
+ 
+console.log(formFields.userName);
 
-
+const ids = formFields.userName.map(v => Number(v.split("-")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
@@ -570,7 +562,7 @@ if (siteNameId) {
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
-      userIds: matchedSites,
+      userIds:ids,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
     
@@ -646,7 +638,7 @@ data.siteImage === null &&
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
-      userIds: matchedSites,
+      userIds:ids,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
       siteImage: base64String,
@@ -1046,7 +1038,7 @@ const options: Record<string, (string | number)[]> = {
       .filter((type): type is string => Boolean(type)),
       
   userName: Userlist
-  .map((u) => u.userName)
+  .map((u) => u.userName+"-"+u.userId)
   .filter((name): name is string => Boolean(name))
   .sort((a, b) => a.localeCompare(b)
     ),
@@ -1109,9 +1101,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
   )
-  .map((user: any) => user.userName);
-  console.log(matchedUsers);
-  
+  .map((user: any) => user.userName+"-"+user.userId);
     
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
@@ -1224,7 +1214,6 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
               footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
-
             />
           </Modal>
         </div>
