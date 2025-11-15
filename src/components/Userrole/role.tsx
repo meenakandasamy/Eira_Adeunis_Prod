@@ -99,9 +99,7 @@ const filteredAndSorted = activity
     ...act,
     activityLabel: orderMap.get(act.activityName).label
   }));
-
-   const { isLoading, isError } =useQueriesFnWithId( [
-        {
+const state=[     {
       queryKey: RoleQuery.GET_ALL_ACTIVITY,
       api: FetchAllActivity,
       setState: (data: any) => {
@@ -117,7 +115,10 @@ const filteredAndSorted = activity
         ];
         setAllActivity(modifiedData);
       },
-    },
+    },]
+    useQueriesFn(state)
+   const { isLoading, isError } =useQueriesFnWithId( [
+   
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
       api:FetchCompanyId,

@@ -1223,6 +1223,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
+              footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>
