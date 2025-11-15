@@ -178,6 +178,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
+  
+  const [Istableloading, setIstableloading] = useState<boolean>(true)
 
   useEffect(() => {
     const loadUserTypes = async () => {
@@ -196,8 +198,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     loadUserTypes()
   }, [])
 
-   const { isLoading, isError } =useQueriesFnWithId( [
-      {
+   const state=[      {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
@@ -206,7 +207,11 @@ export const UserConfiguration = (props: User): JSX.Element => {
       queryKey: UserQuery.GET_ALL_USERTYPE,
       api: userServices.FetchAllUserType,
       setState: setUserTypes,
-    },
+    },]
+    useQueriesFn(state)
+   
+   const { isLoading, isError } =useQueriesFnWithId([
+
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api:
@@ -214,11 +219,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
           ? userServices.FetchAllUsersByCompanyId
           : userServices.FetchAllUsers,
       setState: (data: Array<Row>) => {
+        setIstableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+         setIstableloading(false)
       },
       id:
         session.userTypeName === 'OEM' ? session.companyId : session.customerId,
@@ -277,7 +284,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
   ])
 
-  console.log(CountryId)
+
 
   const postMutation = useMutationFn(
     userServices.AddNewUser,
@@ -708,7 +715,7 @@ console.log(data.customerName);
   ]
 return (
   <div className="m-2.5">
-    {isLoading ? ( // 👈 Show loader when data fetching or temporarily empty
+    {isLoading&&Istableloading ? ( 
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

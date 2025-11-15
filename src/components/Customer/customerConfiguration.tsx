@@ -166,10 +166,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   })
   return trimmed
 }
-
-  
-  const { isLoading, isError } = useQueriesFnWithId( [
-     {
+const state=[  {
       queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION,
       api: FetchAllsSubscription,
       setState: setAllSubscription,
@@ -179,7 +176,11 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
-    },
+    },]
+    useQueriesFn(state)
+  
+  const { isLoading, isError } = useQueriesFnWithId( [
+   
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -648,7 +649,7 @@ customerLogoPath:row.customerLogoPath
   
    return (
     <div className="m-2.5">
-      {isLoading || Tableloading ? (  // 👈 Added condition for loader
+      {isLoading ? (  // 👈 Added condition for loader
         <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>
