@@ -684,14 +684,10 @@ console.log(data.customerName);
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
-      console.log(maplist);
-      
-       const matchedUser = maplist.find((user) => user.userId === row.userId);
-       console.log(matchedUser);
-       
-    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"-"+site.siteId) ;
-console.log(filteredSiteNames);
+     
 
+       const matchedUser = maplist.find((user) => user.userId === row.userId);        
+    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"-"+site.siteId) ;
       setCountryId(countryId || 0)
       const datas = {...row, siteName: filteredSiteNames }
       setFormFields(datas)

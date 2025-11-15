@@ -510,11 +510,6 @@ if (siteNameId) {
   const onlyTimezoneUpdate = String(data.timezoneName || "")
     .split(")")[1]
     ?.trim();
-    // const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
-    // ? formFields.listCombinedDataloggerSites
-    //     .map((id: number | string) => Number(id))
-    //     .filter((id: number) => !Number.isNaN(id))
-    // : []
     console.log( formFields.siteNames," formFields.siteNames");
     
     const idss = formFields.siteNames.map(v => Number(v.split("-")[1]));
@@ -1131,17 +1126,18 @@ const options: Record<string, (string | number)[]> = {
 
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
-console.log("MOBILE FROM ROW:", row.mobileNumber);
-
-    console.log('kmdsakd', row.siteId)
-    console.log(maplist,"maplist");
     const matchedUsers = maplist
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
-  )
-   
-  .map((user: any) => user.userName+"-"+user.userId);
+  ).map((user: any) => user.userName+"-"+user.userId);
+   console.log(matchedUsers);
+  
+ const matchedSiteNames = sitelist
+  .filter(site => row.listCombinedDataloggerSites.includes(site.siteId))
+  .map(site => site.siteName+"-"+site.siteId);
     
+
+  
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -1167,6 +1163,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
 
       const value = {
         ...datas,
+        siteNames:matchedSiteNames,
         customerName: datas.customerName,
         combinedSensors: row.combinedSensors || '',
         sectorType: selectedSector?.sectorName || '',
