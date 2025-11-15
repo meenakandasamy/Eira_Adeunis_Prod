@@ -22,6 +22,7 @@ import {
   FetchAllSites,
   AddNewSite,
   UpdateSiteById,
+  DeleteSiteImage,
   FetchSitebycompanyId,
 } from '@/integrations/Services/siteService'
 import {
@@ -411,6 +412,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }, [combineddataloggersite, formFields.listCombinedDataloggerSites])
 
   const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
+  const deleteMutation = useMutationFn(DeleteSiteImage, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
 
  function onSubmit(data: SiteDTO): void {
@@ -582,22 +584,28 @@ if (siteNameId) {
 }
 
 
-async function onUpdate(data: SiteUpdateDTO): Promise<void> {
+ function onUpdate(data: SiteUpdateDTO): void {
   const statusdata = status.find((v) => v.label === String(data.status));
-  const onlyTimezoneUpdate = String(data.timezoneName || "").split(")")[1]?.trim();
-  const selectedTimezone = timezone.find((v) => v.timezoneName === onlyTimezoneUpdate);
-  const customerName = customer.find((v) => v.customerName === data.customerName);
-  const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
-  const siteNameId = siteName?.siteId === undefined ? true : false;
-
+  const onlyTimezoneUpdate = String(data.timezoneName || "")
+    .split(")")[1]
+    ?.trim();
+  const selectedTimezone = timezone.find(
+    (v) => v.timezoneName === onlyTimezoneUpdate
+  );
+      const customerName = customer.find((v) => v.customerName === data.customerName);
+     const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
+   const siteNameId=siteName?.siteId===undefined?true:false
   const matchedSites = Userlist.filter((site) =>
     formFields.userName && Array.isArray(formFields.userName)
       ? formFields.userName.includes(site.userName)
       : false
   ).map((site) => site.userId);
 
-  const combinedDataLoggerValue = String(data.combinedDataLogger) === "Yes";
-  const multipleControllerValue = String(data.multipleController) === "Yes";
+
+  const combinedDataLoggerValue =
+    String(data.combinedDataLogger) === "Yes" ? true : false;
+  const multipleControllerValue =
+    String(data.multipleController) === "Yes" ? true : false;
 
   const {
     energyGenBasedOn,
@@ -605,13 +613,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
     multipleController,
     siteNames: _siteNames,
     ...filteredData
-  } = data as SiteUpdateDTO & { siteNames?: string[] };
-
-  const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
-    ? formFields.listCombinedDataloggerSites
-        .map((id: number | string) => Number(id))
-        .filter((id: number) => !Number.isNaN(id))
-    : []
+  } = data;
 
   const file = data.siteImage;
 
@@ -635,7 +637,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       latitude: String(data.latitude),
       longitude: String(data.longitude),
       postalCode: String(data.postalCode),
-      energyGenBasedOn: 0,
+      energyGenBasedOn:0,
       multipleController: multipleControllerValue,
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
@@ -644,7 +646,7 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       isSubscriptionEmailActive: data.subsEmailIdToggle,
       isMobileAlertActive: data.mobileNumberToggle,
       status: Number(statusdata?.value),
-      customerId: Number(customerName?.customerId),
+      customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
       sectorTypeId: 1,
@@ -654,9 +656,6 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
       userIds: matchedSites,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
-      listCombinedDataloggerSites: combinedDataLoggerValue
-        ? combinedSiteIds
-        : [],
     };
 
     // ✅ Handle siteImage logic
@@ -688,8 +687,8 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
         onSuccess: () => {
           toast.success("Site updated successfully!");
           setIsOpen(false);
-          setImagechange(false);
           setFormFields(defaultValues);
+          setImagechange(false)
         },
         onError: (error: any) => {
           toast.error(`Failed to update Site: ${error.message || error}`);
@@ -697,9 +696,13 @@ async function onUpdate(data: SiteUpdateDTO): Promise<void> {
         },
       }
     );
-  } catch (error: any) {
-    toast.error(error.message || "Unexpected error during update");
-  }
+  };
+
+  reader.onerror = () => {
+    toast.error("Failed to read image file. Please try again.");
+  };
+
+  reader.readAsDataURL(file);
 }
 
   const fields: Array<Field> = [
@@ -1241,6 +1244,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         combinedSites: siteName?.siteName,
         siteType: selectedSite?.siteType || '',
         userName:matchedUsers,
+
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
         mobileNumberToggle: row.isMobileAlertActive,

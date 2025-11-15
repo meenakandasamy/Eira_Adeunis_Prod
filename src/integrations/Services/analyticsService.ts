@@ -18,7 +18,7 @@ export enum ANALYTICS_QUERY {
   GET_PARAMETER_COMPARISON_DATA = 'getParameterComparisonData',
   GET_STRING_CURRENT = 'getStringCurrent',
   GET_REVENUE_GENERATION = 'getRevenueGeneration',
-
+  GET_YIELD_RANKING = 'getYieldRanking',
   // Utility Functions
   GET_PARAMS_WITH_LOGGER_ID = 'getParamsWithLoggerId',
 }
@@ -34,7 +34,7 @@ enum analyticsEndpoints {
   getDeemedGeneration = env.VITE_GET_DEEMED_GENERATION as unknown as number,
   getPerformanceRatio = env.VITE_GET_PERFORMANCE_RATIO as unknown as number,
   getRevenueGeneration = env.VITE_GET_REVENUE_DATA as unknown as number,
-
+  getYieldRanking = env.VITE_GET_YIELD_RANKING as unknown as number,
   // Utility Functions
   getParamsUsingDataloggerId = env.VITE_GET_PARAMS_USING_DATALOGGERID as unknown as number,
 }
@@ -180,6 +180,20 @@ const fetchRevenueGenerationData = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchYieldRanking = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getYieldRanking}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch yield ranking',
+    )
+  }
+}
+
 // Utility Functions
 const fetchParamsUsingDataloggerId = async (payload: {
   dataloggerId: Array<number>
@@ -211,7 +225,7 @@ export const AnalyticsServices = {
   fetchDeemedGeneration,
   fetchPerformanceRatio,
   fetchRevenueGenerationData,
-
+  fetchYieldRanking,
   // Utility Functions
   fetchParamsUsingDataloggerId,
 }

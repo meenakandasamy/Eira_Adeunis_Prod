@@ -214,12 +214,12 @@ console.log(formData);
                     ) : fieldItem.type === 'multiSelect' ? (
                       <fieldProps.MultiSelect
                         label={fieldItem.label}
-                        options={options[fieldItem.name]}
-                             values={options[fieldItem.name]}
+                        options={options[fieldItem.name]??[]}
+                            //  values={options[fieldItem.name]}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
-                        selected={fieldItem.value! as Array<string | number>}
+                        selected={fieldItem.value! as Array<string>}
                         onChange={(value) => {
                           fieldItem.onChange?.(fieldItem.name, value, form)
                           form.setFieldValue(fieldItem.name, value)

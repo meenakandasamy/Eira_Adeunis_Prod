@@ -23,6 +23,7 @@ import {
 import {
   FetchAllCustomers,
   UpdateCustomerById,
+  Deletelogo,
   AddNewCustomer,
   FetchAllsSubscription,
   FetchCompanybyId
@@ -154,8 +155,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   const [CountryId, setCountryId] = useState<number>(0)
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  console.log(formFields,"formFields")
-console.log(imagechange);
+  const [Tableloading, setTableloading]= useState<boolean>(true)
 
   const { isLoading, isError } = useQueriesFn([
 
@@ -196,6 +196,7 @@ console.log(imagechange);
       queryKey: CustomerQuery.GET_ALL_CUSTOMER,
       api:FetchCompanybyId,
       setState: (res: any) => {
+        setTableloading(true)
         const data = Array.isArray(res) ? res : [res]
         const modified = data.map((item) => ({
           ...item,
@@ -203,6 +204,7 @@ console.log(imagechange);
         created:formatDate(item.createdDate)
         }))
         setTableValue(modified)
+         setTableloading(false)
       },
       id:session.companyId,
     },
@@ -213,13 +215,16 @@ console.log(imagechange);
     UpdateCustomerById,
     CustomerQuery.GET_ALL_CUSTOMER,
   )
+   const deleteMutation = useMutationFn(
+    Deletelogo,
+    CustomerQuery.GET_ALL_CUSTOMER,
+  )
   const postMutation = useMutationFn(
     AddNewCustomer,
     CustomerQuery.GET_ALL_CUSTOMER,
   )
 
 function onSubmit(data: CustomerDTO): void {
-  console.log("Form data received:", data);
   const file = data.image;
   const hasImage = file instanceof File;
 
@@ -236,11 +241,11 @@ function onSubmit(data: CustomerDTO): void {
     logoName: cleanData.logoName || "",
     customerLogoPath: cleanData.customerLogoPath ||null,
   };
-  // 🟡 CASE 1: No image uploaded
+
   if (!hasImage) {
     const { image, ...payload } = basePayload;
-    payload.customerLogoPath = null; // 
-    payload.logoName = ""; // 
+    payload.customerLogoPath = null;
+    payload.logoName = ""; 
 
     postMutation.mutate(
       { customer: payload },
@@ -253,14 +258,12 @@ function onSubmit(data: CustomerDTO): void {
         },
         onError: (error: any) => {
           console.error("Error:", error);
-        //  toast.error("Failed to add customer.");
         },
       }
     );
     return;
   }
 
-  // 🟢 CASE 2: Image uploaded
   const reader = new FileReader();
   reader.onload = () => {
     const result = reader.result as string | null;
@@ -274,8 +277,8 @@ function onSubmit(data: CustomerDTO): void {
     const payloadWithImage: CustomerDTO = {
       ...basePayload,
       image: base64String,
-      logoName: file.name || "",
-      customerLogoPath: null, // ✅ still send field
+      logoName: file.name,
+      customerLogoPath: null,
     };
 
     postMutation.mutate(
@@ -302,10 +305,10 @@ function onSubmit(data: CustomerDTO): void {
 
 function onUpdate(data: CustomerUpdateDTO): void {
   const file = data.image;
-  const hasImage = file instanceof File;
-  console.log(file);
-
+  const hasImage = file instanceof File
   const cleanData = trimPayloadStrings(data);
+console.log(hasImage,"hasImage");
+console.log(file,"file");
 
   const basePayload: CustomerDTO = {
     ...cleanData,
@@ -315,60 +318,25 @@ function onUpdate(data: CustomerUpdateDTO): void {
     subscriptionId: 3,
     companyId: String(session.companyId),
     status: String(cleanData.status) === "Active" ? 1 : 0,
-    logoName: cleanData.logoName || "",
+    logoName: cleanData.logoName ,
+    customerLogoPath: cleanData.customerLogoPath ,
   };
-
-  // 🟥 CASE 1: Logo removed
-  if (data.logoRemoved) {
-    const { image, ...payload } = basePayload;
-    payload.logoName = "";
-    payload.customerLogoPath = null;
-    payload.image = "";
-
-    putMutation.mutate(
-      { CustomerId: data.customerId, Customer: payload },
-      {
-        onSuccess: () => {
-          toast.success("Customer updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-          setImagechange(false);
-        },
-        onError: (error: any) => console.error("Update error:", error),
-      }
-    );
-    return;
-  }
-
-  // 🟡 CASE 2: imagechange is true, but file is empty → send blank image
-if (imagechange && !hasImage) {
-  // Destructure basePayload to modify safely
-  const { image, ...payload } = basePayload;
-
-  // Explicitly clear image-related fields
-  payload.image = "";
-  payload.customerLogoPath = null; // ensure null, not empty string
-
-  console.log("Final Payload before API:", payload);
-
-  putMutation.mutate(
-    { CustomerId: data.customerId, Customer: payload },
+file === null &&
+  deleteMutation.mutate(
+    { customerId:data.customerId?.toString()  },
     {
       onSuccess: () => {
-        toast.success("Customer updated successfully!");
+        //toast.success("site Image successfully!");
         setIsOpen(false);
-        setFormFields(defaultValues);
         setImagechange(false);
+        setFormFields(defaultValues);
       },
-      onError: (error: any) => console.error("Update error:", error),
+      onError: (error: any) => {
+        toast.error(`Failed to update Site: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
     }
   );
-
-  return;
-}
-
-
-  // 🟢 CASE 3: New image uploaded
   if (hasImage && imagechange) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -384,7 +352,7 @@ if (imagechange && !hasImage) {
         ...basePayload,
         image: base64String,
         logoName: file.name || "",
-        customerLogoPath: null,
+        customerLogoPath: "", // backend may auto-update this after upload
       };
 
       putMutation.mutate(
@@ -396,7 +364,9 @@ if (imagechange && !hasImage) {
             setFormFields(defaultValues);
             setImagechange(false);
           },
-          onError: (error: any) => console.error("Update error:", error),
+          onError: (error: any) => {
+            console.error("Update error:", error);
+          },
         }
       );
     };
@@ -406,10 +376,10 @@ if (imagechange && !hasImage) {
     return;
   }
 
-  // ⚪ CASE 4: No image change → keep existing logo
+  // ⚪ CASE 3: No image change → keep existing logo
   const { image, ...payload } = basePayload;
   payload.logoName = data.logoName || "";
-  payload.customerLogoPath = null;
+  payload.customerLogoPath = data.customerLogoPath || "";
 
   putMutation.mutate(
     { CustomerId: data.customerId, Customer: payload },
@@ -420,10 +390,14 @@ if (imagechange && !hasImage) {
         setFormFields(defaultValues);
         setImagechange(false);
       },
-      onError: (error: any) => console.error("Update error:", error),
+      onError: (error: any) => {
+        console.error("Update error:", error);
+      },
     }
   );
 }
+
+
 
 
 
@@ -637,6 +611,8 @@ if (imagechange && !hasImage) {
   }
 
  function handleOptionClick(option: string, row: any) {
+  console.log(row,"row");
+  
   if (option === 'Edit') {
     const defaultKeys = Object.keys(defaultValues);
 

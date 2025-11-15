@@ -1,7 +1,8 @@
 import { renderToString } from "react-dom/server";
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
-import { format, isValid, parseISO } from "date-fns";
+import { format } from "date-fns";
+import Swal from 'sweetalert2';
 import { METRIC_TYPE } from "../analytics/AnalyticsConstants";
 import { DataViewTable } from './DataViewTable';
 import { formatTimestampForChart, generateSeriesData } from './SeriesDataGenerator'
@@ -11,6 +12,16 @@ import type {
   SeriesOption as EChartsSeriesOption,
   SeriesOption,
 } from 'echarts'
+
+/**
+ * Shows a Swal popup containing the deemed generation formula
+ * and definitions for related terms.
+ *
+ * @function
+ * @returns {void}
+ */
+
+import 'sweetalert2/dist/sweetalert2.min.css';
 
 function getResponsiveTitleFontSize(): number {
   if (typeof window === 'undefined') return 16 // default for SSR or unknown env
@@ -38,6 +49,75 @@ interface OptionsGeneratorProps {
   bottomPad?: number
   mode?: boolean
 }
+
+/**
+ * Shows a Swal popup containing the deemed generation formula
+ * and definitions for related terms.
+ *
+ * The popup shows the formula for potential and deemed generation,
+ * an explanation for the formula, and definitions for expected PR,
+ * set point, and deemed generation.
+ */
+
+const showDeemedGenerationFormula = () => {
+  Swal.fire({
+    html: `
+      <div class="text-gray-800 dark:text-gray-100 font-semibold text-2xl leading-tight p-2">
+        Deemed Generation Formula
+      </div>
+
+      <div class="text-sm text-gray-700 dark:text-gray-200 leading-relaxed text-left font-inter">
+
+        <!-- Formula -->
+        <section class="mb-3">
+          <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Formula</div>
+         <pre class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-2.5 text-[13px] font-mono text-gray-800 dark:text-gray-100 whitespace-pre-wrap text-left">
+<code>
+Potential Generation = (Irradiation (kWh/m²) × DC Capacity × Expected PR)
+
+If (Set Point < 100%)
+  Deemed Generation = Potential Generation − Energy Generation
+Else
+  Deemed Generation = 0
+</code>
+          </pre>
+        </section>
+
+        <!-- Explanation -->
+        <section class="mb-3">
+          <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Explanation</div>
+          <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-2 text-[13px]">
+            This formula estimates the <b>theoretical energy generation</b> under unconstrained conditions. 
+            When <b>Set Point</b> is below 100%, the difference between potential and actual generation 
+            is reported as <b>Deemed Generation</b>.
+          </div>
+        </section>
+
+        <!-- Definitions -->
+        <section>
+          <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Definitions</div>
+          <ul class="list-disc list-inside space-y-1 text-[13px]">
+            <li><b>Expected PR (Performance Ratio):</b> Forecasted system efficiency, typically derived from <i>PVsyst</i>.</li>
+            <li><b>Set Point:</b> Percentage of inverter capacity available after curtailment.</li>
+            <li><b>Deemed Generation:</b> Energy lost due to curtailment, used for performance analysis.</li>
+          </ul>
+        </section>
+
+      </div>
+    `,
+    background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
+    color: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#1f2937',
+    width: 650,
+    showCloseButton: true,
+    showConfirmButton: false,
+    buttonsStyling: true,
+    padding: '1.25em 1.5em',
+    backdrop: 'rgba(0,0,0,0.45)',
+    customClass: {
+      popup: 'rounded-lg shadow-lg border border-gray-200 dark:border-gray-700'
+    },
+  });
+};
 
 /**
  * Generates an echarts options object for a chart based on the given props.
@@ -244,7 +324,7 @@ function generateOptions({
         dataView: {
           backgroundColor: mode ? "#100c2a" : "white",
           textColor: mode ? "white" : "black",
-          readOnly: false, optionToContent: (opt) => {
+          readOnly: true, optionToContent: (opt) => {
             return renderToString(<DataViewTable option={opt as EChartsOption} isTimeSeries={isTimeSeries} />);
           },
         },
@@ -304,6 +384,12 @@ function generateOptions({
 
             saveAs(new Blob([buffer]), filename);
           }
+        },
+        myFormulaInfo: {
+          show: metric === METRIC_TYPE.DEEMED_GENERATION,
+          title: 'Explain Analysis',
+          icon: `path://M40 9L37 6H8L26 24L8 42H37L40 39M40 9L37 6H8L26 24L8 42H37L40 39`,
+          onclick: showDeemedGenerationFormula
         }
       },
       right: 10,

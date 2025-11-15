@@ -263,9 +263,20 @@ export const Analytics = () => {
         }
     })
 
+    const yieldRankingMutation = useMutation({
+        mutationFn: (payload: AnalyticsPayload) => {
+            return AnalyticsServices.fetchYieldRanking(payload);
+        }
+        ,
+        mutationKey: [ANALYTICS_QUERY.GET_YIELD_RANKING],
+        onError: (error: any) => {
+            console.error(error);
+        }
+    })
+
 
     // analytics api mapper
-    function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, _timeperiod: string) {
+    function getAnalyticsApi(chosenMetrics: string, type: CHART_TYPE, timeperiod: string) {
         switch (chosenMetrics) {
             case METRIC_TYPE.DAILY_GENERATION:
                 return type === CHART_TYPE.BAR ? cummulativeGenerationMutation.mutateAsync : totalActivePowerMutation.mutateAsync;
@@ -290,7 +301,9 @@ export const Analytics = () => {
             case METRIC_TYPE.REVENUE_GENERATION:
                 return revenueGenerationMutation.mutateAsync;
             case METRIC_TYPE.INVERTER_YIELD_RANKING:
-                return specificYieldMutation.mutateAsync;
+                return (timeperiod === RANGE_TYPE.MONTHLY || timeperiod === RANGE_TYPE.YEARLY)
+                    ? yieldRankingMutation.mutateAsync
+                    : specificYieldMutation.mutateAsync;
         }
     }
 
@@ -351,7 +364,6 @@ export const Analytics = () => {
                 METRIC_TYPE.ACTIVE_POWER,
                 METRIC_TYPE.PERFORMANCE_RATIO,
                 METRIC_TYPE.REVENUE_GENERATION,
-                METRIC_TYPE.INVERTER_YIELD_RANKING
             ].includes(selectedMetric as METRIC_TYPE);
 
             // skip the range change
@@ -381,6 +393,22 @@ export const Analytics = () => {
             ) {
                 payload.range = "daily";
             }
+
+
+            if ([
+                METRIC_TYPE.INVERTER_YIELD_RANKING
+            ].includes(selectedMetric as METRIC_TYPE)
+                &&
+                [RANGE_TYPE.DAILY,
+                RANGE_TYPE.LAST_7_DAYS,
+                RANGE_TYPE.LAST_30_DAYS,
+                RANGE_TYPE.THIS_MONTH,
+                RANGE_TYPE.WEEKLY,
+                RANGE_TYPE.CUSTOM].includes(rangeType)
+            ) {
+                payload.range = "daily";
+            }
+
 
             // check if the selected metric is applicable for the bar chart
             if ([

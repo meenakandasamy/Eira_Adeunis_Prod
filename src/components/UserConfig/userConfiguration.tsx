@@ -276,7 +276,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api: commonServices.FetchAllCustomerr,
+      api: commonServices.FetchfindAllCustomer,
       setState: setCustomerList,
       id: companyId,
     },
@@ -355,7 +355,6 @@ export const UserConfiguration = (props: User): JSX.Element => {
       .map((site) => site.siteId)
     console.log(matchedSites)
     const {
-      customerName,
       userTypeName,
       roleName,
       accessType,
@@ -377,6 +376,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
+    console.log(customerList,"customerList");  
+console.log(data.customerName);
 
     const payload: UserUpdateDTO = {
       ...filteredData,

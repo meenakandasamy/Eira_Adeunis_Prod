@@ -348,18 +348,12 @@ const createPayloadFromState = ({
       METRIC_TYPE.REVENUE_GENERATION,
     ]
 
-    const setRangeToDailyForMetrics = [METRIC_TYPE.INVERTER_YIELD_RANKING]
-
     // Set Custom range for specific metric
     if (
       setRangeToCustomForMetrics.includes(selectedMetric as METRIC_TYPE) &&
       payload.range === rangeMap[RANGE_TYPE.DAILY]
     ) {
       payload.range = 'custom'
-    } else if (
-      setRangeToDailyForMetrics.includes(selectedMetric as METRIC_TYPE)
-    ) {
-      payload.range = 'daily'
     }
 
     return payload
