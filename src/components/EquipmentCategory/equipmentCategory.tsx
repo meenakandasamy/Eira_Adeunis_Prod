@@ -80,6 +80,7 @@ export default function EquipmentCategory(
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [sectorTypes, setSectorTypes] = useState<
     Array<{ sectorTypeId: number; sectorName: string }>
@@ -106,6 +107,7 @@ export default function EquipmentCategory(
   // Update table data when both categories and sector types are loaded
   useEffect(() => {
     if (rawCategories.length > 0 && sectorTypes.length > 0) {
+      setTableloading(true)
       const modified = rawCategories.map((item: any) => {
         // Find the sector name for display
         const sector = sectorTypes.find(
@@ -118,6 +120,7 @@ export default function EquipmentCategory(
         }
       })
       setTableValue(modified)
+      setTableloading(false)
     }
   }, [rawCategories, sectorTypes])
 
@@ -325,7 +328,7 @@ export default function EquipmentCategory(
 
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader until both API data are ready
+    {isLoading || Tableloading ? ( // 👈 Show loader until both API data are ready
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

@@ -96,6 +96,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
 
   const [sectorList, setSectorList] = useState<Sector[]>([])
   const [equipmentList, setEquipmentList] = useState<Array<Row>>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true) 
   const [categoryList, setCategoryList] = useState<Category[]>([])
   const [manufacturerList, setManufacturerList] = useState<Manufacturer[]>([])
 
@@ -148,14 +149,25 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const isError = Boolean(primaryError) || Boolean(dependentError)
 
   // Map status for table display
-  useEffect(() => {
-    const modified = equipmentList.map((item) => ({
-      ...item,
-      status: item.status === 1 ? 'Active' : 'Inactive',
-      manufacture: item.manufacture || item.manufacturer || '',
-    }))
-    setTableValue(modified)
-  }, [equipmentList])
+ useEffect(() => {
+  if (!equipmentList.length) return
+
+  setTableloading(true)
+
+  const modified = equipmentList.map((item) => ({
+    ...item,
+    status: item.status === 1 ? 'Active' : 'Inactive',
+    manufacture: item.manufacture || item.manufacturer || '',
+  }))
+
+  setTableValue(modified)
+}, [equipmentList])
+
+useEffect(() => {
+  if (tableValue.length) {
+    setTableloading(false)
+  }
+}, [tableValue])
 
   // ---------------------------
   // 📌 Mutations
@@ -423,7 +435,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
 
   return (
     <div className="m-2.5">
-      {isLoading || tableValue.length === 0 ? ( // 👈 Show loader until both API data are ready
+      {isLoading || Tableloading ? ( // 👈 Show loader until both API data are ready
         <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>
