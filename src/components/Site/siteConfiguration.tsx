@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
@@ -42,10 +42,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   interface country {
     countryId: number
     countryName?: string
-  }
-  interface datalogger {  
-    siteId: number
-    siteName?: string
   }
   interface units {
     unitsId: number
@@ -251,8 +247,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     status: 'Active',
     userName: [], // Add userName as empty array for multiselect
     combinedSites: '', // Add combinedSites as empty array for multiselect
-    listCombinedDataloggerSites: [],
-    siteNames: [],
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -261,7 +255,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [timezone, setTimezone] = useState<Array<any>>([])
   const [sectortype, setSectortype] = useState<Array<any>>([])
   const [countrytype, setCountrytype] = useState<Array<country>>([])
-  const [combineddataloggersite, setCombineddataloggersite] = useState<Array<datalogger>>([])
   const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
@@ -303,7 +296,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
-
     {
       queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
       api: siteServices.FetchAllUnits,
@@ -357,60 +349,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   ]
   useQueriesFnWithId(StateCallQuery)
 
-  useEffect(() => {
-    if (Array.isArray(sitelist) && sitelist.length > 0) {
-      setCombineddataloggersite(
-        sitelist.map((siteItem) => ({
-          siteId: Number(siteItem.siteId),
-          siteName: siteItem.siteName,
-        })),
-      )
-    } else {
-      setCombineddataloggersite([])
-    }
-  }, [sitelist])
-
-  useEffect(() => {
-    setFormFields((prev: any) => {
-      const ids = prev.listCombinedDataloggerSites
-      if (!Array.isArray(ids) || ids.length === 0) {
-        if (!Array.isArray(prev.siteNames) || prev.siteNames.length === 0) {
-          return prev
-        }
-        return {
-          ...prev,
-          siteNames: [],
-        }
-      }
-
-      const selectedNames = combineddataloggersite
-        .filter((siteItem) =>
-          ids
-            .map((id: number | string) => Number(id))
-            .includes(Number(siteItem.siteId)),
-        )
-        .map((siteItem) => siteItem.siteName)
-        .filter((name): name is string => Boolean(name))
-
-      const currentNames = Array.isArray(prev.siteNames)
-        ? prev.siteNames
-        : []
-
-      const hasChanged =
-        selectedNames.length !== currentNames.length ||
-        selectedNames.some((name) => !currentNames.includes(name))
-
-      if (!hasChanged) {
-        return prev
-      }
-
-      return {
-        ...prev,
-        siteNames: selectedNames,
-      }
-    })
-  }, [combineddataloggersite, formFields.listCombinedDataloggerSites])
-
   const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const deleteMutation = useMutationFn(DeleteSiteImage, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
@@ -451,15 +389,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     alertsEmailIdToggle,
     subsEmailIdToggle,
     mobileNumberToggle,
-    siteNames: _siteNames,
     ...filteredData
-  } = data as SiteDTO & { siteNames?: string[] };
-
-  const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
-    ? formFields.listCombinedDataloggerSites
-        .map((id: number | string) => Number(id))
-        .filter((id: number) => !Number.isNaN(id))
-    : []
+  } = data;
 
   const file = data.siteImage;
 
@@ -488,9 +419,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId||1,
       userIds: matchedSites,
-      listCombinedDataloggerSites: combinedDataLoggerValue
-        ? combinedSiteIds
-        : [],
  combinedSites: siteName?.siteId ,
 
     };
@@ -552,9 +480,6 @@ console.log(payload,"payload");
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds: matchedSites,
-      listCombinedDataloggerSites: combinedDataLoggerValue
-        ? combinedSiteIds
-        : [],
     };
 if (siteNameId) {
   delete payload.combinedSites;
@@ -611,26 +536,86 @@ if (siteNameId) {
     energyGenBasedOn,
     combinedDataLogger,
     multipleController,
-    siteNames: _siteNames,
     ...filteredData
   } = data;
+  if (!imagechange||data.siteImage===null) {
+    const {siteImage,...restdata}=filteredData
+    const payload: SiteUpdateDTO = {
+      ...restdata,
+      installationCapacity: String(data.installationCapacity),
+      latitude: String(data.latitude),
+      longitude: String(data.longitude),
+      postalCode: String(data.postalCode),
+      energyGenBasedOn:0,
+      multipleController: multipleControllerValue,
+      siteLocationUrl: "https://www.google.com/maps",
+      timezoneId: Number(selectedTimezone?.timezoneId),
+      energyCounter: "0",
+      isAlertEmailActive: data.alertsEmailIdToggle,
+      isSubscriptionEmailActive: data.subsEmailIdToggle,
+      isMobileAlertActive: data.mobileNumberToggle,
+      status: Number(statusdata?.value),
+         customerId: Number(customerName?.customerId),
+      createdBy: String(User),
+      lastUpdatedBy: String(User),
+      sectorTypeId: 1,
+      siteReference: "IN-ANUT-45",
+      combinedDataLogger: combinedDataLoggerValue,
+      sitedetailadditionalfield: [],
+      userIds: matchedSites,
+      siteTypeId: 1,
+      combinedSites: siteName?.siteId,
+    
+    };
+if (siteNameId) {
+  delete payload.combinedSites;
+}
+data.siteImage === null &&
+  deleteMutation.mutate(
+    { siteId: data.siteId?.toString() || "", site: payload },
+    {
+      onSuccess: () => {
+        //toast.success("site Image successfully!");
+        setIsOpen(false);
+        setImagechange(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to update Site: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
+    putMutation.mutate(
+      { siteId: data.siteId?.toString() || "", site: payload },
+      {
+        onSuccess: () => {
+          toast.success("Site updated successfully!");
+          setIsOpen(false);
+          setImagechange(false)
+          setFormFields(defaultValues);
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to update Site: ${error.message || error}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+    return;
+  }const file = data.siteImage;
 
-  const file = data.siteImage;
+  // 🟢 Case 2: New image selected → convert to Base64
+  const reader = new FileReader();
 
-  // ✅ Helper function for Base64 conversion
-  const convertToBase64 = (file: File): Promise<string | null> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result as string;
-        resolve(result ? result.split("base64,")[1] : null);
-      };
-      reader.onerror = (error) => reject(error);
-      reader.readAsDataURL(file);
-    });
+  reader.onload = () => {
+    const result = reader.result as string | null;
+    const base64String = result ? result.split("base64,")[1] : null;
 
-  // ✅ Build base payload
-  const buildPayload = async (): Promise<SiteUpdateDTO> => {
+    if (!base64String) {
+      toast.error("Error converting image to Base64");
+      return;
+    }
+
     const payload: SiteUpdateDTO = {
       ...filteredData,
       installationCapacity: String(data.installationCapacity),
@@ -656,31 +641,11 @@ if (siteNameId) {
       userIds: matchedSites,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
+      siteImage: base64String,
     };
-
-    // ✅ Handle siteImage logic
-    if (!imagechange) {
-      delete payload.siteImage;
-    } else if (imagechange && file === null) {
-      payload.siteImage = null;
-    } else if (imagechange && file) {
-      const base64String = await convertToBase64(file);
-      if (!base64String) throw new Error("Error converting image to Base64");
-      payload.siteImage = base64String;
-    }
-
-    if (siteNameId) {
-      delete payload.combinedSites;
-    }
-
-    return payload;
-  };
-
-  try {
-    const payload = await buildPayload();
-    console.log("✅ Final Payload:", payload);
-
-    // ✅ API Call
+if (siteNameId) {
+  delete payload.combinedSites;
+}
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
       {
@@ -719,39 +684,34 @@ if (siteNameId) {
           'w-full h-9 px-2  py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-   {
-  name: 'customerName',
-  label: 'Customer Name',
-  type: 'select',
-  placeholder: 'Customer Name',
-  required: true,
-  disabled: edit,
-  onChange: (name: string, value: any) => {
-    const customerId = customer.find(
-      (c) => c.customerName === value
-    )?.customerId;
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Customer Name',
+      required: true,
+      disabled:edit,
+      onChange: (name: string, value: any) => {
+        const customerId = customer.find(
+          (country) => country.customerName === value,
+        )?.customerId
+        console.log(customerId)
 
-    if (!customerId) return;
-
-    setCustomerId(customerId);
-
-    // Clear site-related fields when customer changes
-    setFormFields((prev: any) => ({
-      ...prev,
-      [name]: value,
-      siteNames: [],                   // clear selected sites
-      listCombinedDataloggerSites: [], // clear ids
-      combinedSites: "",
-    }));
-  },
-  styles: {
-    wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-  },
-},
-
+        if (!customerId) return
+        setCustomerId(customerId)
+       setFormFields((prev: any) => ({
+  ...prev,
+  combinedSites: "", 
+  [name]: value,
+}));
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
     {
       name: 'alertsEmailId',
       label: ' Alarms Email Id',
@@ -950,69 +910,19 @@ if (siteNameId) {
       },
     },
 
-   {
-  name: 'combinedDataLogger',
-  label: 'Combined Sites',
-  type: 'select',
-  placeholder: 'Select Combined sites',
-  required: true,
-  onChange: (name: string, value: any) => {
-    setFormFields((prev: any) => ({
-      ...prev,
-      [name]: value,
-      ...(value === 'Yes'
-        ? {}
-        : {
-            listCombinedDataloggerSites: [],
-            siteNames: [],
-          }),
-    }))
-  },
-  styles: {
-    wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-  },
-},
-
-// ✅ Conditionally show when "Combined Sites" = Yes
-...(formFields?.combinedDataLogger === 'Yes'
-  ? [
     {
-  name: 'siteNames',
-  label: 'Select Site Names',
-  type: 'multiSelect',
-  placeholder: 'Select sites',
-  required: false,
-  disabled: !formFields.customerName,   // 🔥 disable until customer is chosen
-  onChange: (_: any, value: string[]) => {
-    const selectedIds = combineddataloggersite
-      .filter((site) => value.includes(site.siteName ?? ''))
-      .map((site) => site.siteId)
-      .filter(
-        (id): id is number =>
-          typeof id === 'number' && !Number.isNaN(id),
-      );
-
-    setFormFields((prev: any) => ({
-      ...prev,
-      siteNames: value,
-      listCombinedDataloggerSites: selectedIds,
-    }));
-  },
-  value: formFields.siteNames,
-  styles: {
-    wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
-  },
-},
-
-    ]
-  : []),
-
+      name: 'combinedDataLogger',
+      label: 'Combined Sites',
+      type: 'select',
+      placeholder: 'Select Combined sites',
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    },
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
@@ -1049,8 +959,7 @@ if (siteNameId) {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-   
-     {
+    {
       name: 'status',
       label: 'Status',
       type: 'select',
@@ -1063,8 +972,7 @@ if (siteNameId) {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    
-   
+
     {
       name: 'siteImage',
       label: 'Plant Photo',
@@ -1072,7 +980,7 @@ if (siteNameId) {
       placeholder: 'Upload Plant Photo',
       required: false,
       // FileUpload will emit a base64 string; store it and keep preview fallback
-      onChange: async (name: string, value: any) => {
+      onChange: async (name: string, value: any) => {c 
         setFormFields((prev: any) => ({
         
           ...prev,
@@ -1087,11 +995,7 @@ if (siteNameId) {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-    
   ]
-console.log("FormFields:", formFields);
-console.log("listCombinedDataloggerSites IDs:", formFields?.listCombinedDataloggerSites);
-console.log("combineddataloggersite:", combineddataloggersite);
 
 const options: Record<string, (string | number)[]> = {
   // ✅ Customer sorted
@@ -1161,16 +1065,6 @@ const options: Record<string, (string | number)[]> = {
     .map((site) => site.siteName)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
-
-  // ✅ Site names for combined datalogger selection
-  siteNames: combineddataloggersite
-    .map((site) => site.siteName)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => a.localeCompare(b)),
-
-
-
-
 };
 
   const formStyles = {
@@ -1253,8 +1147,6 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         multipleController: row.multipleController === true ? 'Yes' : 'No',
         siteImage:row.siteImage,
         existingsiteImageUrl: row.siteImage || null, // image preview
-        listCombinedDataloggerSites: row.listCombinedDataloggerSites || [],
-        siteNames: [],
       }
 
       setFormFields(value)
@@ -1274,14 +1166,12 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
     { label: 'Inactive Site', value: 'inactive' },
   ]
 
-   return (
+  return (
     <div className="m-2.5">
-      {isLoading || tableValue.length === 0 ? (   // 👈 Show loader until data arrives
-        <div className="flex justify-center items-center h-[80vh]">
-          <Loader />
-        </div>
+      {isLoading ? (
+        <Loader />
       ) : isError ? (
-        toast.error('Failed to load site data!')
+        toast.error('Failed to load products!')
       ) : (
         <CustomTable
           headcells={headCells}
@@ -1305,7 +1195,6 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
           }}
         />
       )}
-
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50">
           <Modal
@@ -1325,12 +1214,10 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
-              footerNote="Note: You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>
       )}
     </div>
   )
-
 }
