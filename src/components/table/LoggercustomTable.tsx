@@ -268,9 +268,7 @@ console.log(downloadableRows,"downloadableRows");
                     } else if (name === 'equipmentMake') {
                       form.setFieldValue('filePath', '')
                     }
-
                     form.setFieldValue(name, value)
-                    console.log('Changed:', name, '→', value)
                   }}
                   styles={fieldItem.styles}
                   disabled={fieldItem.disabled}

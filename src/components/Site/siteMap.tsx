@@ -118,13 +118,6 @@ interface site extends BaseProps {}
 
   const [customerdata, setCustomer] = useState<Array<customerdata>>([])
 
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices.FetchStatusList,
-      setState: setStatus,
-    },
-  ])
 
   const postMutation = useMutationFn(
     AddNewSiteMap,
@@ -139,7 +132,12 @@ interface site extends BaseProps {}
     SiteMapQuery.GET_ALL_SITE_MAP,
   )
 
-  const StateCallQuery = [
+ const { isLoading, isError } =useQueriesFnWithId([
+        {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
+    },
     {
       queryKey: SiteMapQuery.GET_ALL_SITE_MAP,
       api: siteMapService.FetchAllSitemap,
@@ -164,8 +162,8 @@ interface site extends BaseProps {}
       setState: setCustomerlist,
       id: companyId,
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+
 
   function onSubmit(data: SitemapDTO): void {
   console.log(data);
@@ -391,7 +389,7 @@ interface site extends BaseProps {}
   }
  return (
   <div className="m-2.5">
-    {isLoading || result.length === 0 ? (   // 👈 Same loader behavior
+    {isLoading  ? (   // 👈 Same loader behavior
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

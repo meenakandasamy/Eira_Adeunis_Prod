@@ -178,22 +178,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-  console.log(maplist);
-  
-  
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: SiteQuery.GET_ALL_COUNTRY,
-      api: siteServices.FetchSiteContry,
-      setState: setCountrytype,
-    },
-    {
-      queryKey: UserQuery.GET_ALL_USERTYPE,
-      api: userServices.FetchAllUserType,
-      setState: setUserTypes,
-    },
-  ])
-  console.log(customerList)
+
   useEffect(() => {
     const loadUserTypes = async () => {
       try {
@@ -211,7 +196,17 @@ export const UserConfiguration = (props: User): JSX.Element => {
     loadUserTypes()
   }, [])
 
-  const StateCallQuery = [
+   const { isLoading, isError } =useQueriesFnWithId( [
+      {
+      queryKey: SiteQuery.GET_ALL_COUNTRY,
+      api: siteServices.FetchSiteContry,
+      setState: setCountrytype,
+    },
+    {
+      queryKey: UserQuery.GET_ALL_USERTYPE,
+      api: userServices.FetchAllUserType,
+      setState: setUserTypes,
+    },
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api:
@@ -280,9 +275,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
       setState: setCustomerList,
       id: companyId,
     },
-  ]
+  ])
 
-  useQueriesFnWithId(StateCallQuery)
   console.log(CountryId)
 
   const postMutation = useMutationFn(
@@ -714,7 +708,7 @@ console.log(data.customerName);
   ]
 return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader when data fetching or temporarily empty
+    {isLoading ? ( // 👈 Show loader when data fetching or temporarily empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

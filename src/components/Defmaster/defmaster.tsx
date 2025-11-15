@@ -844,7 +844,7 @@ function onSubmitExceldata(data: any): void {
     formFields?.siteName
   return (
   <div className="m-2.5">
-    {isLoading || rowdata.length === 0 ? (
+    {isLoading  ? (
       // Show loader when loading or no data
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />

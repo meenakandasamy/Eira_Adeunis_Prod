@@ -192,7 +192,7 @@ setCategoryOptions(
   // ------------------ JSX ------------------
   return (
   <div className="m-2.5">
-    {isLoading || mappedTable.length === 0 ? ( // Show loader when loading or table empty
+    {isLoading  ? ( // Show loader when loading or table empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

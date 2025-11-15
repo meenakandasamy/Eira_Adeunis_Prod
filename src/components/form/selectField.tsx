@@ -28,10 +28,6 @@ export function SelectField({
 }) {
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
-  console.log(errors);
-  console.log(field);
-  
-console.log(field.store,"field.state.meta.isTouched");
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLUListElement>(null);
@@ -40,7 +36,7 @@ console.log(field.store,"field.state.meta.isTouched");
   const [isOpen, setIsOpen] = useState(false);
   const [filteredValues, setFilteredValues] = useState(values);
 
-  // 🔥 Filter logic
+  // 🔥 Filter logic (works only when typing)
   useEffect(() => {
     if (!searchTerm.trim()) {
       setFilteredValues(values);
@@ -56,9 +52,12 @@ console.log(field.store,"field.state.meta.isTouched");
       values.filter((v) => normalize(v.toString()).includes(cleanSearch))
     );
   }, [searchTerm, values]);
+
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
+
       if (
         dropdownRef.current?.contains(target) ||
         portalRef.current?.contains(target)
@@ -73,17 +72,22 @@ console.log(field.store,"field.state.meta.isTouched");
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  // 🔥 FIXED handleSelect
   const handleSelect = (value: string | number) => {
     if (disabledOptions.includes(value.toString())) return;
+
     field.handleChange(value.toString());
     field.handleBlur();
     onChange?.(field.name, value);
-    setSearchTerm(value.toString());
+
+    // Reset search so dropdown shows ALL values next time
+    setSearchTerm("");
     setIsOpen(false);
     setFilteredValues(values);
   };
 
   if (hidden) return null;
+
   const getDropdownStyle = () => {
     const rect = dropdownRef.current?.getBoundingClientRect();
     if (!rect) return {};
@@ -116,19 +120,22 @@ console.log(field.store,"field.state.meta.isTouched");
         <input
           type="text"
           disabled={disabled}
-          value={isOpen ? searchTerm : field.state.value ?? ""}
-          placeholder={ `Enter ${label}`}
+          value={
+            isOpen
+              ? searchTerm
+              : field.state.value ?? "" // show selected value when closed
+          }
+          placeholder={placeholder || `Enter ${label}`}
           onChange={(e) => {
             const value = e.target.value;
             setSearchTerm(value);
             if (!isOpen) setIsOpen(true);
           }}
           onFocus={() => {
-            if (!isOpen) {
-              // setSearchTerm(field.state.value ?? "");
-              // setFilteredValues(values);
-              setIsOpen(true);
-            }
+            // Always show all values when opening dropdown
+            setSearchTerm("");
+            setFilteredValues(values);
+            setIsOpen(true);
           }}
           className={
             styles.input ||
@@ -141,8 +148,10 @@ console.log(field.store,"field.state.meta.isTouched");
           onClick={() => {
             const next = !isOpen;
             setIsOpen(next);
+
             if (next) {
-              setSearchTerm(field.state.value ?? "");
+              // Reset search so dropdown shows all values
+              setSearchTerm("");
               setFilteredValues(values);
             }
           }}
@@ -155,7 +164,7 @@ console.log(field.store,"field.state.meta.isTouched");
           )}
         </button>
 
-        {/* 🔥 DROPDOWN USING PORTAL */}
+        {/* 🔥 PORTAL DROPDOWN */}
         {isOpen &&
           ReactDOM.createPortal(
             <ul
