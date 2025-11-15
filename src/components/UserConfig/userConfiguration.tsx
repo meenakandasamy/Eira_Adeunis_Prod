@@ -284,7 +284,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
   ])
 
-
+ 
 
   const postMutation = useMutationFn(
     userServices.AddNewUser,
@@ -715,7 +715,7 @@ console.log(data.customerName);
   ]
 return (
   <div className="m-2.5">
-    {isLoading&&Istableloading ? ( 
+    {Istableloading ? ( // 👈 Show loader when data fetching or temporarily empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

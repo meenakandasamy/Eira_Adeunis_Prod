@@ -125,7 +125,7 @@ export function SelectField({
               ? searchTerm
               : field.state.value ?? "" // show selected value when closed
           }
-          placeholder={placeholder || `Enter ${label}`}
+          placeholder={ `Enter ${label}`}
           onChange={(e) => {
             const value = e.target.value;
             setSearchTerm(value);

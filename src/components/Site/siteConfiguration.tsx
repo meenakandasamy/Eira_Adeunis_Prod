@@ -267,7 +267,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [maplist, setMaplist] = useState<any[]>([])
    const[imagechange,setImagechange]= useState<boolean>(false)
    const queryClient = useQueryClient();
-
+const[Istableloading,setIstableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const state=  [{
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
@@ -338,12 +338,13 @@ const { isLoading, isError } = useQueriesFnWithId([
       queryKey: SiteQuery.GET_ALL_SITE,
       api: FetchSitebycompanyId,
       setState: (data: Array<Row>) => {
+        setIstableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
-
+        setIstableloading(false)
       },
       id: session.companyId,
     },
@@ -911,19 +912,69 @@ if (siteNameId) {
       },
     },
 
+{
+  name: 'combinedDataLogger',
+  label: 'Combined Sites',
+  type: 'select',
+  placeholder: 'Select Combined sites',
+  required: true,
+  onChange: (name: string, value: any) => {
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value,
+      ...(value === 'Yes'
+        ? {}
+        : {
+            listCombinedDataloggerSites: [],
+            siteNames: [],
+          }),
+    }))
+  },
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+  },
+},
+
+// ✅ Conditionally show when "Combined Sites" = Yes
+...(formFields?.combinedDataLogger === 'Yes'
+  ? [
     {
-      name: 'combinedDataLogger',
-      label: 'Combined Sites',
-      type: 'select',
-      placeholder: 'Select Combined sites',
-      required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
+  name: 'siteNames',
+  label: 'Select Site Names',
+  type: 'multiSelect',
+  placeholder: 'Select sites',
+  required: false,
+  disabled: !formFields.customerName,   // 🔥 disable until customer is chosen
+  onChange: (_: any, value: string[]) => {
+    const selectedIds = combineddataloggersite
+      .filter((site) => value.includes(site.siteName ?? ''))
+      .map((site) => site.siteId)
+      .filter(
+        (id): id is number =>
+          typeof id === 'number' && !Number.isNaN(id),
+      );
+
+    setFormFields((prev: any) => ({
+      ...prev,
+      siteNames: value,
+      listCombinedDataloggerSites: selectedIds,
+    }));
+  },
+  value: formFields.siteNames,
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
+  },
+},
+
+    ]
+  : []),
+
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
@@ -1004,30 +1055,25 @@ const options: Record<string, (string | number)[]> = {
     .map((v) => v.customerName)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
-
-  // ✅ Status sorted
+  siteNames: sitelist
+    .map((site) => site.siteName)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
   status: status
       .map((state) => state.label)
       .filter((label): label is string => Boolean(label)),
-
-
-  // ✅ State sorted
   state: stateDropdown
     .map((state) => state.stateName)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
 
   combinedDataLogger: ['Yes', 'No'],
-
   multipleController: ['Yes', 'No'],
-
-  // ✅ Unit sorted
   units: unitdata
     .map((unit) => unit.units)
     .filter((unit): unit is string => Boolean(unit))
     .sort((a, b) => a.localeCompare(b)),
 
-  // ✅ Sector (sorted)
     sectorType: sectortype
       .map((vendor) => vendor.sectorName)
       .filter((name): name is string => Boolean(name)),
@@ -1167,7 +1213,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
 
   return (
     <div className="m-2.5">
-      {isLoading ? (
+      {Istableloading ? (
         <Loader />
       ) : isError ? (
         toast.error('Failed to load products!')
