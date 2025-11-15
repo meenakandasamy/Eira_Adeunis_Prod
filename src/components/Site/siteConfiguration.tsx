@@ -269,8 +269,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
    const queryClient = useQueryClient();
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const { isLoading, isError } = useQueriesFn([
-    {
+
+const { isLoading, isError } = useQueriesFnWithId([
+        {
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
       setState: setSitetype,
@@ -301,8 +302,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       api: siteServices.FetchAllUnits,
       setState: setUnits,
     },
-  ])
-  const StateCallQuery = [
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -343,11 +342,12 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+
       },
       id: session.companyId,
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+ 
 
   const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const deleteMutation = useMutationFn(DeleteSiteImage, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)

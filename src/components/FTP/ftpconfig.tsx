@@ -154,8 +154,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteTable, setSiteTable] = useState<Array<Row>>([])
   const [siteIds, setSiteIds] = useState<Array<Number>>([])
-  console.log(formFields, 'formFields')
-
+    const [Tableloading, setTableloading]= useState<boolean>(true)
   const ftpMode = mode.filter((item) => item.fileMode === 'FTP')
 
   const { isLoading, isError } = useQueriesFn([
@@ -193,7 +192,10 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     {
       queryKey: FtpQuery.GET_ALL_FTP,
       api: FtpServices.FetchFtpsite,
-      setState: setSiteTable,
+      setState: (data:Array<Row>)=>{
+setTableValue(data)
+setTableloading(false)
+      },
       id: siteIds,
     },
   ]
@@ -482,7 +484,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
 
  return (
   <div className="m-2.5">
-    {isLoading || UpdatesiteTable.length === 0 ? ( // 👈 Show loader until FTP data is ready
+    {isLoading && Tableloading ? ( // 👈 Show loader until FTP data is ready
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

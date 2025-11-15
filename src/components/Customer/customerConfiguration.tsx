@@ -151,14 +151,9 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   const[imagechange,setImagechange]= useState<boolean>(false)
   const [countrytype, setCountrytype] = useState<Array<country>>([])
   const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
-
   const [CountryId, setCountryId] = useState<number>(0)
-
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Tableloading, setTableloading]= useState<boolean>(true)
-
-
-
   const trimPayloadStrings = (obj: any) => {
   const trimmed: any = {}
   Object.entries(obj).forEach(([key, value]) => {
