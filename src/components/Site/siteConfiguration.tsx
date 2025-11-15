@@ -514,6 +514,11 @@ if (siteNameId) {
   const onlyTimezoneUpdate = String(data.timezoneName || "")
     .split(")")[1]
     ?.trim();
+    const combinedSiteIds = Array.isArray(formFields.listCombinedDataloggerSites)
+    ? formFields.listCombinedDataloggerSites
+        .map((id: number | string) => Number(id))
+        .filter((id: number) => !Number.isNaN(id))
+    : []
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
   );
@@ -559,6 +564,9 @@ if (siteNameId) {
       createdBy: String(User),
       lastUpdatedBy: String(User),
       sectorTypeId: 1,
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? combinedSiteIds
+        : [],
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
@@ -603,10 +611,7 @@ data.siteImage === null &&
     );
     return;
   }const file = data.siteImage;
-
-  // 🟢 Case 2: New image selected → convert to Base64
   const reader = new FileReader();
-
   reader.onload = () => {
     const result = reader.result as string | null;
     const base64String = result ? result.split("base64,")[1] : null;
@@ -634,6 +639,9 @@ data.siteImage === null &&
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? combinedSiteIds
+        : [],
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
@@ -669,6 +677,7 @@ if (siteNameId) {
 
   reader.readAsDataURL(file);
 }
+
 
   const fields: Array<Field> = [
     {
@@ -1220,4 +1229,5 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
       )}
     </div>
   )
+
 }

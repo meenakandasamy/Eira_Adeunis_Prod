@@ -90,10 +90,9 @@ useEffect(() => {
       api: AlarmService.FetchErrorListBySiteId,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => {
-          const site = siteData.find((s) => s.siteId === item.siteId);
+         
           return {
             ...item,
-            siteName: site?.siteName || '',
                priority:item.priority===1?"Low":item.priority===2?"Medium":'Low',
                
 lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
@@ -142,10 +141,8 @@ const statueinverter = [
     setState: (data: any) => {
       if (!Array.isArray(data)) return;
       const formattedData = data.map((item: any) => {
-        const site = siteData?.find((s) => s.siteId === item.siteId);
         return {
           ...item,
-          siteName: site?.siteName || "",
           priority:
             item.priority === 1
               ? "Low"

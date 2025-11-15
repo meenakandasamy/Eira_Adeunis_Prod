@@ -125,8 +125,8 @@ console.log(field.store,"field.state.meta.isTouched");
           }}
           onFocus={() => {
             if (!isOpen) {
-              setSearchTerm(field.state.value ?? "");
-              setFilteredValues(values);
+              // setSearchTerm(field.state.value ?? "");
+              // setFilteredValues(values);
               setIsOpen(true);
             }
           }}

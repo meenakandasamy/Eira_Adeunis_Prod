@@ -157,9 +157,24 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Tableloading, setTableloading]= useState<boolean>(true)
 
-  const { isLoading, isError } = useQueriesFn([
 
-    {
+
+  const trimPayloadStrings = (obj: any) => {
+  const trimmed: any = {}
+  Object.entries(obj).forEach(([key, value]) => {
+    if (typeof value === "string") {
+      trimmed[key] = value.trim() // remove spaces, tabs, newlines
+    } else {
+      trimmed[key] = value
+    }
+
+  })
+  return trimmed
+}
+
+  
+  const { isLoading, isError } = useQueriesFnWithId( [
+     {
       queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION,
       api: FetchAllsSubscription,
       setState: setAllSubscription,
@@ -170,22 +185,6 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
     },
-  ])
-
-  const trimPayloadStrings = (obj: any) => {
-  const trimmed: any = {}
-  Object.entries(obj).forEach(([key, value]) => {
-    if (typeof value === "string") {
-      trimmed[key] = value.trim() // remove spaces, tabs, newlines
-    } else {
-      trimmed[key] = value
-    }
-  })
-  return trimmed
-}
-
-  
-  const StateCallQuery = [
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -208,8 +207,8 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
       },
       id:session.companyId,
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+
 
   const putMutation = useMutationFn(
     UpdateCustomerById,
@@ -654,7 +653,7 @@ customerLogoPath:row.customerLogoPath
   
    return (
     <div className="m-2.5">
-      {isLoading || tableValue.length === 0 ? (  // 👈 Added condition for loader
+      {isLoading || Tableloading ? (  // 👈 Added condition for loader
         <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>
