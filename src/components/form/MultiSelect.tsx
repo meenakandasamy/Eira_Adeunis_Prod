@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 interface MultiSelectProps {
   label: string;
-  options: Array<string>;
-  selected: Array<string>;
+  options: Array<string>; // "Abishek-101"
+  selected: Array<string>; // store "Abishek-101"
   onChange: (selected: Array<string>) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -34,13 +34,20 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const field = useFieldContext<Array<string>>();
   const errors = useStore(field.store, (state) => state.meta.errors);
 
+  // Helper: extract only the NAME part before "-"
+  const getName = (value: string) => value.split("-")[0];
+
   /* ---------------- FILTER LOGIC ---------------- */
   useEffect(() => {
     if (!search.trim()) {
       setFiltered(options);
     } else {
       const lower = search.toLowerCase();
-      setFiltered(options.filter((opt) => opt.toLowerCase().includes(lower)));
+      setFiltered(
+        options.filter((opt) =>
+          getName(opt).toLowerCase().includes(lower)
+        )
+      );
     }
   }, [search, options]);
 
@@ -49,7 +56,6 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     const handleClickOutside = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setOpen(false);
-        // field.handleBlur(); // mark touched ONLY when dropdown closes
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -67,10 +73,12 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     }
 
     onChange(updated);
-    field.handleChange(updated); // store array (correct)
+    field.handleChange(updated);
   };
 
-  const displayText = selected.length ? selected.join(", ") : "";
+  // Display text → show only names
+  const displayText =
+    selected.length > 0 ? selected.map(getName).join(", ") : "";
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
@@ -111,7 +119,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             filtered.map((opt) => (
               <div
                 key={opt}
-                onMouseDown={(e) => e.preventDefault()} // prevent blur
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => toggleOption(opt)}
                 className={cn(
                   "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm text-gray-700",
@@ -129,16 +137,19 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                   {selected.includes(opt) && <Check className="h-3 w-3" />}
                 </div>
 
-                {opt}
+                {/* Show only the NAME */}
+                {getName(opt)}
               </div>
             ))
           ) : (
-            <div className="px-3 py-2 text-sm text-gray-400">No results found</div>
+            <div className="px-3 py-2 text-sm text-gray-400">
+              No results found
+            </div>
           )}
         </div>
       )}
 
-      {/* ERROR MESSAGE (Correct Condition) */}
+      {/* ERROR MESSAGE */}
       {field.state.meta.isTouched && selected.length === 0 && (
         <ErrorMessages errors={errors} />
       )}
