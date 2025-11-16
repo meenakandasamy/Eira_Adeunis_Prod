@@ -166,13 +166,9 @@ interface site extends BaseProps {}
 
 
   function onSubmit(data: SitemapDTO): void {
-  console.log(data);
-  
-    const matchedSites = siteList
-      .filter((site) => formFields.siteName.includes(site.siteName))
-      .map((site) => site.siteId)
 
-    // Get userId properly
+   const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
+
     const matchedUser = userList?.find(
       (user) => user.userName === String(data.userName),
     )
@@ -183,7 +179,7 @@ interface site extends BaseProps {}
       lastUpdatedBy: Number(userId),
       siteUserMappings: [
         {
-          siteIds: matchedSites,
+          siteIds: ids,
           userId: [userId],
         },
       ],
@@ -257,7 +253,7 @@ interface site extends BaseProps {}
   const options = {
     status: status.map((state) => state.label),
     customerName: customerdata.map((type) => type.customerName),
-    siteName: siteList.map((site) => site.siteName),
+    siteName: siteList.map((site) => site.siteName+"-"+site.siteId),
     userName: userList.map((user) => user.userName),
   }
 

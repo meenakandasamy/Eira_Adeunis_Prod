@@ -4,19 +4,9 @@ import { useStore } from "@tanstack/react-form";
 import { useFieldContext } from "../../hooks/app.form-context";
 import { ErrorMessages } from "./errorMessage";
 import { cn } from "@/lib/utils";
+import ReactDOM from "react-dom";
 
-interface MultiSelectProps {
-  label: string;
-  options: Array<string>; // "Abishek-101"
-  selected: Array<string>; // store "Abishek-101"
-  onChange: (selected: Array<string>) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  required?: boolean;
-  styles?: any;
-}
-
-export const MultiSelect: React.FC<MultiSelectProps> = ({
+export const MultiSelect = ({
   label,
   options = [],
   selected = [],
@@ -29,42 +19,42 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filtered, setFiltered] = useState(options);
-  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const inputWrapperRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const field = useFieldContext<Array<string>>();
   const errors = useStore(field.store, (state) => state.meta.errors);
 
-  // Helper: extract only the NAME part before "-"
   const getName = (value: string) => value.split("-")[0];
 
-  /* ---------------- FILTER LOGIC ---------------- */
+  /* ---------------- FILTER ---------------- */
   useEffect(() => {
-    if (!search.trim()) {
-      setFiltered(options);
-    } else {
+    if (!search.trim()) setFiltered(options);
+    else {
       const lower = search.toLowerCase();
-      setFiltered(
-        options.filter((opt) =>
-          getName(opt).toLowerCase().includes(lower)
-        )
-      );
+      setFiltered(options.filter((opt) => getName(opt).toLowerCase().includes(lower)));
     }
   }, [search, options]);
 
-  /* ---------------- CLICK OUTSIDE ---------------- */
+  /* ---------------- CLOSE ON OUTSIDE CLICK ---------------- */
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
+    const handler = (e: MouseEvent) => {
+      if (
+        inputWrapperRef.current?.contains(e.target as Node) ||
+        dropdownRef.current?.contains(e.target as Node)
+      ) {
+        return;
       }
+      setOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
   }, []);
 
   /* ---------------- SELECT / UNSELECT ---------------- */
   const toggleOption = (option: string) => {
-    let updated: string[];
+    let updated;
 
     if (selected.includes(option)) {
       updated = selected.filter((v) => v !== option);
@@ -76,26 +66,36 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     field.handleChange(updated);
   };
 
-  // Display text → show only names
   const displayText =
     selected.length > 0 ? selected.map(getName).join(", ") : "";
 
+  /* ---------------- DROPDOWN POSITIONING ---------------- */
+  const getPortalStyle = () => {
+    const rect = inputWrapperRef.current?.getBoundingClientRect();
+    if (!rect) return {};
+
+    return {
+      position: "absolute",
+      top: rect.bottom + window.scrollY,
+      left: rect.left + window.scrollX,
+      width: rect.width,
+      zIndex: 9999,
+    };
+  };
+
   return (
-    <div className="relative w-full" ref={wrapperRef}>
-      <label
-        htmlFor={label}
-        className={cn("text-sm font-medium text-gray-700", styles?.label)}
-      >
+    <div className="w-full">
+      <label className={cn("text-sm font-medium text-gray-700", styles?.label)}>
         {label}
-        {required && <span className="text-red-400"> *</span>}
+        {required && <span className=" text-gray-900 "> *</span>}
       </label>
 
-      {/* Input Box */}
+      {/* INPUT WRAPPER */}
       <div
+        ref={inputWrapperRef}
         className={cn(
           "w-full border rounded-md px-3 py-2 flex items-center justify-between bg-white cursor-text",
-          disabled && "bg-gray-100 cursor-not-allowed opacity-60",
-          styles?.inputWrapper
+          disabled && "bg-gray-100 opacity-60 cursor-not-allowed"
         )}
         onClick={() => !disabled && setOpen(true)}
       >
@@ -106,51 +106,59 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           onChange={(e) => setSearch(e.target.value)}
           onFocus={() => setOpen(true)}
           disabled={disabled}
-          className="w-full outline-none bg-transparent text-gray-700 placeholder-gray-400"
+          className={cn(
+            "w-full outline-none bg-transparent placeholder-gray-400",
+            selected.length > 0 && " text-gray-900  placeholder-gray-900 " // 🔥 SELECTED SHOW IN RED
+          )}
         />
 
         <ChevronDown className="ml-2 h-4 w-4 text-gray-500" />
       </div>
 
-      {/* Dropdown List */}
-      {open && (
-        <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-md max-h-48 overflow-y-auto">
-          {filtered.length > 0 ? (
-            filtered.map((opt) => (
-              <div
-                key={opt}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => toggleOption(opt)}
-                className={cn(
-                  "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm text-gray-700",
-                  selected.includes(opt) && "bg-gray-50 font-medium"
-                )}
-              >
+      {/* ---------------- DROPDOWN PORTAL ---------------- */}
+      {open &&
+        ReactDOM.createPortal(
+          <div
+            ref={dropdownRef}
+            style={getPortalStyle()}
+            className="bg-white border rounded-md shadow-md max-h-48 overflow-y-auto"
+          >
+            {filtered.length > 0 ? (
+              filtered.map((opt) => (
                 <div
+                  key={opt}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => toggleOption(opt)}
                   className={cn(
-                    "h-4 w-4 border rounded-sm flex items-center justify-center",
-                    selected.includes(opt)
-                      ? "bg-primary text-white border-primary"
-                      : "border-gray-300"
+                    "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm",
+                    selected.includes(opt) && "bg-gray-50"
                   )}
                 >
-                  {selected.includes(opt) && <Check className="h-3 w-3" />}
+                  <div
+                    className={cn(
+                      "h-4 w-4 border rounded-sm flex items-center justify-center",
+                      selected.includes(opt)
+                        ? "bg-primary text-white border-primary"
+                        : "border-gray-300"
+                    )}
+                  >
+                    {selected.includes(opt) && <Check className="h-3 w-3" />}
+                  </div>
+
+                  {getName(opt)}
                 </div>
-
-                {/* Show only the NAME */}
-                {getName(opt)}
+              ))
+            ) : (
+              <div className="px-3 py-2 text-sm text-gray-400">
+                No results found
               </div>
-            ))
-          ) : (
-            <div className="px-3 py-2 text-sm text-gray-400">
-              No results found
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>,
+          document.body
+        )}
 
-      {/* ERROR MESSAGE */}
-      {field.state.meta.isTouched && selected.length === 0 && (
+      {/* ERRORS */}
+      {field.state.meta.isTouched && field.state.value.length === 0 && (
         <ErrorMessages errors={errors} />
       )}
     </div>
