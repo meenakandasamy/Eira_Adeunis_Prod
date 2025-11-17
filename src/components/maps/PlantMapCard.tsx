@@ -9,16 +9,16 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
 import { Card, CardContent } from '@/components/ui/card';
 
-// ✅ Status-based colors
+// Status color mapping
 const statusColors: Record<string, string> = {
-  active: '#4CAF50',   // green
-  offline: '#9E9E9E',  // grey
-  warning: '#FFC107',  // orange
-  down: '#F44336',     // red
-  default: '#2196F3',  // blue (fallback)
+  active: '#4CAF50',
+  offline: '#9E9E9E',
+  warning: '#FFC107',
+  down: '#F44336',
+  default: '#2196F3',
 };
 
-// ✅ Location-pin SVG generator
+// SVG Marker
 const getPinSVG = (color: string) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="48" viewBox="0 0 24 24">
     <path fill="${color}" d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/>
@@ -56,10 +56,10 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
+  // Initialize Map
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
-    // ✅ Initialize map
     leafletMapRef.current = L.map(mapRef.current, {
       worldCopyJump: false,
       maxBounds: [
@@ -71,11 +71,10 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
       zoomSnap: 0.25,
     }).setView([23.5, 78.0], 5);
 
-    // ✅ Add base layer
     L.tileLayer(
       `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
       {
-        attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>',
+        attribution: '&copy; MapTiler',
         noWrap: true,
       }
     ).addTo(leafletMapRef.current);
@@ -90,11 +89,11 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     };
   }, []);
 
+  // Render Markers + Clusters
   useEffect(() => {
     if (!leafletMapRef.current || !blockSiteData) return;
     const map = leafletMapRef.current;
 
-    // ✅ Clear old cluster
     if (clusterRef.current) {
       clusterRef.current.clearLayers();
       map.removeLayer(clusterRef.current);
@@ -107,50 +106,43 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
         )
       : blockSiteData;
 
-    // ✅ Create cluster group with custom color rule
     const markers = (L as any).markerClusterGroup({
       iconCreateFunction: (cluster: any) => {
-        const markers = cluster.getAllChildMarkers();
-
+        const children = cluster.getAllChildMarkers();
         let hasRed = false;
         let hasOrange = false;
         let hasGrey = false;
-        let allGreen = true;
 
-        markers.forEach((marker: any) => {
+        children.forEach((marker: any) => {
           const color = marker.options.customColor;
           if (color === statusColors.down) hasRed = true;
           else if (color === statusColors.warning) hasOrange = true;
           else if (color === statusColors.offline) hasGrey = true;
-          else if (color !== statusColors.active) allGreen = false;
         });
 
-        let clusterColor = statusColors.active; // default green
+        let clusterColor = statusColors.active;
         if (hasRed) clusterColor = statusColors.down;
         else if (hasOrange) clusterColor = statusColors.warning;
         else if (hasGrey) clusterColor = statusColors.offline;
 
-        const count = cluster.getChildCount();
-
-        const html = `
-          <div style="
-            background-color: ${clusterColor};
-            color: white;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            border: 2px solid white;
-            box-shadow: 0 0 4px rgba(0,0,0,0.3);
-          ">
-            ${count}
-          </div>
-        `;
         return L.divIcon({
-          html,
+          html: `
+            <div style="
+              background-color: ${clusterColor};
+              color: white;
+              width: 40px;
+              height: 40px;
+              border-radius: 50%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: bold;
+              border: 2px solid white;
+              box-shadow: 0 0 4px rgba(0,0,0,0.3);
+            ">
+              ${cluster.getChildCount()}
+            </div>
+          `,
           className: 'custom-cluster-icon',
           iconSize: [40, 40],
         });
@@ -173,16 +165,14 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
       });
 
       const marker = L.marker([site.latitude, site.longitude], { icon });
-      (marker as any).options.customColor = color; // ✅ store color for cluster logic
+      marker.options.customColor = color;
 
-      // Tooltip
-      marker.bindTooltip(site.siteName ?? 'Unknown Site', {
+      marker.bindTooltip(site.siteName || 'Unknown Site', {
         permanent: false,
         direction: 'top',
         offset: [0, -40],
       });
 
-      // On click → navigate
       marker.on('click', () => {
         router.navigate({
           to: '/user/siteoverview',
@@ -198,6 +188,13 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
 
     map.addLayer(markers);
 
+    // CASE 1: Total Sites → show WHOLE MAP
+    if (!selectedStatus) {
+      map.setView([20, 0], 2);
+      return;
+    }
+
+    // CASE 2: Filtered → zoom into bounds
     if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }

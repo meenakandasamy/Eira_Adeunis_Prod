@@ -719,7 +719,7 @@ if (siteNameId) {
       name: 'alertsEmailId',
       label: ' Alarms Email Id',
       type: 'toggletext',
-      placeholder: 'Support@eira.io',
+      placeholder: 'contact1@mail.com, contact2@...',
       required: false,
    styles: {
         wrapper: 'flex flex-col gap-1',
@@ -733,7 +733,7 @@ if (siteNameId) {
       name: 'subsEmailId',
       label: 'Subscription Alarms Email Id',
       type: 'toggletext',
-      placeholder: 'Support@eira.io',
+      placeholder: 'contact1@mail.com, contact2@...',
       required: false,
     styles: {
         wrapper: 'flex flex-col gap-1',
@@ -747,7 +747,7 @@ if (siteNameId) {
       name: 'mobileNumber',
       label: 'Alarms Mobile Number',
       type: 'toggletext',
-      placeholder: '+91 9876543210',
+      placeholder: '+91 987654321, +33 123456789',
       required: false,
     styles: {
         wrapper: 'flex flex-col gap-1',
@@ -760,7 +760,7 @@ if (siteNameId) {
     {
       name: 'installationCapacity',
       label: ' Installation Capacity',
-      type: 'number',
+      type: 'text',
       placeholder: '3500',
       required: true,
   styles: {
@@ -800,7 +800,7 @@ if (siteNameId) {
     {
       name: 'longitude',
       label: 'Longitude',
-      type: 'number',
+      type: 'text',
       placeholder: '73.7805158',
       required: true,
    styles: {
@@ -1253,7 +1253,7 @@ const options: Record<string, (string | number)[]> = {
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
-              footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+            //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>
