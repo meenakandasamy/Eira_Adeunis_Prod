@@ -701,11 +701,11 @@ console.log(payload,"payload");
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
      
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -717,11 +717,11 @@ console.log(payload,"payload");
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -731,7 +731,7 @@ console.log(payload,"payload");
       type: 'select',
       placeholder: 'Unit Price',
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -762,11 +762,11 @@ console.log(payload,"payload");
         setFormFields((prev: any) => ({...prev,dataLoggerName:"",equipmentMake:"" ,siteName: value }))
          setisTableLoading(false)
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
          value:formFields.siteName,
     },
@@ -799,11 +799,11 @@ console.log(payload,"payload");
     }));
    
   },
-   styles: {
+  styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
 }
 ,
@@ -826,11 +826,11 @@ console.log(payload,"payload");
         setFormFields((prev: any) => ({ ...prev,filePath:"", [name]: value }))
       },
          disabled:ParameterMapping.length==0&&formFields?.dataLoggerName?false:true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
          value:formFields.equipmentMake,
     },
@@ -843,11 +843,11 @@ console.log(payload,"payload");
       onChange: (name: string, value: any) => {
         setDirectoryPath(value)
       },
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
          value:formFields.filePath,
     },

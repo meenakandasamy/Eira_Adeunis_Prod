@@ -671,7 +671,7 @@ setIsdatalogger(true)}
       // label: param.parameterName,
       type: 'select',
       placeholder: 'Select Standard Parameter',
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -686,7 +686,7 @@ setIsdatalogger(true)}
       // label: 'Coefficient',
       type: 'number',
       placeholder: 'Enter Coefficient',
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:

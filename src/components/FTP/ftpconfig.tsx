@@ -277,12 +277,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       placeholder: 'Site Name',
       required: true,
       disabled: edit,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
 
     {
@@ -292,12 +292,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       required: true,
       disabled: edit,
       placeholder: 'site code',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
     {
       name: 'fileFrequency',
@@ -305,12 +305,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       type: 'text',
       required: true,
       placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+     styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
     },
 
     {
@@ -323,11 +323,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       },
       required: true,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
     {
       name: 'fileType',
@@ -336,12 +336,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       placeholder: 'File Type',
       required: true,
       hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+     styles: {
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
     {
       name: 'ftpuserName',
@@ -352,11 +352,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       disabled: edit,
       hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
     {
       name: 'filepassword',
@@ -367,11 +367,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       required: true,
       disabled: edit,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
     {
       name: 'ftphosturl',
@@ -381,12 +381,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       required: true,
       disabled: edit,
       hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
     {
       name: 'ftpFolder',
@@ -403,11 +403,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
         }))
       },
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
   ]
   const options = {
