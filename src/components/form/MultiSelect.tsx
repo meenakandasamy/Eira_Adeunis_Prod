@@ -87,7 +87,7 @@ export const MultiSelect = ({
     <div className="w-full">
       <label className={cn("text-sm font-medium text-gray-700", styles?.label)}>
         {label}
-        {required && <span className=" text-gray-900 "> *</span>}
+        {required && <span className=" text-red-400 "> *</span>}
       </label>
 
       {/* INPUT WRAPPER */}

@@ -367,6 +367,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
       lastUpdatedDate,
       ...filteredData
     } = data
+    console.log(formFields.siteName);
+    
   const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
@@ -687,7 +689,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
        const matchedUser = maplist.find((user) => user.userId === row.userId);        
     const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"-"+site.siteId) ;
       setCountryId(countryId || 0)
-      const datas = {...row, siteName: filteredSiteNames }
+      const datas = {...row, siteName: filteredSiteNames ||[]}
       setFormFields(datas)
       setEdit(true)
       setIsOpen(true)

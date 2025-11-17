@@ -487,7 +487,7 @@ useEffect(() => {
           
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Site Equipment: ${error.message || error}`)
+          //toast.error(`Failed to update Site Equipment: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },

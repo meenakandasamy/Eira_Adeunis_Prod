@@ -513,9 +513,8 @@ if (siteNameId) {
     ?.trim();
     console.log( formFields.siteNames," formFields.siteNames");
     
-    const idss = formFields.userName.map(v => Number(v.split("-")[1]));
-    console.log(idss,"idss");
-    
+    const idss = formFields.siteNames.map(v => Number(v.split("-")[1]));
+ 
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
   );
@@ -1169,14 +1168,14 @@ const options: Record<string, (string | number)[]> = {
         ...datas,
         siteNames:matchedSiteNames,
         customerName: datas.customerName,
-        combinedSensors: row.combinedSensors || '',
-        sectorType: selectedSector?.sectorName || '',
+        combinedSensors: row.combinedSensors ,
+        sectorType: selectedSector?.sectorName,
         timezoneName: selectedTimezone
           ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
           : '',
         combinedSites: siteName?.siteName,
-        siteType: selectedSite?.siteType || '',
-        userName:matchedUsers,
+        siteType: selectedSite?.siteType,
+        userName:matchedUsers||[],
 
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
@@ -1185,7 +1184,7 @@ const options: Record<string, (string | number)[]> = {
         combinedDataLogger: row.combinedDataLogger === true ? 'Yes' : 'No',
         multipleController: row.multipleController === true ? 'Yes' : 'No',
         siteImage:row.siteImage,
-        existingsiteImageUrl: row.siteImage || null, // image preview
+        existingsiteImageUrl: row.siteImage || null, 
       }
 
       setFormFields(value)
