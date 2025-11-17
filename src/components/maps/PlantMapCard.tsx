@@ -56,7 +56,7 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
-  // Initialize Map
+  // Initialize Map Only Once
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
@@ -89,11 +89,13 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     };
   }, []);
 
-  // Render Markers + Clusters
+  // Render Markers + Clustering
   useEffect(() => {
     if (!leafletMapRef.current || !blockSiteData) return;
+
     const map = leafletMapRef.current;
 
+    // Clean previous clusters
     if (clusterRef.current) {
       clusterRef.current.clearLayers();
       map.removeLayer(clusterRef.current);
@@ -106,15 +108,20 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
         )
       : blockSiteData;
 
+    // Cluster settings
     const markers = (L as any).markerClusterGroup({
+      spiderfyOnClick: !!selectedStatus,
+      zoomToBoundsOnClick: !!selectedStatus,
+      disableClusteringAtZoom: selectedStatus ? 18 : null,
+
       iconCreateFunction: (cluster: any) => {
         const children = cluster.getAllChildMarkers();
         let hasRed = false;
         let hasOrange = false;
         let hasGrey = false;
 
-        children.forEach((marker: any) => {
-          const color = marker.options.customColor;
+        children.forEach((m: any) => {
+          const color = m.options.customColor;
           if (color === statusColors.down) hasRed = true;
           else if (color === statusColors.warning) hasOrange = true;
           else if (color === statusColors.offline) hasGrey = true;
@@ -173,28 +180,33 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
         offset: [0, -40],
       });
 
-      marker.on('click', () => {
-        router.navigate({
-          to: '/user/siteoverview',
-          search: {
-            siteName: site.siteName,
-            siteId: site.siteId,
-          },
+      // Click allowed only in filtered mode
+      if (selectedStatus) {
+        marker.on('click', () => {
+          router.navigate({
+            to: '/user/siteoverview',
+            search: {
+              siteName: site.siteName,
+              siteId: site.siteId,
+            },
+          });
         });
-      });
+      }
 
       markers.addLayer(marker);
     });
 
     map.addLayer(markers);
 
-    // CASE 1: Total Sites → show WHOLE MAP
+    // CASE 1: TOTAL VIEW — reset map fully
     if (!selectedStatus) {
-      map.setView([20, 0], 2);
+      map.flyTo([20, 0], 2, {
+        animate: false,
+      });
       return;
     }
 
-    // CASE 2: Filtered → zoom into bounds
+    // CASE 2: FILTERED VIEW
     if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
