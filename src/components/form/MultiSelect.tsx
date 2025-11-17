@@ -94,7 +94,7 @@ export const MultiSelect = ({
       <div
         ref={inputWrapperRef}
         className={cn(
-          "w-full border rounded-md px-3 py-2 flex items-center justify-between bg-white cursor-text",
+          "w-full border rounded-md h-9 px-3 py-2 flex items-center justify-between bg-white cursor-text",
           disabled && "bg-gray-100 opacity-60 cursor-not-allowed"
         )}
         onClick={() => !disabled && setOpen(true)}
