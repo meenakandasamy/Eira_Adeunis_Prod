@@ -14,9 +14,8 @@ export default function HomePage() {
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null)
   const [SelectedId, setSelectedId] = React.useState<any>([])
-  const [mapRefreshKey, setMapRefreshKey] = React.useState(0) // 👈 add this
+  const [mapRefreshKey, setMapRefreshKey] = React.useState(0) // 👈 NEW
 
-  // ✅ Redirect if not logged in
   useEffect(() => {
     const token = sessionStorage.getItem('jwtToken')
     if (!token) {
@@ -24,7 +23,6 @@ export default function HomePage() {
     }
   }, [navigate])
 
-  // ✅ Auto refresh every 5 minutes
   useEffect(() => {
     const interval = setInterval(() => {
       console.log('⏳ Auto refreshing data...')
@@ -33,32 +31,24 @@ export default function HomePage() {
     return () => clearInterval(interval)
   }, [queryClient])
 
-  // ✅ Logout function
   const handleLogout = () => {
     sessionStorage.clear()
     navigate({ to: '/login' })
   }
 
-  // ✅ Handle SiteStatus change
+  // 👇 UPDATED → Always fires reset logic when Total clicked
   const handleStatusChange = (status: string | null) => {
     console.log('Selected status:', status)
     setSelectedStatus(status)
 
     if (status === null) {
-      // 👇 When "Total Sites" is clicked
       refreshMap()
     }
   }
 
-  // ✅ Refresh Map Logic
   const refreshMap = () => {
-    console.log('🔄 Visually refreshing map — showing all sites')
-
-    // Re-fetch map data (optional if you want API refresh)
-    queryClient.invalidateQueries(['mapData'])
-
-    // 👇 Force map component to re-render visually
-    setMapRefreshKey((prev) => prev + 1)
+    console.log('🔄 Resetting map zoom to full view...')
+    setMapRefreshKey(key => key + 1)
   }
 
   return (
@@ -77,15 +67,22 @@ export default function HomePage() {
         {/* 🌍 Map Section */}
         <div className="w-full h-full">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow p-1 h-full min-h-[300px]">
-            {/* 👇 Use refresh key here */}
-            <PlantMapCardPage key={mapRefreshKey} selectedStatus={selectedStatus} />
+            {/* 👇 RESET MAP WHEN KEY CHANGES */}
+            <PlantMapCardPage
+              key={mapRefreshKey}
+              selectedStatus={selectedStatus}
+              resetKey={mapRefreshKey}
+            />
           </div>
         </div>
       </div>
 
       {/* 📊 Quick Insights Table */}
       <div className="w-full dark:bg-gray-900 rounded-xl shadow p-4 overflow-auto">
-        <QuickInsightsTable selectedStatus={selectedStatus} setSelectedId={setSelectedId} />
+        <QuickInsightsTable
+          selectedStatus={selectedStatus}
+          setSelectedId={setSelectedId}
+        />
       </div>
     </div>
   )

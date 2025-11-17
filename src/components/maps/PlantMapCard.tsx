@@ -28,15 +28,16 @@ const getPinSVG = (color: string) => `
 
 interface PlantMapCardPageProps {
   selectedStatus: string | null;
+  resetKey: number; // 👈 NEW
 }
 
-export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
+export function PlantMapCardPage({ selectedStatus, resetKey }: PlantMapCardPageProps) {
   return (
     <div className="p-4 h-full">
       <Card className="rounded-lg shadow h-full flex flex-col">
         <CardContent className="p-0 h-full flex flex-col">
           <div className="w-full h-full flex-1">
-            <PlantMap selectedStatus={selectedStatus} />
+            <PlantMap selectedStatus={selectedStatus} resetKey={resetKey} />
           </div>
         </CardContent>
       </Card>
@@ -44,7 +45,13 @@ export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
   );
 }
 
-function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
+function PlantMap({
+  selectedStatus,
+  resetKey
+}: {
+  selectedStatus: string | null,
+  resetKey: number
+}) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
   const clusterRef = useRef<any>(null);
@@ -198,19 +205,18 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
 
     map.addLayer(markers);
 
-    // CASE 1: TOTAL VIEW — reset map fully
-    if (!selectedStatus) {
-      map.flyTo([20, 0], 2, {
-        animate: false,
-      });
+    // 👇 RESET ONLY WHEN resetKey changes and status is null
+    if (!selectedStatus && resetKey > 0) {
+      map.flyTo([20, 0], 2, { animate: false });
       return;
     }
 
-    // CASE 2: FILTERED VIEW
-    if (markers.getLayers().length > 0) {
+    // FILTERED MODE ZOOM
+    if (selectedStatus && markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
-  }, [blockSiteData, selectedStatus, router]);
+
+  }, [blockSiteData, selectedStatus, resetKey, router]);
 
   return (
     <div
