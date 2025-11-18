@@ -18,7 +18,7 @@ import { useMutationFn } from "@/utils/common/queryUtils";
 
 type SiteStatusCardPageProps = {
   selectStatus: string | null;
-  selectedId:any;
+  selectedId: any;
   onSelectStatusChange: (status: string | null) => void;
 };
 
@@ -26,7 +26,7 @@ type SiteStatusCardPageProps = {
 export function SiteStatusCardPage({
   selectStatus,
   onSelectStatusChange,
-  selectedId
+  selectedId,
 }: SiteStatusCardPageProps) {
   const userId = sessionStorage.getItem("userId");
   const [globalSiteDetails, setGlobalSiteDetails] = useState<any>({});
@@ -40,11 +40,6 @@ console.log(siteIds);
   useEffect(() => {
     setSelectedStatus(selectStatus);
   }, [selectStatus]);
-
-  // notify parent whenever local state changes
-  useEffect(() => {
-    onSelectStatusChange(SelectedStatus);
-  }, [SelectedStatus, onSelectStatusChange]);
 
   // Fetch dashboard details
   const {
@@ -138,13 +133,18 @@ console.log(siteIds);
       : "-",
   };
 
+  const handleStatusSelect = (status: string | null) => {
+    setSelectedStatus(status);
+    onSelectStatusChange(status);
+  };
+
   return (
     <div className="h-full w-full">
       <SiteStatusCard
         SiteStatistics={SiteStatistics}
         dashboardDetails={dashboardDetails}
         selectedStatus={SelectedStatus}
-        onStatusSelect={setSelectedStatus} // local setter
+        onStatusSelect={handleStatusSelect}
       />
     </div>
   );
@@ -161,7 +161,7 @@ function SiteStatusCard({
   SiteStatistics: any;
   dashboardDetails: any;
   selectedStatus?: string | null;
-  onStatusSelect: (status: string) => void;
+  onStatusSelect: (status: string | null) => void;
 }) {
   const isDark =
     typeof window !== "undefined" &&
@@ -197,7 +197,7 @@ function SiteStatusCard({
     SiteStatistics.warningCount +
     SiteStatistics.offlineCount;
 
-const handleStatusClick = (status: string) => {
+const handleStatusClick = (status: string | null) => {
     console.log("Clicked status:", status);
     onStatusSelect(status);
   };

@@ -14,7 +14,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null)
   const [SelectedId, setSelectedId] = React.useState<any>([])
-  const [mapRefreshKey, setMapRefreshKey] = React.useState(0) // 👈 NEW
+  const [mapInteractionKey, setMapInteractionKey] = React.useState(0)
 
   useEffect(() => {
     const token = sessionStorage.getItem('jwtToken')
@@ -31,24 +31,10 @@ export default function HomePage() {
     return () => clearInterval(interval)
   }, [queryClient])
 
-  const handleLogout = () => {
-    sessionStorage.clear()
-    navigate({ to: '/login' })
-  }
-
-  // 👇 UPDATED → Always fires reset logic when Total clicked
   const handleStatusChange = (status: string | null) => {
     console.log('Selected status:', status)
     setSelectedStatus(status)
-
-    if (status === null) {
-      refreshMap()
-    }
-  }
-
-  const refreshMap = () => {
-    console.log('🔄 Resetting map zoom to full view...')
-    setMapRefreshKey(key => key + 1)
+    setMapInteractionKey(key => key + 1)
   }
 
   return (
@@ -67,11 +53,9 @@ export default function HomePage() {
         {/* 🌍 Map Section */}
         <div className="w-full h-full">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow p-1 h-full min-h-[300px]">
-            {/* 👇 RESET MAP WHEN KEY CHANGES */}
             <PlantMapCardPage
-              key={mapRefreshKey}
               selectedStatus={selectedStatus}
-              resetKey={mapRefreshKey}
+              resetKey={mapInteractionKey}
             />
           </div>
         </div>
