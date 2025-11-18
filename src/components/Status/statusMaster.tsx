@@ -183,7 +183,7 @@ export default function RouteComponent(): JSX.Element {
   const fields = [
     {
       name: 'statusMasterName',
-      label: 'Status Name',
+      label: 'Status Master Name',
       type: 'select',
       placeholder: 'Status Name',
       disabled: true,
@@ -310,7 +310,7 @@ export default function RouteComponent(): JSX.Element {
   const headCells: Array<HeadCell> = [
     {
       id: 'statusMasterName',
-      label: 'Status Name',
+      label: 'Status Master Name',
       defaultView: true,
       view: true,
       filterable: true,

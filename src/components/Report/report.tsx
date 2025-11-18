@@ -113,6 +113,7 @@ export const Report = (props: Report): JSX.Element => {
     range: '',
     emailIdCC: '',
     parameterId: '',
+    exportType: '',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
@@ -207,16 +208,12 @@ export const Report = (props: Report): JSX.Element => {
               // Last-resort: try to split concatenated words by detecting boundaries between a
               // lowercase char followed by an uppercase char or common separators and join with comma+space.
               const heuristic = rawNameStr
-                // replace separators with a single comma
                 .replace(/[_|\/\\]/g, ', ')
                 // insert a comma between a lowercase letter or digit followed by an uppercase letter (e.g. "SiteDetailsDaily" -> "SiteDetails, Daily")
                 .replace(/([a-z0-9])([A-Z])/g, '$1, $2')
-                // collapse multiple commas/spaces
                 .replace(/,\s*,+/g, ',')
                 .replace(/\s{2,}/g, ' ')
                 .trim()
-
-              // if heuristic changed the string, use it; otherwise keep original
               parameterName = heuristic !== rawNameStr ? heuristic : rawNameStr
             }
           } else {
@@ -308,15 +305,6 @@ export const Report = (props: Report): JSX.Element => {
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
-
-      if (!site) {
-        throw new Error('Site not found')
-      }
-      if (!statusData) {
-        throw new Error('Status not found')
-      }
-
-      // Process email arrays with error handling
       const processEmailArray = (emailString?: string): string[] => {
         if (!emailString) return []
         return emailString
@@ -324,8 +312,6 @@ export const Report = (props: Report): JSX.Element => {
           .map((email) => email.trim())
           .filter(Boolean)
       }
-
-      // Get selected parameter IDs - require parameters for all ranges except DGR
       const parameterIds = selectedParameters.map((param) => Number(param.id))
 
       if (data.range !== 'DGR' && parameterIds.length === 0) {
@@ -342,6 +328,8 @@ export const Report = (props: Report): JSX.Element => {
         emailId_CC: processEmailArray(data.emailId_CC as string),
         siteId: Number(site.siteId),
         categoryName: 'singleSites',
+        isAbtMeter: false,
+        exportType: data.exportType,
         parameterIds: data.range !== 'DGR' ? parameterIds : [1, 2, 8],
       }
       postMutation.mutate(
@@ -398,6 +386,8 @@ export const Report = (props: Report): JSX.Element => {
         emailId: processEmailArray(data.emailId as string),
         emailId_CC: processEmailArray(data.emailId_CC as string),
         siteId: Number(site.siteId),
+        isAbtMeter: false,
+        exportType: data.exportType,
         categoryName: 'singleSites',
         parameterIds: data.range !== 'DGR' ? parameterIds : [1, 2, 8],
       }
@@ -481,6 +471,23 @@ export const Report = (props: Report): JSX.Element => {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+    {
+      name: 'exportType',
+      label: 'Export Type',
+      required: true,
+      type: 'select',
+      placeholder: '',
+      disabled:edit,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
 
     {
       name: 'range',
@@ -516,6 +523,7 @@ export const Report = (props: Report): JSX.Element => {
   const options = {
     status: status.map((state) => state.label),
     siteName: siteName.map((v) => v.siteName),
+    exportType: ['Pdf', 'csv'],
     range: ['DGR', 'Daily', 'Weekly', 'Monthly', 'Yearly'],
   }
 
@@ -567,13 +575,12 @@ export const Report = (props: Report): JSX.Element => {
       console.log(row.parameterId, 'fgh')
       console.log(Parameter, 'sdfghj')
 
-      // ✅ FIXED: Use JSX instead of object with keys {type, props..}
       const formatted = row.parameterId.map((id: any) => {
         const match = Parameter.find((p: any) => p.parameterId === id)
 
         return {
           id: String(id),
-          content: <div>{match?.parameterName || ''}</div>, // <-- VALID JSX
+          content: <div>{match?.parameterName || ''}</div>,
         }
       })
 

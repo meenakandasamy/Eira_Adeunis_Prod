@@ -369,9 +369,9 @@ const { isLoading, isError } = useQueriesFnWithId([
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezone
   );
-const ids = formFields.userName.map(v => Number(v.split("-")[1]));
+const ids = formFields.userName.map(v => Number(v.split("--")[1]));
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
-
+    const idss = formFields.siteNames.map(v => Number(v.split("--")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
@@ -410,6 +410,9 @@ const ids = formFields.userName.map(v => Number(v.split("-")[1]));
       customerId: Number(customerName?.customerId),
       createdBy: String(User),
       sectorTypeId:1,
+           listCombinedDataloggerSites: combinedDataLoggerValue
+        ? idss
+        : [],
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
@@ -460,6 +463,9 @@ console.log(payload,"payload");
       postalCode: String(data.postalCode),
       energyGenBasedOn:0,
       multipleController: multipleControllerValue,
+           listCombinedDataloggerSites: combinedDataLoggerValue
+        ? idss
+        : [],
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
       energyCounter: "0",
@@ -476,6 +482,7 @@ console.log(payload,"payload");
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
       userIds: ids
+      
     };
 if (siteNameId) {
   delete payload.combinedSites;
@@ -513,7 +520,7 @@ if (siteNameId) {
     ?.trim();
     console.log( formFields.siteNames," formFields.siteNames");
     
-    const idss = formFields.siteNames.map(v => Number(v.split("-")[1]));
+    const idss = formFields.siteNames.map(v => Number(v.split("--")[1]));
  
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
@@ -521,7 +528,7 @@ if (siteNameId) {
       const customerName = customer.find((v) => v.customerName === data.customerName);
      const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
    const siteNameId=siteName?.siteId===undefined?true:false
-const ids = formFields.userName.map(v => Number(v.split("-")[1]));
+const ids = formFields.userName.map(v => Number(v.split("--")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
@@ -1046,7 +1053,7 @@ const options: Record<string, (string | number)[]> = {
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
   siteNames: sitelist
-    .map((site) => site.siteName+"-"+site.siteId)
+    .map((site) => site.siteName+"--"+site.siteId)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
   status: status
@@ -1074,7 +1081,7 @@ const options: Record<string, (string | number)[]> = {
       .filter((type): type is string => Boolean(type)),
       
   userName: Userlist
-  .map((u) => u.userName+"-"+u.userId)
+  .map((u) => u.userName+"--"+u.userId)
   .filter((name): name is string => Boolean(name))
   .sort((a, b) => a.localeCompare(b)
     ),
@@ -1132,12 +1139,12 @@ const options: Record<string, (string | number)[]> = {
     const matchedUsers = maplist
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
-  ).map((user: any) => user.userName+"-"+user.userId);
+  ).map((user: any) => user.userName+"--"+user.userId);
    console.log(matchedUsers);
   
  const matchedSiteNames = sitelist
   .filter(site => row.listCombinedDataloggerSites.includes(site.siteId))
-  .map(site => site.siteName+"-"+site.siteId);
+  .map(site => site.siteName+"--"+site.siteId);
     
 
   

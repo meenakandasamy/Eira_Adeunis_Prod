@@ -26,7 +26,7 @@ export const MultiSelect = ({
   const field = useFieldContext<Array<string>>();
   const errors = useStore(field.store, (state) => state.meta.errors);
 
-  const getName = (value: string) => value.split("-")[0];
+  const getName = (value: string) => value.split("--")[0];
 
   /* ---------------- FILTER ---------------- */
   useEffect(() => {

@@ -1,7 +1,5 @@
 
 import { z } from 'zod';
-
-
 const BaseEquipmentdetailsSchema = z.object({
   acCapacity: z.number(),
   dcCapacity: z.number(),
@@ -22,12 +20,9 @@ const BaseEquipmentdetailsSchema = z.object({
   equipmentCategoryId: z.number().optional(),
   equipmentTypeId: z.number().optional(),
   lastUpdatedBy: z.number().optional(),   
- // isPrimaryEquipment: z.number().optional(),
- // primaryMapEquip: z.number().nullable().optional(),
+      isAbtMeter:z.boolean(),
+
 });
-
-
-
 
 export const EquipmentdetailsSaveSchema = BaseEquipmentdetailsSchema;
 export const EquipmentdetailsUpdateSchema = BaseEquipmentdetailsSchema.partial();

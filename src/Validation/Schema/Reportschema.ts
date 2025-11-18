@@ -10,6 +10,8 @@ const ReportPayloadSchema = z.object({
   emailId_CC: z.array(z.string().email()).optional(),
   siteId: z.number(),
   categoryName: z.string(),
+  exportType:z.string(),
+  isAbtMeter:z.boolean(),
   siteName: z.string().optional(),
 });
 
