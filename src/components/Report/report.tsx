@@ -132,46 +132,107 @@ export const Report = (props: Report): JSX.Element => {
   )
   const [currentReportId, setCurrentReportId] = useState<string>('')
 console.log(availableParameters,"availableParameters");
+useEffect(() => {
+  if (!Array.isArray(Parameter) || Parameter.length === 0) return;
 
-  useEffect(() => {
-    if (Parameter.length > 0) {
-      const mapped = Parameter.map((param) => ({
-        id: param.parameterId.toString(),
-        content: <div>{param.parameterName}</div>,
-      }))
-      console.log(mapped, 'mapped')
+  // build quick lookup map: id -> name
+  const paramMap = new Map<number, string>();
+  Parameter.forEach((p) => {
+    const id = Number(p.parameterId);
+    if (!Number.isNaN(id)) paramMap.set(id, String(p.parameterName).trim());
+  });
 
-      setAvailableParameters(mapped)
-      setSelectedParameters([])
+  // mapped dropdown items (unchanged)
+  const mapped = Parameter.map((param) => ({
+    id: String(param.parameterId),
+    content: <div>{param.parameterName}</div>,
+  }));
+  setAvailableParameters(mapped);
+  setSelectedParameters([]);
 
-      // Update table data with parameter names when Parameter data is available
-      if (tableValue.length > 0) {
-        const updatedTableValue = tableValue.map((item) => {
-          let parameterName = item.parameterName || ''
+  if (tableValue.length > 0) {
+    const updatedTableValue = tableValue.map((item) => {
+      let parameterName = item.parameterName || '';
 
-          if (item.parameterIds && Array.isArray(item.parameterIds)) {
-            const parameterNames = item.parameterIds
-              .map((paramId) => {
-                const param = Parameter.find((p) => p.parameterId === paramId)
-                return param ? param.parameterName : ''
-              })
-              .filter((name) => name !== '')
-              .join(', ')
+      // helper: normalize parameterIds into number array
+      const normalizeIds = (raw: any): number[] => {
+        if (raw == null) return [];
+        if (Array.isArray(raw)) {
+          return raw
+            .map((v) => (typeof v === 'string' ? v.trim() : v))
+            .map(Number)
+            .filter((n) => !Number.isNaN(n));
+        }
+        if (typeof raw === 'number') return [raw];
+        if (typeof raw === 'string') {
+          // split by anything that's not a digit (commas, pipes, spaces)
+          const parts = raw.split(/[^0-9]+/).filter(Boolean);
+          return parts.map(Number).filter((n) => !Number.isNaN(n));
+        }
+        return [];
+      };
 
-            if (parameterNames) {
-              parameterName = parameterNames
-            }
+      const ids = normalizeIds(item.parameterIds);
+
+      if (ids.length > 0) {
+        // map ids -> names using paramMap (preserve given order)
+        const names = ids
+          .map((id) => paramMap.get(id) ?? '')
+          .filter((n) => n !== '')
+          .join(', ');
+
+        parameterName = names;
+      } else {
+        // Fallback: item.parameterIds not present or empty.
+        // Try to detect known parameter names inside the existing parameterName string
+        // and produce a comma-separated list in the original order.
+        const rawNameStr = String(item.parameterName || '').trim();
+
+        if (rawNameStr) {
+          // find occurrences of each known parameter name and keep those that appear
+          // preserve order by indexOf in the raw string
+          const found: { name: string; idx: number }[] = [];
+          for (const [_, name] of paramMap) {
+            const idx = rawNameStr.indexOf(name);
+            if (idx !== -1) found.push({ name, idx });
           }
+          if (found.length > 0) {
+            // sort by where they appear in the raw string
+            found.sort((a, b) => a.idx - b.idx);
+            const names = Array.from(new Set(found.map((f) => f.name))).join(', ');
+            parameterName = names;
+          } else {
+            // Last-resort: try to split concatenated words by detecting boundaries between a
+            // lowercase char followed by an uppercase char or common separators and join with comma+space.
+            const heuristic = rawNameStr
+              // replace separators with a single comma
+              .replace(/[_|\/\\]/g, ', ')
+              // insert a comma between a lowercase letter or digit followed by an uppercase letter (e.g. "SiteDetailsDaily" -> "SiteDetails, Daily")
+              .replace(/([a-z0-9])([A-Z])/g, '$1, $2')
+              // collapse multiple commas/spaces
+              .replace(/,\s*,+/g, ',')
+              .replace(/\s{2,}/g, ' ')
+              .trim();
 
-          return {
-            ...item,
-            parameterName: parameterName,
+            // if heuristic changed the string, use it; otherwise keep original
+            parameterName = heuristic !== rawNameStr ? heuristic : rawNameStr;
           }
-        })
-        setTableValue(updatedTableValue)
+        } else {
+          parameterName = '';
+        }
       }
-    }
-  }, [Parameter, tableValue.length > 0])
+
+      return {
+        ...item,
+        parameterName,
+      };
+    });
+
+    setTableValue(updatedTableValue);
+  }
+}, [Parameter, tableValue.length]);
+
+
 
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFn([
