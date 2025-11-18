@@ -363,7 +363,7 @@ const { isLoading, isError } = useQueriesFnWithId([
       const customerName = customer.find((v) => v.customerName === data.customerName);
    console.log(siteName,"siteName");
    const siteNameId=siteName?.siteId===undefined?true:false
-
+const sites = formFields.siteNames.map(v => Number(v.split("--")[1]));
    
   const onlyTimezone = data.timezoneName.split(")")[1]?.trim();
   const selectedTimezone = timezone.find(
@@ -371,7 +371,6 @@ const { isLoading, isError } = useQueriesFnWithId([
   );
 const ids = formFields.userName.map(v => Number(v.split("--")[1]));
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
-    const idss = formFields.siteNames.map(v => Number(v.split("--")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
@@ -411,7 +410,7 @@ const ids = formFields.userName.map(v => Number(v.split("--")[1]));
       createdBy: String(User),
       sectorTypeId:1,
            listCombinedDataloggerSites: combinedDataLoggerValue
-        ? idss
+        ? sites
         : [],
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
@@ -464,11 +463,12 @@ console.log(payload,"payload");
       energyGenBasedOn:0,
       multipleController: multipleControllerValue,
            listCombinedDataloggerSites: combinedDataLoggerValue
-        ? idss
+        ? sites
         : [],
       siteLocationUrl: "https://www.google.com/maps",
       timezoneId: Number(selectedTimezone?.timezoneId),
       energyCounter: "0",
+      
           customerId: Number(customerName?.customerId),
       isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
       isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
@@ -481,7 +481,8 @@ console.log(payload,"payload");
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
-      userIds: ids
+      userIds: ids,
+     
       
     };
 if (siteNameId) {
@@ -521,6 +522,8 @@ if (siteNameId) {
     console.log( formFields.siteNames," formFields.siteNames");
     
     const idss = formFields.siteNames.map(v => Number(v.split("--")[1]));
+    console.log(idss,"idss");
+    
  
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
@@ -528,7 +531,7 @@ if (siteNameId) {
       const customerName = customer.find((v) => v.customerName === data.customerName);
      const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
    const siteNameId=siteName?.siteId===undefined?true:false
-const ids = formFields.userName.map(v => Number(v.split("--")[1]));
+const ids = formFields.siteNames.map(v => Number(v.split("--")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
@@ -580,14 +583,12 @@ data.siteImage === null &&
     { siteId: data.siteId?.toString() || "", site: payload },
     {
       onSuccess: () => {
-        //toast.success("site Image successfully!");
         setIsOpen(false);
         setImagechange(false);
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
         toast.error(`Failed to update Site: ${error.message || error}`);
-        // setFormFields(defaultValues);
          setIsOpen(true);
       },
     }
@@ -1029,7 +1030,7 @@ styles: {
       placeholder: 'Upload Plant Photo',
       required: false,
       // FileUpload will emit a base64 string; store it and keep preview fallback
-      onChange: async (name: string, value: any) => {c 
+      onChange: async (name: string, value: any) => {
         setFormFields((prev: any) => ({
         
           ...prev,
@@ -1074,8 +1075,6 @@ const options: Record<string, (string | number)[]> = {
     sectorType: sectortype
       .map((vendor) => vendor.sectorName)
       .filter((name): name is string => Boolean(name)),
-
-  // ✅ Site type sorted
  siteType: sitetype
       .map((type) => type.siteType)
       .filter((type): type is string => Boolean(type)),
@@ -1085,16 +1084,9 @@ const options: Record<string, (string | number)[]> = {
   .filter((name): name is string => Boolean(name))
   .sort((a, b) => a.localeCompare(b)
     ),
-
-
-
-  // ✅ Timezone sorted
   timezoneName: timezone
       .map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`)
       .filter((tz): tz is string => Boolean(tz)),
-
-
-  // ✅ Country → India first then alphabetical
   country: countrytype
     .map((country) => country.countryName)
     .filter((name): name is string => Boolean(name))
