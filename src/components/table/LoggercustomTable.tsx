@@ -235,77 +235,65 @@ console.log(downloadableRows,"downloadableRows");
             }}
           >
             <div className="py-2">
-              <Card className="dark:bg-gray-800 dark:border-gray-500">
-                <CardContent className="flex flex-col sm:grid-cols-5 gap-2 items-center sm:flex-row sm:items-center">
-                  {fields?.map((fieldItem: Field) => (
-                    <div
-                      key={fieldItem.name}
-                      className="dark:text-gray-200  w-1/3"
-                    >
-                      <form.AppField name={fieldItem.name} validators={{}}>
-                        {(fieldProps) =>
-                          fieldItem.type === 'text' ? (
-                            <fieldProps.TextField
-                              label={fieldItem.label}
-                              placeholder={fieldItem.placeholder}
-                              // styles={
-                              //   fieldItem.disabled
-                              //     ? disabledStyle
-                              //     : fieldItem.styles
-                              // }
-                              onChange={(name, value) => {
-                                fieldItem.onChange?.(name, value)
-                                form.setFieldValue(name, value)
-                              }}
-                              disabled={fieldItem.disabled}
-                            />
-                          ) : fieldItem.type === 'select' ? (
-                            <fieldProps.SelectField
-                              label={fieldItem.label}
-                              values={options?.[fieldItem.name] ?? []}
-                          onChange={(name, value) => {
-    fieldItem.onChange?.(name, value);
+  <Card className="dark:bg-gray-800 dark:border-gray-500">
+    <CardContent className="grid grid-cols-1 sm:grid-cols-5 gap-4 items-center">
+      {fields?.map((fieldItem: Field) => (
+        <div key={fieldItem.name} className="w-full dark:text-gray-200">
+          <form.AppField name={fieldItem.name} validators={{}}>
+            {(fieldProps) =>
+              fieldItem.type === 'text' ? (
+                <fieldProps.TextField
+                  label={fieldItem.label}
+                  placeholder={fieldItem.placeholder}
+                  onChange={(name, value) => {
+                    fieldItem.onChange?.(name, value)
+                    form.setFieldValue(name, value)
+                  }}
+                  disabled={fieldItem.disabled}
+                />
+              ) : fieldItem.type === 'select' ? (
+                <fieldProps.SelectField
+                  label={fieldItem.label}
+                  values={options?.[fieldItem.name] ?? []}
+                  onChange={(name, value) => {
+                    fieldItem.onChange?.(name, value)
 
-    // --- dependency clearing logic ---
-    if (name === "siteName") {
-      form.setFieldValue("dataLoggerName", "");
-      form.setFieldValue("equipmentMake", "");
-      form.setFieldValue("filePath", "");
-    } else if (name === "dataLoggerName") {
-      form.setFieldValue("equipmentMake", "");
-      form.setFieldValue("filePath", "");
-    } else if (name === "equipmentMake") {
-      form.setFieldValue("filePath", "");
-    }
+                    if (name === 'siteName') {
+                      form.setFieldValue('dataLoggerName', '')
+                      form.setFieldValue('equipmentMake', '')
+                      form.setFieldValue('filePath', '')
+                    } else if (name === 'dataLoggerName') {
+                      form.setFieldValue('equipmentMake', '')
+                      form.setFieldValue('filePath', '')
+                    } else if (name === 'equipmentMake') {
+                      form.setFieldValue('filePath', '')
+                    }
+                    form.setFieldValue(name, value)
+                  }}
+                  styles={fieldItem.styles}
+                  disabled={fieldItem.disabled}
+                />
+              ) : fieldItem.type === 'button' ? (
+                <form.AppForm>
+                  <form.buttonField
+                    label={buttonLabel || 'Get File'}
+                    disabled={disabled || fieldItem.disabled}
+                    className={
+                      styles?.submitButton ||
+                      'w-full h-8 mt-6 sm:w-auto px-6 py-2 flex items-center justify-center disabled:bg-gray-300 bg-blue-700 text-white disabled:text-gray-600 rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
+                    }
+                    buttonType="submit"
+                  />
+                </form.AppForm>
+              ) : null
+            }
+          </form.AppField>
+        </div>
+      ))}
+    </CardContent>
+  </Card>
+</div>
 
-    // --- finally, update the field that changed ---
-    form.setFieldValue(name, value);
-
-    console.log("Changed:", name, "→", value);
-  }}
-                              styles={fieldItem.styles}
-                              disabled={fieldItem.disabled}
-                            />
-                          ) : fieldItem.type === 'button' ? (
-                            <form.AppForm>
- <form.buttonField
-  label={buttonLabel || 'Get File'}
-  disabled={disabled || fieldItem.disabled}
-  className={
-    styles?.submitButton ||
-    'w-full h-8 mt-6 sm:w-auto px-6 py-2 flex items-center justify-center disabled:bg-gray-300 bg-blue-700 text-white disabled:text-gray-600 rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
-  }
-  buttonType="submit"
-/>
-                            </form.AppForm>
-                          ) : null
-                        }
-                      </form.AppField>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
           </form>
         </>
       )}

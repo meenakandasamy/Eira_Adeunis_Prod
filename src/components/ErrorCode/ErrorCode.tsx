@@ -71,6 +71,7 @@ interface Errorcode extends BaseProps {}
   const [errorCodes, setErrorCodes] = useState<Customer[]>([])
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
 const EquipmentIdds = equipmentTypeIdd
   .map(item => ({
@@ -137,6 +138,7 @@ const EquipmentIdds = equipmentTypeIdd
       queryKey: ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
       api: FetchErrorCodesByEquipmentType,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -148,6 +150,7 @@ const EquipmentIdds = equipmentTypeIdd
                 : 'High',
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
       id: equipmenttypeId ?? '',
     },
@@ -427,11 +430,11 @@ approvedBy: String(session.userName),
       type: 'number',
       placeholder: 'Error Code',
   required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
  
@@ -451,7 +454,7 @@ approvedBy: String(session.userName),
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
         },
    
@@ -461,11 +464,11 @@ approvedBy: String(session.userName),
       type: 'select',
       placeholder: 'Equipment Category',
     required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -474,11 +477,11 @@ approvedBy: String(session.userName),
       type: 'select',
       placeholder: 'Equipment Model',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -487,11 +490,11 @@ approvedBy: String(session.userName),
       type: 'text',
       placeholder: 'Description',
     required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -504,7 +507,7 @@ approvedBy: String(session.userName),
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -517,7 +520,7 @@ approvedBy: String(session.userName),
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -526,11 +529,11 @@ approvedBy: String(session.userName),
       type: 'select',
       placeholder: 'High',
      required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     // {
@@ -552,11 +555,11 @@ approvedBy: String(session.userName),
       type: 'select',
       placeholder: 'Error Type',
      required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -604,61 +607,66 @@ equipmentType: EquipmentIdds
     { label: 'Active Errors', value: 'active' },
     { label: 'Inactive Errors', value: 'inactive' },
   ]
-  return (
-    <div className="m-4">
-      {isLoading ? (
+ return (
+  <div className="m-4">
+    {isLoading || Tableloading ? (
+      // Show loader when loading or table is empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Erroe!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Error Codes"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          tabsData={tabs}
-          isdropdown={true}
-          labeldata="Equipment:"
-          customSelectOptions={{
-            options: options.equipmentType,
-             selectedValue:equipmenttypename||EquipmentIdds[0]?.equipmentType,
-            onChange: (value: any) => handleEquipmentTypeChange(value),
-          }}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-            <div className="max-h-[90vh] overflow-auto">
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={(data) =>
-                  edit ? onUpdate(data) : onSubmit(data)
-                }
-                onClose={handleClose}
-                fields={fields}
-                options={options}
-                styles={formStyles}
-                label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
-            </div>
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Error Codes!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Error Codes"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        tabsData={tabs}
+        isdropdown={true}
+        labeldata="Equipment:"
+        customSelectOptions={{
+          options: options.equipmentType,
+          selectedValue: equipmenttypename || EquipmentIdds[0]?.equipmentType,
+          onChange: (value: any) => handleEquipmentTypeChange(value),
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+          <div className="max-h-[90vh] overflow-auto">
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

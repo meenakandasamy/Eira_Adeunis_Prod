@@ -178,22 +178,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-  console.log(maplist);
   
-  
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: SiteQuery.GET_ALL_COUNTRY,
-      api: siteServices.FetchSiteContry,
-      setState: setCountrytype,
-    },
-    {
-      queryKey: UserQuery.GET_ALL_USERTYPE,
-      api: userServices.FetchAllUserType,
-      setState: setUserTypes,
-    },
-  ])
-  console.log(customerList)
+  const [Istableloading, setIstableloading] = useState<boolean>(true)
+
   useEffect(() => {
     const loadUserTypes = async () => {
       try {
@@ -211,7 +198,20 @@ export const UserConfiguration = (props: User): JSX.Element => {
     loadUserTypes()
   }, [])
 
-  const StateCallQuery = [
+   const state=[      {
+      queryKey: SiteQuery.GET_ALL_COUNTRY,
+      api: siteServices.FetchSiteContry,
+      setState: setCountrytype,
+    },
+    {
+      queryKey: UserQuery.GET_ALL_USERTYPE,
+      api: userServices.FetchAllUserType,
+      setState: setUserTypes,
+    },]
+    useQueriesFn(state)
+   
+   const { isLoading, isError } =useQueriesFnWithId([
+
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api:
@@ -219,11 +219,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
           ? userServices.FetchAllUsersByCompanyId
           : userServices.FetchAllUsers,
       setState: (data: Array<Row>) => {
+        setIstableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+         setIstableloading(false)
       },
       id:
         session.userTypeName === 'OEM' ? session.companyId : session.customerId,
@@ -276,14 +278,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api: commonServices.FetchAllCustomerr,
+      api: commonServices.FetchfindAllCustomer,
       setState: setCustomerList,
       id: companyId,
     },
-  ]
+  ])
 
-  useQueriesFnWithId(StateCallQuery)
-  console.log(CountryId)
+ 
 
   const postMutation = useMutationFn(
     userServices.AddNewUser,
@@ -299,10 +300,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const onSubmit = (data: UserDTO) => {
     const selectRolre = role.find((r) => r.roleName === data.roleName)
     // Add null check for formFields.siteName to prevent filter error
-    const matchedSites = sitelist
-      .filter((site) => (formFields.siteName || []).includes(site.siteName))
-      .map((site) => site.siteId)
-    console.log(matchedSites)
+  const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
 
     // Find the selected user type from the userTypes array
     const selectedUserType = userTypes.find(
@@ -323,7 +321,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       companyId: Number(companyId),
       customerId: Number(selectedCustomer?.customerId),
       roleId: Number(selectRolre?.roleId),
-      siteIds: matchedSites,
+      siteIds: ids,
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
     }
@@ -350,12 +348,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const onUpdate = (data: UserUpdateDTO) => {
     const selectedRole = role.find((r) => r.roleName === data.roleName)
   
- const matchedSites = sitelist
-      .filter((site) => (formFields.siteName || []).includes(site.siteName))
-      .map((site) => site.siteId)
-    console.log(matchedSites)
+
     const {
-      customerName,
       userTypeName,
       roleName,
       accessType,
@@ -373,7 +367,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
       lastUpdatedDate,
       ...filteredData
     } = data
-  
+    console.log(formFields.siteName);
+    
+  const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
@@ -385,7 +381,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-       siteIds: matchedSites,
+       siteIds: ids,
       customerId: Number(selectedCustomer?.customerId),
       roleId: Number(selectedRole?.roleId),
       status: data.status === 'Active' ? 1 : 0,
@@ -420,10 +416,10 @@ export const UserConfiguration = (props: User): JSX.Element => {
       return a.localeCompare(b);     // Alphabetical for others
     }),
 
-  status: ['Active', 'Inactive'], // already sorted
+  status: ['Active', 'Inactive'],
 
   siteName: sitelist
-    .map((site) => site.siteName)
+    .map((site) => site.siteName+"-"+site.siteId)
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b)),
 
@@ -479,8 +475,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     {
       name: 'emailId',
       label: 'Email ID',
-      type: 'text',
-      placeholder: 'Email',
+      type: 'toggletext',
+      placeholder: 'contact1@mail.com, contact2@mail.com',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -492,8 +488,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     {
       name: 'mobileNo',
       label: 'Mobile No',
-      type: 'text',
-      placeholder: 'Mobile Number',
+      type: 'toggletext',
+      placeholder: '+91 987654321, +33 123456789',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -688,14 +684,12 @@ export const UserConfiguration = (props: User): JSX.Element => {
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
-      console.log(maplist);
-      
-       const matchedUser = maplist.find((user) => user.userId === row.userId);
-    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName) || [];
-    console.log(filteredSiteNames,"filteredSiteNames");
-    
+     
+
+       const matchedUser = maplist.find((user) => user.userId === row.userId);        
+    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"-"+site.siteId) ;
       setCountryId(countryId || 0)
-      const datas = {...row, siteName: filteredSiteNames }
+      const datas = {...row, siteName: filteredSiteNames ||[]}
       setFormFields(datas)
       setEdit(true)
       setIsOpen(true)
@@ -711,54 +705,58 @@ export const UserConfiguration = (props: User): JSX.Element => {
     { label: 'Active User', value: 'active' },
     { label: 'Inactive User', value: 'inactive' },
   ]
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+return (
+  <div className="m-2.5">
+    {Istableloading ? ( // 👈 Show loader when data fetching or temporarily empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load users!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          tabsData={tabs}
-          pageName="User Configuration"
-          tablabel="User"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-            downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load users!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        tabsData={tabs}
+        pageName="User Configuration"
+        tablabel="User"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
 
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              styles={formStyles}
-              label={edit ? 'Update User Details' : 'Create New User'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-              options={options}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
+            onClose={handleClose}
+            fields={fields}
+            styles={formStyles}
+            label={edit ? 'Update User Details' : 'Create New User'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            options={options}
+            //footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

@@ -30,6 +30,7 @@ interface Manufacture extends BaseProps {}
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [equipmentMakes, setEquipmentMakes] = useState<Array<any>>([]);
+  const [Tableloading, setTableloading] = useState<boolean>(true);
   const [categories, setCategories] = useState<Array<any>>([]);
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
 
@@ -121,11 +122,11 @@ setCategoryOptions(
       type: 'text',
       placeholder: 'Enter Manufacture Name',
       required: true,
-      styles: {
+        styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -134,11 +135,11 @@ setCategoryOptions(
       type: 'select',
       placeholder: 'Select Category',
      required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ];
@@ -191,60 +192,61 @@ setCategoryOptions(
     ]
   // ------------------ JSX ------------------
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading  ? ( // Show loader when loading or table empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load data!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={mappedTable}
-          pageName="Manufacturer"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-             tabsData={tabs}
-          labeldata={''}
-          isdropdown={false}
-          tablabel="Manufacturer"
-          hide={{
-            add:!hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload:true,
-              downloadTemplate: true,
-            Delete:true,
-          }}
-           
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={mappedTable}
+        pageName="Manufacturer"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        tabsData={tabs}
+        labeldata={''}
+        isdropdown={false}
+        tablabel="Manufacturer"
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
 
-
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Manufacturer Details' : 'Create New Manufacturer'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  );
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={edit ? 'Update Manufacturer Details' : 'Create New Manufacturer'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

@@ -23,6 +23,7 @@ import {
 import {
   FetchAllCustomers,
   UpdateCustomerById,
+  Deletelogo,
   AddNewCustomer,
   FetchAllsSubscription,
   FetchCompanybyId
@@ -138,6 +139,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     customeradditionalfield: '',
     mobileNumber: '',
     customerId: '',
+    customerLogoPath:null,
 
     status: 'Active',
   }
@@ -149,16 +151,22 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   const[imagechange,setImagechange]= useState<boolean>(false)
   const [countrytype, setCountrytype] = useState<Array<country>>([])
   const [Subscription, setAllSubscription] = useState<Array<Subscription>>([])
-
   const [CountryId, setCountryId] = useState<number>(0)
-
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  console.log(formFields,"formFields")
-console.log(imagechange);
+  const [Tableloading, setTableloading]= useState<boolean>(true)
+  const trimPayloadStrings = (obj: any) => {
+  const trimmed: any = {}
+  Object.entries(obj).forEach(([key, value]) => {
+    if (typeof value === "string") {
+      trimmed[key] = value.trim() // remove spaces, tabs, newlines
+    } else {
+      trimmed[key] = value
+    }
 
-  const { isLoading, isError } = useQueriesFn([
-
-    {
+  })
+  return trimmed
+}
+const state=[  {
       queryKey: CustomerQuery.GET_ALL_SUBSCRIPTION,
       api: FetchAllsSubscription,
       setState: setAllSubscription,
@@ -168,23 +176,11 @@ console.log(imagechange);
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
-    },
-  ])
-
-  const trimPayloadStrings = (obj: any) => {
-  const trimmed: any = {}
-  Object.entries(obj).forEach(([key, value]) => {
-    if (typeof value === "string") {
-      trimmed[key] = value.trim() // remove spaces, tabs, newlines
-    } else {
-      trimmed[key] = value
-    }
-  })
-  return trimmed
-}
-
+    },]
+    useQueriesFn(state)
   
-  const StateCallQuery = [
+  const { isLoading, isError } = useQueriesFnWithId( [
+   
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -195,6 +191,7 @@ console.log(imagechange);
       queryKey: CustomerQuery.GET_ALL_CUSTOMER,
       api:FetchCompanybyId,
       setState: (res: any) => {
+        setTableloading(true)
         const data = Array.isArray(res) ? res : [res]
         const modified = data.map((item) => ({
           ...item,
@@ -202,14 +199,19 @@ console.log(imagechange);
         created:formatDate(item.createdDate)
         }))
         setTableValue(modified)
+         setTableloading(false)
       },
       id:session.companyId,
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+
 
   const putMutation = useMutationFn(
     UpdateCustomerById,
+    CustomerQuery.GET_ALL_CUSTOMER,
+  )
+   const deleteMutation = useMutationFn(
+    Deletelogo,
     CustomerQuery.GET_ALL_CUSTOMER,
   )
   const postMutation = useMutationFn(
@@ -218,7 +220,6 @@ console.log(imagechange);
   )
 
 function onSubmit(data: CustomerDTO): void {
-  console.log("Form data received:", data);
   const file = data.image;
   const hasImage = file instanceof File;
 
@@ -233,13 +234,13 @@ function onSubmit(data: CustomerDTO): void {
     companyId: String(session.companyId),
     status: String(cleanData.status) === "Active" ? 1 : 0,
     logoName: cleanData.logoName || "",
-    customerLogoPath: cleanData.customerLogoPath || "",
+    customerLogoPath: cleanData.customerLogoPath ||null,
   };
-  // 🟡 CASE 1: No image uploaded
+
   if (!hasImage) {
     const { image, ...payload } = basePayload;
-    payload.customerLogoPath = ""; // 
-    payload.logoName = ""; // 
+    payload.customerLogoPath = null;
+    payload.logoName = ""; 
 
     postMutation.mutate(
       { customer: payload },
@@ -252,14 +253,12 @@ function onSubmit(data: CustomerDTO): void {
         },
         onError: (error: any) => {
           console.error("Error:", error);
-        //  toast.error("Failed to add customer.");
         },
       }
     );
     return;
   }
 
-  // 🟢 CASE 2: Image uploaded
   const reader = new FileReader();
   reader.onload = () => {
     const result = reader.result as string | null;
@@ -273,8 +272,8 @@ function onSubmit(data: CustomerDTO): void {
     const payloadWithImage: CustomerDTO = {
       ...basePayload,
       image: base64String,
-      logoName: file.name || "",
-      customerLogoPath: "", // ✅ still send field
+      logoName: file.name,
+      customerLogoPath: null,
     };
 
     postMutation.mutate(
@@ -301,10 +300,10 @@ function onSubmit(data: CustomerDTO): void {
 
 function onUpdate(data: CustomerUpdateDTO): void {
   const file = data.image;
-  const hasImage = file instanceof File;
-  console.log(file);
-
+  const hasImage = file instanceof File
   const cleanData = trimPayloadStrings(data);
+console.log(hasImage,"hasImage");
+console.log(file,"file");
 
   const basePayload: CustomerDTO = {
     ...cleanData,
@@ -314,55 +313,25 @@ function onUpdate(data: CustomerUpdateDTO): void {
     subscriptionId: 3,
     companyId: String(session.companyId),
     status: String(cleanData.status) === "Active" ? 1 : 0,
-    logoName: cleanData.logoName || "",
-    customerLogoPath: cleanData.customerLogoPath || "",
+    logoName: cleanData.logoName ,
+    customerLogoPath: cleanData.customerLogoPath ,
   };
-
-  // 🟥 CASE 1: Logo removed
-  if (data.logoRemoved) {
-    const { image, ...payload } = basePayload;
-    payload.logoName = "";
-    payload.customerLogoPath = "";
-    payload.image = "";
-
-    putMutation.mutate(
-      { CustomerId: data.customerId, Customer: payload },
-      {
-        onSuccess: () => {
-          toast.success("Customer updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-          setImagechange(false);
-        },
-        onError: (error: any) => console.error("Update error:", error),
-      }
-    );
-    return;
-  }
-
-  // 🟡 CASE 2: imagechange is true, but file is empty → send blank image
-  if (imagechange && !hasImage) {
-    const { image, ...payload } = basePayload;
-    payload.image = "";
-    payload.logoName = "";
-    payload.customerLogoPath = "";
-
-    putMutation.mutate(
-      { CustomerId: data.customerId, Customer: payload },
-      {
-        onSuccess: () => {
-          toast.success("Customer updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-          setImagechange(false);
-        },
-        onError: (error: any) => console.error("Update error:", error),
-      }
-    );
-    return;
-  }
-
-  // 🟢 CASE 3: New image uploaded
+file === null &&
+  deleteMutation.mutate(
+    { customerId:data.customerId?.toString()  },
+    {
+      onSuccess: () => {
+        //toast.success("site Image successfully!");
+        setIsOpen(false);
+        setImagechange(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to update Site: ${error.message || error}`);
+        setFormFields(defaultValues);
+      },
+    }
+  );
   if (hasImage && imagechange) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -378,7 +347,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
         ...basePayload,
         image: base64String,
         logoName: file.name || "",
-        customerLogoPath: "",
+        customerLogoPath: "", // backend may auto-update this after upload
       };
 
       putMutation.mutate(
@@ -390,7 +359,9 @@ function onUpdate(data: CustomerUpdateDTO): void {
             setFormFields(defaultValues);
             setImagechange(false);
           },
-          onError: (error: any) => console.error("Update error:", error),
+          onError: (error: any) => {
+            console.error("Update error:", error);
+          },
         }
       );
     };
@@ -400,7 +371,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
     return;
   }
 
-  // ⚪ CASE 4: No image change → keep existing logo
+  // ⚪ CASE 3: No image change → keep existing logo
   const { image, ...payload } = basePayload;
   payload.logoName = data.logoName || "";
   payload.customerLogoPath = data.customerLogoPath || "";
@@ -414,10 +385,14 @@ function onUpdate(data: CustomerUpdateDTO): void {
         setFormFields(defaultValues);
         setImagechange(false);
       },
-      onError: (error: any) => console.error("Update error:", error),
+      onError: (error: any) => {
+        console.error("Update error:", error);
+      },
     }
   );
 }
+
+
 
 
 
@@ -433,7 +408,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     // {
@@ -455,11 +430,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
       type: 'text',
          required:true,
       placeholder: 'emailId',
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -468,11 +443,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
       type: 'text',
       placeholder: 'customerWebsite',
         //  required:true,
-     styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -491,11 +466,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-     styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -504,11 +479,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
       type: 'select',
       placeholder: 'state',
         //  required:true,
-    styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -521,7 +496,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -530,11 +505,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
       type: 'text',
       placeholder: 'Contact Person',
          required:true,
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -547,7 +522,7 @@ function onUpdate(data: CustomerUpdateDTO): void {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   
@@ -557,11 +532,11 @@ function onUpdate(data: CustomerUpdateDTO): void {
       type: 'select',
       placeholder: 'Select Status',
          required:true,
-    styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -631,6 +606,8 @@ function onUpdate(data: CustomerUpdateDTO): void {
   }
 
  function handleOptionClick(option: string, row: any) {
+  console.log(row,"row");
+  
   if (option === 'Edit') {
     const defaultKeys = Object.keys(defaultValues);
 
@@ -670,12 +647,14 @@ customerLogoPath:row.customerLogoPath
   ]
 
   
-  return (
+   return (
     <div className="m-2.5">
-      {isLoading ? (
-        <Loader />
+      {isLoading ? (  // 👈 Added condition for loader
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
       ) : isError ? (
-        toast.error('Failed to load products!')
+        toast.error('Failed to load customers!')
       ) : (
         <CustomTable
           headcells={headCells}
@@ -697,8 +676,8 @@ customerLogoPath:row.customerLogoPath
             Delete: true,
             downloadTemplate: true,
           }}
-          labeldata={''} // ✅ Add this
-          isdropdown={false} // ✅ Or false, depending on your use case
+          labeldata={''}
+          isdropdown={false}
         />
       )}
 
@@ -727,4 +706,5 @@ customerLogoPath:row.customerLogoPath
       )}
     </div>
   )
+
 }

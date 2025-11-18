@@ -65,6 +65,7 @@ export default function RouteComponent(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
   const [status, setStatus] = useState<Array<StatusOption>>([])
   const [edit, setEdit] = useState<boolean>(false)
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
 
   const [derivedstatus, setDriviedstatus] = useState<Array<derivedstatus>>([])
@@ -86,11 +87,13 @@ export default function RouteComponent(): JSX.Element {
       queryKey: statusQuery.GET_ALL_STATUS,
       api: statusServices.FetchAllstatuss,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
       id: statusMasterId,
     },
@@ -185,11 +188,11 @@ export default function RouteComponent(): JSX.Element {
       placeholder: 'Status Name',
       disabled: true,
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -198,11 +201,11 @@ export default function RouteComponent(): JSX.Element {
       type: 'text',
       placeholder: 'Status Name',
       required: true,
-      styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -211,11 +214,11 @@ export default function RouteComponent(): JSX.Element {
       type: 'select',
       placeholder: 'Derived Status',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     // {
@@ -237,11 +240,11 @@ export default function RouteComponent(): JSX.Element {
       type: 'text',
       placeholder: 'Status Message',
       required: true,
-      styles: {
+         styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -250,11 +253,11 @@ export default function RouteComponent(): JSX.Element {
       type: 'select',
       placeholder: 'Select Status',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -375,59 +378,61 @@ export default function RouteComponent(): JSX.Element {
     { label: 'Inactive', value: 'inactive' },
   ]
 
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading ? ( // Show loader when loading or table empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load status!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          tabsData={tabs}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load status!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        tabsData={tabs}
         pageName={`Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`}
+        functions={allFunctions}
+        access={{ hasCreateAccess: true, hasUpdateAccess: true }}
+        hide={{
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
 
-          functions={allFunctions}
-          access={{ hasCreateAccess: true, hasUpdateAccess: true }}
-          hide={{
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
-
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-           label={
-  edit
-    ? `Update Status Configuration Details of Master ${filteredMaster[0]?.statusMasterName}`
-    : `Create New Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
-}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? `Update Status Configuration Details of Master ${filteredMaster[0]?.statusMasterName}`
+                : `Create New Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

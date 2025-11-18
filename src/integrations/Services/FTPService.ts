@@ -14,6 +14,7 @@ export enum FtpQuery {
   GET_ALL_FTP = 'getAllFtp',
   GET_ALL_FTP_TYPE = 'getAllFiletype',
   GET_ALL_FTP_Mode='getfilemode',
+    GET_ALL_FTP_ALL_SITE="getFtpsite"
 
 }
 enum FtpEndpoints {

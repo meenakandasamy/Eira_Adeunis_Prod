@@ -31,6 +31,7 @@ import {
   standardparameterServices,
   standardparameterQuery,
 } from '@/integrations/Services/standardParameterService'
+import { se } from 'date-fns/locale'
 interface Standardparameter extends BaseProps {}
 
   export const Standardparameter = (props: Standardparameter): JSX.Element => {
@@ -101,6 +102,7 @@ interface Standardparameter extends BaseProps {}
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [status, setStatus] = useState<Array<status>>([])
   const [Customer, setCustomer] = useState<customer[]>([])
 
@@ -111,11 +113,13 @@ interface Standardparameter extends BaseProps {}
       queryKey: standardparameterQuery.GET_ALL_STANDARDPARAMETER,
       api: FetchAllstandardparameters,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
     },
     {
@@ -219,7 +223,7 @@ const fields: Array<Field> = [
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
   {
@@ -228,11 +232,11 @@ const fields: Array<Field> = [
     type: 'text',
     placeholder: 'V',
   required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
   {
@@ -241,11 +245,11 @@ const fields: Array<Field> = [
     type: 'text',
     placeholder: 'Description',
    required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
 
@@ -259,7 +263,7 @@ const fields: Array<Field> = [
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
         },
 
@@ -269,11 +273,11 @@ const fields: Array<Field> = [
     type: 'select',
     placeholder: 'Active',
     required: true,
-      styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
 ];
@@ -347,63 +351,62 @@ customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
   console.log(headCells)
 
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading ||Tableloading ? ( // Show loader when data fetching or temporarily empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Parameters Definition"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          tabsData={tabs}
-          labeldata={''}
-          isdropdown={false}
-          tablabel="Site"
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: true,
-          }}
-          onClick={handleSiteNameClick}
-          clickableColumn="siteName"
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load products!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        tabsData={tabs}
+        pageName="Parameters Definition"
+        tablabel="Site"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+        onClick={handleSiteNameClick}
+        clickableColumn="siteName"
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit ? ' Update Parameters Definition Details' : 'Create New Parameters Definition'
-              }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+            fields={fields}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Parameters Definition Details'
+                : 'Create New Parameters Definition'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            options={options}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

@@ -116,7 +116,7 @@ console.log(preview);
               onClick={handleRemove}
               className="flex items-center gap-1 text-sm"
             >
-              {/* <DeleteOutline fontSize="small" /> */}
+          
               Remove Image
             </Button>
           )}

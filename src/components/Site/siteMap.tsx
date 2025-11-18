@@ -118,13 +118,6 @@ interface site extends BaseProps {}
 
   const [customerdata, setCustomer] = useState<Array<customerdata>>([])
 
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices.FetchStatusList,
-      setState: setStatus,
-    },
-  ])
 
   const postMutation = useMutationFn(
     AddNewSiteMap,
@@ -139,7 +132,12 @@ interface site extends BaseProps {}
     SiteMapQuery.GET_ALL_SITE_MAP,
   )
 
-  const StateCallQuery = [
+ const { isLoading, isError } =useQueriesFnWithId([
+        {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
+    },
     {
       queryKey: SiteMapQuery.GET_ALL_SITE_MAP,
       api: siteMapService.FetchAllSitemap,
@@ -164,17 +162,13 @@ interface site extends BaseProps {}
       setState: setCustomerlist,
       id: companyId,
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+
 
   function onSubmit(data: SitemapDTO): void {
-  console.log(data);
-  
-    const matchedSites = siteList
-      .filter((site) => formFields.siteName.includes(site.siteName))
-      .map((site) => site.siteId)
 
-    // Get userId properly
+   const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
+
     const matchedUser = userList?.find(
       (user) => user.userName === String(data.userName),
     )
@@ -185,7 +179,7 @@ interface site extends BaseProps {}
       lastUpdatedBy: Number(userId),
       siteUserMappings: [
         {
-          siteIds: matchedSites,
+          siteIds: ids,
           userId: [userId],
         },
       ],
@@ -214,11 +208,11 @@ interface site extends BaseProps {}
       type: 'select',
       placeholder: 'User Name',
      required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   {
@@ -232,11 +226,11 @@ interface site extends BaseProps {}
     setFormFields({ ...formFields, siteName: value });
   },
   value: formFields.siteName || [],
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
 }
 ,
@@ -247,11 +241,11 @@ interface site extends BaseProps {}
       type: 'select',
       placeholder: 'Active',
      required: true,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -259,7 +253,7 @@ interface site extends BaseProps {}
   const options = {
     status: status.map((state) => state.label),
     customerName: customerdata.map((type) => type.customerName),
-    siteName: siteList.map((site) => site.siteName),
+    siteName: siteList.map((site) => site.siteName+"-"+site.siteId),
     userName: userList.map((user) => user.userName),
   }
 
@@ -389,81 +383,85 @@ interface site extends BaseProps {}
   const handlechangeCustomer = (value: string) => {
     setSelectedCustomer(value)
   }
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading  ? (   // 👈 Same loader behavior
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Status!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={
-            selectedCustomer && selectedRole
-              ? customerfiltermap
-              : selectedRole
-                ? userfiltermap
-                : result
-          }
-          isdropdown={false}
-          pageName="User Site Map"
-          functions={allFunctions}
-          tablabel="Site Map"
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          labeldata="User:"
-          labeldatas="Customer:"
-          customSelectOptions={{
-options: userList
-    .map((x) => x.userName || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
-            selectedValuedata: selectedCustomer,
-            onChange: handlechangeUser,
-            onChangedata: handlechangeCustomer,
-            optionsdata: Customerlist
-    .map((x) => x.customerName || '')
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
-          }}
-          onCheckeddataChange={handleCheckboxChange}
-          tabsData={[]}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: selectedRows.length === 0 ? true : false,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Status!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={
+          selectedCustomer && selectedRole
+            ? customerfiltermap
+            : selectedRole
+              ? userfiltermap
+              : result
+        }
+        isdropdown={false}
+        pageName="User Site Map"
+        functions={allFunctions}
+        tablabel="Site Map"
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        labeldata="User:"
+        labeldatas="Customer:"
+        customSelectOptions={{
+          options: userList
+            .map((x) => x.userName || '')
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b)),
+          selectedValuedata: selectedCustomer,
+          onChange: handlechangeUser,
+          onChangedata: handlechangeCustomer,
+          optionsdata: Customerlist
+            .map((x) => x.customerName || '')
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b)),
+        }}
+        onCheckeddataChange={handleCheckboxChange}
+        tabsData={[]}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: selectedRows.length === 0 ? true : false,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Site Map' : 'Create New Site Map'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={edit ? 'Update Site Map' : 'Create New Site Map'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

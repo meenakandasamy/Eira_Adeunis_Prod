@@ -80,6 +80,7 @@ export default function EquipmentCategory(
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [sectorTypes, setSectorTypes] = useState<
     Array<{ sectorTypeId: number; sectorName: string }>
@@ -106,6 +107,7 @@ export default function EquipmentCategory(
   // Update table data when both categories and sector types are loaded
   useEffect(() => {
     if (rawCategories.length > 0 && sectorTypes.length > 0) {
+      setTableloading(true)
       const modified = rawCategories.map((item: any) => {
         // Find the sector name for display
         const sector = sectorTypes.find(
@@ -118,6 +120,7 @@ export default function EquipmentCategory(
         }
       })
       setTableValue(modified)
+      setTableloading(false)
     }
   }, [rawCategories, sectorTypes])
 
@@ -210,7 +213,7 @@ export default function EquipmentCategory(
       type: 'text',
       placeholder: 'Equipment Category',
          required:true,
-      styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -222,11 +225,11 @@ export default function EquipmentCategory(
       label: 'Sector Name',
       type: 'select',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -235,11 +238,11 @@ export default function EquipmentCategory(
       type: 'text',
       placeholder: 'Category Description',
   required: true,
-      styles: {
+        styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -248,11 +251,11 @@ export default function EquipmentCategory(
       type: 'select',
       placeholder: 'Status',
      required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -323,61 +326,65 @@ export default function EquipmentCategory(
     { label: 'Inactive Equipment', value: 'inactive' },
   ]
 
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading ? ( // 👈 Show loader until both API data are ready
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load data!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Equipment Category"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          isdropdown={true}
-          tablabel="Equipment"
-          tabsData={tabs}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            Delete: true,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-          }}
-          details={[]}
-          labeldata=""
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit
-                  ? 'Update Equipment Category'
-                  : 'Create New Equipment Category'
-              }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-              ondropChange={() => {}}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Category"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        isdropdown={true}
+        tablabel="Equipment"
+        tabsData={tabs}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          Delete: true,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+        }}
+        details={[]}
+        labeldata=""
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
+            onClose={handleClose}
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Equipment Category'
+                : 'Create New Equipment Category'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            ondropChange={() => {}}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

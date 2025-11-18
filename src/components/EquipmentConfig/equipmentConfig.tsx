@@ -113,6 +113,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
@@ -148,16 +149,17 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
   )
 
-  const { isLoading, isError } = useQueriesFn([
-    {
+ useQueriesFn([
+
+  ])
+
+  const Id = sessionStorage.getItem('userId')
+  const { isLoading, isError } = useQueriesFnWithId([
+        {
       queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
       api: FetchStatusListByCompanyId,
       setState: setStatusMasterList,
     },
-  ])
-
-  const Id = sessionStorage.getItem('userId')
-  const StateCallQuery = [
     {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
       api: FetchAllEquipmentsBySiteId,
@@ -180,6 +182,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
       setState: (data: Array<Row>) => {
+                  setTableloading(true)
+
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -189,11 +193,12 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
           prodFlag: String(item.prodFlag),
         }))
         setTableValue(modified)
+        setTableloading(false)
       },
       id: siteIddata ?? '',
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+
 
   function onUpdate(data: EquipmentconfigUpdateDTO): void {
     const daily = String(data.dailyGenBasedOn) === 'Today Energy' ? 1 : 2
@@ -291,11 +296,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       placeholder: 'Site Name',
       required: false,
        disabled: edit, 
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -307,11 +312,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       placeholder: 'Equipment Name',
       required: false,
        disabled: edit, 
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -325,7 +330,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -335,11 +340,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       placeholder: 'Serial No',
              disabled: edit, 
       required: false,
-      styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -352,7 +357,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
    
@@ -370,11 +375,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       options: options.energyCounter,
       placeholder: 'no',
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -383,24 +388,24 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'text',
       placeholder: 'Controller',
        required:formFields?.multipleController===true? true:false,
-      styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
       name: 'dataLoggerName',
-      label: 'Parameters Mapping',
+      label: 'Parameters Mapping Name',
       type: 'select',
       placeholder: 'Data Logger',
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -409,11 +414,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'select',
       placeholder: 'Status Master',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -423,11 +428,11 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       options: options.status,
       placeholder: 'Active',
       required: false,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -501,56 +506,59 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     { label: 'Active Equipment', value: 'active' },
     { label: 'Inactive Equipment', value: 'inactive' },
   ]
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading ? ( // 👈 Show loader until all data loads
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load data!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Equipment Configuration"
-          functions={allFunctions}
-          tabsData={tabs}
-          labeldata="Site:"
-          customSelectOptions={{
-            options: Sitedata.map((x) => x.siteName),
-            selectedValue:selectedRole,
-            onChange: handlechangeSite,
-          }}
-          access={{ hasCreateAccess: false, hasUpdateAccess: hasUpdateAccess }}
-          hide={{
-            add: !false,
-            filter: false,
-            hidden: false,
-            download: false,
-            Delete: true,
-              downloadTemplate: true,
-            uploadDownload: true,
-          }}
-        />
-      )}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Configuration"
+        functions={allFunctions}
+        tabsData={tabs}
+        labeldata="Site:"
+        customSelectOptions={{
+          options: Sitedata.map((x) => x.siteName),
+          selectedValue: selectedRole,
+          onChange: handlechangeSite,
+        }}
+        access={{ hasCreateAccess: false, hasUpdateAccess: hasUpdateAccess }}
+        hide={{
+          add: !false,
+          filter: false,
+          hidden: false,
+          download: false,
+          Delete: true,
+          downloadTemplate: true,
+          uploadDownload: true,
+        }}
+      />
+    )}
 
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-            <div className="max-h-[90vh] overflow-auto">
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={onUpdate}
-                onClose={() => setIsOpen(false)}
-                fields={fields}
-                options={options}
-                styles={formStyles}
-                label="Update Equipment Configuration Details"
-                buttonLabel="Update"
-              />
-            </div>
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+          <div className="max-h-[90vh] overflow-auto">
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={onUpdate}
+              onClose={() => setIsOpen(false)}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label="Update Equipment Configuration Details"
+              buttonLabel="Update"
+            />
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

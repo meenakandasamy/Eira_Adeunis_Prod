@@ -1,150 +1,166 @@
-import React, { useRef, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
-import { useStore } from '@tanstack/react-form';
-import { Button } from '@/components/ui/button';
-import { useFieldContext } from '../../hooks/app.form-context';
-import { ErrorMessages } from './errorMessage';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import { cn } from '@/lib/utils';
+import React, { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { useStore } from "@tanstack/react-form";
+import { useFieldContext } from "../../hooks/app.form-context";
+import { ErrorMessages } from "./errorMessage";
+import { cn } from "@/lib/utils";
+import ReactDOM from "react-dom";
 
-interface MultiSelectProps {
-  label: string;
-  styles?: any;
-  options: Array<string | number>;
-  selected: Array<string | number>;
-  onChange: (selected: Array<string | number>) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  onBlur?: () => void;
-  required?:boolean
-}
-
-export const MultiSelect: React.FC<MultiSelectProps> = ({
+export const MultiSelect = ({
   label,
-  styles = {},
   options = [],
   selected = [],
   onChange,
-  required,
-  onBlur, // <- here
-  placeholder = 'Select options...',
+  placeholder = "Select options...",
   disabled,
+  required,
+  styles = {},
 }) => {
   const [open, setOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<any>(null);
-  const field = useFieldContext<string>();
+  const [search, setSearch] = useState("");
+  const [filtered, setFiltered] = useState(options);
+
+  const inputWrapperRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const field = useFieldContext<Array<string>>();
   const errors = useStore(field.store, (state) => state.meta.errors);
-  const handleBlur = () => {
-    timeoutRef.current = setTimeout(() => {
-      if (onBlur) onBlur();
-    }, 100);
-  };
 
-  const handleFocus = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-  };
+  const getName = (value: string) => value.split("-")[0];
 
-  const toggleOption = (value: string | number) => {
-    console.log(selected.includes(value));
-    
-    if (selected.includes(value)) {
-      onChange(selected.filter((v) => v !== value));
-    } else {
-      onChange([...selected, value]);
+  /* ---------------- FILTER ---------------- */
+  useEffect(() => {
+    if (!search.trim()) setFiltered(options);
+    else {
+      const lower = search.toLowerCase();
+      setFiltered(options.filter((opt) => getName(opt).toLowerCase().includes(lower)));
     }
+  }, [search, options]);
+
+  /* ---------------- CLOSE ON OUTSIDE CLICK ---------------- */
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (
+        inputWrapperRef.current?.contains(e.target as Node) ||
+        dropdownRef.current?.contains(e.target as Node)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  /* ---------------- SELECT / UNSELECT ---------------- */
+  const toggleOption = (option: string) => {
+    let updated;
+
+    if (selected.includes(option)) {
+      updated = selected.filter((v) => v !== option);
+    } else {
+      updated = [...selected, option];
+    }
+
+    onChange(updated);
+    field.handleChange(updated);
+  };
+
+  const displayText =
+    selected.length > 0 ? selected.map(getName).join(", ") : "";
+
+  /* ---------------- DROPDOWN POSITIONING ---------------- */
+  const getPortalStyle = () => {
+    const rect = inputWrapperRef.current?.getBoundingClientRect();
+    if (!rect) return {};
+
+    return {
+      position: "absolute",
+      top: rect.bottom + window.scrollY,
+      left: rect.left + window.scrollX,
+      width: rect.width,
+      zIndex: 9999,
+    };
   };
 
   return (
-    <div
-      ref={wrapperRef}
-      tabIndex={0}
-      onBlur={handleBlur}
-      onFocus={handleFocus}
-      className={styles?.wrapper}
-    >
-      <label
-        htmlFor={label}
-        className={cn('text-sm font-medium text-gray-700 border-gray-200', styles?.label)}
-      >
+    <div className="w-full">
+      <label className={cn("text-sm font-medium text-gray-700", styles?.label)}>
         {label}
-          {required && <span className="text-red-400"> *</span>}
+        {required && <span className=" text-red-400 "> *</span>}
       </label>
-      
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            disabled={disabled}
-            className={cn(
-              'w-full justify-between hover:bg-transparent font-normal cursor-pointer border-gray-200',
-              styles?.button,
-            )}
-          >
-     <p className="text-left truncate text-gray-500">
-  {selected.length ? selected.join(', ') : `Enter ${label}`}
-</p>
 
-            <ChevronDown className="ml-2 h-4 w-4 opacity-50 border-gray-200" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          className={cn(' min-w-[17vw] p-0 z-[9999] border-gray-200', styles?.popover)}
-        >
-          <Command>
-            {options.length > 0 ? (
-              <>
-                <CommandInput placeholder="Search..." />
-                <CommandEmpty>
-                  <div className="text-sm text-gray-500 opacity-50">
-                    No results found.
+      {/* INPUT WRAPPER */}
+      <div
+        ref={inputWrapperRef}
+        className={cn(
+          "w-full border rounded-md h-9 px-3 py-2 flex items-center justify-between bg-white cursor-text",
+          disabled && "bg-gray-100 opacity-60 cursor-not-allowed"
+        )}
+        onClick={() => !disabled && setOpen(true)}
+      >
+        <input
+          type="text"
+          value={search}
+          placeholder={displayText || placeholder}
+          onChange={(e) => setSearch(e.target.value)}
+          onFocus={() => setOpen(true)}
+          disabled={disabled}
+          className={cn(
+            "w-full outline-none bg-transparent placeholder-gray-400",
+            selected.length > 0 && " text-gray-900  placeholder-gray-900 " // 🔥 SELECTED SHOW IN RED
+          )}
+        />
+
+        <ChevronDown className="ml-2 h-4 w-4 text-gray-500" />
+      </div>
+
+      {/* ---------------- DROPDOWN PORTAL ---------------- */}
+      {open &&
+        ReactDOM.createPortal(
+          <div
+            ref={dropdownRef}
+            style={getPortalStyle()}
+            className="bg-white border rounded-md shadow-md max-h-48 overflow-y-auto"
+          >
+            {filtered.length > 0 ? (
+              filtered.map((opt) => (
+                <div
+                  key={opt}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => toggleOption(opt)}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm",
+                    selected.includes(opt) && "bg-gray-50"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "h-4 w-4 border rounded-sm flex items-center justify-center",
+                      selected.includes(opt)
+                        ? "bg-primary text-white border-primary"
+                        : "border-gray-300"
+                    )}
+                  >
+                    {selected.includes(opt) && <Check className="h-3 w-3" />}
                   </div>
-                </CommandEmpty>
-                <CommandList>
-                  {options.map((option) => (
-                    <CommandItem
-                      key={option}
-                      onSelect={() => toggleOption(option)}
-                      className={cn('cursor-pointer', styles?.item)}
-                    >
-                      <div
-                        className={cn(
-                          'mr-2 flex h-6 w-4 items-center justify-center rounded-sm border border-gray-200',
-                          selected.includes(option)
-                            ? 'bg-primary text-primary-foreground'
-                            : 'opacity-50',
-                          styles?.checkIcon,
-                        )}
-                      >
-                        {selected.includes(option) && (
-                          <Check className={cn('h-6 w-4', styles?.check)} />
-                        )}
-                      </div>
-                      {option}
-                    </CommandItem>
-                  ))}
-                </CommandList>
-              </>
+
+                  {getName(opt)}
+                </div>
+              ))
             ) : (
-              <div className="p-4 text-sm text-gray-500 text-center border-gray-200">
-                No options available
+              <div className="px-3 py-2 text-sm text-gray-400">
+                No results found
               </div>
             )}
-          </Command>
-        </PopoverContent>
-      </Popover>
-          {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
+          </div>,
+          document.body
+        )}
+
+      {/* ERRORS */}
+      {field.state.meta.isTouched && field.state.value.length === 0 && (
+        <ErrorMessages errors={errors} />
+      )}
     </div>
   );
 };

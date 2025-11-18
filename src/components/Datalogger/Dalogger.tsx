@@ -221,8 +221,6 @@ export default function Datalogger(): JSX.Element {
   const [Checkboxdata,setCheckboxdata]= useState<Array<Row>>([])
     const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const[isTableLoading,setisTableLoading]= useState(false)
-  console.log(isTableLoading);
-  
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
     status: 'Active',
@@ -703,11 +701,11 @@ console.log(payload,"payload");
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
      
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -719,11 +717,11 @@ console.log(payload,"payload");
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2  rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -733,7 +731,7 @@ console.log(payload,"payload");
       type: 'select',
       placeholder: 'Unit Price',
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -764,11 +762,11 @@ console.log(payload,"payload");
         setFormFields((prev: any) => ({...prev,dataLoggerName:"",equipmentMake:"" ,siteName: value }))
          setisTableLoading(false)
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-[200px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
          value:formFields.siteName,
     },
@@ -801,11 +799,11 @@ console.log(payload,"payload");
     }));
    
   },
-   styles: {
+  styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-[200px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
 }
 ,
@@ -828,11 +826,11 @@ console.log(payload,"payload");
         setFormFields((prev: any) => ({ ...prev,filePath:"", [name]: value }))
       },
          disabled:ParameterMapping.length==0&&formFields?.dataLoggerName?false:true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-[200px] h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
          value:formFields.equipmentMake,
     },
@@ -845,11 +843,11 @@ console.log(payload,"payload");
       onChange: (name: string, value: any) => {
         setDirectoryPath(value)
       },
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-[200px] h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
          value:formFields.filePath,
     },
@@ -869,13 +867,13 @@ console.log(payload,"payload");
     },
   ]
 
-  const options = {
+ const options = {
     status: status.map((state) => state.label),
-    siteName: siteName.map((v) => v.siteName),
-    equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
-    dataLoggerName: datalogger.map((v) => v.dataLoggerName),
-    stdParameterName: stdParameter.map((v) => v.stdUom),
-    filePath: formFields?.equipmentMake ? filepath.map((v) => v.filePath) :
+   siteName: siteName.map((v) => v.siteName).sort((a, b) => a.localeCompare(b)),
+equipmentMake: equipmentMake.map((v) => v.equipmentMakeName).sort((a, b) => a.localeCompare(b)),
+dataLoggerName: datalogger.map((v) => v.dataLoggerName).sort((a, b) => a.localeCompare(b)),
+stdParameterName: stdParameter.map((v) => v.stdUom).sort((a, b) => a.localeCompare(b)),
+ filePath: formFields?.equipmentMake ? filepath.map((v) => v.filePath) :
       filepathbydirectory.map((v) => v),
 
   }
@@ -1153,164 +1151,172 @@ console.log(payload,"payload");
         
       ]
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {/* MAIN LOADER */}
+    {isLoading? (
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Status!')
-      ) : (
-        <LoggerTable
-          headcells={headcelldata}
-          rows={rowdata}
-          initialValues={formFields}
-          isdropdown={false}
-          options={options}
-          exceldata={exeltemplate}
-          pageName="Parameters Mapping"
-          functions={allFunctions}
-          downloadlabel="Template"
-          tablabel="Status"
-          fields={field}
-          isTableLoading={isTableLoading}
-          submitFunctionsdata={async () => {
-            await readFileContent(directoryPath!)
-          }}
-          onDownloaddata={handleDownload}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-             hasUploadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false,
-              hasDownloadAccess:formFields?.dataLoggerName&&grouped.length===0?true: false
-          }}
-          selectedTab={String(tabvalue)}
-          tabsData={tabs}
-          hide={{
-            add: false,
-            filter: true,
-            hidden: true,
-            download: true,
-            Delete: true,
-            uploadDownload: false,
-            downloadTemplate: false,
-          }}
-          onTabChange={handletabchange}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            {isDatalogger ? (
-              <div>
-                {isLoadingdata?(  
-              <div className="flex justify-center items-center w-full h-full">
-  <Card className="p-4 dark:bg-gray-800 dark:border-gray-500 flex justify-center items-center w-[1000px] h-[1000px]">
-    <Loader />
-  </Card>
-</div>):(
-              <Dataloggerform
-                initialValues={formFields}
-                submitFunctionvalue={(data) =>
-                  edit ? onUpdateExceldata(data) : handleSubmit(data)
-                }
-                onClose={handleClose}
-                fields={combinedFields}
-                options={{ ...options, ...dynamicOptions }}
-                styles={formStyles}
-                label={
-                  edit ? 'Update Parameters Mapping Details' : 'Create New Parameters Mapping'
-                }
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />)}
-              </div>
-            ) : (
-              <div>
-                <CustomForm
-                  initialValues={formFields}
-                  submitFunction={(data) =>
-                    edit ? onUpdate(data) : onSubmit(data)
-                  }
-                  onClose={handleClose}
-                  fields={fields}
-                  options={options}
-                  styles={formStyles}
-                  label={
-                    edit
-                      ? 'Update Parameters Mapping Master Details'
-                      : 'Create New Parameters Mapping Master'
-                  }
-                  buttonLabel={edit ? 'Update' : 'Submit'}
-                />
-              </div>
-            )}
-          </Modal>
-        </div>
-      )}
-      {ismakepop && (
+      </div>
+    ) : isError ? (
+      toast.error("Failed to load Status!")
+    ) : (
+      <LoggerTable
+        headcells={headcelldata}
+        rows={rowdata}
+        initialValues={formFields}
+        isdropdown={false}
+        options={options}
+        exceldata={exeltemplate}
+        pageName="Parameters Mapping"
+        functions={allFunctions}
+        downloadlabel="Template"
+        tablabel="Status"
+        fields={field}
+        isTableLoading={isTableLoading}
+        submitFunctionsdata={async () => {
+          await readFileContent(directoryPath!);
+        }}
+        onDownloaddata={handleDownload}
+        access={{
+          hasCreateAccess: true,
+          hasUpdateAccess: true,
+          hasUploadAccess:
+            formFields?.dataLoggerName && grouped.length === 0 ? true : false,
+          hasDownloadAccess:
+            formFields?.dataLoggerName && grouped.length === 0 ? true : false,
+        }}
+        selectedTab={String(tabvalue)}
+        tabsData={tabs}
+        hide={{
+          add: false,
+          filter: true,
+          hidden: true,
+          download: true,
+          Delete: true,
+          uploadDownload: false,
+          downloadTemplate: false,
+        }}
+        onTabChange={handletabchange}
+      />
+    )}
+
+    {/* MAIN FORM MODAL */}
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
         <Modal
-          open={ismakepop}
-          onClose={handleClosemake}
+          open={isOpen}
+          onClose={handleClose}
           aria-labelledby="modal-modal-title"
           aria-describedby="modal-modal-description"
         >
-          <div className="absolute top-1/2 left-1/2 w-[1000px] -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg">
-            <div className="flex justify-center mb-4">
-              <label className={'text-1xl font-bold text-gray-800'}>
-                Add New Equipment Make
-              </label>
+          {isDatalogger ? (
+            <div>
+              {isLoadingdata ? (
+                <div className="flex justify-center items-center w-full h-full">
+                  <Card className="p-4 dark:bg-gray-800 dark:border-gray-500 flex justify-center items-center w-[1000px] h-[1000px]">
+                    <Loader />
+                  </Card>
+                </div>
+              ) : (
+                <Dataloggerform
+                  initialValues={formFields}
+                  submitFunctionvalue={(data) =>
+                    edit ? onUpdateExceldata(data) : handleSubmit(data)
+                  }
+                  onClose={handleClose}
+                  fields={combinedFields}
+                  options={{ ...options, ...dynamicOptions }}
+                  styles={formStyles}
+                  label={
+                    edit
+                      ? "Update Parameters Mapping Details"
+                      : "Create New Parameters Mapping"
+                  }
+                  buttonLabel={edit ? "Update" : "Submit"}
+                />
+              )}
             </div>
-           
-            <CustomTable
-              headcells={makeheadCells}
-              rows={equipmentmakedata}
-              pageName="Quick Insights"
-              functions={allFunctions}
-              tabsData={tabs}
-              access={{
-                hasCreateAccess: true,
-                hasUpdateAccess: true,
-                hasUploadAccess:false
-              }}
-              hide={{
-                filter: false,
-                hidden: false,
-                download: false,
-                Delete: true,
-                uploadDownload: true,
-                downloadTemplate: false,
-              }}
-              // selectedRowId={}
-              onEyechange={handleEyechanged}
-              onCheckeddataChange={handleCheckboxChange}
-            />
-
-            {/* Action Buttons */}
-            <div className="flex justify-end gap-4 mt-6">
-              <button
-                className="px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 
-                     focus:outline-none focus:ring-2 focus:ring-indigo-500 
-                     focus:ring-offset-2 transition-colors disabled:opacity-50"
-                onClick={handleSave} // ✅ Save handler
-              >
-                Save
-              </button>
-              <button
-                className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 
-                     focus:outline-none focus:ring-2 focus:ring-red-500 
-                     focus:ring-offset-2 transition-colors disabled:opacity-50"
-                     style={{cursor:'pointer'}}
-                onClick={handleClosemake} 
-              >
-                Cancel
-              </button>
+          ) : (
+            <div>
+              <CustomForm
+                initialValues={formFields}
+                submitFunction={(data) =>
+                  edit ? onUpdate(data) : onSubmit(data)
+                }
+                onClose={handleClose}
+                fields={fields}
+                options={options}
+                styles={formStyles}
+                label={
+                  edit
+                    ? "Update Parameters Mapping Master Details"
+                    : "Create New Parameters Mapping Master"
+                }
+                buttonLabel={edit ? "Update" : "Submit"}
+              />
             </div>
-          </div>
+          )}
         </Modal>
-      )}
-    </div>
-  )
+      </div>
+    )}
+
+    {/* EQUIPMENT MAKE POPUP */}
+    {ismakepop && (
+      <Modal
+        open={ismakepop}
+        onClose={handleClosemake}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <div className="absolute top-1/2 left-1/2 w-[1000px] -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg">
+          <div className="flex justify-center mb-4">
+            <label className="text-1xl font-bold text-gray-800">
+              Add New Equipment Make
+            </label>
+          </div>
+
+          <CustomTable
+            headcells={makeheadCells}
+            rows={equipmentmakedata}
+            pageName="Quick Insights"
+            functions={allFunctions}
+            tabsData={tabs}
+            access={{
+              hasCreateAccess: true,
+              hasUpdateAccess: true,
+              hasUploadAccess: false,
+            }}
+            hide={{
+              filter: false,
+              hidden: false,
+              download: false,
+              Delete: true,
+              uploadDownload: true,
+              downloadTemplate: false,
+            }}
+            onEyechange={handleEyechanged}
+            onCheckeddataChange={handleCheckboxChange}
+          />
+
+          <div className="flex justify-end gap-4 mt-6">
+            <button
+              className="px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50"
+              onClick={handleSave}
+            >
+              Save
+            </button>
+            <button
+              className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors disabled:opacity-50"
+              style={{ cursor: "pointer" }}
+              onClick={handleClosemake}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </Modal>
+    )}
+  </div>
+);
+
 }

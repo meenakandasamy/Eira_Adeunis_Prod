@@ -44,10 +44,9 @@ export const CustomTable = ({
   onTabChange = () => {},
   onAcknowledgeChange,
   onDownloaddata,
+  ondownloadreport,
   onCheckeddataChange,
   onEyechange,
-  exceldata,
-  
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -207,6 +206,11 @@ function optionPopup(row: Row) {
   }
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
+  }
+   function handleReport(row:Row) {
+    console.log(row,"row");
+ 
+    ondownloadreport?.(row)
   }
    function handleftpbutton(row: Row) {
     optionHandler?.('Edit',row)
@@ -382,6 +386,7 @@ function optionPopup(row: Row) {
                       ftpbutton={handleftpbutton}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
+                      ondownloadreport={handleReport}
                       optioneyePopup={handleEyechange}
                       onCheckeddataChange={handleChckbox}
                     />

@@ -183,11 +183,11 @@ const fields: Array<Field> = [
     type: 'text',
     placeholder: 'Site Name',
    required: true,
-      styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
   // ...(!isOEM
@@ -198,11 +198,11 @@ const fields: Array<Field> = [
           type: 'select',
           placeholder: 'Customer Name',
         required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
         },
     //   ]
@@ -213,11 +213,11 @@ const fields: Array<Field> = [
     type: 'select',
     placeholder: 'Unit Price',
    required: true,
-      styles: {
+ styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
 ];
@@ -285,64 +285,68 @@ customerName: customerdata
   
     ]
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading || tableValue.length === 0 ? ( // Show loader when loading or table is empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Status!')
-      ) : (
-
-   
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          isdropdown={false}
-          pageName="Status Master"
-          functions={allFunctions}
-              tablabel="Status"
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-             tabsData={tabs}
-          hide={{
-           add:!hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload:true,
-              downloadTemplate: true,
-            Delete:true,
-          }}
-             onClick={handleSiteNameClick}
-          clickableColumn="statusMasterName"
-        />
-    
-    
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Status!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        isdropdown={false}
+        pageName="Status Master"
+        tablabel="Status"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        tabsData={tabs}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+        onClick={handleSiteNameClick}
+        clickableColumn="statusMasterName"
+      />
     )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Status Master Details' : 'Create New Status Master'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  );
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Status Master Details'
+                : 'Create New Status Master'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

@@ -116,7 +116,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     },
 
     {
-      id: 'action',
+      id: 'ftpbutton',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -154,8 +154,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteTable, setSiteTable] = useState<Array<Row>>([])
   const [siteIds, setSiteIds] = useState<Array<Number>>([])
-  console.log(formFields, 'formFields')
-
+    const [Tableloading, setTableloading]= useState<boolean>(true)
   const ftpMode = mode.filter((item) => item.fileMode === 'FTP')
 
   const { isLoading, isError } = useQueriesFn([
@@ -163,6 +162,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       queryKey: FtpQuery.GET_ALL_FTP,
       api: FetchAllFtp,
       setState: (data: Array<Row>) => {
+        setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
@@ -199,8 +199,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   ]
   useQueriesFnWithId(StateCallQuery)
   const { hasCreateAccess, hasUpdateAccess, session } = props
-
-  const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP)
+  const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP,FtpQuery.GET_ALL_FTP_ALL_SITE)
   const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
   function onSubmit(data: FtpUpdateDTO): void {
     const folder = `Webdyn\\${formFields.ftpFolder}`
@@ -251,9 +250,6 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       def_Directory: `${data.siteCode}/DEF`,
       site_Configurationid: formFields.site_Configurationid,
     }
-
-    console.log(payload)
-
     putMutation.mutate(
       { Ftp: payload, Id: formFields.site_Configurationid },
       {
@@ -277,12 +273,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       placeholder: 'Site Name',
       required: true,
       disabled: edit,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
 
     {
@@ -292,12 +288,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       required: true,
       disabled: edit,
       placeholder: 'site code',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
     {
       name: 'fileFrequency',
@@ -305,12 +301,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       type: 'text',
       required: true,
       placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+     styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
     },
 
     {
@@ -323,11 +319,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       },
       required: true,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
     {
       name: 'fileType',
@@ -336,12 +332,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       placeholder: 'File Type',
       required: true,
       hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+     styles: {
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
     {
       name: 'ftpuserName',
@@ -352,11 +348,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       disabled: edit,
       hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
     {
       name: 'filepassword',
@@ -367,11 +363,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       required: true,
       disabled: edit,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
     {
       name: 'ftphosturl',
@@ -381,12 +377,12 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       required: true,
       disabled: edit,
       hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
     {
       name: 'ftpFolder',
@@ -403,11 +399,11 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
         }))
       },
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
   ]
   const options = {
@@ -433,7 +429,9 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     setEdit(false)
     setIsOpen(true)
   }
-  const handleClose = () => {
+  const handleClose = (row:any) => {
+    console.log(row,"rowdata");
+    
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
@@ -466,82 +464,96 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = []
-  const UpdatesiteTable = tableValue.map((site) => {
-    const match = siteTable.find((sitee) => sitee.siteId === site.siteId)
-    console.log(match)
+useEffect(() => {
+  if (!Array.isArray(tableValue) || !Array.isArray(siteTable)) return;
+  if (siteTable.length === 0 || tableValue.length === 0) return;
 
-    console.log(match?.fileFrequency)
+  const updated = tableValue.map((site) => {
+    const match = siteTable.find((s) => s.siteId === site.siteId);
+
     return {
       ...site,
-      fileFrequency: match?.fileFrequency || '',
-      fileType: match?.fileType || '',
-      site_Configurationid: match?.site_Configurationid || '',
-    }
-  })
-  console.log(UpdatesiteTable, 'UpdatesiteTable')
+      fileFrequency: match?.fileFrequency || site.fileFrequency,
+      fileType: match?.fileType || site.fileType,
+      site_Configurationid: match?.site_Configurationid || site.site_Configurationid,
+    };
+  });
 
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+  const isSame = JSON.stringify(updated) === JSON.stringify(tableValue);
+  if (!isSame) {
+    setTableValue(updated);
+  }
+
+  setTableloading(false);
+}, [siteTable]);
+
+
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading? ( // 👈 Show loader until FTP data is ready
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={UpdatesiteTable}
-          pageName="FTP Configuration"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: true,
-          }}
-          labeldata={''}
-          isdropdown={false}
-          tabsData={tabs}
-          hide={{
-            add: true,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-            downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <div>
-              <CustomForm
-                initialValues={formFields}
-                submitFunction={(data) =>
-                  formFields.isDirectoryCreated == 0
-                    ? onSubmit(data)
-                    : onUpdate(data)
-                }
-                onClose={handleClose}
-                fields={fields}
-                options={options}
-                folderPath={formFields?.folderPath}
-                styles={formStyles}
-                label={
-                  edit
-                    ? 'Update FTP Configuration Details'
-                    : 'Create New FTP Configuration'
-                }
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
-            </div>
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load FTP data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="FTP Configuration"
+        functions={allFunctions}
+        tabsData={tabs}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: true,
+        }}
+        labeldata=""
+        isdropdown={false}
+        hide={{
+          add: true,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <div>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                formFields.isDirectoryCreated == 0
+                  ? onSubmit(data)
+                  : onUpdate(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              folderPath={formFields?.folderPath}
+              styles={formStyles}
+              label={
+                edit
+                  ? 'Update FTP Configuration Details'
+                  : 'Create New FTP Configuration'
+              }
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

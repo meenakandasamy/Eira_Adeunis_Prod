@@ -25,6 +25,7 @@ interface CustomFormProps {
   selectedItems?: DraggableItem[]
   onSelectedChange?: (items: DraggableItem[]) => void
   ondropChange?: (newItems: DraggableItem[]) => void
+  footerNote?: string
 }
 
 export function CustomForm({
@@ -42,6 +43,7 @@ export function CustomForm({
   selectedItems = [],
   onSelectedChange,
   ondropChange,
+  footerNote,
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
@@ -212,14 +214,15 @@ console.log(formData);
                     ) : fieldItem.type === 'multiSelect' ? (
                       <fieldProps.MultiSelect
                         label={fieldItem.label}
-                        options={options[fieldItem.name]}
-                             values={options[fieldItem.name]}
+                        options={options[fieldItem.name]??[]}
+                            //  values={options[fieldItem.name]}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
-                        selected={fieldItem.value! as Array<string | number>}
+                        selected={fieldItem.value! as Array<string>}
                         onChange={(value) => {
-                          fieldItem.onChange?.(fieldItem.name, value)
+                          fieldItem.onChange?.(fieldItem.name, value, form)
+                          form.setFieldValue(fieldItem.name, value)
                         }}
                         required={fieldItem.required}
                         placeholder={fieldItem.placeholder || 'Select options'}
@@ -311,10 +314,17 @@ console.log(formData);
           
         </div>
 
-        {/* Fixed footer buttons */}
-      {/* Footer Buttons */}
-          <div className="bg-white pt-4 pb-2 border-t border-gray-200">
+        {/* Footer Section */}
+      <div className="bg-white pt-4 pb-2 border-t border-gray-200">
+   <div className="flex flex-col sm:flex-row justify-start gap-3 px-4 items-start">
+  {footerNote && (
+    <p className="text-xs text-gray-500 dark:text-gray-400 text-left mt-2 sm:mb-0">
+      {footerNote}
+    </p>
+  )}
+</div>
             <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
+     
               <form.AppForm>
                 <form.buttonField
                   label="Cancel"
@@ -343,7 +353,8 @@ console.log(formData);
               </form.AppForm>
             </div>
           </div>
+
       </form>
     </div>
-  )
+  ) 
 }

@@ -160,6 +160,7 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [datalogger, setdatalogger] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
+    const [Tableloading, setTableloading]= useState<boolean>(true)
   const [equipmentIds,setEquipmentIds] = useState<string>("")
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -241,20 +242,7 @@ useEffect(() => {
   }, [rawAlerts, Sitedata, allequipmentlist, status])
 
   const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
-      api: customerServices.FetchAllCustomizeAlerts,
-      setState: (res: any) => {
-        const data = Array.isArray(res) ? res : [res]
-         const equipmentId = data
-    .map(item => item.equipmentId)
-    .filter(id => id !== null) 
-    .join(","); 
-setEquipmentIds(equipmentId)
-  console.log("Equipment IDs:", equipmentIds); 
-        setRawAlerts(data)
-      },
-    },
+   
 
     {
       queryKey: commonQuery.GET_ALL_STATUS,
@@ -263,11 +251,29 @@ setEquipmentIds(equipmentId)
     },
   ])
   const StateCallQuery = [
+    
     {
       queryKey: commonQuery.GET_EQUIPMENT_BY_SITE_ID,
       api: commonServices.FetchAllEquipmentsBySiteId,
       setState: setEquipment,
       id: siteId,
+    },
+     {
+      queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+      api: customerServices.FetchAllCustomizeAlerts,
+      setState: (res: any) => {
+        setTableloading(true)
+        const data = Array.isArray(res) ? res : [res]
+         const equipmentId = data
+    .map(item => item.equipmentId)
+    .filter(id => id !== null) 
+    .join(","); 
+setEquipmentIds(equipmentId)
+  console.log("Equipment IDs:", equipmentIds); 
+        setRawAlerts(data)
+          setTableloading(false)
+      },
+      id:session.userId
     },
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
@@ -467,11 +473,11 @@ setEquipmentIds(equipmentId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
 
-        styles: {
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -484,7 +490,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -493,11 +499,11 @@ setEquipmentIds(equipmentId)
       type: 'select',
       placeholder: 'Yes',
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -510,7 +516,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -550,7 +556,7 @@ setEquipmentIds(equipmentId)
 
       value: formFields.displayName,
 
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -594,7 +600,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -604,11 +610,11 @@ setEquipmentIds(equipmentId)
       placeholder: 'Parameter',
       disabled: !formFields?.displayName,
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -617,11 +623,11 @@ setEquipmentIds(equipmentId)
       type: 'select',
       placeholder: 'Greater',
       required: true,
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -651,7 +657,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -680,7 +686,7 @@ const generateConditionFields = (index: number) => {
       placeholder: 'Greater',
       required: true,
       options: ['Equal', 'Greater', 'Less'],
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -711,11 +717,11 @@ const generateConditionFields = (index: number) => {
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }));
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ];
@@ -865,54 +871,60 @@ if (mappedOperators.length === 1) {
     { label: 'Active Alert', value: 'active' },
     { label: 'Inactive Alert', value: 'inactive' },
   ]
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading ? ( // 👈 Show loader when data loading or temporarily empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Equipment!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Customized Alarms Configuration"
-          functions={allFunctions}
-          tabsData={tabs}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: hasUpdateAccess,
-          }}
-          hide={{
-            add: !hasCreateAccess,
-            filter: false,
-            hidden: false,
-            download: false,
-            uploadDownload: true,
-              downloadTemplate: true,
-            Delete: true,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={allFields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit ? 'Update Customized Alarm Details' : 'Create New Customized Alarm'
-              }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Equipment!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Customized Alarms Configuration"
+        functions={allFunctions}
+        tabsData={tabs}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
+            onClose={handleClose}
+            fields={allFields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Customized Alarm Details'
+                : 'Create New Customized Alarm'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

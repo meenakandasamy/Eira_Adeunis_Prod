@@ -22,6 +22,7 @@ import {
   FetchAllSites,
   AddNewSite,
   UpdateSiteById,
+  DeleteSiteImage,
   FetchSitebycompanyId,
 } from '@/integrations/Services/siteService'
 import {
@@ -239,7 +240,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     mobileNumber: '',
     siteImage: '',
     customerName: '',
-
+siteNames:"",
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
@@ -266,10 +267,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [maplist, setMaplist] = useState<any[]>([])
    const[imagechange,setImagechange]= useState<boolean>(false)
    const queryClient = useQueryClient();
-
+const[Istableloading,setIstableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const { isLoading, isError } = useQueriesFn([
-    {
+  const state=  [{
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
       setState: setSitetype,
@@ -299,9 +299,10 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
       api: siteServices.FetchAllUnits,
       setState: setUnits,
-    },
-  ])
-  const StateCallQuery = [
+    },]
+useQueriesFn(state)
+const { isLoading, isError } = useQueriesFnWithId([
+      
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -337,18 +338,21 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       queryKey: SiteQuery.GET_ALL_SITE,
       api: FetchSitebycompanyId,
       setState: (data: Array<Row>) => {
+        setIstableloading(true)
         const modified = data.map((item) => ({
           ...item,
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+        setIstableloading(false)
       },
       id: session.companyId,
     },
-  ]
-  useQueriesFnWithId(StateCallQuery)
+  ])
+ 
 
   const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
+  const deleteMutation = useMutationFn(DeleteSiteImage, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
   const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
 
  function onSubmit(data: SiteDTO): void {
@@ -365,13 +369,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezone
   );
-
-  const matchedSites = Userlist.filter((site) =>
-    formFields.userName && Array.isArray(formFields.userName)
-      ? formFields.userName.includes(site.userName)
-      : false
-  ).map((site) => site.userId);
-
+const ids = formFields.userName.map(v => Number(v.split("-")[1]));
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
 
   const combinedDataLoggerValue =
@@ -416,7 +414,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId||1,
-      userIds: matchedSites,
+      userIds: ids,
  combinedSites: siteName?.siteId ,
 
     };
@@ -477,7 +475,7 @@ console.log(payload,"payload");
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
       siteTypeId: selectedSite?.siteTypeId || 1,
-      userIds: matchedSites,
+      userIds: ids
     };
 if (siteNameId) {
   delete payload.combinedSites;
@@ -493,7 +491,8 @@ if (siteNameId) {
         },
         onError: (error: any) => {
           toast.error(`Failed to add Site: ${error.message || error}`);
-          setFormFields(defaultValues);
+          // setFormFields(defaultValues);
+           setIsOpen(true);
         },
       }
     );
@@ -512,19 +511,17 @@ if (siteNameId) {
   const onlyTimezoneUpdate = String(data.timezoneName || "")
     .split(")")[1]
     ?.trim();
+    console.log( formFields.siteNames," formFields.siteNames");
+    
+    const idss = formFields.siteNames.map(v => Number(v.split("-")[1]));
+ 
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezoneUpdate
   );
       const customerName = customer.find((v) => v.customerName === data.customerName);
      const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
    const siteNameId=siteName?.siteId===undefined?true:false
-  const matchedSites = Userlist.filter((site) =>
-    formFields.userName && Array.isArray(formFields.userName)
-      ? formFields.userName.includes(site.userName)
-      : false
-  ).map((site) => site.userId);
-
-
+const ids = formFields.userName.map(v => Number(v.split("-")[1]));
   const combinedDataLoggerValue =
     String(data.combinedDataLogger) === "Yes" ? true : false;
   const multipleControllerValue =
@@ -536,7 +533,7 @@ if (siteNameId) {
     multipleController,
     ...filteredData
   } = data;
-  if (!imagechange) {
+  if (!imagechange||data.siteImage===null) {
     const {siteImage,...restdata}=filteredData
     const payload: SiteUpdateDTO = {
       ...restdata,
@@ -557,10 +554,13 @@ if (siteNameId) {
       createdBy: String(User),
       lastUpdatedBy: String(User),
       sectorTypeId: 1,
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? idss
+        : [],
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
-      userIds: matchedSites,
+      userIds:ids,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
     
@@ -568,6 +568,23 @@ if (siteNameId) {
 if (siteNameId) {
   delete payload.combinedSites;
 }
+data.siteImage === null &&
+  deleteMutation.mutate(
+    { siteId: data.siteId?.toString() || "", site: payload },
+    {
+      onSuccess: () => {
+        //toast.success("site Image successfully!");
+        setIsOpen(false);
+        setImagechange(false);
+        setFormFields(defaultValues);
+      },
+      onError: (error: any) => {
+        toast.error(`Failed to update Site: ${error.message || error}`);
+        // setFormFields(defaultValues);
+         setIsOpen(true);
+      },
+    }
+  );
     putMutation.mutate(
       { siteId: data.siteId?.toString() || "", site: payload },
       {
@@ -579,16 +596,14 @@ if (siteNameId) {
         },
         onError: (error: any) => {
           toast.error(`Failed to update Site: ${error.message || error}`);
-          setFormFields(defaultValues);
+          // setFormFields(defaultValues);
+           setIsOpen(true);
         },
       }
     );
     return;
   }const file = data.siteImage;
-
-  // 🟢 Case 2: New image selected → convert to Base64
   const reader = new FileReader();
-
   reader.onload = () => {
     const result = reader.result as string | null;
     const base64String = result ? result.split("base64,")[1] : null;
@@ -616,11 +631,14 @@ if (siteNameId) {
       customerId: Number(CutomerId),
       createdBy: String(User),
       lastUpdatedBy: String(User),
+      listCombinedDataloggerSites: combinedDataLoggerValue
+        ? idss
+        : [],
       sectorTypeId: 1,
       siteReference: "IN-ANUT-45",
       combinedDataLogger: combinedDataLoggerValue,
       sitedetailadditionalfield: [],
-      userIds: matchedSites,
+      userIds:ids,
       siteTypeId: 1,
       combinedSites: siteName?.siteId,
       siteImage: base64String,
@@ -639,7 +657,8 @@ if (siteNameId) {
         },
         onError: (error: any) => {
           toast.error(`Failed to update Site: ${error.message || error}`);
-          setFormFields(defaultValues);
+          // setFormFields(defaultValues);
+           setIsOpen(true);
         },
       }
     );
@@ -652,6 +671,7 @@ if (siteNameId) {
   reader.readAsDataURL(file);
 }
 
+
   const fields: Array<Field> = [
     {
       name: 'siteName',
@@ -659,11 +679,11 @@ if (siteNameId) {
       type: 'text',
       placeholder: 'Site Name',
       required: true,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2  py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -687,24 +707,24 @@ if (siteNameId) {
   [name]: value,
 }));
       },
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
       name: 'alertsEmailId',
       label: ' Alarms Email Id',
       type: 'toggletext',
-      placeholder: 'Support@eira.io',
+      placeholder: 'contact1@mail.com, contact2@...',
       required: false,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -712,13 +732,13 @@ if (siteNameId) {
       name: 'subsEmailId',
       label: 'Subscription Alarms Email Id',
       type: 'toggletext',
-      placeholder: 'Support@eira.io',
+      placeholder: 'contact1@mail.com, contact2@...',
       required: false,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -726,27 +746,27 @@ if (siteNameId) {
       name: 'mobileNumber',
       label: 'Alarms Mobile Number',
       type: 'toggletext',
-      placeholder: '+91 9876543210',
+      placeholder: '+91 987654321, +33 123456789',
       required: false,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
     {
       name: 'installationCapacity',
       label: ' Installation Capacity',
-      type: 'number',
+      type: 'text',
       placeholder: '3500',
       required: true,
-      styles: {
+  styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -755,11 +775,11 @@ if (siteNameId) {
       type: 'select',
       placeholder: 'kWp',
       required: true,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -769,24 +789,24 @@ if (siteNameId) {
       type: 'text',
       required: true,
       placeholder: '11.2356',
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
       name: 'longitude',
       label: 'Longitude',
-      type: 'number',
+      type: 'text',
       placeholder: '73.7805158',
       required: true,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -795,11 +815,11 @@ if (siteNameId) {
       type: 'select',
       placeholder: '(UTC+05:30)India',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -808,11 +828,11 @@ if (siteNameId) {
       type: 'text',
       placeholder: 'Ekkatuthangal',
       required: true,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -821,11 +841,11 @@ if (siteNameId) {
       type: 'text',
       placeholder: '600032',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
@@ -845,11 +865,11 @@ if (siteNameId) {
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
+     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -858,11 +878,11 @@ if (siteNameId) {
       type: 'select',
       placeholder: 'Tamil nadu',
     //  required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -871,40 +891,80 @@ if (siteNameId) {
       type: 'text',
       placeholder: 'Chennai',
       required: true,
-      styles: {
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
       name: 'multipleController',
-      label: 'Multiple Parameters Mapping',
+      label: 'Multiple Data Logger',
       type: 'select',
       placeholder: 'No',
       required: true,
-      styles: {
+   styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
 
-    {
-      name: 'combinedDataLogger',
-      label: 'Combined Sites',
-      type: 'select',
-      placeholder: 'Select Combined sites',
-      required: true,
-      styles: {
+{
+  name: 'combinedDataLogger',
+  label: 'Combined Sites',
+  type: 'select',
+  placeholder: 'Select Combined sites',
+  required: true,
+  onChange: (name: string, value: any) => {
+    setFormFields((prev: any) => ({
+      ...prev,
+      [name]: value,
+      ...(value === 'Yes'
+        ? {}
+        : {
+            listCombinedDataloggerSites: [],
+            siteNames: [],
+          }),
+    }))
+  },
+styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-    },
+},
+
+// ✅ Conditionally show when "Combined Sites" = Yes
+...(formFields?.combinedDataLogger === 'Yes'
+  ? [
+    {
+  name: 'siteNames',
+  label: 'Select Site Names',
+  type: 'multiSelect',
+  placeholder: 'Select sites',
+  required: false,
+  disabled: !formFields.customerName,   // 🔥 disable until customer is chosen
+  onChange: (_: any, value: string[]) => {
+        console.log('Selected siteName values:', value)
+        setFormFields({ ...formFields, siteNames: value })
+      },
+      value: formFields.siteNames,
+
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
+  },
+},
+
+    ]
+  : []),
+
     {
       name: 'combinedSites',
       label: 'Combined Sensor',
@@ -985,30 +1045,25 @@ const options: Record<string, (string | number)[]> = {
     .map((v) => v.customerName)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
-
-  // ✅ Status sorted
+  siteNames: sitelist
+    .map((site) => site.siteName+"-"+site.siteId)
+    .filter((name): name is string => Boolean(name))
+    .sort((a, b) => a.localeCompare(b)),
   status: status
       .map((state) => state.label)
       .filter((label): label is string => Boolean(label)),
-
-
-  // ✅ State sorted
   state: stateDropdown
     .map((state) => state.stateName)
     .filter((name): name is string => Boolean(name))
     .sort((a, b) => a.localeCompare(b)),
 
   combinedDataLogger: ['Yes', 'No'],
-
   multipleController: ['Yes', 'No'],
-
-  // ✅ Unit sorted
   units: unitdata
     .map((unit) => unit.units)
     .filter((unit): unit is string => Boolean(unit))
     .sort((a, b) => a.localeCompare(b)),
 
-  // ✅ Sector (sorted)
     sectorType: sectortype
       .map((vendor) => vendor.sectorName)
       .filter((name): name is string => Boolean(name)),
@@ -1019,7 +1074,7 @@ const options: Record<string, (string | number)[]> = {
       .filter((type): type is string => Boolean(type)),
       
   userName: Userlist
-  .map((u) => u.userName)
+  .map((u) => u.userName+"-"+u.userId)
   .filter((name): name is string => Boolean(name))
   .sort((a, b) => a.localeCompare(b)
     ),
@@ -1074,18 +1129,18 @@ const options: Record<string, (string | number)[]> = {
 
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
-console.log("MOBILE FROM ROW:", row.mobileNumber);
-
-    console.log('kmdsakd', row.siteId)
-    console.log(maplist,"maplist");
     const matchedUsers = maplist
   .filter((user: any) =>
     user.sitemap?.some((site: any) => site.siteId === row.siteId)
-  )
-  .map((user: any) => user.userName);
-  console.log(matchedUsers);
+  ).map((user: any) => user.userName+"-"+user.userId);
+   console.log(matchedUsers);
   
+ const matchedSiteNames = sitelist
+  .filter(site => row.listCombinedDataloggerSites.includes(site.siteId))
+  .map(site => site.siteName+"-"+site.siteId);
     
+
+  
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -1100,7 +1155,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
       const selectedTimezone = timezone.find(
         (v) => v.timezoneName === row?.timezoneName,
       )
-      const siteName = sitelist.find((v) => v.siteName === row?.combinedSites)
+      const siteName = sitelist.find((v) => v.siteId === row?.combinedSites)
       const selectedSite = sitetype.find((v) => v.siteType === row?.siteType)
       const countryIdd = countrytype.find(
         (country) => country.countryName === datas.country,
@@ -1111,15 +1166,16 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
 
       const value = {
         ...datas,
+        siteNames:matchedSiteNames,
         customerName: datas.customerName,
-        combinedSensors: row.combinedSensors || '',
-        sectorType: selectedSector?.sectorName || '',
+        combinedSensors: row.combinedSensors ,
+        sectorType: selectedSector?.sectorName,
         timezoneName: selectedTimezone
           ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
           : '',
         combinedSites: siteName?.siteName,
-        siteType: selectedSite?.siteType || '',
-        userName:matchedUsers,
+        siteType: selectedSite?.siteType,
+        userName:matchedUsers||[],
 
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
@@ -1128,7 +1184,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
         combinedDataLogger: row.combinedDataLogger === true ? 'Yes' : 'No',
         multipleController: row.multipleController === true ? 'Yes' : 'No',
         siteImage:row.siteImage,
-        existingsiteImageUrl: row.siteImage || null, // image preview
+        existingsiteImageUrl: row.siteImage || null, 
       }
 
       setFormFields(value)
@@ -1150,7 +1206,7 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
 
   return (
     <div className="m-2.5">
-      {isLoading ? (
+      {Istableloading ? (
         <Loader />
       ) : isError ? (
         toast.error('Failed to load products!')
@@ -1196,10 +1252,12 @@ console.log("MOBILE FROM ROW:", row.mobileNumber);
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
+            //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>
       )}
     </div>
   )
+
 }
