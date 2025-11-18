@@ -475,8 +475,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     {
       name: 'emailId',
       label: 'Email ID',
-      type: 'text',
-      placeholder: 'Email',
+      type: 'toggletext',
+      placeholder: 'contact1@mail.com, contact2@mail.com',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -488,8 +488,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
     {
       name: 'mobileNo',
       label: 'Mobile No',
-      type: 'text',
-      placeholder: 'Mobile Number',
+      type: 'toggletext',
+      placeholder: '+91 987654321, +33 123456789',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -751,7 +751,7 @@ return (
             label={edit ? 'Update User Details' : 'Create New User'}
             buttonLabel={edit ? 'Update' : 'Submit'}
             options={options}
-            footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+            //footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
           />
         </Modal>
       </div>
