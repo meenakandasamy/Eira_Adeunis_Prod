@@ -299,14 +299,11 @@ export const UserConfiguration = (props: User): JSX.Element => {
 
   const onSubmit = (data: UserDTO) => {
     const selectRolre = role.find((r) => r.roleName === data.roleName)
-    // Add null check for formFields.siteName to prevent filter error
-  const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
+  const ids = formFields.siteName.map(v => Number(v.split("--")[1]));
 
-    // Find the selected user type from the userTypes array
     const selectedUserType = userTypes.find(
       (u) => u.userTypeName === data.userTypeName,
     )
-    // Find the selected customer from the customerList array
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
@@ -336,11 +333,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
           setFormFields(defaultValues)
         },
         onError: (err: any) =>
-          // console.log(err.response.data.statusDescription,"err")
 
-          toast.error(
-            `Failed to add user: ${err.message}  ${err.response.data.statusDescription}`,
-          ),
+        setIsOpen(true)
+          
       },
     )
   }
@@ -367,7 +362,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
       lastUpdatedDate,
       ...filteredData
     } = data
-  const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
+    console.log(formFields.siteName);
+    
+  const ids = formFields.siteName.map(v => Number(v.split("--")[1]));
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
@@ -417,7 +414,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   status: ['Active', 'Inactive'],
 
   siteName: sitelist
-    .map((site) => site.siteName+"-"+site.siteId)
+    .map((site) => site.siteName+"--"+site.siteId)
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b)),
 
@@ -685,9 +682,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
      
 
        const matchedUser = maplist.find((user) => user.userId === row.userId);        
-    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"-"+site.siteId) ;
+    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"--"+site.siteId) ;
       setCountryId(countryId || 0)
-      const datas = {...row, siteName: filteredSiteNames }
+      const datas = {...row, siteName: filteredSiteNames ||[]}
       setFormFields(datas)
       setEdit(true)
       setIsOpen(true)

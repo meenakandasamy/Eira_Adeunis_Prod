@@ -110,15 +110,15 @@ console.log(preview);
           </Button>
 
           {preview && (
-            <Button
+            <button
               type="button"
-              variant="destructive"
+            
               onClick={handleRemove}
-              className="flex items-center gap-1 text-sm"
+              className="border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]"
             >
           
               Remove Image
-            </Button>
+            </button>
           )}
         </div>
       </div>

@@ -52,6 +52,7 @@ export type TableProps = {
   headcells: Array<HeadCell>;
   options: Record<string, Array<string | number>>
   details?:Array<Row>
+
     buttonLabel?: string;
    disabled?:boolean;
      downloadlabel?: string;
@@ -69,6 +70,8 @@ isTableLoading?:boolean;
     selectedTab?: string;
     setSelectedTab?:string
     selectedRowId?:number
+    ondownloadreport?:(row: Row) => void
+      ondownloadreportdata?:Array<Row>
   tabsData:Array<Tab>;
   isdropdown?:boolean;
   tablabel?:String
@@ -78,8 +81,9 @@ isTableLoading?:boolean;
   enblepay?: boolean;
   editOptions?: Array<string>;
   onClick?: (row: Row) => void;
+  downloadreport?:(row:Row)=>void
   onAcknowledgeChange?: (val: any) => void;
-  onDownloaddata?:(val:any)=>void
+  onDownloaddata?: (row: Row) => void
   onCheckeddataChange?:(val: any) => void;
   onEyechange?:(val:Row)=>void
   clickableColumn?: string;

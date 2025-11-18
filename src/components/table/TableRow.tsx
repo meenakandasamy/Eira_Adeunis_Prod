@@ -11,6 +11,7 @@ export const TableRowComponent = ({
   headcells,
   optionPopup,
   optioneyePopup,
+  ondownloadreport,
   onClick,
   clickableColumn,
   handlestatus,
@@ -27,6 +28,7 @@ export const TableRowComponent = ({
   headcells: Array<HeadCell>;
   optionPopup: (data: Row) => React.ReactNode;
     optioneyePopup: (data: Row) => void;
+    ondownloadreport: (data: Row) => void;
     handlestatus: (data: Row) => void;
     downloaddata?: (data: any) => void;
     ftpbutton: (data: Row) => void;
@@ -34,7 +36,7 @@ export const TableRowComponent = ({
   clickableColumn?: string;
   onAcknowledgeChange?: (row: Row) => void; 
 downloadExcel?: (row: Row) => void;
-onDownloaddata?: (data: Row) => React.ReactNode;
+onDownloaddata?: (row: Row) => void;
   onCheckeddataChange: (row: Row) => void; 
   onCheckedChange?: (row: Row) => void; 
   onCheckboxChanges?:(row: Row) => void; 
@@ -157,12 +159,12 @@ headcell.label === 'check' ? (
     />
   </div>
 ):
- headcell.id === 'actiondownload' ? (
+headcell.id === 'actiondownload' ? (
   <div className="flex items-center gap-2">
     {React.isValidElement(row.action) ? row.action : optionPopup?.(row) ?? '-'}
     <Download
-      className="w-4 h-4 cursor-pointer text-gray-600 hover:text-blue-500"
-      onClick={() => onDownloaddata(row)}
+      className="w-4 h-4 cursor-pointer text-gray-900 hover:text-blue-500"
+      onClick={() => ondownloadreport(row)}
     />
   </div>
 )

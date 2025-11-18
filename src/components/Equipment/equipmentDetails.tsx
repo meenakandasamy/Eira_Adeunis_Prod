@@ -806,7 +806,7 @@ const equipmentMapDisplay = equipmentMap.reduce(
 
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Show loader while data loads or empty temporarily
+    {isLoading  ? ( // 👈 Show loader while data loads or empty temporarily
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

@@ -199,8 +199,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   ]
   useQueriesFnWithId(StateCallQuery)
   const { hasCreateAccess, hasUpdateAccess, session } = props
-
-  const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP)
+  const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP,FtpQuery.GET_ALL_FTP_ALL_SITE)
   const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
   function onSubmit(data: FtpUpdateDTO): void {
     const folder = `Webdyn\\${formFields.ftpFolder}`
@@ -251,9 +250,6 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
       def_Directory: `${data.siteCode}/DEF`,
       site_Configurationid: formFields.site_Configurationid,
     }
-
-    console.log(payload)
-
     putMutation.mutate(
       { Ftp: payload, Id: formFields.site_Configurationid },
       {
@@ -433,7 +429,9 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     setEdit(false)
     setIsOpen(true)
   }
-  const handleClose = () => {
+  const handleClose = (row:any) => {
+    console.log(row,"rowdata");
+    
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
@@ -466,18 +464,29 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
   const tabs: Array<Tab> = []
-  const UpdatesiteTable = tableValue.map((site) => {
-    const match = siteTable.find((sitee) => sitee.siteId === site.siteId)
-setTableloading(false);
+useEffect(() => {
+  if (!Array.isArray(tableValue) || !Array.isArray(siteTable)) return;
+  if (siteTable.length === 0 || tableValue.length === 0) return;
+
+  const updated = tableValue.map((site) => {
+    const match = siteTable.find((s) => s.siteId === site.siteId);
+
     return {
       ...site,
-      fileFrequency: match?.fileFrequency || '',
-      fileType: match?.fileType || '',
-      site_Configurationid: match?.site_Configurationid || '',
-      // setTableloading(false)
-    }
-  })
-  console.log(UpdatesiteTable, 'UpdatesiteTable')
+      fileFrequency: match?.fileFrequency || site.fileFrequency,
+      fileType: match?.fileType || site.fileType,
+      site_Configurationid: match?.site_Configurationid || site.site_Configurationid,
+    };
+  });
+
+  const isSame = JSON.stringify(updated) === JSON.stringify(tableValue);
+  if (!isSame) {
+    setTableValue(updated);
+  }
+
+  setTableloading(false);
+}, [siteTable]);
+
 
  return (
   <div className="m-2.5">
@@ -490,7 +499,7 @@ setTableloading(false);
     ) : (
       <CustomTable
         headcells={headCells}
-        rows={UpdatesiteTable}
+        rows={tableValue}
         pageName="FTP Configuration"
         functions={allFunctions}
         tabsData={tabs}

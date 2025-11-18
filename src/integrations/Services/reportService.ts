@@ -39,17 +39,24 @@ export const FetchAllReportss = async () => {
     throw error
   }
 }
-export const FetchReportDownload = async (Id:Number) => {
+export const FetchReportDownload = async (Id: number) => {
   try {
-      window.open(
-      `${ReportsEndpoints.basestart}${ReportsEndpoints.getBlockReportdownload}/${Id}`
-    );
-   
+    const url = `${ReportsEndpoints.basestart}${ReportsEndpoints.getBlockReportdownload}/${Id}`;
+
+    // Open file in new tab
+    const newWindow = window.open(url);
+
+    if (!newWindow) {
+      console.error("Popup blocked or window failed to open");
+    } else {
+      console.log("Download started:", newWindow);
+    }
+
   } catch (error: any) {
-    console.error('Error fetching Reportss:', error.message)
-    throw error
+    console.error("Error fetching Reports:", error.message);
+    throw error;
   }
-}
+};
 
 
 export const FetchBlockReports = async (Id:Number) => {
@@ -95,8 +102,6 @@ export const UpdateReportsById = async (data: {
 }
 
 export const AddNewReports = async (data: { report: ReportDTOType }) => {
-  console.log(data)
-
   try {
     const parsedData = Validator.parse(ReportSaveSchema, data.report)
     if (!parsedData.success) {
