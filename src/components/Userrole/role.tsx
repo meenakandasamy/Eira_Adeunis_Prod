@@ -177,10 +177,20 @@ const payload = {
         setIsOpen(false);
         setFormFields(defaultValues);
       },
-      onError: (error: any) => {
-        console.log(error,"");
-        setFormFields(defaultValues);
-      },
+    onError: (error: any) => {
+  const message = error?.response?.data?.statusDescription;
+
+  console.log(message);
+
+  // Check unique constraint message
+  if (message?.includes('userrole_unique_role_customer')) {
+    toast.error('Role Name already exists for this customer');
+  } else {
+    toast.error(message || 'Something went wrong');
+  }
+
+  setFormFields(defaultValues);
+},
     }
   );
 }
@@ -232,10 +242,15 @@ const payload = {
           setIsOpen(false);
           setFormFields(defaultValues);
         },
-        onError: (error: any) => {
-          toast.error(`Failed to update Role: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
+      onError: (error: any) => {
+  const message = error?.response?.data?.statusDescription;
+  if (message?.includes('userrole_unique_role_customer')) {
+    toast.error('Role Name already exists for this customer');
+  } else {
+    toast.error(message || 'Something went wrong');
+  }
+  // setFormFields(defaultValues);
+},
       },
     );
   }
