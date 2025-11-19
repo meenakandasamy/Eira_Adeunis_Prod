@@ -250,6 +250,8 @@ siteNames:"",
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
+  
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -369,6 +371,8 @@ const sites = formFields.siteNames.map(v => Number(v.split("--")[1]));
   const selectedTimezone = timezone.find(
     (v) => v.timezoneName === onlyTimezone
   );
+  console.log(sites);
+  
 const ids = formFields.userName.map(v => Number(v.split("--")[1]));
   const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
   const combinedDataLoggerValue =
@@ -436,8 +440,12 @@ console.log(payload,"payload");
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Site: ${error.message || error}`);
-          setFormFields(defaultValues);
+       const message = error?.response?.data?.statusDescription;
+  if (message?.includes('unique_customer_site')) {
+    toast.error('Site Name already exists for this customer');
+  } else {
+    toast.error(message);
+  }
         },
       }
     );
@@ -498,8 +506,12 @@ if (siteNameId) {
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Site: ${error.message || error}`);
-          // setFormFields(defaultValues);
+         const message = error?.response?.data?.statusDescription;
+  if (message?.includes('unique_customer_site')) {
+    toast.error('Site Name already exists for this customer');
+  } else {
+    toast.error(message);
+  }
            setIsOpen(true);
         },
       }
@@ -588,7 +600,15 @@ data.siteImage === null &&
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to update Site: ${error.message || error}`);
+           setIsOpen(true);
+          setFormFields(defaultValues)
+      const message = error?.response?.data?.statusDescription;
+  if (message?.includes('unique_customer_site')) {
+    toast.error('Site Name already exists for this customer');
+    
+  } else {
+    toast.error(message);
+  }
          setIsOpen(true);
       },
     }
@@ -603,9 +623,17 @@ data.siteImage === null &&
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Site: ${error.message || error}`);
-          // setFormFields(defaultValues);
            setIsOpen(true);
+            // setFormFields(defaultValues)
+         const message = error?.response?.data?.statusDescription;
+  if (message?.includes('unique_customer_site')) {
+    console.log(message,"Site Name already exists for this customer");
+    
+    toast.error('Site Name already exists for this customer');
+  } else {
+    toast.error(message);
+  }
+    
         },
       }
     );
@@ -664,9 +692,15 @@ if (siteNameId) {
           setImagechange(false)
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Site: ${error.message || error}`);
-          // setFormFields(defaultValues);
-           setIsOpen(true);
+          
+  setFormFields(defaultValues)
+              const message = error?.response?.data?.statusDescription;
+  if (message?.includes('unique_customer_site')) {
+    toast.error('Site Name already exists for this customer');
+  } else {
+    toast.error(message);
+  }
+          //  setIsOpen(true);
         },
       }
     );
