@@ -297,7 +297,7 @@ customerName: customerdata
         headcells={headCells}
         rows={tableValue}
         isdropdown={false}
-        pageName="Status Master"
+        pageName="Status MasterName"
         tablabel="Status"
         functions={allFunctions}
         access={{
@@ -338,8 +338,8 @@ customerName: customerdata
             styles={formStyles}
             label={
               edit
-                ? 'Update Status Master Details'
-                : 'Create New Status Master'
+                ? 'Update Status MasterName Details'
+                : 'Create New Status MasterName'
             }
             buttonLabel={edit ? 'Update' : 'Submit'}
           />
