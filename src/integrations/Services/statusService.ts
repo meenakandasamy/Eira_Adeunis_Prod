@@ -12,21 +12,18 @@ import { Validator } from '@/Validation/Schema/ValidatorData'
 
 export enum statusQuery {
   GET_ALL_STATUS = 'getAllstatus',
-    GET_ALL_STATUS_VALUES = 'getAllStatusList',
-
- 
+  GET_ALL_STATUS_VALUES = 'getAllStatusList',
 }
 enum statusEndpoints {
   getAllstatus = import.meta.env.VITE_GETALL_STATU_CONFIGURATION,
-    getStatuscustomer = import.meta.env.VITE_GETALL_STATUS_BY_CUSTOMERID,
+  getAllcustomerstatus = import.meta.env.VITE_GETALL_STATUS_CUSTOMERID_CONFIGURATION,
+  getStatuscustomer = import.meta.env.VITE_GETALL_STATUS_BY_CUSTOMERID,
   updatestatus = import.meta.env.VITE_STATUS_CONFIG_UPDATE,
   addstatus = import.meta.env.VITE_STATUS_CONFIG_SAVE,
-    getAllStatusValues = import.meta.env.VITE_GET_ALL_STATUS_LIST,
-
-  
+  getAllStatusValues = import.meta.env.VITE_GET_ALL_STATUS_LIST,
 }
 
-export const FetchAllstatuss = async (id:number) => {
+export const FetchAllstatuss = async (id: number) => {
   try {
     const response = await baseUrl.get(`${statusEndpoints.getAllstatus}/${id}`)
     return response.data
@@ -35,9 +32,11 @@ export const FetchAllstatuss = async (id:number) => {
     throw error
   }
 }
-export const FetchCustomerId = async (id:number) => {
+export const FetchCustomerId = async (id: number) => {
   try {
-    const response = await baseUrl.get(`${statusEndpoints.getStatuscustomer}/${id}`)
+    const response = await baseUrl.get(
+      `${statusEndpoints.getStatuscustomer}/${id}`,
+    )
     return response.data
   } catch (error: any) {
     console.error('Error fetching statuss:', error.message)
@@ -46,13 +45,13 @@ export const FetchCustomerId = async (id:number) => {
 }
 export const FetchAllStatusValues = async () => {
   try {
-    const response = await baseUrl.get(`${statusEndpoints.getAllStatusValues}`);
-    return response.data;
+    const response = await baseUrl.get(`${statusEndpoints.getAllStatusValues}`)
+    return response.data
   } catch (error: any) {
-    console.error('Error fetching status values:', error.message);
-    throw error;
+    console.error('Error fetching status values:', error.message)
+    throw error
   }
-};
+}
 
 export const UpdatestatusById = async (data: {
   StatusId: string
@@ -95,11 +94,9 @@ export const AddNewstatus = async (data: { Status: statusDTOType }) => {
   }
 }
 
-
 export const statusServices = {
   FetchAllstatuss,
-FetchAllStatusValues,
+  FetchAllStatusValues,
   AddNewstatus,
   UpdatestatusById,
-
 }

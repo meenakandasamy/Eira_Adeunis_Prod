@@ -3,7 +3,7 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type { SiteUpdateDTO, SiteDTO } from '@/modal/siteDTO'
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from '@tanstack/react-query'
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -240,7 +240,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     mobileNumber: '',
     siteImage: '',
     customerName: '',
-siteNames:"",
+    siteNames: '',
     alertsEmailIdToggle: false,
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
@@ -250,8 +250,8 @@ siteNames:"",
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields,"formFields");
-  
+  console.log(formFields, 'formFields')
+
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -267,11 +267,12 @@ siteNames:"",
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
-   const[imagechange,setImagechange]= useState<boolean>(false)
-   const queryClient = useQueryClient();
-const[Istableloading,setIstableloading] = useState<boolean>(true)
+  const [imagechange, setImagechange] = useState<boolean>(false)
+  const queryClient = useQueryClient()
+  const [Istableloading, setIstableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const state=  [{
+  const state = [
+    {
       queryKey: SiteQuery.GET_ALL_SITE_TYPE,
       api: siteServices.FetchAllSiteType,
       setState: setSitetype,
@@ -301,10 +302,10 @@ const[Istableloading,setIstableloading] = useState<boolean>(true)
       queryKey: SiteQuery.GET_ALL_CAPACITY_UNITS,
       api: siteServices.FetchAllUnits,
       setState: setUnits,
-    },]
-useQueriesFn(state)
-const { isLoading, isError } = useQueriesFnWithId([
-      
+    },
+  ]
+  useQueriesFn(state)
+  const { isLoading, isError } = useQueriesFnWithId([
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
       api: dropdownServices.FetchAllState,
@@ -338,7 +339,7 @@ const { isLoading, isError } = useQueriesFnWithId([
     },
     {
       queryKey: SiteQuery.GET_ALL_SITE,
-      api: FetchSitebycompanyId,
+      api: session.userTypeName==='OEM'?FetchSitebycompanyId:FetchAllSites,
       setState: (data: Array<Row>) => {
         setIstableloading(true)
         const modified = data.map((item) => ({
@@ -351,368 +352,365 @@ const { isLoading, isError } = useQueriesFnWithId([
       id: session.companyId,
     },
   ])
- 
 
-  const putMutation = useMutationFn(UpdateSiteById, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
-  const deleteMutation = useMutationFn(DeleteSiteImage, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
-  const postMutation = useMutationFn(AddNewSite, SiteQuery.GET_ALL_SITE,SiteQuery.GET_ALL_SITEMAP)
+  const putMutation = useMutationFn(
+    UpdateSiteById,
+    SiteQuery.GET_ALL_SITE,
+    SiteQuery.GET_ALL_SITEMAP,
+  )
+  const deleteMutation = useMutationFn(
+    DeleteSiteImage,
+    SiteQuery.GET_ALL_SITE,
+    SiteQuery.GET_ALL_SITEMAP,
+  )
+  const postMutation = useMutationFn(
+    AddNewSite,
+    SiteQuery.GET_ALL_SITE,
+    SiteQuery.GET_ALL_SITEMAP,
+  )
 
- function onSubmit(data: SiteDTO): void {
-  if (data.mobileNumber && data.countryCode) {
-    data.mobileNumber = `${data.countryCode}${data.mobileNumber}`;
-  }
-   const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
-      const customerName = customer.find((v) => v.customerName === data.customerName);
-   console.log(siteName,"siteName");
-   const siteNameId=siteName?.siteId===undefined?true:false
-const sites = formFields.siteNames.map(v => Number(v.split("--")[1]));
-   
-  const onlyTimezone = data.timezoneName.split(")")[1]?.trim();
-  const selectedTimezone = timezone.find(
-    (v) => v.timezoneName === onlyTimezone
-  );
-  console.log(sites);
-  
-const ids = formFields.userName.map(v => Number(v.split("--")[1]));
-  const selectedSite = sitetype.find((v) => v.siteType === data.siteType);
-  const combinedDataLoggerValue =
-    String(data.combinedDataLogger) === "Yes" ? true : false;
-  const multipleControllerValue =
-    String(data.multipleController) === "Yes" ? true : false;
-  const statusdata = status.find((v) => v.label === String(data.status));
+  function onSubmit(data: SiteDTO): void {
+    if (data.mobileNumber && data.countryCode) {
+      data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
+    }
+    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+    const customerName = customer.find(
+      (v) => v.customerName === data.customerName,
+    )
+    console.log(siteName, 'siteName')
+    const siteNameId = siteName?.siteId === undefined ? true : false
+    const sites = formFields.siteNames.map((v) => Number(v.split('--')[1]))
 
-  const {
-    combinedDataLogger,
-    multipleController,
-    siteId,
-    alertsEmailIdToggle,
-    subsEmailIdToggle,
-    mobileNumberToggle,
-    ...filteredData
-  } = data;
+    const onlyTimezone = data.timezoneName.split(')')[1]?.trim()
+    const selectedTimezone = timezone.find(
+      (v) => v.timezoneName === onlyTimezone,
+    )
+    console.log(sites)
 
-  const file = data.siteImage;
+    const ids = formFields.userName.map((v) => Number(v.split('--')[1]))
+    const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
+    const combinedDataLoggerValue =
+      String(data.combinedDataLogger) === 'Yes' ? true : false
+    const multipleControllerValue =
+      String(data.multipleController) === 'Yes' ? true : false
+    const statusdata = status.find((v) => v.label === String(data.status))
 
-  // 🟡 Case 1: No image selected → directly submit
-  if (!imagechange) {
-    const payload: SiteDTO = {
-      ...filteredData,
-      installationCapacity: String(data.installationCapacity),
-      latitude: String(data.latitude),
-      longitude: String(data.longitude),
-      postalCode: String(data.postalCode),
-      energyGenBasedOn: 0,
-      multipleController: multipleControllerValue,
-      siteLocationUrl: "https://www.google.com/maps",
-      timezoneId: Number(selectedTimezone?.timezoneId),
-      energyCounter: "0",
-      isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
-      isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
-      isMobileAlertActive: Boolean(data.mobileNumberToggle),
-      status: Number(statusdata?.value),
-      customerId: Number(customerName?.customerId),
-      createdBy: String(User),
-      sectorTypeId:1,
-           listCombinedDataloggerSites: combinedDataLoggerValue
-        ? sites
-        : [],
-      siteReference: "IN-ANUT-45",
-      combinedDataLogger: combinedDataLoggerValue,
-      sitedetailadditionalfield: [],
-      siteTypeId: selectedSite?.siteTypeId||1,
-      userIds: ids,
- combinedSites: siteName?.siteId ,
+    const {
+      combinedDataLogger,
+      multipleController,
+      siteId,
+      alertsEmailIdToggle,
+      subsEmailIdToggle,
+      mobileNumberToggle,
+      ...filteredData
+    } = data
 
-    };
+    const file = data.siteImage
 
-if (siteNameId) {
-  delete payload.combinedSites;
-}
-console.log(payload,"payload");
-
-    postMutation.mutate(
-      { Site: payload },
-      {
-        onSuccess: () => {
-          toast.success("Site added successfully!");
-          setIsOpen(false);
-          setImagechange(false)
-          setFormFields(defaultValues);
-        },
-        onError: (error: any) => {
-       const message = error?.response?.data?.statusDescription;
-  if (message?.includes('unique_customer_site')) {
-    toast.error('Site Name already exists for this customer');
-  } else {
-    toast.error(message);
-  }
-        },
+    // 🟡 Case 1: No image selected → directly submit
+    if (!imagechange) {
+      const payload: SiteDTO = {
+        ...filteredData,
+        installationCapacity: String(data.installationCapacity),
+        latitude: String(data.latitude),
+        longitude: String(data.longitude),
+        postalCode: String(data.postalCode),
+        energyGenBasedOn: 0,
+        multipleController: multipleControllerValue,
+        siteLocationUrl: 'https://www.google.com/maps',
+        timezoneId: Number(selectedTimezone?.timezoneId),
+        energyCounter: '0',
+        isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
+        isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
+        isMobileAlertActive: Boolean(data.mobileNumberToggle),
+        status: Number(statusdata?.value),
+        customerId: Number(customerName?.customerId),
+        createdBy: String(User),
+        sectorTypeId: 1,
+        listCombinedDataloggerSites: combinedDataLoggerValue ? sites : [],
+        siteReference: 'IN-ANUT-45',
+        combinedDataLogger: combinedDataLoggerValue,
+        sitedetailadditionalfield: [],
+        siteTypeId: selectedSite?.siteTypeId || 1,
+        userIds: ids,
+        combinedSites: siteName?.siteId,
       }
-    );
-    return;
-  }
-  const reader = new FileReader();
 
-  reader.onload = () => {
-    const result = reader.result as string | null;
-    const base64String = result ? result.split("base64,")[1] : null;
+      if (siteNameId) {
+        delete payload.combinedSites
+      }
+      console.log(payload, 'payload')
 
-    if (!base64String) {
-      toast.error("Error converting image to Base64");
-      return;
+      postMutation.mutate(
+        { Site: payload },
+        {
+          onSuccess: () => {
+            toast.success('Site added successfully!')
+            setIsOpen(false)
+            setImagechange(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: any) => {
+            const message = error?.response?.data?.statusDescription
+            if (message?.includes('unique_customer_site')) {
+              toast.error('Site Name already exists for this customer')
+            } else {
+              toast.error(message)
+            }
+          },
+        },
+      )
+      return
+    }
+    const reader = new FileReader()
+
+    reader.onload = () => {
+      const result = reader.result as string | null
+      const base64String = result ? result.split('base64,')[1] : null
+
+      if (!base64String) {
+        toast.error('Error converting image to Base64')
+        return
+      }
+
+      const payload: SiteDTO = {
+        ...filteredData,
+        installationCapacity: String(data.installationCapacity),
+        latitude: String(data.latitude),
+        longitude: String(data.longitude),
+        postalCode: String(data.postalCode),
+        energyGenBasedOn: 0,
+        multipleController: multipleControllerValue,
+        listCombinedDataloggerSites: combinedDataLoggerValue ? sites : [],
+        siteLocationUrl: 'https://www.google.com/maps',
+        timezoneId: Number(selectedTimezone?.timezoneId),
+        energyCounter: '0',
+
+        customerId: Number(customerName?.customerId),
+        isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
+        isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
+        isMobileAlertActive: Boolean(data.mobileNumberToggle),
+        status: Number(statusdata?.value),
+        createdBy: String(User),
+        sectorTypeId: 1,
+        siteReference: 'IN-ANUT-45',
+        siteImage: base64String,
+        combinedDataLogger: combinedDataLoggerValue,
+        sitedetailadditionalfield: [],
+        siteTypeId: selectedSite?.siteTypeId || 1,
+        userIds: ids,
+      }
+      if (siteNameId) {
+        delete payload.combinedSites
+      }
+      postMutation.mutate(
+        { Site: payload },
+        {
+          onSuccess: () => {
+            toast.success('Site added successfully!')
+            setIsOpen(false)
+            setImagechange(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: any) => {
+            const message = error?.response?.data?.statusDescription
+            if (message?.includes('unique_customer_site')) {
+              toast.error('Site Name already exists for this customer')
+            } else {
+              toast.error(message)
+            }
+            setIsOpen(true)
+          },
+        },
+      )
     }
 
-    const payload: SiteDTO = {
-      ...filteredData,
-      installationCapacity: String(data.installationCapacity),
-      latitude: String(data.latitude),
-      longitude: String(data.longitude),
-      postalCode: String(data.postalCode),
-      energyGenBasedOn:0,
-      multipleController: multipleControllerValue,
-           listCombinedDataloggerSites: combinedDataLoggerValue
-        ? sites
-        : [],
-      siteLocationUrl: "https://www.google.com/maps",
-      timezoneId: Number(selectedTimezone?.timezoneId),
-      energyCounter: "0",
-      
-          customerId: Number(customerName?.customerId),
-      isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
-      isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
-      isMobileAlertActive: Boolean(data.mobileNumberToggle),
-      status: Number(statusdata?.value),
-      createdBy: String(User),
-      sectorTypeId:  1,
-      siteReference: "IN-ANUT-45",
-      siteImage: base64String,
-      combinedDataLogger: combinedDataLoggerValue,
-      sitedetailadditionalfield: [],
-      siteTypeId: selectedSite?.siteTypeId || 1,
-      userIds: ids,
-     
-      
-    };
-if (siteNameId) {
-  delete payload.combinedSites;
-}
-    postMutation.mutate(
-      { Site: payload },
-      {
-        onSuccess: () => {
-          toast.success("Site added successfully!");
-          setIsOpen(false);
-          setImagechange(false)
-          setFormFields(defaultValues);
-        },
-        onError: (error: any) => {
-         const message = error?.response?.data?.statusDescription;
-  if (message?.includes('unique_customer_site')) {
-    toast.error('Site Name already exists for this customer');
-  } else {
-    toast.error(message);
-  }
-           setIsOpen(true);
-        },
-      }
-    );
-  };
-
-  reader.onerror = () => {
-    toast.error("Failed to read file. Please try again.");
-  };
-
-  reader.readAsDataURL(file);
-}
-
-
- function onUpdate(data: SiteUpdateDTO): void {
-  const statusdata = status.find((v) => v.label === String(data.status));
-  const onlyTimezoneUpdate = String(data.timezoneName || "")
-    .split(")")[1]
-    ?.trim();
-    console.log( formFields.siteNames," formFields.siteNames");
-    
-    const idss = formFields.siteNames.map(v => Number(v.split("--")[1]));
-    console.log(idss,"idss");
-    
- 
-  const selectedTimezone = timezone.find(
-    (v) => v.timezoneName === onlyTimezoneUpdate
-  );
-      const customerName = customer.find((v) => v.customerName === data.customerName);
-     const siteName = sitelist.find((v) => v.siteName === data.combinedSites);
-   const siteNameId=siteName?.siteId===undefined?true:false
-const ids = formFields.siteNames.map(v => Number(v.split("--")[1]));
-  const combinedDataLoggerValue =
-    String(data.combinedDataLogger) === "Yes" ? true : false;
-  const multipleControllerValue =
-    String(data.multipleController) === "Yes" ? true : false;
-
-  const {
-    energyGenBasedOn,
-    combinedDataLogger,
-    multipleController,
-    ...filteredData
-  } = data;
-  if (!imagechange||data.siteImage===null) {
-    const {siteImage,...restdata}=filteredData
-    const payload: SiteUpdateDTO = {
-      ...restdata,
-      installationCapacity: String(data.installationCapacity),
-      latitude: String(data.latitude),
-      longitude: String(data.longitude),
-      postalCode: String(data.postalCode),
-      energyGenBasedOn:0,
-      multipleController: multipleControllerValue,
-      siteLocationUrl: "https://www.google.com/maps",
-      timezoneId: Number(selectedTimezone?.timezoneId),
-      energyCounter: "0",
-      isAlertEmailActive: data.alertsEmailIdToggle,
-      isSubscriptionEmailActive: data.subsEmailIdToggle,
-      isMobileAlertActive: data.mobileNumberToggle,
-      status: Number(statusdata?.value),
-         customerId: Number(customerName?.customerId),
-      createdBy: String(User),
-      lastUpdatedBy: String(User),
-      sectorTypeId: 1,
-      listCombinedDataloggerSites: combinedDataLoggerValue
-        ? idss
-        : [],
-      siteReference: "IN-ANUT-45",
-      combinedDataLogger: combinedDataLoggerValue,
-      sitedetailadditionalfield: [],
-      userIds:ids,
-      siteTypeId: 1,
-      combinedSites: siteName?.siteId,
-    
-    };
-if (siteNameId) {
-  delete payload.combinedSites;
-}
-data.siteImage === null &&
-  deleteMutation.mutate(
-    { siteId: data.siteId?.toString() || "", site: payload },
-    {
-      onSuccess: () => {
-        setIsOpen(false);
-        setImagechange(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-           setIsOpen(true);
-          setFormFields(defaultValues)
-      const message = error?.response?.data?.statusDescription;
-  if (message?.includes('unique_customer_site')) {
-    toast.error('Site Name already exists for this customer');
-    
-  } else {
-    toast.error(message);
-  }
-         setIsOpen(true);
-      },
-    }
-  );
-    putMutation.mutate(
-      { siteId: data.siteId?.toString() || "", site: payload },
-      {
-        onSuccess: () => {
-          toast.success("Site updated successfully!");
-          setIsOpen(false);
-          setImagechange(false)
-          setFormFields(defaultValues);
-        },
-        onError: (error: any) => {
-           setIsOpen(true);
-            // setFormFields(defaultValues)
-         const message = error?.response?.data?.statusDescription;
-  if (message?.includes('unique_customer_site')) {
-    console.log(message,"Site Name already exists for this customer");
-    
-    toast.error('Site Name already exists for this customer');
-  } else {
-    toast.error(message);
-  }
-    
-        },
-      }
-    );
-    return;
-  }const file = data.siteImage;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const result = reader.result as string | null;
-    const base64String = result ? result.split("base64,")[1] : null;
-
-    if (!base64String) {
-      toast.error("Error converting image to Base64");
-      return;
+    reader.onerror = () => {
+      toast.error('Failed to read file. Please try again.')
     }
 
-    const payload: SiteUpdateDTO = {
-      ...filteredData,
-      installationCapacity: String(data.installationCapacity),
-      latitude: String(data.latitude),
-      longitude: String(data.longitude),
-      postalCode: String(data.postalCode),
-      energyGenBasedOn:0,
-      multipleController: multipleControllerValue,
-      siteLocationUrl: "https://www.google.com/maps",
-      timezoneId: Number(selectedTimezone?.timezoneId),
-      energyCounter: "0",
-      isAlertEmailActive: data.alertsEmailIdToggle,
-      isSubscriptionEmailActive: data.subsEmailIdToggle,
-      isMobileAlertActive: data.mobileNumberToggle,
-      status: Number(statusdata?.value),
-      customerId: Number(CutomerId),
-      createdBy: String(User),
-      lastUpdatedBy: String(User),
-      listCombinedDataloggerSites: combinedDataLoggerValue
-        ? idss
-        : [],
-      sectorTypeId: 1,
-      siteReference: "IN-ANUT-45",
-      combinedDataLogger: combinedDataLoggerValue,
-      sitedetailadditionalfield: [],
-      userIds:ids,
-      siteTypeId: 1,
-      combinedSites: siteName?.siteId,
-      siteImage: base64String,
-    };
-if (siteNameId) {
-  delete payload.combinedSites;
-}
-    putMutation.mutate(
-      { siteId: data.siteId?.toString() || "", site: payload },
-      {
-        onSuccess: () => {
-          toast.success("Site updated successfully!");
-          setIsOpen(false);
-          setFormFields(defaultValues);
-          setImagechange(false)
-        },
-        onError: (error: any) => {
-          
-  setFormFields(defaultValues)
-              const message = error?.response?.data?.statusDescription;
-  if (message?.includes('unique_customer_site')) {
-    toast.error('Site Name already exists for this customer');
-  } else {
-    toast.error(message);
+    reader.readAsDataURL(file)
   }
-          //  setIsOpen(true);
-        },
+
+  function onUpdate(data: SiteUpdateDTO): void {
+    const statusdata = status.find((v) => v.label === String(data.status))
+    const onlyTimezoneUpdate = String(data.timezoneName || '')
+      .split(')')[1]
+      ?.trim()
+    console.log(formFields.siteNames, ' formFields.siteNames')
+
+    const idss = formFields.siteNames.map((v) => Number(v.split('--')[1]))
+    console.log(idss, 'idss')
+
+    const selectedTimezone = timezone.find(
+      (v) => v.timezoneName === onlyTimezoneUpdate,
+    )
+    const customerName = customer.find(
+      (v) => v.customerName === data.customerName,
+    )
+    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+    const siteNameId = siteName?.siteId === undefined ? true : false
+    const ids = formFields.siteNames.map((v) => Number(v.split('--')[1]))
+    const combinedDataLoggerValue =
+      String(data.combinedDataLogger) === 'Yes' ? true : false
+    const multipleControllerValue =
+      String(data.multipleController) === 'Yes' ? true : false
+
+    const {
+      energyGenBasedOn,
+      combinedDataLogger,
+      multipleController,
+      ...filteredData
+    } = data
+    if (!imagechange || data.siteImage === null) {
+      const { siteImage, ...restdata } = filteredData
+      const payload: SiteUpdateDTO = {
+        ...restdata,
+        installationCapacity: String(data.installationCapacity),
+        latitude: String(data.latitude),
+        longitude: String(data.longitude),
+        postalCode: String(data.postalCode),
+        energyGenBasedOn: 0,
+        multipleController: multipleControllerValue,
+        siteLocationUrl: 'https://www.google.com/maps',
+        timezoneId: Number(selectedTimezone?.timezoneId),
+        energyCounter: '0',
+        isAlertEmailActive: data.alertsEmailIdToggle,
+        isSubscriptionEmailActive: data.subsEmailIdToggle,
+        isMobileAlertActive: data.mobileNumberToggle,
+        status: Number(statusdata?.value),
+        customerId: Number(customerName?.customerId),
+        createdBy: String(User),
+        lastUpdatedBy: String(User),
+        sectorTypeId: 1,
+        listCombinedDataloggerSites: combinedDataLoggerValue ? idss : [],
+        siteReference: 'IN-ANUT-45',
+        combinedDataLogger: combinedDataLoggerValue,
+        sitedetailadditionalfield: [],
+        userIds: ids,
+        siteTypeId: 1,
+        combinedSites: siteName?.siteId,
       }
-    );
-  };
+      if (siteNameId) {
+        delete payload.combinedSites
+      }
+      data.siteImage === null &&
+        deleteMutation.mutate(
+          { siteId: data.siteId?.toString() || '', site: payload },
+          {
+            onSuccess: () => {
+              setIsOpen(false)
+              setImagechange(false)
+              setFormFields(defaultValues)
+            },
+            onError: (error: any) => {
+              setIsOpen(true)
+              setFormFields(defaultValues)
+              const message = error?.response?.data?.statusDescription
+              if (message?.includes('unique_customer_site')) {
+                toast.error('Site Name already exists for this customer')
+              } else {
+                toast.error(message)
+              }
+              setIsOpen(true)
+            },
+          },
+        )
+      putMutation.mutate(
+        { siteId: data.siteId?.toString() || '', site: payload },
+        {
+          onSuccess: () => {
+            toast.success('Site updated successfully!')
+            setIsOpen(false)
+            setImagechange(false)
+            setFormFields(defaultValues)
+          },
+          onError: (error: any) => {
+            setIsOpen(true)
+            const message = error?.response?.data?.statusDescription
+            if (message?.includes('unique_customer_site')) {
+              console.log(message, 'Site Name already exists for this customer')
 
-  reader.onerror = () => {
-    toast.error("Failed to read image file. Please try again.");
-  };
+              toast.error('Site Name already exists for this customer')
+            } else {
+              toast.error(message)
+            }
+          },
+        },
+      )
+      return
+    }
+    const file = data.siteImage
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = reader.result as string | null
+      const base64String = result ? result.split('base64,')[1] : null
 
-  reader.readAsDataURL(file);
-}
+      if (!base64String) {
+        toast.error('Error converting image to Base64')
+        return
+      }
 
+      const payload: SiteUpdateDTO = {
+        ...filteredData,
+        installationCapacity: String(data.installationCapacity),
+        latitude: String(data.latitude),
+        longitude: String(data.longitude),
+        postalCode: String(data.postalCode),
+        energyGenBasedOn: 0,
+        multipleController: multipleControllerValue,
+        siteLocationUrl: 'https://www.google.com/maps',
+        timezoneId: Number(selectedTimezone?.timezoneId),
+        energyCounter: '0',
+        isAlertEmailActive: data.alertsEmailIdToggle,
+        isSubscriptionEmailActive: data.subsEmailIdToggle,
+        isMobileAlertActive: data.mobileNumberToggle,
+        status: Number(statusdata?.value),
+        customerId: Number(CutomerId),
+        createdBy: String(User),
+        lastUpdatedBy: String(User),
+        listCombinedDataloggerSites: combinedDataLoggerValue ? idss : [],
+        sectorTypeId: 1,
+        siteReference: 'IN-ANUT-45',
+        combinedDataLogger: combinedDataLoggerValue,
+        sitedetailadditionalfield: [],
+        userIds: ids,
+        siteTypeId: 1,
+        combinedSites: siteName?.siteId,
+        siteImage: base64String,
+      }
+      if (siteNameId) {
+        delete payload.combinedSites
+      }
+      putMutation.mutate(
+        { siteId: data.siteId?.toString() || '', site: payload },
+        {
+          onSuccess: () => {
+            toast.success('Site updated successfully!')
+            setIsOpen(false)
+            setFormFields(defaultValues)
+            setImagechange(false)
+          },
+          onError: (error: any) => {
+            setFormFields(defaultValues)
+            const message = error?.response?.data?.statusDescription
+            if (message?.includes('unique_customer_site')) {
+              toast.error('Site Name already exists for this customer')
+            } else {
+              toast.error(message)
+            }
+            //  setIsOpen(true);
+          },
+        },
+      )
+    }
+
+    reader.onerror = () => {
+      toast.error('Failed to read image file. Please try again.')
+    }
+
+    reader.readAsDataURL(file)
+  }
 
   const fields: Array<Field> = [
     {
@@ -721,7 +719,7 @@ if (siteNameId) {
       type: 'text',
       placeholder: 'Site Name',
       required: true,
-   styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -734,7 +732,7 @@ if (siteNameId) {
       type: 'select',
       placeholder: 'Customer Name',
       required: true,
-      disabled:edit,
+      disabled: edit,
       onChange: (name: string, value: any) => {
         const customerId = customer.find(
           (country) => country.customerName === value,
@@ -743,13 +741,13 @@ if (siteNameId) {
 
         if (!customerId) return
         setCustomerId(customerId)
-       setFormFields((prev: any) => ({
-  ...prev,
-  combinedSites: "", 
-  [name]: value,
-}));
+        setFormFields((prev: any) => ({
+          ...prev,
+          combinedSites: '',
+          [name]: value,
+        }))
       },
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -762,7 +760,7 @@ if (siteNameId) {
       type: 'toggletext',
       placeholder: 'contact1@mail.com, contact2@...',
       required: false,
-   styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -776,7 +774,7 @@ if (siteNameId) {
       type: 'toggletext',
       placeholder: 'contact1@mail.com, contact2@...',
       required: false,
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -790,7 +788,7 @@ if (siteNameId) {
       type: 'toggletext',
       placeholder: '+91 987654321, +33 123456789',
       required: false,
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -804,7 +802,7 @@ if (siteNameId) {
       type: 'text',
       placeholder: '3500',
       required: true,
-  styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -817,7 +815,7 @@ if (siteNameId) {
       type: 'select',
       placeholder: 'kWp',
       required: true,
-   styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -831,7 +829,7 @@ if (siteNameId) {
       type: 'text',
       required: true,
       placeholder: '11.2356',
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -844,7 +842,7 @@ if (siteNameId) {
       type: 'text',
       placeholder: '73.7805158',
       required: true,
-   styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -857,7 +855,7 @@ if (siteNameId) {
       type: 'select',
       placeholder: '(UTC+05:30)India',
       required: true,
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -870,7 +868,7 @@ if (siteNameId) {
       type: 'text',
       placeholder: 'Ekkatuthangal',
       required: true,
-   styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -883,7 +881,7 @@ if (siteNameId) {
       type: 'text',
       placeholder: '600032',
       required: true,
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -907,7 +905,7 @@ if (siteNameId) {
         setCountryId(countryId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -919,8 +917,8 @@ if (siteNameId) {
       label: 'State',
       type: 'select',
       placeholder: 'Tamil nadu',
-    //  required: true,
-    styles: {
+      //  required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -933,7 +931,7 @@ if (siteNameId) {
       type: 'text',
       placeholder: 'Chennai',
       required: true,
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -946,7 +944,7 @@ if (siteNameId) {
       type: 'select',
       placeholder: 'No',
       required: true,
-   styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -954,58 +952,57 @@ if (siteNameId) {
       },
     },
 
-{
-  name: 'combinedDataLogger',
-  label: 'Combined Sites',
-  type: 'select',
-  placeholder: 'Select Combined sites',
-  required: true,
-  onChange: (name: string, value: any) => {
-    setFormFields((prev: any) => ({
-      ...prev,
-      [name]: value,
-      ...(value === 'Yes'
-        ? {}
-        : {
-            listCombinedDataloggerSites: [],
-            siteNames: [],
-          }),
-    }))
-  },
-styles: {
+    {
+      name: 'combinedDataLogger',
+      label: 'Combined Sites',
+      type: 'select',
+      placeholder: 'Select Combined sites',
+      required: true,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({
+          ...prev,
+          [name]: value,
+          ...(value === 'Yes'
+            ? {}
+            : {
+                listCombinedDataloggerSites: [],
+                siteNames: [],
+              }),
+        }))
+      },
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-},
+    },
 
-// ✅ Conditionally show when "Combined Sites" = Yes
-...(formFields?.combinedDataLogger === 'Yes'
-  ? [
-    {
-  name: 'siteNames',
-  label: 'Select Site Names',
-  type: 'multiSelect',
-  placeholder: 'Select sites',
-  required: false,
-  disabled: !formFields.customerName,   // 🔥 disable until customer is chosen
-  onChange: (_: any, value: string[]) => {
-        console.log('Selected siteName values:', value)
-        setFormFields({ ...formFields, siteNames: value })
-      },
-      value: formFields.siteNames,
+    // ✅ Conditionally show when "Combined Sites" = Yes
+    ...(formFields?.combinedDataLogger === 'Yes'
+      ? [
+          {
+            name: 'siteNames',
+            label: 'Select Site Names',
+            type: 'multiSelect',
+            placeholder: 'Select sites',
+            required: false,
+            disabled: !formFields.customerName, // 🔥 disable until customer is chosen
+            onChange: (_: any, value: string[]) => {
+              console.log('Selected siteName values:', value)
+              setFormFields({ ...formFields, siteNames: value })
+            },
+            value: formFields.siteNames,
 
-  styles: {
-    wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
-  },
-},
-
-    ]
-  : []),
+            styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full min-h-[100px] px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm placeholder:text-gray-400',
+            },
+          },
+        ]
+      : []),
 
     {
       name: 'combinedSites',
@@ -1066,11 +1063,10 @@ styles: {
       // FileUpload will emit a base64 string; store it and keep preview fallback
       onChange: async (name: string, value: any) => {
         setFormFields((prev: any) => ({
-        
           ...prev,
           [name]: value ?? null,
         }))
-          setImagechange(true)
+        setImagechange(true)
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -1081,61 +1077,59 @@ styles: {
     },
   ]
 
-const options: Record<string, (string | number)[]> = {
-  // ✅ Customer sorted
-  customerName: customer
-    .map((v) => v.customerName)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => a.localeCompare(b)),
-  siteNames: sitelist
-    .map((site) => site.siteName+"--"+site.siteId)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => a.localeCompare(b)),
-  status: status
+  const options: Record<string, (string | number)[]> = {
+    // ✅ Customer sorted
+    customerName: customer
+      .map((v) => v.customerName)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => a.localeCompare(b)),
+    siteNames: sitelist
+      .map((site) => site.siteName + '--' + site.siteId)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => a.localeCompare(b)),
+    status: status
       .map((state) => state.label)
       .filter((label): label is string => Boolean(label)),
-  state: stateDropdown
-    .map((state) => state.stateName)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => a.localeCompare(b)),
+    state: stateDropdown
+      .map((state) => state.stateName)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => a.localeCompare(b)),
 
-  combinedDataLogger: ['Yes', 'No'],
-  multipleController: ['Yes', 'No'],
-  units: unitdata
-    .map((unit) => unit.units)
-    .filter((unit): unit is string => Boolean(unit))
-    .sort((a, b) => a.localeCompare(b)),
+    combinedDataLogger: ['Yes', 'No'],
+    multipleController: ['Yes', 'No'],
+    units: unitdata
+      .map((unit) => unit.units)
+      .filter((unit): unit is string => Boolean(unit))
+      .sort((a, b) => a.localeCompare(b)),
 
     sectorType: sectortype
       .map((vendor) => vendor.sectorName)
       .filter((name): name is string => Boolean(name)),
- siteType: sitetype
+    siteType: sitetype
       .map((type) => type.siteType)
       .filter((type): type is string => Boolean(type)),
-      
-  userName: Userlist
-  .map((u) => u.userName+"--"+u.userId)
-  .filter((name): name is string => Boolean(name))
-  .sort((a, b) => a.localeCompare(b)
-    ),
-  timezoneName: timezone
+
+    userName: Userlist.map((u) => u.userName + '--' + u.userId)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => a.localeCompare(b)),
+    timezoneName: timezone
       .map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`)
       .filter((tz): tz is string => Boolean(tz)),
-  country: countrytype
-    .map((country) => country.countryName)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => {
-      if (a === 'India') return -1;
-      if (b === 'India') return 1;
-      return a.localeCompare(b);
-    }),
+    country: countrytype
+      .map((country) => country.countryName)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => {
+        if (a === 'India') return -1
+        if (b === 'India') return 1
+        return a.localeCompare(b)
+      }),
 
-  // ✅ Combined Sensor sorted
-  combinedSites: sitelist
-    .map((site) => site.siteName)
-    .filter((name): name is string => Boolean(name))
-    .sort((a, b) => a.localeCompare(b)),
-};
+    // ✅ Combined Sensor sorted
+    combinedSites: sitelist
+      .map((site) => site.siteName)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => a.localeCompare(b)),
+  }
 
   const formStyles = {
     label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
@@ -1147,7 +1141,6 @@ const options: Record<string, (string | number)[]> = {
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
   }
-
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -1163,17 +1156,16 @@ const options: Record<string, (string | number)[]> = {
   function handleOptionClick(option: string, row: any) {
     setCustomerId(row.customerId)
     const matchedUsers = maplist
-  .filter((user: any) =>
-    user.sitemap?.some((site: any) => site.siteId === row.siteId)
-  ).map((user: any) => user.userName+"--"+user.userId);
-   console.log(matchedUsers);
-  
- const matchedSiteNames = sitelist
-  .filter(site => row.listCombinedDataloggerSites.includes(site.siteId))
-  .map(site => site.siteName+"--"+site.siteId);
-    
+      .filter((user: any) =>
+        user.sitemap?.some((site: any) => site.siteId === row.siteId),
+      )
+      .map((user: any) => user.userName + '--' + user.userId)
+    console.log(matchedUsers)
 
-  
+    const matchedSiteNames = sitelist
+      .filter((site) => row.listCombinedDataloggerSites.includes(site.siteId))
+      .map((site) => site.siteName + '--' + site.siteId)
+
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -1199,25 +1191,25 @@ const options: Record<string, (string | number)[]> = {
 
       const value = {
         ...datas,
-        siteNames:matchedSiteNames,
+        siteNames: matchedSiteNames,
         customerName: datas.customerName,
-        combinedSensors: row.combinedSensors ,
+        combinedSensors: row.combinedSensors,
         sectorType: selectedSector?.sectorName,
         timezoneName: selectedTimezone
           ? `(${selectedTimezone.utcoffset}) ${selectedTimezone.timezoneName}`
           : '',
         combinedSites: siteName?.siteName,
         siteType: selectedSite?.siteType,
-        userName:matchedUsers||[],
+        userName: matchedUsers || [],
 
         subsEmailIdToggle: row.isSubscriptionEmailActive,
         alertsEmailIdToggle: row.isAlertEmailActive,
         mobileNumberToggle: row.isMobileAlertActive,
-        energyGenBasedOn:0,
+        energyGenBasedOn: 0,
         combinedDataLogger: row.combinedDataLogger === true ? 'Yes' : 'No',
         multipleController: row.multipleController === true ? 'Yes' : 'No',
-        siteImage:row.siteImage,
-        existingsiteImageUrl: row.siteImage || null, 
+        siteImage: row.siteImage,
+        existingsiteImageUrl: row.siteImage || null,
       }
 
       setFormFields(value)
@@ -1285,12 +1277,11 @@ const options: Record<string, (string | number)[]> = {
               styles={formStyles}
               label={edit ? 'Update Site Details' : 'Create New Site'}
               buttonLabel={edit ? 'Update' : 'Submit'}
-            //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+              //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>
       )}
     </div>
   )
-
 }

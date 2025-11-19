@@ -189,7 +189,7 @@ const state=[  {
     },
      {
       queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-      api:FetchCompanybyId,
+      api:session.userTypeName==='OEM'?FetchAllCustomers:FetchCompanybyId,
       setState: (res: any) => {
         setTableloading(true)
         const data = Array.isArray(res) ? res : [res]

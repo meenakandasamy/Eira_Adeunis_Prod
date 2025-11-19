@@ -178,27 +178,10 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-  
+
   const [Istableloading, setIstableloading] = useState<boolean>(true)
-
-  useEffect(() => {
-    const loadUserTypes = async () => {
-      try {
-        const data = await fetchUserTypes()
-        const formattedData = data.map((item: any) => ({
-          userTypeId: item.id,
-          userTypeName: item.userType,
-        }))
-        setUserTypes(formattedData)
-      } catch (error) {
-        console.error('Error fetching user types:', error)
-      }
-    }
-
-    loadUserTypes()
-  }, [])
-
-   const state=[      {
+  const state = [
+    {
       queryKey: SiteQuery.GET_ALL_COUNTRY,
       api: siteServices.FetchSiteContry,
       setState: setCountrytype,
@@ -207,11 +190,11 @@ export const UserConfiguration = (props: User): JSX.Element => {
       queryKey: UserQuery.GET_ALL_USERTYPE,
       api: userServices.FetchAllUserType,
       setState: setUserTypes,
-    },]
-    useQueriesFn(state)
-   
-   const { isLoading, isError } =useQueriesFnWithId([
+    },
+  ]
+  useQueriesFn(state)
 
+  const { isLoading, isError } = useQueriesFnWithId([
     {
       queryKey: UserQuery.GET_USERS_BY_CUSTOMER_ID,
       api:
@@ -225,7 +208,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
-         setIstableloading(false)
+        setIstableloading(false)
       },
       id:
         session.userTypeName === 'OEM' ? session.companyId : session.customerId,
@@ -250,13 +233,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
       queryKey: UserQuery.GET_ALL_USER_ROLE,
       api: userServices.FetchAllRole,
       setState: setRole,
-      id: session.companyId ,
+      id: session.companyId,
     },
     {
       queryKey: UserQuery.GET_ALL_SITEMAP,
       api: userServices.FetchAllSitemap,
       setState: setMaplist,
-      id:session.companyId
+      id: session.companyId,
     },
     {
       queryKey: dropdownQuery.GET_COUNTRY_BASE_STATE,
@@ -270,12 +253,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       setState: setSitelist,
       id: session.userId,
     },
-    {
-      queryKey: commonQuery.GET_ALL_USER,
-      api: fetchUserTypes,
-      setState: setUserTypes,
-      id: companyId,
-    },
+
     {
       queryKey: commonQuery.GET_ALL_CUSTOMER,
       api: commonServices.FetchfindAllCustomer,
@@ -284,24 +262,21 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
   ])
 
- 
-
   const postMutation = useMutationFn(
     userServices.AddNewUser,
     UserQuery.GET_USERS_BY_CUSTOMER_ID,
-    UserQuery.GET_ALL_SITEMAP
+    UserQuery.GET_ALL_SITEMAP,
   )
   const putMutation = useMutationFn(
     userServices.UpdateUserById,
     UserQuery.GET_USERS_BY_CUSTOMER_ID,
-    UserQuery.GET_ALL_SITEMAP
+    UserQuery.GET_ALL_SITEMAP,
   )
 
   const onSubmit = (data: UserDTO) => {
     const selectRolre = role.find((r) => r.roleName === data.roleName)
-  const ids = formFields.siteName.map(v => Number(v.split("--")[1]));
-
-    const selectedUserType = userTypes.find(
+    const ids = formFields.siteName.map((v) => Number(v.split('--')[1]))
+const selectedUserType = userTypes.find(
       (u) => u.userTypeName === data.userTypeName,
     )
     const selectedCustomer = customerList.find(
@@ -312,7 +287,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId: Number(2),
+        userTypeId: Number(selectedUserType?.userTypeId),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
@@ -332,18 +307,16 @@ export const UserConfiguration = (props: User): JSX.Element => {
           setIsOpen(false)
           setFormFields(defaultValues)
         },
-        onError: (err: any) =>
-
-        setIsOpen(true)
-          
+        onError: (err: any) => setIsOpen(true),
       },
     )
   }
 
   const onUpdate = (data: UserUpdateDTO) => {
     const selectedRole = role.find((r) => r.roleName === data.roleName)
-  
-
+    const selectedUserType = userTypes.find(
+      (u) => u.userTypeName === data.userTypeName,
+    )
     const {
       userTypeName,
       roleName,
@@ -362,21 +335,19 @@ export const UserConfiguration = (props: User): JSX.Element => {
       lastUpdatedDate,
       ...filteredData
     } = data
-    console.log(formFields.siteName);
-    
-  const ids = formFields.siteName.map(v => Number(v.split("--")[1]));
+    const ids = formFields.siteName.map((v) => Number(v.split('--')[1]))
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
 
     const payload: UserUpdateDTO = {
       ...filteredData,
-      userTypeId: Number(3),
+      userTypeId: Number(selectedUserType?.userTypeId),
       postalCode: String(data.postalCode),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-       siteIds: ids,
+      siteIds: ids,
       customerId: Number(selectedCustomer?.customerId),
       roleId: Number(selectedRole?.roleId),
       status: data.status === 'Active' ? 1 : 0,
@@ -390,9 +361,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       {
         onSuccess: () => {
           toast.success('User updated successfully!')
-          setIsOpen(false)
-          ,
-          setFormFields(defaultValues)
+          ;(setIsOpen(false), setFormFields(defaultValues))
         },
         onError: (err: any) => {
           toast.error(`Failed to update user: ${err.message}`)
@@ -402,43 +371,42 @@ export const UserConfiguration = (props: User): JSX.Element => {
   }
 
   const options = {
-  country: countrytype
-    .map((c) => c.countryName)
-    .filter(Boolean)
-    .sort((a, b) => {
-      if (a === 'India') return -1; // India comes first
-      if (b === 'India') return 1;  // India comes first
-      return a.localeCompare(b);     // Alphabetical for others
-    }),
+    country: countrytype
+      .map((c) => c.countryName)
+      .filter(Boolean)
+      .sort((a, b) => {
+        if (a === 'India') return -1 // India comes first
+        if (b === 'India') return 1 // India comes first
+        return a.localeCompare(b) // Alphabetical for others
+      }),
 
-  status: ['Active', 'Inactive'],
+    status: ['Active', 'Inactive'],
 
-  siteName: sitelist
-    .map((site) => site.siteName+"--"+site.siteId)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
+    siteName: sitelist
+      .map((site) => site.siteName + '--' + site.siteId)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
-  state: stateDropdown
-    .map((state) => state.stateName)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
+    state: stateDropdown
+      .map((state) => state.stateName)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
-  roleName: role
-    .map((role) => role.roleName)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
+    roleName: role
+      .map((role) => role.roleName)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
-  userTypeName: userTypes
-    .map((u) => u.userTypeName)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
+    userTypeName: userTypes
+      .map((u) => u.userTypeName)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
-  customerName: customerList
-    .map((c) => c.customerName)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b)),
-};
-
+    customerName: customerList
+      .map((c) => c.customerName)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
+  }
 
   const fields = [
     {
@@ -559,22 +527,22 @@ export const UserConfiguration = (props: User): JSX.Element => {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    //  {
-    //     name: 'userTypeName',
-    //     label: 'User Type',
-    //     type: 'select',
-    //     placeholder: 'Select User Type',
-    //      required: true,
-    //     onChange: (name: string, value: string) => {
-    //       setFormFields((prev) => ({ ...prev, [name]: value }))
-    //     },
-    //     styles: {
-    //       wrapper: 'flex flex-col gap-1',
-    //       label: 'text-sm font-medium text-gray-500',
-    //       input:
-    //         'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //     },
-    //   },
+    {
+      name: 'userTypeName',
+      label: 'User Type',
+      type: 'select',
+      placeholder: 'Select User Type',
+      required: true,
+      onChange: (name: string, value: string) => {
+        setFormFields((prev) => ({ ...prev, [name]: value }))
+      },
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
     {
       name: 'customerName',
       label: 'Customer Name',
@@ -679,12 +647,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
-     
 
-       const matchedUser = maplist.find((user) => user.userId === row.userId);        
-    const filteredSiteNames = matchedUser?.sitemap.map((site:any) => site.siteName+"--"+site.siteId) ;
+      const matchedUser = maplist.find((user) => user.userId === row.userId)
+      const filteredSiteNames = matchedUser?.sitemap.map(
+        (site: any) => site.siteName + '--' + site.siteId,
+      )
       setCountryId(countryId || 0)
-      const datas = {...row, siteName: filteredSiteNames ||[]}
+      const datas = { ...row, siteName: filteredSiteNames || [] }
       setFormFields(datas)
       setEdit(true)
       setIsOpen(true)
@@ -700,58 +669,57 @@ export const UserConfiguration = (props: User): JSX.Element => {
     { label: 'Active User', value: 'active' },
     { label: 'Inactive User', value: 'inactive' },
   ]
-return (
-  <div className="m-2.5">
-    {Istableloading ? ( // 👈 Show loader when data fetching or temporarily empty
-      <div className="flex justify-center items-center h-[80vh]">
-        <Loader />
-      </div>
-    ) : isError ? (
-      toast.error('Failed to load users!')
-    ) : (
-      <CustomTable
-        headcells={headCells}
-        rows={tableValue}
-        tabsData={tabs}
-        pageName="User Configuration"
-        tablabel="User"
-        functions={allFunctions}
-        access={{
-          hasCreateAccess: hasCreateAccess,
-          hasUpdateAccess: hasUpdateAccess,
-        }}
-        hide={{
-          add: !hasCreateAccess,
-          filter: false,
-          hidden: false,
-          download: false,
-          uploadDownload: true,
-          downloadTemplate: true,
-          Delete: true,
-        }}
-      />
-    )}
+  return (
+    <div className="m-2.5">
+      {Istableloading ? ( // 👈 Show loader when data fetching or temporarily empty
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
+      ) : isError ? (
+        toast.error('Failed to load users!')
+      ) : (
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          tabsData={tabs}
+          pageName="User Configuration"
+          tablabel="User"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+            downloadTemplate: true,
+            Delete: true,
+          }}
+        />
+      )}
 
-    {isOpen && (
-      <div className="fixed inset-0 flex items-center justify-center z-50">
-        <Modal open={isOpen} onClose={handleClose}>
-          <CustomForm
-            initialValues={formFields}
-            submitFunction={(data) =>
-              edit ? onUpdate(data) : onSubmit(data)
-            }
-            onClose={handleClose}
-            fields={fields}
-            styles={formStyles}
-            label={edit ? 'Update User Details' : 'Create New User'}
-            buttonLabel={edit ? 'Update' : 'Submit'}
-            options={options}
-            //footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
-          />
-        </Modal>
-      </div>
-    )}
-  </div>
-);
-
+      {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal open={isOpen} onClose={handleClose}>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              styles={formStyles}
+              label={edit ? 'Update User Details' : 'Create New User'}
+              buttonLabel={edit ? 'Update' : 'Submit'}
+              options={options}
+              //footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+            />
+          </Modal>
+        </div>
+      )}
+    </div>
+  )
 }

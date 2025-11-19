@@ -78,7 +78,7 @@ label?: string;
  const StateCallQuery = [
     {
       queryKey: statusQuery. GET_ALL_STATUS,
-      api:FetchCustomerId,
+      api:session.userTypeName==='OEM'?FetchAllstatuss:FetchCustomerId,
       setState: (data: Array<Row>) => {
     const modified = data.map((item) => ({
       ...item,
@@ -179,7 +179,7 @@ const {customerName,...filter}=data
 const fields: Array<Field> = [
   {
     name: 'statusMasterName',
-    label: 'Status MasterName',
+    label: 'Status Master Name',
     type: 'text',
     placeholder: 'Site Name',
    required: true,
@@ -297,7 +297,7 @@ customerName: customerdata
         headcells={headCells}
         rows={tableValue}
         isdropdown={false}
-        pageName="Status MasterName"
+        pageName="Status Master"
         tablabel="Status"
         functions={allFunctions}
         access={{
@@ -338,8 +338,8 @@ customerName: customerdata
             styles={formStyles}
             label={
               edit
-                ? 'Update Status MasterName Details'
-                : 'Create New Status MasterName'
+                ? 'Update Status Master Details'
+                : 'Create New Status Master'
             }
             buttonLabel={edit ? 'Update' : 'Submit'}
           />
