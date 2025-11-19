@@ -250,6 +250,8 @@ siteNames:"",
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields,"formFields");
+  
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -598,9 +600,12 @@ data.siteImage === null &&
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
+           setIsOpen(true);
+          setFormFields(defaultValues)
       const message = error?.response?.data?.statusDescription;
   if (message?.includes('unique_customer_site')) {
     toast.error('Site Name already exists for this customer');
+    
   } else {
     toast.error(message);
   }
@@ -618,13 +623,17 @@ data.siteImage === null &&
           setFormFields(defaultValues);
         },
         onError: (error: any) => {
+           setIsOpen(true);
+            // setFormFields(defaultValues)
          const message = error?.response?.data?.statusDescription;
   if (message?.includes('unique_customer_site')) {
+    console.log(message,"Site Name already exists for this customer");
+    
     toast.error('Site Name already exists for this customer');
   } else {
     toast.error(message);
   }
-           setIsOpen(true);
+    
         },
       }
     );
@@ -683,13 +692,15 @@ if (siteNameId) {
           setImagechange(false)
         },
         onError: (error: any) => {
+          
+  setFormFields(defaultValues)
               const message = error?.response?.data?.statusDescription;
   if (message?.includes('unique_customer_site')) {
     toast.error('Site Name already exists for this customer');
   } else {
     toast.error(message);
   }
-           setIsOpen(true);
+          //  setIsOpen(true);
         },
       }
     );
