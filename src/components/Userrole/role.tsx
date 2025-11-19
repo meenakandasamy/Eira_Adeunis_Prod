@@ -184,7 +184,7 @@ const payload = {
 
   // Check unique constraint message
   if (message?.includes('userrole_unique_role_customer')) {
-    toast.error('Role Name already exists for this customer');
+    toast.error('Role Name already exists');
   } else {
     toast.error(message || 'Something went wrong');
   }
@@ -245,7 +245,7 @@ const payload = {
       onError: (error: any) => {
   const message = error?.response?.data?.statusDescription;
   if (message?.includes('userrole_unique_role_customer')) {
-    toast.error('Role Name already exists for this customer');
+    toast.error('Role Name already exists');
   } else {
     toast.error(message || 'Something went wrong');
   }
