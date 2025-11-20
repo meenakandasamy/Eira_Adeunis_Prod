@@ -28,10 +28,16 @@ const getPinSVG = (color: string) => `
 
 interface PlantMapCardPageProps {
   selectedStatus: string | null;
-  resetKey: number; // 👈 NEW
+  resetKey?: number;
 }
 
-export function PlantMapCardPage({ selectedStatus, resetKey }: PlantMapCardPageProps) {
+const DEFAULT_CENTER: [number, number] = [23.5, 78.0];
+const DEFAULT_ZOOM = 5;
+
+export function PlantMapCardPage({
+  selectedStatus,
+  resetKey = 0,
+}: PlantMapCardPageProps) {
   return (
     <div className="p-4 h-full">
       <Card className="rounded-lg shadow h-full flex flex-col">
@@ -47,10 +53,10 @@ export function PlantMapCardPage({ selectedStatus, resetKey }: PlantMapCardPageP
 
 function PlantMap({
   selectedStatus,
-  resetKey
+  resetKey = 0,
 }: {
-  selectedStatus: string | null,
-  resetKey: number
+  selectedStatus: string | null;
+  resetKey?: number;
 }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
@@ -63,7 +69,7 @@ function PlantMap({
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
-  // Initialize Map Only Once
+  // Initialize Map
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
@@ -76,7 +82,7 @@ function PlantMap({
       maxBoundsViscosity: 1.0,
       minZoom: 2,
       zoomSnap: 0.25,
-    }).setView([23.5, 78.0], 5);
+    }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
 
     L.tileLayer(
       `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
@@ -96,13 +102,11 @@ function PlantMap({
     };
   }, []);
 
-  // Render Markers + Clustering
+  // Render Markers + Clusters
   useEffect(() => {
     if (!leafletMapRef.current || !blockSiteData) return;
-
     const map = leafletMapRef.current;
 
-    // Clean previous clusters
     if (clusterRef.current) {
       clusterRef.current.clearLayers();
       map.removeLayer(clusterRef.current);
@@ -115,20 +119,15 @@ function PlantMap({
         )
       : blockSiteData;
 
-    // Cluster settings
     const markers = (L as any).markerClusterGroup({
-      spiderfyOnClick: !!selectedStatus,
-      zoomToBoundsOnClick: !!selectedStatus,
-      disableClusteringAtZoom: selectedStatus ? 18 : null,
-
       iconCreateFunction: (cluster: any) => {
         const children = cluster.getAllChildMarkers();
         let hasRed = false;
         let hasOrange = false;
         let hasGrey = false;
 
-        children.forEach((m: any) => {
-          const color = m.options.customColor;
+        children.forEach((marker: any) => {
+          const color = marker.options.customColor;
           if (color === statusColors.down) hasRed = true;
           else if (color === statusColors.warning) hasOrange = true;
           else if (color === statusColors.offline) hasGrey = true;
@@ -187,36 +186,38 @@ function PlantMap({
         offset: [0, -40],
       });
 
-      // Click allowed only in filtered mode
-      if (selectedStatus) {
-        marker.on('click', () => {
-          router.navigate({
-            to: '/user/siteoverview',
-            search: {
-              siteName: site.siteName,
-              siteId: site.siteId,
-            },
-          });
+      marker.on('click', () => {
+        router.navigate({
+          to: '/user/siteoverview',
+          search: {
+            siteName: site.siteName,
+            siteId: site.siteId,
+          },
         });
-      }
+      });
 
       markers.addLayer(marker);
     });
 
     map.addLayer(markers);
 
-    // 👇 RESET ONLY WHEN resetKey changes and status is null
-    if (!selectedStatus && resetKey > 0) {
-      map.flyTo([20, 0], 2, { animate: false });
-      return;
-    }
-
-    // FILTERED MODE ZOOM
-    if (selectedStatus && markers.getLayers().length > 0) {
+    // CASE 1: Total Sites → show WHOLE MAP
+    if (!selectedStatus) {
+      map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    } else if (markers.getLayers().length > 0) {
       map.fitBounds(markers.getBounds(), { padding: [50, 50] });
     }
+  }, [blockSiteData, selectedStatus, router]);
 
-  }, [blockSiteData, selectedStatus, resetKey, router]);
+  // Reset zoom when user toggles Total Sites
+  useEffect(() => {
+    if (!leafletMapRef.current) return;
+    if (!selectedStatus) {
+      leafletMapRef.current.setView(DEFAULT_CENTER, DEFAULT_ZOOM, {
+        animate: true,
+      });
+    }
+  }, [resetKey, selectedStatus]);
 
   return (
     <div

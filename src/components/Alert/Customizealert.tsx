@@ -237,7 +237,25 @@ useEffect(() => {
           value1: secondParam.value,
         }
       })
-      setTableValue(modified)
+
+      // 🔽 Level-wise sorting for table rows
+      const sortedTable = [...modified].sort((a, b) => {
+        const siteA = (a.siteName || '').toString()
+        const siteB = (b.siteName || '').toString()
+        const siteCompare = siteA.localeCompare(siteB)
+        if (siteCompare !== 0) return siteCompare
+
+        const equipA = (a.displayName || '').toString()
+        const equipB = (b.displayName || '').toString()
+        const equipCompare = equipA.localeCompare(equipB)
+        if (equipCompare !== 0) return equipCompare
+
+        const fromA = (a.fromTime || '').toString()
+        const fromB = (b.fromTime || '').toString()
+        return fromA.localeCompare(fromB)
+      })
+
+      setTableValue(sortedTable)
     }
   }, [rawAlerts, Sitedata, allequipmentlist, status])
 
@@ -754,24 +772,45 @@ const allFields = [
 
 
 
+// 1️⃣ Sort Sitedata by siteName (Level 1)
+const sortedSites = [...Sitedata].sort((a, b) =>
+  a.siteName.localeCompare(b.siteName)
+);
+
+// 2️⃣ Sort equipment display names according to sorted site order (Level 2)
+const sortedDisplayNames = sortedSites
+  .map((site) => {
+    return equipmentdata
+      .filter((eq) => eq.siteId === site.siteId)
+      .sort((a, b) => a.displayName.localeCompare(b.displayName))
+      .map((eq) => eq.displayName);
+  })
+  .flat();
+
+// 3️⃣ Final options object
 const options = {
   status: status.map((state) => state.label),
-  displayName: equipmentdata.map((data) => data.displayName),
+
+  // Updated with level-2 sorting
+  displayName: sortedDisplayNames,
+
   smsEnabled: ['Yes', 'No'],
-  parameter: parameter.map((state: any) => state.stdParameterName),
-  parameter1: parameter.map((state: any) => state.stdParameterName),
-  parameter2: parameter.map((state: any) => state.stdParameterName),
-   parameter3: parameter.map((state: any) => state.stdParameterName),
+  parameter: parameter.map((state) => state.stdParameterName),
+  parameter1: parameter.map((state) => state.stdParameterName),
+  parameter2: parameter.map((state) => state.stdParameterName),
+  parameter3: parameter.map((state) => state.stdParameterName),
   logic: ['Equal', 'Greater', 'Less'],
   logic1: ['Equal', 'Greater', 'Less'],
   logic2: ['Equal', 'Greater', 'Less'],
-   logic3: ['Equal', 'Greater', 'Less'],
+  logic3: ['Equal', 'Greater', 'Less'],
   priority: ['High', 'Medium', 'Low'],
   condition: ['AND (&&)', 'OR (||)', 'NONE'],
   condition1: ['AND (&&)', 'OR (||)', 'NONE'],
-    condition2: ['AND (&&)', 'OR (||)', 'NONE'],
-     condition3: [ 'NONE'],
-  siteName: Sitedata.map((site) => site.siteName),
+  condition2: ['AND (&&)', 'OR (||)', 'NONE'],
+  condition3: ['NONE'],
+
+  // Updated with level-1 sorting
+  siteName: sortedSites.map((site) => site.siteName),
 };
 
 

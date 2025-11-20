@@ -585,24 +585,25 @@ const selectedUserType = userTypes.find(
       },
     },
 
-    {
-      name: 'siteName',
-      label: 'List of sites accessible by the user',
-      type: 'multiSelect',
-      placeholder: 'Site Name',
-      onChange: (_: any, value: string[]) => {
-        console.log('Selected siteName values:', value)
-        setFormFields({ ...formFields, siteName: value })
-      },
-      value: formFields.siteName,
-      required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+  {
+  name: 'siteName',
+  label: 'List of sites accessible by the user',
+  type: 'multiSelect',
+  placeholder: 'Site Name',
+  onChange: (_: any, value: string[]) => {
+    const sorted = [...value].sort((a, b) => a.localeCompare(b))
+    console.log("Sorted siteName values:", sorted)
+    setFormFields({ ...formFields, siteName: sorted })
+  },
+  value: formFields.siteName,
+  required: true,
+  styles: {
+    wrapper: "flex flex-col gap-1",
+    label: "text-sm font-medium text-gray-500",
+    input:
+      "w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300",
+  },
+},
 
     {
       name: 'status',

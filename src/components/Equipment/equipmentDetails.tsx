@@ -385,8 +385,7 @@ useEffect(() => {
         ? Number(data.dcCapacity)
         : null,
       status: Number(statusdata?.value),
-      isPrimaryEquipment:  1 
- 
+      isPrimaryEquipment: 1,
 
     }
     console.log("Submit payload:", payload);
@@ -480,7 +479,7 @@ useEffect(() => {
           
         },
         onError: (error: any) => {
-          //toast.error(`Failed to update Site Equipment: ${error.message || error}`)
+          toast.error(`Failed to update Site Equipment: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -528,15 +527,15 @@ useEffect(() => {
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
-         onChange: (name: string, value: any) => {
+          onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
       required: true,
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
     {
@@ -707,10 +706,9 @@ const equipmentMapDisplay = equipmentMap.reduce(
   dcUnits: ['kwp'],
   equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
   siteName: Sitedata.map((site) => site.siteName),
- equipmentCategory: equipmentcatrgory
-  .map((state) => state.equipmentCategory || '')
-  .filter(Boolean)
-  .sort((a, b) => a.localeCompare(b)),
+  equipmentCategory: equipmentcatrgory.map(
+    (state) => state.equipmentCategory || ''
+  ),
   primaryEquipmentMap: Object.keys(equipmentMapDisplay),
 
 }
@@ -797,69 +795,65 @@ const equipmentMapDisplay = equipmentMap.reduce(
     .catch((err) => console.error("❌ Error fetching map:", err));
 }, [siteIddata]);
 
- return (
-  <div className="m-2.5">
-    {isLoading  ? ( // 👈 Show loader while data loads or empty temporarily
-      <div className="flex justify-center items-center h-[80vh]">
+  return (
+    <div className="m-2.5">
+      {isLoading ? (
         <Loader />
-      </div>
-    ) : isError ? (
-      toast.error('Failed to load Equipment!')
-    ) : (
-      <CustomTable
-        headcells={headCells}
-        rows={tableValue}
-        pageName="Site Equipment"
-        functions={allFunctions}
-        tabsData={tabs}
-        tablabel="Equipment"
-        access={{
-          hasCreateAccess: hasCreateAccess,
-          hasUpdateAccess: hasUpdateAccess,
-        }}
-        customSelectOptions={{
-          options: Sitedata.map((site) => site.siteName),
-          selectedValue: selectedRole,
-          onChange: (value) => handlechangeSite(value),
-        }}
-        isdropdown={true}
-        labeldata="Site:"
-        details={[]}
-        hide={{
-          add: !hasCreateAccess,
-          filter: false,
-          hidden: false,
-          download: false,
-          Delete: true,
-          downloadTemplate: true,
-          uploadDownload: true,
-        }}
-      />
-    )}
-
-    {isOpen && (
-      <div className="fixed inset-0 flex items-center justify-center z-50">
-        <Modal open={isOpen} onClose={handleClose}>
-          <CustomForm
-            initialValues={formFields}
-            submitFunction={(data) =>
-              edit ? onUpdate(data) : onSubmit(data)
-            }
-            onClose={handleClose}
-            fields={fields}
-            options={options}
-            styles={formStyles}
-            label={
-              edit
-                ? 'Update Site Equipment Details'
-                : 'Create New Site Equipment'
-            }
-            buttonLabel={edit ? 'Update' : 'Submit'}
-          />
-        </Modal>
-      </div>
-    )}
-  </div>
-);
-
+      ) : isError ? (
+        toast.error('Failed to load Equipment!')
+      ) : (
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Site Equipment"
+          functions={allFunctions}
+          tabsData={tabs}
+          tablabel="Equipment"
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          customSelectOptions={{
+            options: Sitedata.map((site) => site.siteName),
+            selectedValue: selectedRole,
+            onChange: (value) => handlechangeSite(value),
+          }}
+          isdropdown={true}
+          labeldata="Site:"
+          details={[]}
+          hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: false,
+            Delete: true,
+              downloadTemplate: true,
+            uploadDownload: true,
+          }}
+        />
+      )}
+      {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal open={isOpen} onClose={handleClose}>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={fields}
+              options={options}
+              styles={formStyles}
+              label={
+                edit
+                  ? 'Update Site Equipment Details'
+                  : 'Create New Site Equipment'
+              }
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </Modal>
+        </div>
+      )}
+    </div>
+  )
 }

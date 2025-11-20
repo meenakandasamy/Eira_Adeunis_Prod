@@ -194,8 +194,6 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
     },
 
     onError: (error: any) => {
-      console.log(error);
-      
       let errorMessage =
         error?.response?.data?.statusDescription ||
         error?.response?.data?.message ||
@@ -205,32 +203,24 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
         'Something went wrong. Please try again.'
 
       if (typeof errorMessage === 'string') {
-            if (
-          errorMessage.toLowerCase().includes('unique_customer_site') 
-        ) {
-          errorMessage = 'This site name has already been added for this customer.'
-        }
-         else if (
+        if (
           errorMessage.toLowerCase().includes('customer') &&
           errorMessage.toLowerCase().includes('exists')
         ) {
           errorMessage = 'Customer name already exists.'
-        }
-         else if (
+        } else if (
           errorMessage.toLowerCase().includes('email') &&
           errorMessage.toLowerCase().includes('exists')
         ) {
           errorMessage = 'Email already exists.'
-        } 
-        else if (errorMessage.toLowerCase().includes('duplicate')) {
+        } else if (errorMessage.toLowerCase().includes('duplicate')) {
           errorMessage = 'Duplicate entry detected.'
-        }
-         else if (errorMessage.length > 120) {
+        } else if (errorMessage.length > 120) {
           errorMessage = 'Something went wrong. Please check your input.'
         }
       }
 
-      // toast.error(errorMessage)
+      toast.error(errorMessage)
     },
   })
 
