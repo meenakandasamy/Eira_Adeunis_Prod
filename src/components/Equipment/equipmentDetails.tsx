@@ -387,13 +387,7 @@ useEffect(() => {
         ? Number(data.dcCapacity)
         : null,
       status: Number(statusdata?.value),
-      isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
-      primaryMapEquip:
-        String(data.isPrimaryEquipment) === 'Yes'
-          ? null
-          : data.primaryEquipMap
-          ? Number(equipmentMapDisplay[data.primaryEquipMap])
-          : null,
+      isPrimaryEquipment: 1,
 
     }
     console.log("Submit payload:", payload);
