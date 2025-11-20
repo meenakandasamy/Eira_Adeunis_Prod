@@ -210,24 +210,24 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
         ) {
           errorMessage = 'This site name has already been added for this customer.'
         }
-        //  else if (
-        //   errorMessage.toLowerCase().includes('customer') &&
-        //   errorMessage.toLowerCase().includes('exists')
-        // ) {
-        //   errorMessage = 'Customer name already exists.'
-        // }
+         else if (
+          errorMessage.toLowerCase().includes('customer') &&
+          errorMessage.toLowerCase().includes('exists')
+        ) {
+          errorMessage = 'Customer name already exists.'
+        }
          else if (
           errorMessage.toLowerCase().includes('email') &&
           errorMessage.toLowerCase().includes('exists')
         ) {
           errorMessage = 'Email already exists.'
         } 
-        // else if (errorMessage.toLowerCase().includes('duplicate')) {
-        //   errorMessage = 'Duplicate entry detected.'
-        // // }
-        //  else if (errorMessage.length > 120) {
-        //   errorMessage = 'Something went wrong. Please check your input.'
-        // }
+        else if (errorMessage.toLowerCase().includes('duplicate')) {
+          errorMessage = 'Duplicate entry detected.'
+        }
+         else if (errorMessage.length > 120) {
+          errorMessage = 'Something went wrong. Please check your input.'
+        }
       }
 
       // toast.error(errorMessage)

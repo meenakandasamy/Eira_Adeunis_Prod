@@ -370,6 +370,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   )
 
   function onSubmit(data: SiteDTO): void {
+    console.log(data,"fsdfghjk");
+    
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
     }

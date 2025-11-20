@@ -358,11 +358,9 @@ useEffect(() => {
 
     const filteredData = {
       ...rest,
-      ...(serialNo && serialNo.length > 0 ? { serialNo } : {}), // ✅ keep only if length > 0
+      ...(serialNo && serialNo.length > 0 ? { serialNo } : {}),
     }
     console.log(filteredData, 'filteredData')
-
-    //const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
     const payload: EquipmentdetailsDTO = {
       ...filteredData,
       equipmentId: data.equipmentId ? Number(data.equipmentId) : undefined,
@@ -387,13 +385,8 @@ useEffect(() => {
         ? Number(data.dcCapacity)
         : null,
       status: Number(statusdata?.value),
-      isPrimaryEquipment: String(data.isPrimaryEquipment) === 'Yes' ? 1 : 0,
-      primaryMapEquip:
-        String(data.isPrimaryEquipment) === 'Yes'
-          ? null
-          : data.primaryEquipMap
-          ? Number(equipmentMapDisplay[data.primaryEquipMap])
-          : null,
+      isPrimaryEquipment:  1 
+ 
 
     }
     console.log("Submit payload:", payload);
