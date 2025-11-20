@@ -215,25 +215,34 @@ interface site extends BaseProps {}
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-  {
+{
   name: 'siteName',
   label: 'Site Name',
   type: 'multiSelect',
   placeholder: 'Site Name',
   required: true,
+
   onChange: (_: any, value: string[]) => {
-    console.log("Selected siteName values:", value);
-    setFormFields({ ...formFields, siteName: value });
+    // Sort using siteName part (before "--")
+    const sorted = [...value].sort((a, b) => {
+      const nameA = a.split("--")[0];
+      const nameB = b.split("--")[0];
+      return nameA.localeCompare(nameB);
+    });
+
+    console.log("Sorted siteName values:", sorted);
+    setFormFields({ ...formFields, siteName: sorted });
   },
+
   value: formFields.siteName || [],
-   styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-}
-,
+
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+},
 
     {
       name: 'status',
