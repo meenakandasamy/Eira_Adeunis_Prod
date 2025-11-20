@@ -57,6 +57,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const companyId = sessionStorage.getItem('companyId')
 
   const headCells: HeadCell[] = [
+     {
+      id: 'lastName',
+      label: 'Last Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
     {
       id: 'firstName',
       label: 'First Name',
@@ -64,13 +71,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       view: true,
       filterable: true,
     },
-    {
-      id: 'lastName',
-      label: 'Last Name',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+   
     {
       id: 'emailId',
       label: 'Email ID',

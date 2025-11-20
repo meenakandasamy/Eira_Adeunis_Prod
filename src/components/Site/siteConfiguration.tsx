@@ -552,7 +552,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     )
     const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
     const siteNameId = siteName?.siteId === undefined ? true : false
-    const ids = formFields.siteNames.map((v) => Number(v.split('--')[1]))
+    const ids = formFields.userName.map((v) => Number(v.split('--')[1]))
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
     const multipleControllerValue =
@@ -1166,7 +1166,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
     const matchedSiteNames = sitelist
       .filter((site) => row.listCombinedDataloggerSites.includes(site.siteId))
-      .map((site) => site.siteName + '--' + site.siteId)
+      .map((site) => site.siteName+'--'+site.siteId)
 
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
