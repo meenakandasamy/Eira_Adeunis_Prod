@@ -40,7 +40,7 @@ export function TextField({
  if (hidden) {
     return null
   }
-    console.log(field.state.meta.isTouched);
+    console.log(field);
   return (
   
     

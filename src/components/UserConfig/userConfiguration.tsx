@@ -398,7 +398,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     status: ['Active', 'Inactive'],
 
     siteName: sitelist
-      .map((site) => site.siteName + '--' + site.siteId)
+      .map((site) => site.siteName+'--'+site.siteId)
       .filter(Boolean)
       .sort((a, b) => a.localeCompare(b)),
 

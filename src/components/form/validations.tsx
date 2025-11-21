@@ -7,6 +7,9 @@ export function validationSchema(field: {
 }) {
   return {
     onBlur: ({ value }: { value: string | any[] }) => {
+      console.log(field,"value");
+      
+
       if (field.disabled) return null;
 
       const trimmedValue = typeof value === "string" ? value.trim() : value;

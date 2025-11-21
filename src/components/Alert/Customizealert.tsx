@@ -141,7 +141,7 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     smsEnabled: '',
     parameter: '',
     logic: '',
-    displayName:"",
+    displayName:'',
     emailId: '',
     errorMessage: '',
     status: 'Active',
@@ -165,6 +165,8 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [status, setStatus] = useState<Array<status>>([])
+  console.log(formFields);
+  
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
@@ -300,6 +302,8 @@ setEquipmentIds(equipmentId)
   )
 
  function onSubmit(data: CustomizeAlertDTO): void {
+  console.log(data,"data");
+  
   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
   const statusdata = status.find((v) => v.label === String(data.status));
   const matchedSites = equipmentdata
@@ -522,32 +526,29 @@ setEquipmentIds(equipmentId)
       placeholder: 'Equipment Name',
       required: true,
   disabled: edit ? true : !formFields?.siteName,
-      onChange: (_: any, value: string[]) => {
-        setFormFields({ ...formFields, displayName: value })
+      onChange: (name: any, value: any) => {
+        console.log(value,"Sorted siteName values:");
+        
+        // setFormFields({ ...formFields, displayName: value })
+        // const dataLoggerIds = equipmentdata
+        //   .filter((site) => value.includes(String(site.displayName)))
+        //   .map((site) => site.dataLoggerId)
 
-        // Find matching dataLoggerIds for all selected displayNames
-        const dataLoggerIds = equipmentdata
-          .filter((site) => value.includes(String(site.displayName)))
-          .map((site) => site.dataLoggerId)
+        // if (value.length === 1) {
+        //   const firstLoggerId = dataLoggerIds[0]
+        //   setdatalogger(Number(firstLoggerId))
 
-        console.log('All DataLoggerIds:', dataLoggerIds)
+        //   const data = { dataloggerId: [Number(firstLoggerId)] }
 
-        // ✅ Only use the first selected index for API call
-        if (value.length === 1) {
-          const firstLoggerId = dataLoggerIds[0]
-          setdatalogger(Number(firstLoggerId))
-
-          const data = { dataloggerId: [Number(firstLoggerId)] }
-
-          postdataloggerMutation.mutate(
-            { datalogger: data },
-            {
-              onSuccess: (response) => {
-                setParameter(response)
-              },
-            },
-          )
-        }
+        //   postdataloggerMutation.mutate(
+        //     { datalogger: data },
+        //     {
+        //       onSuccess: (response) => {
+        //         setParameter(response)
+        //       },
+        //     },
+        //   )
+        // }
       },
 
       value: formFields.displayName,
@@ -604,7 +605,7 @@ setEquipmentIds(equipmentId)
       label: 'Parameter',
       type: 'select',
       placeholder: 'Parameter',
-      disabled: !formFields?.displayName,
+  //  disabled: formFields?.displayName?.length === 0 ? true : false,
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -752,7 +753,7 @@ const allFields = [
 
 const options = {
   status: status.map((state) => state.label),
-  displayName: equipmentdata.map((data) => data.displayName+"-"+data.equipmentId),
+  displayName: equipmentdata.map((data) => data.displayName+"--"+data.equipmentId),
   smsEnabled: ['Yes', 'No'],
   parameter: parameter.map((state: any) => state.stdParameterName),
   parameter1: parameter.map((state: any) => state.stdParameterName),

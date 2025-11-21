@@ -4,6 +4,7 @@ import MultiSelectWithContainer from './MultiSelectContainer'
 import {FileUpload} from '../form/fileUpload'
 import { ProductsViewer } from './productsViewer'
 import type { Field } from '@/types/form'
+import { CheckboxField } from '../form/Checkbox'
 import { useAppForm } from '@/hooks/app.form'
 import DraggableList from './../ui/draggableList'
 import type { DraggableItem } from './../ui/draggableList'
@@ -13,7 +14,8 @@ interface CustomFormProps {
   submitFunction: (value: any) => void
   onClose: () => void
   onChange?: (name: string, value: any, form?: any) => void
-  fields: Array<Field>
+  fields: Array<Field>,
+  fielddata:Array<Field>,
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
   label?: string
@@ -34,6 +36,7 @@ export function CustomForm({
   // onChange,
   onClose,
   fields,
+  fielddata,
   options,
   styles,
   label,
@@ -53,11 +56,11 @@ export function CustomForm({
       submitFunction(value)
     },
   })
-  console.log(form,"form");
+  console.log(fields);
+  console.log(fielddata);
+  
   
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-  console.log(formData)
-console.log(formData);
 
   useEffect(() => {
     setFormData(initialValues)
@@ -82,6 +85,8 @@ console.log(formData);
         onSubmit={(e) => {
           e.preventDefault()
           e.stopPropagation()
+          console.log(form);
+          
           form.handleSubmit()
         }}
         className={
@@ -105,10 +110,10 @@ console.log(formData);
         {/* Scrollable Form Fields */}
         <div className="overflow-y-auto overflow-x-hidden  flex-1 p-4 md:p-6">
           <div
-            className={
-              styles?.grid ||
-              'grid grid-cols-1 sm:grid-cols-2 gap-4  md:gap-6 w-full'
-            }
+           className={
+  styles?.grid ||
+  `grid grid-cols-1 ${buttonLabel === "Report" ? "sm:grid-cols-3" : "grid-cols-2"} gap-4 md:gap-6 w-full`
+}
           >
             {fields.map((fieldItem: Field) => (
               <div key={fieldItem.name}>
@@ -129,6 +134,7 @@ console.log(formData);
                           fieldItem.onChange?.(name, value)
                           form.setFieldValue(name, value)
                         }}
+                      
                          required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
@@ -283,7 +289,75 @@ console.log(formData);
               </div>
             ))}
           </div>
-
+{buttonLabel==="Report"&&(<div> <div className="font-bold text-gray-800 dark:text-gray-100">
+            Screen and Permission
+          </div>
+          <div className="flex justify-center items-center">
+            <div
+              className="max-h-[45vh] overflow-y-auto overflow-x-hidden w-[55vw] p-8 rounded-xl backdrop-blur-md shadow-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"
+              style={{
+                scrollbarWidth: 'auto',
+                msOverflowStyle: 'auto',
+              }}
+            >
+              {fielddata.map((fieldItem) => (
+                <div key={fieldItem.name}>
+                  <form.AppField name={fieldItem.name}>
+                    {(fieldProps) => {
+                      if (
+                        fieldItem.type === 'checkbox' &&
+                        Array.isArray(fieldItem.values)
+                      ) {
+                        return (
+                          <div className="flex mb-2">
+                            <div className="text-gray-700 dark:text-gray-200 font-medium w-[18vw] flex items-center">
+                              {fieldItem.label}
+                            </div>
+                            <div className="flex flex-wrap flex-1 ">
+                              {fieldItem.values.map(
+                                (checkboxOption: PermissionType) => {
+                                  const checkboxName = `${fieldItem.name}.${checkboxOption.name}`
+                                  return (
+                                    <div
+                                      key={checkboxName}
+                                      className="flex-1 min-w-[30%]  "
+                                    >
+                                      <CheckboxField
+                                        label={checkboxOption.label}
+                                        styles={fieldItem.styles}
+                                        disabled={fieldItem.disabled}
+                                        checked={
+                                          formData?.[fieldItem.name]?.[
+                                            checkboxOption.name
+                                          ] ?? false
+                                        }
+                                        onChange={(name, value) => {
+                                          const updatedGroup = {
+                                            ...formData[fieldItem.name],
+                                            [checkboxOption.name]: value,
+                                          }
+                                          handleChange(
+                                            fieldItem.name,
+                                            updatedGroup,
+                                          )
+                                          fieldItem.onChange?.(name, value)
+                                        }}
+                                      />
+                                    </div>
+                                  )
+                                },
+                              )}
+                            </div>
+                          </div>
+                        )
+                      }
+                      return null
+                    }}
+                  </form.AppField>
+                </div>
+              ))}
+            </div>
+          </div></div>)}
 {label==="Update FTP Configuration Details"&&formData?.modeOfTransfer==="FTP"&&(
               <div className="mt-6">
           <div className="grid grid-cols-2 gap-1 items-center">
