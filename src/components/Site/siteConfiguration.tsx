@@ -250,8 +250,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields, 'formFields')
-
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -370,32 +368,41 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   )
 
   function onSubmit(data: SiteDTO): void {
-    console.log(data,"fsdfghjk");
+    console.log(data);
     
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
     }
-    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+  
+    let siteName = undefined;
+if (data.combinedSites && data.combinedSites.length > 0) {
+  siteName = sitelist.find(
+    (v) => v.siteName === data.combinedSites
+  );
+}
     const customerName = customer.find(
       (v) => v.customerName === data.customerName,
     )
-    console.log(siteName, 'siteName')
+    let sites: number[] = [];
+    if (data.siteNames && data.siteNames.length > 0) {
+  sites = data.siteNames
+    .map((v) => Number(v.split('--')[1]))
+   
+}
     const siteNameId = siteName?.siteId === undefined ? true : false
-    const sites = formFields.siteNames.map((v) => Number(v.split('--')[1]))
-
+  
     const onlyTimezone = data.timezoneName.split(')')[1]?.trim()
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezone,
     )
-    console.log(sites)
-
-    const ids = formFields.userName.map((v) => Number(v.split('--')[1]))
+    const ids = data.userName.map((v) => Number(v.split('--')[1]))
     const selectedSite = sitetype.find((v) => v.siteType === data.siteType)
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
     const multipleControllerValue =
       String(data.multipleController) === 'Yes' ? true : false
     const statusdata = status.find((v) => v.label === String(data.status))
+console.log(statusdata,"fghj");
 
     const {
       combinedDataLogger,
@@ -408,8 +415,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     } = data
 
     const file = data.siteImage
-
-    // 🟡 Case 1: No image selected → directly submit
     if (!imagechange) {
       const payload: SiteDTO = {
         ...filteredData,
@@ -441,8 +446,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       if (siteNameId) {
         delete payload.combinedSites
       }
-      console.log(payload, 'payload')
-
+      console.log(payload,"payload");
+      
       postMutation.mutate(
         { Site: payload },
         {
@@ -539,25 +544,31 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     const onlyTimezoneUpdate = String(data.timezoneName || '')
       .split(')')[1]
       ?.trim()
-    console.log(formFields.siteNames, ' formFields.siteNames')
-
-    const idss = formFields.siteNames.map((v) => Number(v.split('--')[1]))
-    console.log(idss, 'idss')
-
+    
+        let idss: number[] = [];
+    if (data.siteNames && data.siteNames.length > 0) {
+  idss = data.siteNames
+    .map((v) => Number(v.split('--')[1]))
+   
+}
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
     )
     const customerName = customer.find(
       (v) => v.customerName === data.customerName,
     )
-    const siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+  let siteName = undefined;
+if (data.combinedSites && data.combinedSites.length > 0) {
+  siteName = sitelist.find(
+    (v) => v.siteName === data.combinedSites
+  );
+}
     const siteNameId = siteName?.siteId === undefined ? true : false
-    const ids = formFields.userName.map((v) => Number(v.split('--')[1]))
+    const ids = data.userName.map((v) => Number(v.split('--')[1]))
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
     const multipleControllerValue =
       String(data.multipleController) === 'Yes' ? true : false
-
     const {
       energyGenBasedOn,
       combinedDataLogger,
@@ -631,8 +642,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
             setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
-              console.log(message, 'Site Name already exists for this customer')
-
               toast.error('Site Name already exists for this customer')
             } else {
               toast.error(message)
@@ -701,7 +710,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
             } else {
               toast.error(message)
             }
-            //  setIsOpen(true);
           },
         },
       )
@@ -739,8 +747,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         const customerId = customer.find(
           (country) => country.customerName === value,
         )?.customerId
-        console.log(customerId)
-
         if (!customerId) return
         setCustomerId(customerId)
         setFormFields((prev: any) => ({
@@ -801,7 +807,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     {
       name: 'installationCapacity',
       label: ' Installation Capacity',
-      type: 'text',
+      type: 'number',
       placeholder: '3500',
       required: true,
       styles: {
@@ -901,7 +907,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         const countryId = countrytype.find(
           (country) => country.countryName === value,
         )?.countryId
-        console.log(countryId)
 
         if (!countryId) return
         setCountryId(countryId)
@@ -979,9 +984,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-
-    // ✅ Conditionally show when "Combined Sites" = Yes
-    ...(formFields?.combinedDataLogger === 'Yes'
+        ...(formFields?.combinedDataLogger === 'Yes'
       ? [
           {
             name: 'siteNames',
@@ -989,9 +992,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
             type: 'multiSelect',
             placeholder: 'Select sites',
             required: false,
-            disabled: !formFields.customerName, // 🔥 disable until customer is chosen
+            disabled: !formFields.customerName,
             onChange: (_: any, value: string[]) => {
-              console.log('Selected siteName values:', value)
               setFormFields({ ...formFields, siteNames: value })
             },
             value: formFields.siteNames,
@@ -1031,7 +1033,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       placeholder: 'User name',
       required: true,
       onChange: (_: any, value: string[]) => {
-        console.log('Selected siteName values:', value)
         setFormFields({ ...formFields, userName: value })
       },
       value: formFields.userName,
@@ -1161,12 +1162,15 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       .filter((user: any) =>
         user.sitemap?.some((site: any) => site.siteId === row.siteId),
       )
-      .map((user: any) => user.userName + '--' + user.userId)
-    console.log(matchedUsers)
+      .map((user: any) => user.userName+'--'+user.userId)
 
-    const matchedSiteNames = sitelist
-      .filter((site) => row.listCombinedDataloggerSites.includes(site.siteId))
-      .map((site) => site.siteName+'--'+site.siteId)
+const matchedSiteNames =
+  (sitelist || [])
+    .filter((site) =>
+      Array.isArray(row?.listCombinedDataloggerSites) &&
+      row.listCombinedDataloggerSites.includes(site.siteId)
+    )
+    .map((site) => `${site.siteName}--${site.siteId}`) || [];
 
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)

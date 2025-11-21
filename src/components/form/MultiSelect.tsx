@@ -9,8 +9,6 @@ import ReactDOM from "react-dom";
 export const MultiSelect = ({
   label,
   options = [],
-  selected = [],
-  onChange,
   placeholder = "Select options...",
   disabled,
   required,
@@ -23,7 +21,13 @@ export const MultiSelect = ({
   const inputWrapperRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // 👉 Get form field from tanstack
   const field = useFieldContext<Array<string>>();
+  console.log(field,"field ");
+  
+  const value = field.state.value || []; // FORM VALUE (always correct)
+console.log(field.state.value,"dfghj");
+
   const errors = useStore(field.store, (state) => state.meta.errors);
 
   const getName = (value: string) => value.split("--")[0];
@@ -52,22 +56,21 @@ export const MultiSelect = ({
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+
   /* ---------------- SELECT / UNSELECT ---------------- */
-  const toggleOption = (option: string) => {
-    let updated;
+const toggleOption = (option: string) => {
+  const updated = value.includes(option)
+    ? value.filter((v) => v !== option)
+    : [...value, option];
 
-    if (selected.includes(option)) {
-      updated = selected.filter((v) => v !== option);
-    } else {
-      updated = [...selected, option];
-    }
+  field.handleChange(updated);
 
-    onChange(updated);
-    field.handleChange(updated);
-  };
+  field.handleBlur();  // 🔥 ADD THIS
+};
+
 
   const displayText =
-    selected.length > 0 ? selected.map(getName).join(", ") : "";
+    value.length > 0 ? value.map(getName).join(", ") : "";
 
   /* ---------------- DROPDOWN POSITIONING ---------------- */
   const getPortalStyle = () => {
@@ -82,6 +85,8 @@ export const MultiSelect = ({
       zIndex: 9999,
     };
   };
+  console.log(field.state.meta.isTouched);
+  
 
   return (
     <div className="w-full">
@@ -108,7 +113,7 @@ export const MultiSelect = ({
           disabled={disabled}
           className={cn(
             "w-full outline-none bg-transparent placeholder-gray-400",
-            selected.length > 0 && " text-gray-900  placeholder-gray-900 " // 🔥 SELECTED SHOW IN RED
+            value.length > 0 && " text-gray-900  placeholder-gray-900 "
           )}
         />
 
@@ -131,18 +136,18 @@ export const MultiSelect = ({
                   onClick={() => toggleOption(opt)}
                   className={cn(
                     "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm",
-                    selected.includes(opt) && "bg-gray-50"
+                    value.includes(opt) && "bg-gray-50"
                   )}
                 >
                   <div
                     className={cn(
                       "h-4 w-4 border rounded-sm flex items-center justify-center",
-                      selected.includes(opt)
+                      value.includes(opt)
                         ? "bg-primary text-white border-primary"
                         : "border-gray-300"
                     )}
                   >
-                    {selected.includes(opt) && <Check className="h-3 w-3" />}
+                    {value.includes(opt) && <Check className="h-3 w-3" />}
                   </div>
 
                   {getName(opt)}
@@ -158,7 +163,7 @@ export const MultiSelect = ({
         )}
 
       {/* ERRORS */}
-      {field.state.meta.isTouched && field.state.value.length === 0 && (
+      {field.state.meta.isTouched && (
         <ErrorMessages errors={errors} />
       )}
     </div>

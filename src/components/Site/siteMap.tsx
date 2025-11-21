@@ -167,7 +167,7 @@ interface site extends BaseProps {}
 
   function onSubmit(data: SitemapDTO): void {
 
-   const ids = formFields.siteName.map(v => Number(v.split("-")[1]));
+   const ids = data.siteName.map(v => Number(v.split("--")[1]));
 
     const matchedUser = userList?.find(
       (user) => user.userName === String(data.userName),
@@ -223,7 +223,6 @@ interface site extends BaseProps {}
   required: true,
 
   onChange: (_: any, value: string[]) => {
-    // Sort using siteName part (before "--")
     const sorted = [...value].sort((a, b) => {
       const nameA = a.split("--")[0];
       const nameB = b.split("--")[0];
@@ -262,7 +261,7 @@ interface site extends BaseProps {}
   const options = {
     status: status.map((state) => state.label),
     customerName: customerdata.map((type) => type.customerName),
-    siteName: siteList.map((site) => site.siteName+"-"+site.siteId),
+    siteName: siteList.map((site) => site.siteName+"--"+site.siteId),
     userName: userList.map((user) => user.userName),
   }
 

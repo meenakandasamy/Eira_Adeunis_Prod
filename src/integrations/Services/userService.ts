@@ -18,7 +18,8 @@ enum UserEndpoints {
     getCompanyById = import.meta.env.VITE_GETALL_USER_BY_COMPANYID,
     getAllRole = import.meta.env.VITE_USER_ROLE,
   saveUser = import.meta.env.VITE_USER_SAVE,
-    getAllsiteList= import.meta.env.VITE_SITE_LIST_BASE_USERID,
+    getAllsiteList= import.meta.env.VITE_SITE_LIST_COMPANYID,
+      getAcustomersiteList= import.meta.env.VITE_SITE_LIST_BY_CUSTOMERID,
   updateUser = import.meta.env.VITE_USER_UPDATE,
 }
 export const FetchAllUsers = async (Id:number) => {
@@ -108,6 +109,15 @@ export const FetchAllsiteList = async (userId:number) => {
     throw error;
   }
 };
+export const FetchAllcustomersiteList = async (customerId:number) => {
+  try {
+    const response = await baseUrl.get(`${UserEndpoints.getAcustomersiteList}/${customerId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching Category List:', error.message);
+    throw error;
+  }
+};
 export const FetchAllSitemap = async (companyId:number) => {
   try {
     const response = await baseUrl.get(`${UserEndpoints.getAllsiteMap}/${companyId}`);
@@ -124,6 +134,7 @@ export const userServices = {
   FetchAllsiteList,
   AddNewUser,
   UpdateUserById,
+  FetchAllcustomersiteList,
   FetchAllUsersByCompanyId,
   FetchAllSitemap
 };
