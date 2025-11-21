@@ -179,16 +179,11 @@ const payload = {
       },
     onError: (error: any) => {
   const message = error?.response?.data?.statusDescription;
-
-  console.log(message);
-
-  // Check unique constraint message
   if (message?.includes('userrole_unique_role_customer')) {
     toast.error('Role Name already exists');
   } else {
     toast.error(message || 'Something went wrong');
   }
-
   setFormFields(defaultValues);
 },
     }
@@ -249,7 +244,6 @@ const payload = {
   } else {
     toast.error(message || 'Something went wrong');
   }
-  // setFormFields(defaultValues);
 },
       },
     );
@@ -346,8 +340,6 @@ const payload = {
     setIsOpen(false);
     setEdit(false);
     setFormFields(defaultValues);
-    // setroleDeleteId(null);
-    // setShowDeleteConfirm(false);
   };
 
 

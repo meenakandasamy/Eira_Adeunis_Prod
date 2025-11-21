@@ -50,6 +50,7 @@ interface Customer {
   customerId: number
   customerName?: string
 }
+
 interface User extends BaseProps {}
 export const UserConfiguration = (props: User): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
@@ -163,7 +164,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     userTypeName: '',
     roleName: '',
     status: 'Active',
-    siteName: [],
+    siteName: '',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -178,7 +179,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-
+  const [CustomerId, setCustomerId] = useState<number>(0)
+  console.log(formFields);
+  
   const [Istableloading, setIstableloading] = useState<boolean>(true)
   const state = [
     {
@@ -249,9 +252,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
     },
     {
       queryKey: UserQuery.GET_ALL_SITE,
-      api: userServices.FetchAllsiteList,
+      api: formFields.userTypeName=== "OEM"?userServices.FetchAllsiteList:userServices.FetchAllcustomersiteList,
       setState: setSitelist,
-      id: session.userId,
+      id: formFields.userTypeName=== "OEM"?session.companyId:CustomerId,
     },
 
     {
@@ -274,9 +277,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
   )
 
   const onSubmit = (data: UserDTO) => {
+    console.log(data, 'data')
+
     const selectRolre = role.find((r) => r.roleName === data.roleName)
-    const ids = formFields.siteName.map((v) => Number(v.split('--')[1]))
-const selectedUserType = userTypes.find(
+    console.log(data, 'data')
+
+    const ids = data.siteName.map((v) => Number(v.split('--')[1]))
+    const selectedUserType = userTypes.find(
       (u) => u.userTypeName === data.userTypeName,
     )
     const selectedCustomer = customerList.find(
@@ -287,11 +294,14 @@ const selectedUserType = userTypes.find(
 
     const payload: UserDTO = {
       ...filteredData,
-        userTypeId: Number(selectedUserType?.userTypeId),
+      userTypeId: Number(selectedUserType?.userTypeId),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId: Number(selectedCustomer?.customerId),
+      customerId:
+        selectedUserType?.userTypeId === 3
+          ? Number(session.customerId)
+          : Number(selectedCustomer?.customerId),
       roleId: Number(selectRolre?.roleId),
       siteIds: ids,
       status: data.status === 'Active' ? 1 : 0,
@@ -317,6 +327,9 @@ const selectedUserType = userTypes.find(
     const selectedUserType = userTypes.find(
       (u) => u.userTypeName === data.userTypeName,
     )
+    siteName
+    console.log(data, 'data')
+
     const {
       userTypeName,
       roleName,
@@ -335,11 +348,10 @@ const selectedUserType = userTypes.find(
       lastUpdatedDate,
       ...filteredData
     } = data
-    const ids = formFields.siteName.map((v) => Number(v.split('--')[1]))
+    const ids = data.siteName.map((v) => Number(v.split('--')[1]))
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
     )
-
     const payload: UserUpdateDTO = {
       ...filteredData,
       userTypeId: Number(selectedUserType?.userTypeId),
@@ -348,7 +360,10 @@ const selectedUserType = userTypes.find(
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
       siteIds: ids,
-      customerId: Number(selectedCustomer?.customerId),
+      customerId:
+        selectedUserType?.userTypeId === 3
+          ? Number(session.customerId)
+          : Number(selectedCustomer?.customerId),
       roleId: Number(selectedRole?.roleId),
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
@@ -534,7 +549,16 @@ const selectedUserType = userTypes.find(
       placeholder: 'Select User Type',
       required: true,
       onChange: (name: string, value: string) => {
-        setFormFields((prev) => ({ ...prev, [name]: value }))
+        console.log(value);
+        
+//       if (value === 'OEM') {
+//   setFormFields((prev:any) => ({
+//     ...prev,
+//     customerName: '',
+//     [name]: value,
+//   }));
+// }
+         setFormFields((prev:any) => ({ ...prev, [name]: value }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -548,6 +572,23 @@ const selectedUserType = userTypes.find(
       label: 'Customer Name',
       type: 'select',
       placeholder: 'Select Country',
+      disabled:
+        formFields?.userTypeName === 'OEM'
+          ? true
+          : formFields?.userTypeName === ''
+            ? true
+            : false,
+      onChange: (name: string, value: any) => {
+        setFormFields((prev) => ({ ...prev, [name]: value }))
+        const countryId = customerList.find(
+          (count) => count.customerName === value,
+        )?.customerId
+        console.log(countryId)
+
+        if (!countryId) return
+        setCustomerId(countryId)
+      },
+      value:formFields.customerName,
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -585,25 +626,33 @@ const selectedUserType = userTypes.find(
       },
     },
 
-  {
-  name: 'siteName',
-  label: 'List of sites accessible by the user',
-  type: 'multiSelect',
-  placeholder: 'Site Name',
-  onChange: (_: any, value: string[]) => {
-    const sorted = [...value].sort((a, b) => a.localeCompare(b))
-    console.log("Sorted siteName values:", sorted)
-    setFormFields({ ...formFields, siteName: sorted })
-  },
-  value: formFields.siteName,
-  required: true,
-  styles: {
-    wrapper: "flex flex-col gap-1",
-    label: "text-sm font-medium text-gray-500",
-    input:
-      "w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300",
-  },
-},
+    {
+      name: 'siteName',
+      label: 'List of sites accessible by the user',
+      type: 'multiSelect',
+      placeholder: 'Site Name',
+      disabled:
+        formFields?.userTypeName === 'OEM'
+          ? false
+          : formFields?.customerName !== ""
+            ? false
+            : formFields?.userTypeName === ''
+              ? true
+              : true,
+      onChange: (_: any, value: string[]) => {
+        const sorted = [...value].sort((a, b) => a.localeCompare(b))
+        console.log('Sorted siteName values:', sorted)
+        setFormFields({ ...formFields, siteName: sorted })
+      },
+      value: formFields.siteName,
+      required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
 
     {
       name: 'status',
@@ -654,7 +703,7 @@ const selectedUserType = userTypes.find(
         (site: any) => site.siteName + '--' + site.siteId,
       )
       setCountryId(countryId || 0)
-      const datas = { ...row, siteName: filteredSiteNames || [] }
+      const datas = { ...row, siteName: filteredSiteNames || '' }
       setFormFields(datas)
       setEdit(true)
       setIsOpen(true)

@@ -141,6 +141,7 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     smsEnabled: '',
     parameter: '',
     logic: '',
+    displayName:"",
     emailId: '',
     errorMessage: '',
     status: 'Active',
@@ -160,7 +161,6 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [datalogger, setdatalogger] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
-    const [Tableloading, setTableloading]= useState<boolean>(true)
   const [equipmentIds,setEquipmentIds] = useState<string>("")
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -237,50 +237,15 @@ useEffect(() => {
           value1: secondParam.value,
         }
       })
-
-      // 🔽 Level-wise sorting for table rows
-      const sortedTable = [...modified].sort((a, b) => {
-        const siteA = (a.siteName || '').toString()
-        const siteB = (b.siteName || '').toString()
-        const siteCompare = siteA.localeCompare(siteB)
-        if (siteCompare !== 0) return siteCompare
-
-        const equipA = (a.displayName || '').toString()
-        const equipB = (b.displayName || '').toString()
-        const equipCompare = equipA.localeCompare(equipB)
-        if (equipCompare !== 0) return equipCompare
-
-        const fromA = (a.fromTime || '').toString()
-        const fromB = (b.fromTime || '').toString()
-        return fromA.localeCompare(fromB)
-      })
-
-      setTableValue(sortedTable)
+      setTableValue(modified)
     }
   }, [rawAlerts, Sitedata, allequipmentlist, status])
 
   const { isLoading, isError } = useQueriesFn([
-   
-
     {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices.FetchStatusList,
-      setState: setStatus,
-    },
-  ])
-  const StateCallQuery = [
-    
-    {
-      queryKey: commonQuery.GET_EQUIPMENT_BY_SITE_ID,
-      api: commonServices.FetchAllEquipmentsBySiteId,
-      setState: setEquipment,
-      id: siteId,
-    },
-     {
       queryKey: CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
       api: customerServices.FetchAllCustomizeAlerts,
       setState: (res: any) => {
-        setTableloading(true)
         const data = Array.isArray(res) ? res : [res]
          const equipmentId = data
     .map(item => item.equipmentId)
@@ -289,9 +254,22 @@ useEffect(() => {
 setEquipmentIds(equipmentId)
   console.log("Equipment IDs:", equipmentIds); 
         setRawAlerts(data)
-          setTableloading(false)
       },
       id:session.userId
+    },
+
+    {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
+    },
+  ])
+  const StateCallQuery = [
+    {
+      queryKey: commonQuery.GET_EQUIPMENT_BY_SITE_ID,
+      api: commonServices.FetchAllEquipmentsBySiteId,
+      setState: setEquipment,
+      id: siteId,
     },
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
@@ -491,11 +469,11 @@ setEquipmentIds(equipmentId)
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
 
-       styles: {
+        styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -508,7 +486,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -517,11 +495,11 @@ setEquipmentIds(equipmentId)
       type: 'select',
       placeholder: 'Yes',
       required: true,
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -534,7 +512,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -574,7 +552,7 @@ setEquipmentIds(equipmentId)
 
       value: formFields.displayName,
 
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -618,7 +596,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -628,11 +606,11 @@ setEquipmentIds(equipmentId)
       placeholder: 'Parameter',
       disabled: !formFields?.displayName,
       required: true,
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -641,11 +619,11 @@ setEquipmentIds(equipmentId)
       type: 'select',
       placeholder: 'Greater',
       required: true,
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -675,7 +653,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]
@@ -704,7 +682,7 @@ const generateConditionFields = (index: number) => {
       placeholder: 'Greater',
       required: true,
       options: ['Equal', 'Greater', 'Less'],
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -735,11 +713,11 @@ const generateConditionFields = (index: number) => {
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }));
       },
-     styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ];
@@ -772,45 +750,24 @@ const allFields = [
 
 
 
-// 1️⃣ Sort Sitedata by siteName (Level 1)
-const sortedSites = [...Sitedata].sort((a, b) =>
-  a.siteName.localeCompare(b.siteName)
-);
-
-// 2️⃣ Sort equipment display names according to sorted site order (Level 2)
-const sortedDisplayNames = sortedSites
-  .map((site) => {
-    return equipmentdata
-      .filter((eq) => eq.siteId === site.siteId)
-      .sort((a, b) => a.displayName.localeCompare(b.displayName))
-      .map((eq) => eq.displayName);
-  })
-  .flat();
-
-// 3️⃣ Final options object
 const options = {
   status: status.map((state) => state.label),
-
-  // Updated with level-2 sorting
-  displayName: sortedDisplayNames,
-
+  displayName: equipmentdata.map((data) => data.displayName+"-"+data.equipmentId),
   smsEnabled: ['Yes', 'No'],
-  parameter: parameter.map((state) => state.stdParameterName),
-  parameter1: parameter.map((state) => state.stdParameterName),
-  parameter2: parameter.map((state) => state.stdParameterName),
-  parameter3: parameter.map((state) => state.stdParameterName),
+  parameter: parameter.map((state: any) => state.stdParameterName),
+  parameter1: parameter.map((state: any) => state.stdParameterName),
+  parameter2: parameter.map((state: any) => state.stdParameterName),
+   parameter3: parameter.map((state: any) => state.stdParameterName),
   logic: ['Equal', 'Greater', 'Less'],
   logic1: ['Equal', 'Greater', 'Less'],
   logic2: ['Equal', 'Greater', 'Less'],
-  logic3: ['Equal', 'Greater', 'Less'],
+   logic3: ['Equal', 'Greater', 'Less'],
   priority: ['High', 'Medium', 'Low'],
   condition: ['AND (&&)', 'OR (||)', 'NONE'],
   condition1: ['AND (&&)', 'OR (||)', 'NONE'],
-  condition2: ['AND (&&)', 'OR (||)', 'NONE'],
-  condition3: ['NONE'],
-
-  // Updated with level-1 sorting
-  siteName: sortedSites.map((site) => site.siteName),
+    condition2: ['AND (&&)', 'OR (||)', 'NONE'],
+     condition3: [ 'NONE'],
+  siteName: Sitedata.map((site) => site.siteName),
 };
 
 
@@ -910,60 +867,54 @@ if (mappedOperators.length === 1) {
     { label: 'Active Alert', value: 'active' },
     { label: 'Inactive Alert', value: 'inactive' },
   ]
- return (
-  <div className="m-2.5">
-    {isLoading || Tableloading ? ( // 👈 Show loader when data loading or temporarily empty
-      <div className="flex justify-center items-center h-[80vh]">
+  return (
+    <div className="m-2.5">
+      {isLoading ? (
         <Loader />
-      </div>
-    ) : isError ? (
-      toast.error('Failed to load Equipment!')
-    ) : (
-      <CustomTable
-        headcells={headCells}
-        rows={tableValue}
-        pageName="Customized Alarms Configuration"
-        functions={allFunctions}
-        tabsData={tabs}
-        access={{
-          hasCreateAccess: hasCreateAccess,
-          hasUpdateAccess: hasUpdateAccess,
-        }}
-        hide={{
-          add: !hasCreateAccess,
-          filter: false,
-          hidden: false,
-          download: false,
-          uploadDownload: true,
-          downloadTemplate: true,
-          Delete: true,
-        }}
-      />
-    )}
-
-    {isOpen && (
-      <div className="fixed inset-0 flex items-center justify-center z-50">
-        <Modal open={isOpen} onClose={handleClose}>
-          <CustomForm
-            initialValues={formFields}
-            submitFunction={(data) =>
-              edit ? onUpdate(data) : onSubmit(data)
-            }
-            onClose={handleClose}
-            fields={allFields}
-            options={options}
-            styles={formStyles}
-            label={
-              edit
-                ? 'Update Customized Alarm Details'
-                : 'Create New Customized Alarm'
-            }
-            buttonLabel={edit ? 'Update' : 'Submit'}
-          />
-        </Modal>
-      </div>
-    )}
-  </div>
-);
-
+      ) : isError ? (
+        toast.error('Failed to load Equipment!')
+      ) : (
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Customized Alarms Configuration"
+          functions={allFunctions}
+          tabsData={tabs}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+              downloadTemplate: true,
+            Delete: true,
+          }}
+        />
+      )}
+      {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal open={isOpen} onClose={handleClose}>
+            <CustomForm
+              initialValues={formFields}
+              submitFunction={(data) =>
+                edit ? onUpdate(data) : onSubmit(data)
+              }
+              onClose={handleClose}
+              fields={allFields}
+              options={options}
+              styles={formStyles}
+              label={
+                edit ? 'Update Customized Alarm Details' : 'Create New Customized Alarm'
+              }
+              buttonLabel={edit ? 'Update' : 'Submit'}
+            />
+          </Modal>
+        </div>
+      )}
+    </div>
+  )
 }

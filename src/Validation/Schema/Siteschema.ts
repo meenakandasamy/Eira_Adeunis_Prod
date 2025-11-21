@@ -40,6 +40,8 @@ const SitePayloadSchema = z.object({
   isAlertEmailActive: z.boolean(),
   isSubscriptionEmailActive: z.boolean(),
   isMobileAlertActive: z.boolean(),
+  // siteNames:z.array(z.string()).optional(),
+  // userName:z.array(z.string()).optional(),
   userIds:z.array(z.number()),
   siteImage:string().optional().nullable(),
     listCombinedDataloggerSites: z.array(z.number()).optional(),

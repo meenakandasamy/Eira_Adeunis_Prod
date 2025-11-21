@@ -193,40 +193,71 @@ const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
       if (fetch) refetchQuery(fetch)
     },
 
-    onError: (error: any) => {
-      let errorMessage =
-        error?.response?.data?.statusDescription ||
-        error?.response?.data?.message ||
-        error?.response?.data ||
-        error?.message ||
-          
-        'Something went wrong. Please try again.'
+onError: (error: any) => {
+  let errorMessage =
+    error?.response?.data?.statusDescription ||
+    error?.response?.data?.message ||
+    error?.response?.data ||
+    error?.message ||
+    'Something went wrong. Please try again.'
 
-      if (typeof errorMessage === 'string') {
-        if (
-          errorMessage.toLowerCase().includes('customer') &&
-          errorMessage.toLowerCase().includes('exists')
-        ) {
-          errorMessage = 'Customer name already exists.'
-        } else if (
-          errorMessage.toLowerCase().includes('email') &&
-          errorMessage.toLowerCase().includes('exists')
-        ) {
-          errorMessage = 'Email already exists.'
-        } else if (errorMessage.toLowerCase().includes('duplicate')) {
-          errorMessage = 'Duplicate entry detected.'
-        } else if (errorMessage.length > 120) {
-          errorMessage = 'Something went wrong. Please check your input.'
-        }
-      }
+  if (typeof errorMessage === 'string') {
+    const msg = errorMessage.toLowerCase()
 
-      toast.error(errorMessage)
-    },
+
+    if (msg.includes('customer')) {
+      toast.error('Customer name already exists.')
+      return        
+    }
+
+    if (msg.includes('userrole_unique_role_customer')) {
+      toast.error('Role name already exists.')
+      return
+    }
+
+    if (msg.includes('email') && msg.includes('exists')) {
+      toast.error('Email already exists.')
+      return
+    }
+
+    if (msg.includes('uplicate')) {
+      toast.error('Duplicate entry detected.')
+      return
+    }
+
+    if (errorMessage.length > 120) {
+      toast.error('Something went wrong. Please check your input.')
+      return
+    }
+  }
+  console.log(errorMessage,"errorMessage");
+  
+
+  toast.error(errorMessage)
+}
+
+
   })
 
   return mutation
 }
+// const useMutationFn = (api: any, refetch: any,fetch?: any) => {
+//   const mutation = useMutation({
+//     mutationFn: (data: any) => api(data),
 
+ 
+//     onSuccess: () => {
+//       refetchQuery(refetch);
+//       refetchQuery(fetch);
+//     },
+//     onError: (error: any) => {
+//       console.error(error);
+//     },
+//   });
+//   console.log(mutation);
+  
+//   return mutation;
+// };
 
 export {
   useQueryFn,

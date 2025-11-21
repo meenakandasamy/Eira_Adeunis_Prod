@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react'
 import { useFieldContext } from '@/hooks/app.form-context'
 import { useStore } from '@tanstack/react-form'
 import { ErrorMessages } from './errorMessage'
+import { boolean } from 'zod'
 
 interface TextFieldWithToggleProps {
   label: string
   placeholder?: string
   toggleValue: boolean
+    required?:boolean
   onToggleChange: (name: string, value: boolean) => void
   disabled?: boolean
   styles?: {
@@ -22,6 +24,7 @@ export function TextFieldWithToggle({
   toggleValue,
   onToggleChange,
   placeholder,
+    required ,
   disabled = false,
   styles = {},
 }: TextFieldWithToggleProps) {
@@ -59,12 +62,11 @@ export function TextFieldWithToggle({
 
   return (
     <div className={styles.wrapper || 'mb-4'}>
-      <label
-        htmlFor={field.name}
-        className={styles.label || 'block mb-1 font-medium text-gray-700'}
-      >
-        {label}
-      </label>
+    
+          <label >
+             {label}
+             {required && <span className=" text-red-400 "> *</span>}
+           </label>
 
       <div className="relative">
         <input

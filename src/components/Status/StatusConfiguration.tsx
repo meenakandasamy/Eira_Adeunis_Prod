@@ -120,6 +120,8 @@ const {customerName,statusMasterId,...filter}=data
     status: Number(statusdata?.value),
     createdBy:String(userId),
   };
+  console.log(payload,"payload");
+  
   postMutation.mutate(
     { Status: payload },
     {

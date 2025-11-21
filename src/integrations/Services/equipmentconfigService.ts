@@ -25,7 +25,6 @@ const EquipmentConfigEndpoints = {
     getDataloggerListBySiteId: import.meta.env.VITE_GET_DATALOGGER_LIST_BY_SITEID,
   getStatusListByCompanyId: import.meta.env.VITE_GET_STATUS_MASTER_BY_COMPANYID
 };
-const id = sessionStorage.getItem("companyId");
 export const FetchAllEquipmentdetailss = async (SiteId:string|number) => {
   try {
     const response = await baseUrl.get(`${EquipmentConfigEndpoints.getAllEquipmentdetails}/${SiteId}`);
@@ -56,9 +55,9 @@ export const FetchDataLoggerListBySiteId = async (siteId: string | number) => {
 }
 
 // ✅ Fetch status list by companyId
-export const FetchStatusListByCompanyId = async () => {
+export const FetchStatusListByCompanyId = async (Id:any) => {
   try {
-    const response = await baseUrl.get(`${EquipmentConfigEndpoints.getStatusListByCompanyId}/${id}`);
+    const response = await baseUrl.get(`${EquipmentConfigEndpoints.getStatusListByCompanyId}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching status list by companyId:', error.message);

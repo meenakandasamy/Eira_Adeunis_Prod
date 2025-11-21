@@ -48,6 +48,8 @@ export function CustomForm({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
+      console.log(value,"value");
+      
       submitFunction(value)
     },
   })
@@ -249,6 +251,7 @@ console.log(formData);
                         toggleValue={
                           form.getFieldValue(`${fieldItem.name}Toggle`) ?? false
                         }
+                          required={fieldItem.required}
                         onToggleChange={(name, value) => {
                           form.setFieldValue(`${fieldItem.name}Toggle`, value)
                           fieldItem.onChange?.(`${fieldItem.name}Toggle`, value)

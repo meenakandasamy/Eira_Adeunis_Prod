@@ -28,6 +28,7 @@ export function SelectField({
 }) {
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
+console.log(field.state.meta.isTouched);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLUListElement>(null);

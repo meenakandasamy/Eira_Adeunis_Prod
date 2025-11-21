@@ -159,6 +159,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
       api: FetchStatusListByCompanyId,
       setState: setStatusMasterList,
+      id:session.companyId
     },
     {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
