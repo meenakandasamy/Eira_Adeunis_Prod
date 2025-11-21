@@ -455,7 +455,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       name: 'emailId',
       label: 'Email ID',
       type: 'toggletext',
-      placeholder: 'contact1@mail.com, contact2@mail.com',
+      placeholder: 'contact1@mail.com',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

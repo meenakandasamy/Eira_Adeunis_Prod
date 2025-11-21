@@ -137,24 +137,30 @@ const statueinverter = [
   {
     queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
     api: AlarmService.FetchAllActive,
-    setState: (data: any) => {
-      if (!Array.isArray(data)) return;
-      const formattedData = data.map((item: any) => {
-        return {
-          ...item,
-          priority:
-            item.priority === 1
-              ? "Low"
-              : item.priority === 2
-              ? "Medium"
-              : "High",
-          lastOccurence: item.lastOccurence
-            ? formatDateTimeDDMMYYYY(item.lastOccurence)
-            : "",
-        };
-      });
-      setActiveAlarms(formattedData);
-    },
+   setState: (data: any) => {
+  if (!Array.isArray(data)) return;
+
+  const formattedData = data
+    .map((item: any) => {
+      return {
+        ...item,
+        _rawDate: new Date(item.lastOccurence),
+        priority:
+          item.priority === 1
+            ? "Low"
+            : item.priority === 2
+            ? "Medium"
+            : "High",
+        lastOccurence: item.lastOccurence
+          ? formatDateTimeDDMMYYYY(item.lastOccurence)
+          : "",
+      };
+    })
+    .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+
+  setActiveAlarms(formattedData);
+},
+
     args: [fromDate, toDate, siteId],
   },
 ];
