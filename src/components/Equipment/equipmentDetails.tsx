@@ -403,8 +403,6 @@ useEffect(() => {
   setSiteIddata(siteId)
   setSelectedRole(siteName)
   setFormFields(defaultValues)
-
-  // ✅ Refetch the equipment list automatically
   await queryClient.invalidateQueries({
     queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
   })
@@ -414,7 +412,7 @@ useEffect(() => {
           console.log(error, 'error')
 
           toast.error(
-            `Failed to add Site Equipment: ${error.response.data.statusDescription || error}`,
+            ` ${error.response.data.statusDescription || error}`,
           )
           setFormFields(defaultValues)
         },
@@ -479,7 +477,7 @@ useEffect(() => {
           
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Site Equipment: ${error.message || error}`)
+          toast.error(`${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -493,6 +491,7 @@ useEffect(() => {
       type: 'select',
       placeholder: 'Site Name',
       required: true,
+       disabled: edit,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)

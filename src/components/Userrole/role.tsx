@@ -140,62 +140,108 @@ const state=[     {
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {
+  console.log(data, "data");
+
+  // STEP 1: Remove Select All
   const filteredData = { ...data };
   delete filteredData["Select All"];
 
-const userMap = filteredAndSorted
-  .map((activityInfo) => {
-    const permission = filteredData[activityInfo.activityLabel as keyof RoleDTO] as
-      | { create: number; edit: number; view: number }
-      | undefined;
+  // STEP 2: Validation – At least ONE screen must have at least ONE permission
+  let hasAnyPermission = false;
 
-    return {
-      activityId: activityInfo.activityId,
-      status: 1,
-      create: permission?.create ? 1 : 0,
-      edit: permission?.edit ? 1 : 0,
-      view: permission?.view ? 1 : 0,
-    };
-  })
-  .filter((item) => item.activityId !== 0); 
+  for (const activityInfo of filteredAndSorted) {
+    if (activityInfo.activityId === 0) continue; // Skip Select All
 
-const payload = {
-  roleName: filteredData.roleName,
-  companyId: Number(Idd),
-  customerId: Number(Id),
-  description: filteredData.description,
-  status: 1,
-  createdBy: Number(User),
-  userMap,
-};
+    const label = activityInfo.activityLabel;
+    const permission = filteredData[label];
 
+    if (permission?.view || permission?.edit || permission?.create) {
+      hasAnyPermission = true;
+      break; // no need to check more
+    }
+  }
+
+  // If no screen has any permission → show 1 toast & stop
+  if (!hasAnyPermission) {
+    toast.error("Please select at least one permission (View / Edit / Create).");
+    return; // STOP SUBMIT
+  }
+
+  // STEP 3: Build userMap
+  const userMap = filteredAndSorted
+    .map((activityInfo) => {
+      const permission = filteredData[activityInfo.activityLabel] || {};
+
+      return {
+        activityId: activityInfo.activityId,
+        status: 1,
+        create: permission.create ? 1 : 0,
+        edit: permission.edit ? 1 : 0,
+        view: permission.view ? 1 : 0,
+      };
+    })
+    .filter((item) => item.activityId !== 0);
+
+  // STEP 4: Build payload
+  const payload = {
+    roleName: filteredData.roleName,
+    companyId: Number(Idd),
+    customerId: Number(Id),
+    description: filteredData.description,
+    status: 1,
+    createdBy: Number(User),
+    userMap,
+  };
+
+  // STEP 5: Submit API call
   postMutation.mutate(
     { Role: payload },
     {
       onSuccess: () => {
-        toast.success('Role added successfully!');
+        toast.success("Role added successfully!");
         setIsOpen(false);
         setFormFields(defaultValues);
       },
-    onError: (error: any) => {
-  const message = error?.response?.data?.statusDescription;
-  if (message?.includes('userrole_unique_role_customer')) {
-    toast.error('Role Name already exists');
-  } else {
-    toast.error(message || 'Something went wrong');
-  }
-  setFormFields(defaultValues);
-},
+      onError: (error: any) => {
+        const message = error?.response?.data?.statusDescription;
+        if (message?.includes("userrole_unique_role_customer")) {
+          toast.error("Role Name already exists");
+        } else {
+          toast.error(message || "Something went wrong");
+        }
+        setFormFields(defaultValues);
+      },
     }
   );
 }
 
 
-  function onUpdate(data: RoleUpdateDTO): void {
- const filteredData = { ...data };
 
- 
-  const currentDate = Date.now();   
+function onUpdate(data: RoleUpdateDTO): void {
+  const filteredData = { ...data };
+
+  // ⭐ STEP 1: VALIDATION — At least ONE permission must be selected
+  let hasAnyPermission = false;
+
+  for (const activityInfo of filteredAndSorted) {
+    if (activityInfo.activityId === 0) continue; // skip Select All
+
+    const label = activityInfo.activityLabel;
+    const permission = (filteredData as any)[label];
+
+    if (permission?.view || permission?.edit || permission?.create) {
+      hasAnyPermission = true;
+      break; // No need to continue checking
+    }
+  }
+
+  // ⭐ If no permission selected → block update + toast
+  if (!hasAnyPermission) {
+    toast.error("Please select at least one permission (View / Edit / Create).");
+    return; // STOP submit
+  }
+
+  // ⭐ STEP 2: Build userMap
   type Permission = {
     create: boolean;
     edit: boolean;
@@ -210,44 +256,47 @@ const payload = {
 
       return {
         activityId: activityInfo.activityId,
-        mapId:     permission?.mapId  ?? 0,
-        status:    formFields.status === "Active" ? 1 : 0,
-        create:    permission?.create ? 1 : 0,
-        edit:      permission?.edit   ? 1 : 0,
-        view:      permission?.view   ? 1 : 0,
+        mapId: permission?.mapId ?? 0,
+        status: formFields.status === "Active" ? 1 : 0,
+        create: permission?.create ? 1 : 0,
+        edit: permission?.edit ? 1 : 0,
+        view: permission?.view ? 1 : 0,
       };
     })
     .filter(item => item.activityId !== 0);
 
+  // ⭐ STEP 3: Build payload
   const payload = {
-    roleName:      filteredData.roleName,
-    companyId:     Number(Idd),
-    customerId:    Number(Id),
-    description:   filteredData.description,
-    status:        formFields.status === "Active" ? 1 : 0,
+    roleName: filteredData.roleName,
+    companyId: Number(Idd),
+    customerId: Number(Id),
+    description: filteredData.description,
+    status: formFields.status === "Active" ? 1 : 0,
     lastUpdatedBy: Number(User),
     userMap,
   };
 
-    putMutation.mutate(
-      { RoleId: data.roleId?.toString() || '', Role: payload },
-      {
-        onSuccess: () => {
-          toast.success('Role updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues);
-        },
-      onError: (error: any) => {
-  const message = error?.response?.data?.statusDescription;
-  if (message?.includes('userrole_unique_role_customer')) {
-    toast.error('Role Name already exists');
-  } else {
-    toast.error(message || 'Something went wrong');
-  }
-},
+  // ⭐ STEP 4: Submit PUT API
+  putMutation.mutate(
+    { RoleId: data.roleId?.toString() || '', Role: payload },
+    {
+      onSuccess: () => {
+        toast.success("Role updated successfully!");
+        setIsOpen(false);
+        setFormFields(defaultValues);
       },
-    );
-  }
+      onError: (error: any) => {
+        const message = error?.response?.data?.statusDescription;
+        if (message?.includes("userrole_unique_role_customer")) {
+          toast.error("Role Name already exists");
+        } else {
+          toast.error(message || "Something went wrong");
+        }
+      },
+    }
+  );
+}
+
   const permissionTypes = [
     
       { name: 'view', label: 'View' },
@@ -299,23 +348,26 @@ const payload = {
       },
     },
   ];
-  filteredAndSorted.forEach((activity) => {
-    fields.push({
+  const permissionFields = filteredAndSorted
+  // .filter((activity) => activity.activityId !== 0) // skip Select All
+  .map((activity) => {
+    console.log(activity); // valid position
+
+    return {
       name: `${activity.activityLabel}`,
-      type: 'checkbox',
+      type: "checkbox",
       label: activity.activityLabel,
       values: permissionTypes,
-     
       styles: {
-         input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-        wrapper: 'flex flex-col gap-2 w-[300px] mt-2',
-        label: 'text-sm font-medium text-gray-600',
-        checkboxLabel: 'text-sm',
+        input:
+          "w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400",
+        wrapper: "flex flex-col gap-2 w-[300px] mt-2",
+        label: "text-sm font-medium text-gray-600",
+        checkboxLabel: "text-sm",
         checkbox:
-          'mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500',
+          "mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
       },
-    });
+    };
   });
   const options = { status: ['Active', 'Inactive'] };
 
@@ -457,6 +509,7 @@ console.log(filteredAndSorted);
             }
             onClose={handleClose}
             fields={fields}
+            fielddata={permissionFields}
             options={options}
             styles={formStyles}
             label={edit ? 'Update Role Details' : 'Create New Role'}

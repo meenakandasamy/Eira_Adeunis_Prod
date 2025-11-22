@@ -15,6 +15,7 @@ import { BottomtextFields } from '@/components/form/BottomtextFields'
 import MultiPdfUploader from '@/components/form/MultiPdfUploader'
 import { Bottomselect } from '@/components/form/Bottomselect'
 import { onlylabel } from '@/components/form/onlylabel'
+import { Multifieldselect } from '@/components/form/Multifieldselect';
 import { ParameterButton } from '@/components/form/parameterButton'
 export const { useAppForm } = createFormHook({
   fieldComponents: {
@@ -26,6 +27,7 @@ export const { useAppForm } = createFormHook({
     Bottomselect,
     MultiSelect,
     TimePickers,
+   Multifieldselect,
     TextFieldWithToggle,
     Toaster,
     MultiPdfUploader,

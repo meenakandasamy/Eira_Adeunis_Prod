@@ -159,7 +159,11 @@ export default function EquipmentCategory(
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add category: ${error.message || error}`)
+         const data=error.response.status
+          if(data===406){
+             toast.error("Category name and sector type already exists")
+          }else{
+          toast.error(`Failed to add category: ${error.message || error}`)}
           setFormFields(defaultValues)
         },
       },
@@ -199,9 +203,14 @@ export default function EquipmentCategory(
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to update category: ${error.message || error}`)
+          const data=error.response.status
+          if(data===406){
+             toast.error("Category name and sector type already exists")
+          }else{
+          toast.error(`Failed to add category: ${error.message || error}`)}
           setFormFields(defaultValues)
         },
+      
       },
     )
   }

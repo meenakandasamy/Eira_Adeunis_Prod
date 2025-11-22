@@ -35,21 +35,24 @@ console.log(preview);
 
   if (hidden) return null;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
-    setFile(selectedFile);
+const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const selectedFile = e.target.files?.[0] || null;
 
-    if (selectedFile) {
-      const reader = new FileReader();
-      reader.onload = () => setPreview(reader.result as string);
-      reader.readAsDataURL(selectedFile);
-    } else {
-      setPreview(null);
-    }
+  // If user clicked cancel → DO NOT change preview or file
+  if (!selectedFile) {
+    return; // <-- This keeps old preview & old file
+  }
 
-    field.handleChange(selectedFile);
-    onChange?.(field.name, selectedFile);
-  };
+  setFile(selectedFile);
+
+  const reader = new FileReader();
+  reader.onload = () => setPreview(reader.result as string);
+  reader.readAsDataURL(selectedFile);
+
+  field.handleChange(selectedFile);
+  onChange?.(field.name, selectedFile);
+};
+
 
   const handleButtonClick = () => {
     if (!disabled) {

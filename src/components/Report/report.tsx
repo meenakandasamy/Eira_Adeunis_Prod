@@ -68,7 +68,7 @@ export const Report = (props: Report): JSX.Element => {
     },
     {
       id: 'range',
-      label: 'Time period ',
+      label: 'Frequency',
       defaultView: true,
       view: true,
       filterable: true,
@@ -82,7 +82,14 @@ export const Report = (props: Report): JSX.Element => {
     },
     {
       id: 'emailId',
-      label: 'Mail Id ',
+      label: 'Email Id',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'exportType',
+      label: 'Export Type',
       defaultView: true,
       view: true,
       filterable: true,
@@ -131,6 +138,15 @@ export const Report = (props: Report): JSX.Element => {
   const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>(
     [],
   )
+
+  const sortByContentText = (items) => {
+    return items.slice().sort((a, b) => {
+      const textA = a?.content?.props?.children || ''
+      const textB = b?.content?.props?.children || ''
+      return textA.localeCompare(textB)
+    })
+  }
+
   const [currentReportId, setCurrentReportId] = useState<string>('')
   console.log(availableParameters, 'availableParameters')
   useEffect(() => {
@@ -374,7 +390,7 @@ export const Report = (props: Report): JSX.Element => {
       const parameterIds = selectedParameters.map((param) => Number(param.id))
 
       if (data.range !== 'DGR' && parameterIds.length === 0) {
-        toast.error('Please select at least one parameter for this report type')
+        toast.error('Please select at least one parameter for this report')
         return
       }
 
@@ -446,7 +462,7 @@ export const Report = (props: Report): JSX.Element => {
     },
     {
       name: 'emailId',
-      label: 'EmailId',
+      label: 'Email Id',
       type: 'text',
       required: true,
       placeholder: 'EmailId',
@@ -477,7 +493,7 @@ export const Report = (props: Report): JSX.Element => {
       required: true,
       type: 'select',
       placeholder: '',
-      disabled:edit,
+      disabled: edit,
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -491,7 +507,7 @@ export const Report = (props: Report): JSX.Element => {
 
     {
       name: 'range',
-      label: 'Schedule Frequency',
+      label: 'Frequency',
       required: true,
       type: 'select',
       placeholder: 'Site Name',
@@ -557,7 +573,6 @@ export const Report = (props: Report): JSX.Element => {
       Object.keys(defaultValues).forEach((key) => {
         filteredValues[key] = row[key] ?? defaultValues[key]
       })
-
       const siteId = siteName.find(
         (site) => site.siteId === row.siteId,
       )?.siteName
@@ -568,23 +583,25 @@ export const Report = (props: Report): JSX.Element => {
         status: row.status,
         emailId_CC: filteredValues.emailIdCC,
       }
-
       setFormFields(datas)
-
       setCurrentReportId(row.reportId || row.id || '')
-      console.log(row.parameterId, 'fgh')
-      console.log(Parameter, 'sdfghj')
-
       const formatted = row.parameterId.map((id: any) => {
         const match = Parameter.find((p: any) => p.parameterId === id)
-
         return {
           id: String(id),
           content: <div>{match?.parameterName || ''}</div>,
         }
       })
-
       setSelectedParameters(formatted)
+      const selectedIds = row.parameterId.map((id: any) => String(id))
+      const unmatchedParams = Parameter.filter(
+        (p: any) => !selectedIds.includes(String(p.parameterId)),
+      )
+      const availableFormatted = unmatchedParams.map((p: any) => ({
+        id: String(p.parameterId),
+        content: <div>{p.parameterName}</div>,
+      }))
+      setAvailableParameters(availableFormatted)
       setIsOpen(true)
       setEdit(true)
     }
@@ -624,7 +641,7 @@ export const Report = (props: Report): JSX.Element => {
           headcells={headCells}
           rows={tableValue}
           isdropdown={false}
-          pageName="Report Configuartion"
+          pageName="Report Configuration"
           functions={allFunctions}
           tablabel="Status"
           access={{
@@ -667,6 +684,7 @@ export const Report = (props: Report): JSX.Element => {
               onSelectedChange={(newSelectedItems) => {
                 setSelectedParameters(newSelectedItems)
               }}
+              folderPath={'Report'}
               ondropChange={(newAvailableItems) => {
                 setAvailableParameters(newAvailableItems)
               }}

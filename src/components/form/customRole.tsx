@@ -10,6 +10,7 @@ interface CustomFormProps {
   onClose: () => void
   onChange?: (name: string, value: any, updatedData: any, form: any) => void
   fields: Array<Field>
+  fielddata:Array<Field>
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
   label?: string
@@ -28,6 +29,7 @@ export function CustomRole({
   onClose,
   onChange: handleExternalChange,
   fields,
+  fielddata,
   options,
   checked,
   valuedata,
@@ -52,7 +54,7 @@ export function CustomRole({
 
     if (name === 'Select All') {
       const changedKeys = Object.keys(value)
-      fields.forEach((field) => {
+      fielddata.forEach((field) => {
         if (field.type === 'checkbox' && field.name !== 'Select All') {
           const current = updatedData[field.name] || {}
           changedKeys.forEach((key) => {
@@ -176,7 +178,7 @@ export function CustomRole({
                 msOverflowStyle: 'auto',
               }}
             >
-              {fields.map((fieldItem) => (
+              {fielddata.map((fieldItem) => (
                 <div key={fieldItem.name}>
                   <form.AppField name={fieldItem.name}>
                     {(fieldProps) => {

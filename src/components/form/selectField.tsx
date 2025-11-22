@@ -80,8 +80,6 @@ console.log(field.state.meta.isTouched);
     field.handleChange(value.toString());
     field.handleBlur();
     onChange?.(field.name, value);
-
-    // Reset search so dropdown shows ALL values next time
     setSearchTerm("");
     setIsOpen(false);
     setFilteredValues(values);
@@ -146,18 +144,22 @@ console.log(field.state.meta.isTouched);
 
         <button
           type="button"
-          onClick={() => {
-            const next = !isOpen;
-            setIsOpen(next);
+        onClick={(e) => {
+    e.stopPropagation();   // prevent input focus from triggering
+    const next = !isOpen;
 
-            if (next) {
-              // Reset search so dropdown shows all values
-              setSearchTerm("");
-              setFilteredValues(values);
-            }
-          }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
-        >
+    // toggle dropdown
+    setIsOpen(next);
+
+    if (next) {
+      // show all values when opening
+      setSearchTerm("");
+      setFilteredValues(values);
+    }
+  }}
+  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
+>
+        
           {isOpen ? (
             <ChevronUp className="w-4 h-4" />
           ) : (

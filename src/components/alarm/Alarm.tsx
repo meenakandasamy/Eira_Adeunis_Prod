@@ -66,6 +66,22 @@ useEffect(() => {
 
   const rows = tabValue === 'activedata' ? activeData : tableValue;
   const tableHead =  tabValue==="history"?history:headCells;
+console.log(activeData,"activeData");
+function convertToUTC(timestamp: number | string) {
+  const date = new Date(Number(timestamp));
+
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+
+  const hours = String(date.getUTCHours()).padStart(2, "0"); // 24-hour format
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+
+  return `${year}-${month}-${day} ${hours}:${minutes}`;
+}
+
+
+
 
 
   useEffect(() => {
@@ -84,23 +100,58 @@ useEffect(() => {
       setState: setSiteData,
       id: userId,
     },
-    {
-      queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
-      api: AlarmService.FetchErrorListBySiteId,
-      setState: (data: any) => {
-        const formattedData = data.map((item: any) => {
+//     {
+//       queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
+//       api: AlarmService.FetchErrorListBySiteId,
+//       setState: (data: any) => {
+//         const formattedData = data.map((item: any) => {
          
-          return {
-            ...item,
-               priority:item.priority===1?"Low":item.priority===2?"Medium":'High',
+//           return {
+//             ...item,
+//                priority:item.priority===1?"Low":item.priority===2?"Medium":'High',
                
-lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
-          };
-        });
-        setTableValue(formattedData);
-      },
-      id: siteIdData,
-    },
+// lastOccurence:formatDateTimeDDMMYYYY(item.lastOccurence),
+//           };
+//         });
+//         setTableValue(formattedData);
+//       },
+//       id: siteIdData,
+//     },
+
+
+{
+queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
+  api: AlarmService.FetchErrorListBySiteId,
+  setState: (data: any) => {
+    if (!Array.isArray(data)) return;
+
+    const formattedData = data
+      .map((item: any) => {
+        const lastOccurenceValue =
+          item.alertFlag === "ERROR_ALERT"
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : convertToUTC(item.lastOccurence);
+
+        return {
+          ...item,
+          _rawDate: new Date(item.lastOccurence),
+          priority:
+            item.priority === 1
+              ? "Low"
+              : item.priority === 2
+              ? "Medium"
+              : "High",
+          lastOccurence: lastOccurenceValue,
+        };
+      })
+      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+
+  setTableValue(formattedData);
+  },
+
+id: siteIdData,
+}
+
  
   ];
 const statueinverter = [
@@ -134,35 +185,39 @@ const statueinverter = [
       
         useQueriesFnWithIdd(statueinverter)
       const statusmulti = [
-  {
-    queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
-    api: AlarmService.FetchAllActive,
-   setState: (data: any) => {
-  if (!Array.isArray(data)) return;
+{
+  queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
+  api: AlarmService.FetchAllActive,
+  setState: (data: any) => {
+    if (!Array.isArray(data)) return;
 
-  const formattedData = data
-    .map((item: any) => {
-      return {
-        ...item,
-        _rawDate: new Date(item.lastOccurence),
-        priority:
-          item.priority === 1
-            ? "Low"
-            : item.priority === 2
-            ? "Medium"
-            : "High",
-        lastOccurence: item.lastOccurence
-          ? formatDateTimeDDMMYYYY(item.lastOccurence)
-          : "",
-      };
-    })
-    .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+    const formattedData = data
+      .map((item: any) => {
+        const lastOccurenceValue =
+          item.alertFlag === "ERROR_ALERT"
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : convertToUTC(item.lastOccurence);
 
-  setActiveAlarms(formattedData);
-},
+        return {
+          ...item,
+          _rawDate: new Date(item.lastOccurence),
+          priority:
+            item.priority === 1
+              ? "Low"
+              : item.priority === 2
+              ? "Medium"
+              : "High",
+          lastOccurence: lastOccurenceValue,
+        };
+      })
+      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
 
-    args: [fromDate, toDate, siteId],
+    setActiveAlarms(formattedData);
   },
+
+  args: [fromDate, toDate, siteId],
+}
+
 ];
 
 useQueriesmultiiId(statusmulti);

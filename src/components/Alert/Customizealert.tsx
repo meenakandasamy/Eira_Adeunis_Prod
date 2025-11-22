@@ -141,7 +141,7 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     smsEnabled: '',
     parameter: '',
     logic: '',
-    displayName:"",
+    displayName:'',
     emailId: '',
     errorMessage: '',
     status: 'Active',
@@ -165,6 +165,8 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [status, setStatus] = useState<Array<status>>([])
+  console.log(formFields);
+  
   useEffect(() => {
     if (Sitedata.length > 0) {
       setSiteIddata(Sitedata[0].siteId)
@@ -300,6 +302,7 @@ setEquipmentIds(equipmentId)
   )
 
  function onSubmit(data: CustomizeAlertDTO): void {
+  console.log(data,"data");
   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
   const statusdata = status.find((v) => v.label === String(data.status));
   const matchedSites = equipmentdata
@@ -515,10 +518,10 @@ setEquipmentIds(equipmentId)
           'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
+   {
       name: 'displayName',
       label: 'Equipment Name',
-      type: 'multiSelect',
+      type: 'multifieldselect',
       placeholder: 'Equipment Name',
       required: true,
   disabled: edit ? true : !formFields?.siteName,
@@ -604,7 +607,7 @@ setEquipmentIds(equipmentId)
       label: 'Parameter',
       type: 'select',
       placeholder: 'Parameter',
-      disabled: !formFields?.displayName,
+  //  disabled: formFields?.displayName?.length === 0 ? true : false,
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -752,7 +755,7 @@ const allFields = [
 
 const options = {
   status: status.map((state) => state.label),
-  displayName: equipmentdata.map((data) => data.displayName+"-"+data.equipmentId),
+  displayName: equipmentdata.map((data) => data.displayName),
   smsEnabled: ['Yes', 'No'],
   parameter: parameter.map((state: any) => state.stdParameterName),
   parameter1: parameter.map((state: any) => state.stdParameterName),

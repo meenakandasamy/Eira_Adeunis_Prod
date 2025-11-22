@@ -250,6 +250,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields);
+  
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -258,7 +260,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-  const [customerId, setCustomerId] = useState<number>(0)
+  const [customerId, setCustomerId] = useState<number>(session.userTypeName==='OEM'?0:Number(session.customerId))
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
@@ -337,7 +339,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       queryKey: SiteQuery.GET_ALL_SITE,
-      api: session.userTypeName==='OEM'?FetchSitebycompanyId:FetchAllSites,
+      api:session.userTypeName==='OEM'?FetchSitebycompanyId:FetchAllSites,
       setState: (data: Array<Row>) => {
         setIstableloading(true)
         const modified = data.map((item) => ({
@@ -347,7 +349,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         setTableValue(modified)
         setIstableloading(false)
       },
-      id: session.companyId,
+      id:session.userTypeName==='OEM'? session.companyId:session.customerId,
     },
   ])
 
@@ -382,7 +384,9 @@ if (data.combinedSites && data.combinedSites.length > 0) {
 }
     const customerName = customer.find(
       (v) => v.customerName === data.customerName,
-    )
+    )?.customerId||session.customerId
+    console.log(customerName);
+    
     let sites: number[] = [];
     if (data.siteNames && data.siteNames.length > 0) {
   sites = data.siteNames
@@ -402,8 +406,6 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     const multipleControllerValue =
       String(data.multipleController) === 'Yes' ? true : false
     const statusdata = status.find((v) => v.label === String(data.status))
-console.log(statusdata,"fghj");
-
     const {
       combinedDataLogger,
       multipleController,
@@ -415,7 +417,7 @@ console.log(statusdata,"fghj");
     } = data
 
     const file = data.siteImage
-    if (!imagechange) {
+    if (!imagechange||data.siteImage === null) {
       const payload: SiteDTO = {
         ...filteredData,
         installationCapacity: String(data.installationCapacity),
@@ -431,7 +433,7 @@ console.log(statusdata,"fghj");
         isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
         isMobileAlertActive: Boolean(data.mobileNumberToggle),
         status: Number(statusdata?.value),
-        customerId: Number(customerName?.customerId),
+        customerId: Number(customerName),
         createdBy: String(User),
         sectorTypeId: 1,
         listCombinedDataloggerSites: combinedDataLoggerValue ? sites : [],
@@ -446,8 +448,6 @@ console.log(statusdata,"fghj");
       if (siteNameId) {
         delete payload.combinedSites
       }
-      console.log(payload,"payload");
-      
       postMutation.mutate(
         { Site: payload },
         {
@@ -458,6 +458,7 @@ console.log(statusdata,"fghj");
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
+              setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -493,7 +494,7 @@ console.log(statusdata,"fghj");
         timezoneId: Number(selectedTimezone?.timezoneId),
         energyCounter: '0',
 
-        customerId: Number(customerName?.customerId),
+        customerId:Number(customerName),
         isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
         isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
         isMobileAlertActive: Boolean(data.mobileNumberToggle),
@@ -520,6 +521,7 @@ console.log(statusdata,"fghj");
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
+              setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -610,24 +612,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       data.siteImage === null &&
         deleteMutation.mutate(
           { siteId: data.siteId?.toString() || '', site: payload },
-          {
-            onSuccess: () => {
-              setIsOpen(false)
-              setImagechange(false)
-              setFormFields(defaultValues)
-            },
-            onError: (error: any) => {
-              setIsOpen(true)
-              setFormFields(defaultValues)
-              const message = error?.response?.data?.statusDescription
-              if (message?.includes('unique_customer_site')) {
-                toast.error('Site Name already exists for this customer')
-              } else {
-                toast.error(message)
-              }
-              setIsOpen(true)
-            },
-          },
+        
         )
       putMutation.mutate(
         { siteId: data.siteId?.toString() || '', site: payload },
@@ -703,10 +688,11 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setImagechange(false)
           },
           onError: (error: any) => {
-            setFormFields(defaultValues)
+            // setFormFields(defaultValues)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
+               setIsOpen(true)
             } else {
               toast.error(message)
             }
@@ -736,32 +722,37 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    {
-      name: 'customerName',
-      label: 'Customer Name',
-      type: 'select',
-      placeholder: 'Customer Name',
-      required: true,
-      disabled: edit,
-      onChange: (name: string, value: any) => {
-        const customerId = customer.find(
-          (country) => country.customerName === value,
-        )?.customerId
-        if (!customerId) return
-        setCustomerId(customerId)
-        setFormFields((prev: any) => ({
-          ...prev,
-          combinedSites: '',
-          [name]: value,
-        }))
-      },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+   ...(session.userTypeName === "OEM"
+    ? [
+        {
+          name: 'customerName',
+          label: 'Customer Name',
+          type: 'select',
+          placeholder: 'Customer Name',
+          required: true,
+          disabled: edit,
+          onChange: (name: string, value: any) => {
+            const customerId = customer.find(
+              (country) => country.customerName === value,
+            )?.customerId;
+            if (!customerId) return;
+
+            setCustomerId(customerId);
+            setFormFields((prev: any) => ({
+              ...prev,
+              combinedSites: '',
+              [name]: value,
+            }));
+          },
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
+        },
+      ]
+    : []),
     {
       name: 'alertsEmailId',
       label: ' Alarms Email Id',
@@ -1014,7 +1005,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       type: 'select',
       placeholder: 'Select sites',
       required: false,
-      disabled: !formFields?.customerName,
+      disabled: session.userTypeName==='OEM'?!formFields?.customerName:false,
       onChange: (_: any, value: string) => {
         setFormFields({ ...formFields, combinedSites: value })
       },
@@ -1056,6 +1047,37 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+       ...(session.userTypeName === "OEM"&&formFields?.combinedDataLogger === 'Yes'
+    ? [
+        {
+          name: 'status',
+          label: 'status',
+          type: 'elect',
+          placeholder: 'Customer Name',
+          required: true,
+          disabled: edit,
+          onChange: (name: string, value: any) => {
+            const customerId = customer.find(
+              (country) => country.customerName === value,
+            )?.customerId;
+            if (!customerId) return;
+
+            setCustomerId(customerId);
+            setFormFields((prev: any) => ({
+              ...prev,
+              combinedSites: '',
+              [name]: value,
+            }));
+          },
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
+        },
+      ]
+    : []),
 
     {
       name: 'siteImage',
@@ -1067,7 +1089,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       onChange: async (name: string, value: any) => {
         setFormFields((prev: any) => ({
           ...prev,
-          [name]: value ?? null,
+          [name]: value ,
         }))
         setImagechange(true)
       },

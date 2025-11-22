@@ -189,7 +189,7 @@ const state=[  {
     },
      {
       queryKey: CustomerQuery.GET_ALL_CUSTOMER,
-      api:session.userTypeName==='OEM'?FetchAllCustomers:FetchCompanybyId,
+      api:session.userTypeName==='OEM'?FetchCompanybyId:FetchAllCustomers,
       setState: (res: any) => {
         setTableloading(true)
         const data = Array.isArray(res) ? res : [res]
@@ -201,7 +201,7 @@ const state=[  {
         setTableValue(modified)
          setTableloading(false)
       },
-      id:session.companyId,
+      id:session.userTypeName==='OEM'?session.companyId:session.customerId,
     },
   ])
 
@@ -252,7 +252,12 @@ function onSubmit(data: CustomerDTO): void {
           setImagechange(false);
         },
         onError: (error: any) => {
-          console.error("Error:", error);
+                const message = error?.response?.data?.statusDescription;
+             if (message?.includes("unique_customername")) {
+          toast.error("Role Name already exists");
+        } else {
+          toast.error(message || "Something went wrong");
+        }
         },
       }
     );
@@ -286,7 +291,12 @@ function onSubmit(data: CustomerDTO): void {
           setImagechange(false);
         },
         onError: (error: any) => {
-          console.error("Error:", error);
+                const message = error?.response?.data?.statusDescription;
+              if (message?.includes("unique_customername")) {
+          toast.error("Customer Name already exists");
+        } else {
+          toast.error(message || "Something went wrong");
+        }
          // toast.error("Failed to add customer.");
         },
       }
@@ -360,7 +370,14 @@ file === null &&
             setImagechange(false);
           },
           onError: (error: any) => {
-            console.error("Update error:", error);
+                const message = error?.response?.data?.statusDescription;
+                  console.log(message);
+                
+              if (message?.includes("unique_customername")) {
+          toast.error("Customer Name already exists");
+        } else {
+          toast.error(message || "Something went wrong");
+        }
           },
         }
       );
@@ -386,7 +403,14 @@ file === null &&
         setImagechange(false);
       },
       onError: (error: any) => {
-        console.error("Update error:", error);
+            const message = error?.response?.data?.statusDescription;
+                  console.log(message);
+                
+              if (message?.includes("unique_customername")) {
+          toast.error("Customer Name already exists");
+        } else {
+          toast.error(message || "Something went wrong");
+        }
       },
     }
   );

@@ -4,6 +4,7 @@ import MultiSelectWithContainer from './MultiSelectContainer'
 import {FileUpload} from '../form/fileUpload'
 import { ProductsViewer } from './productsViewer'
 import type { Field } from '@/types/form'
+import { CheckboxField } from '../form/Checkbox'
 import { useAppForm } from '@/hooks/app.form'
 import DraggableList from './../ui/draggableList'
 import type { DraggableItem } from './../ui/draggableList'
@@ -13,7 +14,8 @@ interface CustomFormProps {
   submitFunction: (value: any) => void
   onClose: () => void
   onChange?: (name: string, value: any, form?: any) => void
-  fields: Array<Field>
+  fields: Array<Field>,
+  fielddata:Array<Field>,
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
   label?: string
@@ -34,6 +36,7 @@ export function CustomForm({
   // onChange,
   onClose,
   fields,
+  fielddata,
   options,
   styles,
   label,
@@ -53,11 +56,11 @@ export function CustomForm({
       submitFunction(value)
     },
   })
-  console.log(form,"form");
+  console.log(fields);
+  console.log(fielddata);
+  
   
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-  console.log(formData)
-console.log(formData);
 
   useEffect(() => {
     setFormData(initialValues)
@@ -82,6 +85,8 @@ console.log(formData);
         onSubmit={(e) => {
           e.preventDefault()
           e.stopPropagation()
+          console.log(form);
+          
           form.handleSubmit()
         }}
         className={
@@ -105,10 +110,10 @@ console.log(formData);
         {/* Scrollable Form Fields */}
         <div className="overflow-y-auto overflow-x-hidden  flex-1 p-4 md:p-6">
           <div
-            className={
-              styles?.grid ||
-              'grid grid-cols-1 sm:grid-cols-2 gap-4  md:gap-6 w-full'
-            }
+           className={
+  styles?.grid ||
+  `grid grid-cols-1 ${buttonLabel === "Report" ? "sm:grid-cols-3" : "grid-cols-2"} gap-4 md:gap-6 w-full`
+}
           >
             {fields.map((fieldItem: Field) => (
               <div key={fieldItem.name}>
@@ -129,6 +134,7 @@ console.log(formData);
                           fieldItem.onChange?.(name, value)
                           form.setFieldValue(name, value)
                         }}
+                      
                          required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
@@ -230,7 +236,25 @@ console.log(formData);
                         placeholder={fieldItem.placeholder || 'Select options'}
                         disabled={fieldItem.disabled}
                       />
-                    ) : fieldItem.type === 'toggle' ? (
+                    ) 
+                    : fieldItem.type === 'multifieldselect' ? (
+                      <fieldProps.Multifieldselect
+                        label={fieldItem.label}
+                        options={options[fieldItem.name]??[]}
+                            //  values={options[fieldItem.name]}
+                        styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
+                        }
+                        selected={fieldItem.value! as Array<string>}
+                        onChange={(value) => {
+                          fieldItem.onChange?.(fieldItem.name, value, form)
+                          form.setFieldValue(fieldItem.name, value)
+                        }}
+                        required={fieldItem.required}
+                        placeholder={fieldItem.placeholder || 'Select options'}
+                        disabled={fieldItem.disabled}
+                      />
+                    ): fieldItem.type === 'toggle' ? (
                       <fieldProps.ToggleField
                         label={fieldItem.label}
                         placeholder={fieldItem.placeholder}
@@ -297,7 +321,7 @@ console.log(formData);
             <div>Webdyn\\{formData?.ftpFolder}\DATA</div>
           </div>
         </div>)}
-          {availableItems.length > 0 && (
+          {folderPath==="Report" && (
             <div>
               {' '}
               <DraggableList

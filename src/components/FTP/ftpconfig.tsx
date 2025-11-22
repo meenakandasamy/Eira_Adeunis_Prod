@@ -221,9 +221,16 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
           setIsOpen(false)
           setFormFields(defaultValues)
         },
-        onError: (error: any) => {
-          //toast.error(`Failed to Update FTP: ${error.response.data || error}`)
-        },
+       onError: (error: any) => {
+  const message = error?.response?.data;
+
+  if (message?.includes("folder already exists")) {
+    toast.error("Ftp Folder Name already exists");
+    
+  }else{
+  toast.error(`Failed to Update FTP: ${message || error}`);}
+},
+
       },
     )
   }

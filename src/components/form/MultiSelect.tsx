@@ -66,6 +66,7 @@ const toggleOption = (option: string) => {
   field.handleChange(updated);
 
   field.handleBlur();  // 🔥 ADD THIS
+  
 };
 
 
