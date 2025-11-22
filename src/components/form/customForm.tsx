@@ -236,7 +236,25 @@ export function CustomForm({
                         placeholder={fieldItem.placeholder || 'Select options'}
                         disabled={fieldItem.disabled}
                       />
-                    ) : fieldItem.type === 'toggle' ? (
+                    ) 
+                    : fieldItem.type === 'multifieldselect' ? (
+                      <fieldProps.Multifieldselect
+                        label={fieldItem.label}
+                        options={options[fieldItem.name]??[]}
+                            //  values={options[fieldItem.name]}
+                        styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
+                        }
+                        selected={fieldItem.value! as Array<string>}
+                        onChange={(value) => {
+                          fieldItem.onChange?.(fieldItem.name, value, form)
+                          form.setFieldValue(fieldItem.name, value)
+                        }}
+                        required={fieldItem.required}
+                        placeholder={fieldItem.placeholder || 'Select options'}
+                        disabled={fieldItem.disabled}
+                      />
+                    ): fieldItem.type === 'toggle' ? (
                       <fieldProps.ToggleField
                         label={fieldItem.label}
                         placeholder={fieldItem.placeholder}

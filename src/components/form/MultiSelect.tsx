@@ -12,7 +12,6 @@ export const MultiSelect = ({
   placeholder = "Select options...",
   disabled,
   required,
-    onChange,
   styles = {},
 }) => {
   const [open, setOpen] = useState(false);
@@ -67,6 +66,7 @@ const toggleOption = (option: string) => {
   field.handleChange(updated);
 
   field.handleBlur();  // 🔥 ADD THIS
+  
 };
 
 

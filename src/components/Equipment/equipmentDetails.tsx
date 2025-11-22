@@ -414,7 +414,7 @@ useEffect(() => {
           console.log(error, 'error')
 
           toast.error(
-            `Failed to add Site Equipment: ${error.response.data.statusDescription || error}`,
+            ` ${error.response.data.statusDescription || error}`,
           )
           setFormFields(defaultValues)
         },
@@ -493,6 +493,7 @@ useEffect(() => {
       type: 'select',
       placeholder: 'Site Name',
       required: true,
+       disabled: edit,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
         console.log(siteId)
