@@ -148,21 +148,16 @@ interface Standardparameter extends BaseProps {}
   )
 
   function onSubmit(data: standardparameterDTO): void {
-    console.log(data)
-
     const statusdata = status.find((v) => v.label === String(data.status))
-    const customerr = Customer.find((v) => v.customerName === data.customerName)
+    const customerr = Customer.find((v) => v.customerName === data.customerName)?.customerId||session.customerId
     console.log(customerr, statusdata)
 
     const payload: standardparameterDTO = {
       ...data,
       status: statusdata?.value,
-      customerId:customerr?.customerId,
+      customerId:Number(Customer),
       createdBy: Number(User),
     }
-
-    console.log('Payload for submission:', payload)
-
     postMutation.mutate(
       { standard: [payload] },
       {
@@ -183,13 +178,13 @@ interface Standardparameter extends BaseProps {}
     console.log(data)
 
     const statusdata = status.find((v) => v.label === String(data.status))
-    const customerr = Customer.find((v) => v.customerName === data.customerName)
+    const customerr = Customer.find((v) => v.customerName === data.customerName)?.customerId||session.customerId
     console.log(customerr, statusdata)
 
     const payload: standardparameterUpdateDTO = {
       ...data,
       status: statusdata?.value ,
-      customerId:customerr?.customerId ,
+      customerId:Number(customerr),
       lastUpdatedBy: Number(User),
     }
 
@@ -253,19 +248,38 @@ const fields: Array<Field> = [
       },
   },
 
+    ...(session.userTypeName === "OEM"
+    ? [
         {
           name: 'customerName',
           label: 'Customer Name',
           type: 'select',
-          placeholder: 'Choose Customer',
-           required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+          placeholder: 'Customer Name',
+          required: true,
+          // disabled: edit,
+          onChange: (name: string, value: any) => {
+            const customerId = customer.find(
+              (country) => country.customerName === value,
+            )?.customerId;
+            if (!customerId) return;
+
+            setCustomerId(customerId);
+            setFormFields((prev: any) => ({
+              ...prev,
+              combinedSites: '',
+              [name]: value,
+            }));
+          },
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
         },
+      ]
+    : []),
+        
 
   {
     name: 'status',

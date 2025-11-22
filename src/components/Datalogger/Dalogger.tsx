@@ -869,10 +869,10 @@ console.log(payload,"payload");
 
  const options = {
     status: status.map((state) => state.label),
-   siteName: siteName.map((v) => v.siteName).sort((a, b) => a.localeCompare(b)),
-equipmentMake: equipmentMake.map((v) => v.equipmentMakeName).sort((a, b) => a.localeCompare(b)),
-dataLoggerName: datalogger.map((v) => v.dataLoggerName).sort((a, b) => a.localeCompare(b)),
-stdParameterName: stdParameter.map((v) => v.stdUom).sort((a, b) => a.localeCompare(b)),
+   siteName: siteName.map((v) => v.siteName),
+equipmentMake: equipmentMake.map((v) => v.equipmentMakeName),
+dataLoggerName: datalogger.map((v) => v.dataLoggerName),
+stdParameterName: stdParameter.map((v) => v.stdUom),
  filePath: formFields?.equipmentMake ? filepath.map((v) => v.filePath) :
       filepathbydirectory.map((v) => v),
 
