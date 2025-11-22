@@ -190,8 +190,8 @@ export default function EquipmentCategory(
       status: status === 'Active' ? 1 : 0,
       lastUpdatedBy: String(UserId) || '',
       sectorTypeId: selectedSector?.sectorTypeId || 0,
-      categoryCode: originalCategory?.categoryCode || '', // Preserve existing value or set empty
-      categoryGroup: originalCategory?.categoryGroup || '', // Preserve existing value or set empty
+      categoryCode: originalCategory?.categoryCode || '',
+      categoryGroup: originalCategory?.categoryGroup || '', 
     }
 
     putMutation.mutate(
