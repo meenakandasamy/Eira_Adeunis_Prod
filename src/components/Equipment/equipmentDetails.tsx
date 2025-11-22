@@ -403,8 +403,6 @@ useEffect(() => {
   setSiteIddata(siteId)
   setSelectedRole(siteName)
   setFormFields(defaultValues)
-
-  // ✅ Refetch the equipment list automatically
   await queryClient.invalidateQueries({
     queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
   })
@@ -479,7 +477,7 @@ useEffect(() => {
           
         },
         onError: (error: any) => {
-          toast.error(`Failed to update Site Equipment: ${error.message || error}`)
+          toast.error(`${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
