@@ -39,8 +39,7 @@ enum SiteEndpoints {
   getAllSiteCapacityUnits = import.meta.env.VITE_SITE_CAPASITY_UNITS,
    getAllsiteMap= import.meta.env.VITE_SITE_MAP_LIST_COMPANYID,
 }
-const Id = sessionStorage.getItem("companyId");
-export const FetchAllSites = async () => {
+export const FetchAllSites = async (Id:any) => {
   try {
     const response = await baseUrl.get(`${SiteEndpoints.getAllcustomerId}/${Id}`)
     return response.data
@@ -49,7 +48,7 @@ export const FetchAllSites = async () => {
     throw error
   }
 }
-export const FetchSitebycompanyId = async () => {
+export const FetchSitebycompanyId = async (Id:any) => {
   try {
     const response = await baseUrl.get(`${SiteEndpoints.getCompanyById}/${Id}`)
     return response.data

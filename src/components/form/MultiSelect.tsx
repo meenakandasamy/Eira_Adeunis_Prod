@@ -12,6 +12,7 @@ export const MultiSelect = ({
   placeholder = "Select options...",
   disabled,
   required,
+    onChange,
   styles = {},
 }) => {
   const [open, setOpen] = useState(false);
