@@ -31,8 +31,9 @@ interface PlantMapCardPageProps {
   resetKey?: number;
 }
 
-const DEFAULT_CENTER: [number, number] = [23.5, 78.0];
-const DEFAULT_ZOOM = 5;
+const DEFAULT_CENTER: [number, number] = [20, 0]; // Center of world
+const DEFAULT_ZOOM = 2; // World view
+
 
 export function PlantMapCardPage({
   selectedStatus,

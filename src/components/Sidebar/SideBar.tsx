@@ -61,7 +61,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed lg:relative top-0 left-0 h-full z-[999] bg-[#969696] text-white transition-all duration-300 flex flex-col
+      className={`fixed lg:relative top-0 left-0 h-full z-[999] bg-[#ffffff]
+ text-[#2d5475]
+ transition-all duration-300 flex flex-col
         ${isOpen ? 'w-64' : 'w-16'} 
         ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
     >
@@ -95,7 +97,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     if (window.innerWidth < 1024) closeSidebar();
   }}
   className={`font-normal w-full flex items-center ${isOpen ? 'justify-start px-3 gap-1' : 'justify-center'} rounded-lg
-    ${isActive ? 'bg-teal-600 text-white' : 'bg-[rgb(5,134,142)] text-white'} 
+    ${isActive ? 'bg-teal-600 text-white' : 'bg-[#05868E] text-white'} 
     hover:bg-[rgb(73,169,169)] hover:text-white 
     py-2 text-sm lg:text-base transition`}
 >
@@ -151,12 +153,16 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                         }}
                         className={`flex items-center gap-2 w-full text-left px-2 py-1 
                           rounded-md transition text-xs lg:text-sm 
-                          ${isSubActive ? 'bg-teal-600 text-white' : 'hover:bg-teal-700'}`}
+                          ${isSubActive 
+  ? 'bg-[#77bebe] ' 
+  : 'hover:bg-[#77bebe]'
+}
+`}
                       >
                         {subItem.icon && <subItem.icon size={16} />}
                         <div className="flex flex-col overflow-hidden">
                           <span className="truncate" title={subItem.label}>
-                            {subItem.label}
+                            {subItem.label} 
                           </span>
                           {subItem.sublabel && (
                             <span className="truncate" title={subItem.sublabel}>

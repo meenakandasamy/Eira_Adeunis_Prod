@@ -188,14 +188,14 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'exportEnergy',
-      label: 'Export Energy',
+      label: 'Export Energy (kWh)',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
       id: 'peakPower',
-      label: 'Peak Power',
+      label: 'Peak Power (kW)',
       defaultView: true,
       view: true,
       filterable: true,
