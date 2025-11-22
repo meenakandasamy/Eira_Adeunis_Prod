@@ -183,81 +183,81 @@ const useDependentQueriesWithId = (
   }
 }
 // Mutation hook
-const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
-  const mutation = useMutation({
-    mutationFn: (data: any) => api(data),
-
-    onSuccess: (response: any) => {
-      // ✅ Removed toast.success here
-      if (refetch) refetchQuery(refetch)
-      if (fetch) refetchQuery(fetch)
-    },
-
-onError: (error: any) => {
-  let errorMessage =
-    error?.response?.data?.statusDescription ||
-    error?.response?.data?.message ||
-    error?.response?.data ||
-    error?.message ||
-    'Something went wrong. Please try again.'
-
-  if (typeof errorMessage === 'string') {
-    const msg = errorMessage.toLowerCase()
-
-
-    if (msg.includes('customer')) {
-      toast.error('Customer name already exists.')
-      return        
-    }
-
-    if (msg.includes('userrole_unique_role_customer')) {
-      toast.error('Role name already exists.')
-      return
-    }
-
-    if (msg.includes('email') && msg.includes('exists')) {
-      toast.error('Email already exists.')
-      return
-    }
-
-    if (msg.includes('uplicate')) {
-      toast.error('Duplicate entry detected.')
-      return
-    }
-
-    if (errorMessage.length > 120) {
-      toast.error('Something went wrong. Please check your input.')
-      return
-    }
-  }
-  console.log(errorMessage,"errorMessage");
-  
-
-  toast.error(errorMessage)
-}
-
-
-  })
-
-  return mutation
-}
-// const useMutationFn = (api: any, refetch: any,fetch?: any) => {
+// const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
 //   const mutation = useMutation({
 //     mutationFn: (data: any) => api(data),
 
- 
-//     onSuccess: () => {
-//       refetchQuery(refetch);
-//       refetchQuery(fetch);
+//     onSuccess: (response: any) => {
+//       // ✅ Removed toast.success here
+//       if (refetch) refetchQuery(refetch)
+//       if (fetch) refetchQuery(fetch)
 //     },
-//     onError: (error: any) => {
-//       console.error(error);
-//     },
-//   });
-//   console.log(mutation);
+
+// onError: (error: any) => {
+//   let errorMessage =
+//     error?.response?.data?.statusDescription ||
+//     error?.response?.data?.message ||
+//     error?.response?.data ||
+//     error?.message ||
+//     'Something went wrong. Please try again.'
+
+//   // if (typeof errorMessage === 'string') {
+//   //   const msg = errorMessage.toLowerCase()
+
+
+//   //   if (msg.includes('customer')) {
+//   //     toast.error('Customer name already exists.')
+//   //     return        
+//   //   }
+
+//   //   if (msg.includes('userrole_unique_role_customer')) {
+//   //     toast.error('Role name already exists.')
+//   //     return
+//   //   }
+
+//   //   if (msg.includes('email') && msg.includes('exists')) {
+//   //     toast.error('Email already exists.')
+//   //     return
+//   //   }
+
+//   //   if (msg.includes('uplicate')) {
+//   //     toast.error('Duplicate entry detected.')
+//   //     return
+//   //   }
+
+//   //   if (errorMessage.length > 120) {
+//   //     toast.error('Something went wrong. Please check your input.')
+//   //     return
+//   //   }
+//   // }
+//   // console.log(errorMessage,"errorMessage");
   
-//   return mutation;
-// };
+
+//   toast.error(errorMessage)
+// }
+
+
+//   })
+
+//   return mutation
+// }
+const useMutationFn = (api: any, refetch: any,fetch?: any) => {
+  const mutation = useMutation({
+    mutationFn: (data: any) => api(data),
+
+ 
+    onSuccess: () => {
+      refetchQuery(refetch);
+      refetchQuery(fetch);
+    },
+    onError: (error: any) => {
+      console.error(error);
+    },
+  });
+  console.log(mutation);
+  
+  return mutation;
+};
 
 export {
   useQueryFn,

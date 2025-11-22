@@ -690,6 +690,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
+       setCustomerId(Number(0))
   }
 
   const handleOptionClick = (option: string, row: any) => {
@@ -697,7 +698,10 @@ export const UserConfiguration = (props: User): JSX.Element => {
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
-
+  const customerId = customerList.find(
+        (country) => country.customerName === row.customerName,
+      )?.customerId
+      setCustomerId(Number(customerId))
       const matchedUser = maplist.find((user) => user.userId === row.userId)
       const filteredSiteNames = matchedUser?.sitemap.map(
         (site: any) => site.siteName + '--' + site.siteId,

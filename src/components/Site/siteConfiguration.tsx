@@ -458,6 +458,7 @@ console.log(statusdata,"fghj");
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
+              setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -520,6 +521,7 @@ console.log(statusdata,"fghj");
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
+              setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -618,7 +620,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             },
             onError: (error: any) => {
               setIsOpen(true)
-              setFormFields(defaultValues)
+              // setFormFields(defaultValues)
               const message = error?.response?.data?.statusDescription
               if (message?.includes('unique_customer_site')) {
                 toast.error('Site Name already exists for this customer')
@@ -643,6 +645,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
+               setIsOpen(true)
             } else {
               toast.error(message)
             }
@@ -707,6 +710,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
+               setIsOpen(true)
             } else {
               toast.error(message)
             }

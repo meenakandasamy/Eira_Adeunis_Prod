@@ -289,75 +289,7 @@ export function CustomForm({
               </div>
             ))}
           </div>
-{buttonLabel==="Report"&&(<div> <div className="font-bold text-gray-800 dark:text-gray-100">
-            Screen and Permission
-          </div>
-          <div className="flex justify-center items-center">
-            <div
-              className="max-h-[45vh] overflow-y-auto overflow-x-hidden w-[55vw] p-8 rounded-xl backdrop-blur-md shadow-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"
-              style={{
-                scrollbarWidth: 'auto',
-                msOverflowStyle: 'auto',
-              }}
-            >
-              {fielddata.map((fieldItem) => (
-                <div key={fieldItem.name}>
-                  <form.AppField name={fieldItem.name}>
-                    {(fieldProps) => {
-                      if (
-                        fieldItem.type === 'checkbox' &&
-                        Array.isArray(fieldItem.values)
-                      ) {
-                        return (
-                          <div className="flex mb-2">
-                            <div className="text-gray-700 dark:text-gray-200 font-medium w-[18vw] flex items-center">
-                              {fieldItem.label}
-                            </div>
-                            <div className="flex flex-wrap flex-1 ">
-                              {fieldItem.values.map(
-                                (checkboxOption: PermissionType) => {
-                                  const checkboxName = `${fieldItem.name}.${checkboxOption.name}`
-                                  return (
-                                    <div
-                                      key={checkboxName}
-                                      className="flex-1 min-w-[30%]  "
-                                    >
-                                      <CheckboxField
-                                        label={checkboxOption.label}
-                                        styles={fieldItem.styles}
-                                        disabled={fieldItem.disabled}
-                                        checked={
-                                          formData?.[fieldItem.name]?.[
-                                            checkboxOption.name
-                                          ] ?? false
-                                        }
-                                        onChange={(name, value) => {
-                                          const updatedGroup = {
-                                            ...formData[fieldItem.name],
-                                            [checkboxOption.name]: value,
-                                          }
-                                          handleChange(
-                                            fieldItem.name,
-                                            updatedGroup,
-                                          )
-                                          fieldItem.onChange?.(name, value)
-                                        }}
-                                      />
-                                    </div>
-                                  )
-                                },
-                              )}
-                            </div>
-                          </div>
-                        )
-                      }
-                      return null
-                    }}
-                  </form.AppField>
-                </div>
-              ))}
-            </div>
-          </div></div>)}
+
 {label==="Update FTP Configuration Details"&&formData?.modeOfTransfer==="FTP"&&(
               <div className="mt-6">
           <div className="grid grid-cols-2 gap-1 items-center">
@@ -371,7 +303,7 @@ export function CustomForm({
             <div>Webdyn\\{formData?.ftpFolder}\DATA</div>
           </div>
         </div>)}
-          {availableItems.length > 0 && (
+          {folderPath==="Report" && (
             <div>
               {' '}
               <DraggableList
