@@ -239,7 +239,30 @@ useEffect(() => {
           value1: secondParam.value,
         }
       })
-      setTableValue(modified)
+      
+      // Sort by: Level 1 - Site Name (alphabetical), Level 2 - Equipment Name (alphabetical), Level 3 - From Time
+      const sorted = modified.sort((a, b) => {
+        // Level 1: Sort by Site Name (alphabetical)
+        const siteNameA = (a.siteName || '').toLowerCase()
+        const siteNameB = (b.siteName || '').toLowerCase()
+        if (siteNameA !== siteNameB) {
+          return siteNameA.localeCompare(siteNameB)
+        }
+        
+        // Level 2: Sort by Equipment Name (alphabetical)
+        const displayNameA = (a.displayName || '').toLowerCase()
+        const displayNameB = (b.displayName || '').toLowerCase()
+        if (displayNameA !== displayNameB) {
+          return displayNameA.localeCompare(displayNameB)
+        }
+        
+        // Level 3: Sort by From Time
+        const fromTimeA = a.fromTime || '00:00'
+        const fromTimeB = b.fromTime || '00:00'
+        return fromTimeA.localeCompare(fromTimeB)
+      })
+      
+      setTableValue(sorted)
     }
   }, [rawAlerts, Sitedata, allequipmentlist, status])
 
