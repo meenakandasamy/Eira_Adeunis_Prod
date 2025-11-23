@@ -873,7 +873,9 @@ if (mappedOperators.length === 1) {
   return (
     <div className="m-2.5">
       {isLoading ? (
-        <Loader />
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
       ) : isError ? (
         toast.error('Failed to load Equipment!')
       ) : (

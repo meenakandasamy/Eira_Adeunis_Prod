@@ -202,6 +202,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
+    const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentType, setEquipmentType] = useState<Array<EquipmentType>>([])
   const [equipmentMap, setEquipmentmap] = useState<Array<EquipmentMap>>([])
   const [equipmentdata, setEquipmentdata] = useState<Array<EquipmentType>>([])
@@ -304,6 +305,7 @@ useEffect(() => {
       queryKey: EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
       api: FetchAllEquipmentdetailss,
       setState: (data: Array<Row>) => {
+           setTableloading(true)
         const modified = data.map((item) => ({
           ...item,
           equipmentType: item.equipmentType,
@@ -312,6 +314,7 @@ useEffect(() => {
           status: item.status === 1 ? 'Active' : 'Inactive',
         }))
         setTableValue(modified)
+           setTableloading(false)
       },
       id: siteIddata ?? '',
     },
@@ -796,8 +799,10 @@ const equipmentMapDisplay = equipmentMap.reduce(
 
   return (
     <div className="m-2.5">
-      {isLoading ? (
-        <Loader />
+      {isLoading&&Tableloading ? (
+         <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
       ) : isError ? (
         toast.error('Failed to load Equipment!')
       ) : (

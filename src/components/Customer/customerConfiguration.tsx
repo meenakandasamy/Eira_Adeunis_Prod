@@ -673,7 +673,7 @@ customerLogoPath:row.customerLogoPath
   
    return (
     <div className="m-2.5">
-      {isLoading ? (  // 👈 Added condition for loader
+      {Tableloading ? (  // 👈 Added condition for loader
         <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>

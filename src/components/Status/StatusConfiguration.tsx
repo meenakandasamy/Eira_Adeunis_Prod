@@ -86,7 +86,7 @@ label?: string;
     }));
     setTableValue(modified);
   },
-  id:session.companyId,
+  id:session.userTypeName==='OEM'?session.companyId:session.customerId,
     },
      {
       queryKey: commonQuery. GET_ALL_CUSTOMER,
@@ -109,14 +109,14 @@ label?: string;
 
 
 function onSubmit(data: statusDTO): void {
-  const customer = customerdata.find(v => v.customerName === data.customerName);
+  const customer = customerdata.find(v => v.customerName === data.customerName)?.customerId||session.customerId;
      const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
 const {customerName,statusMasterId,...filter}=data
   const payload: statusDTO = {
     ...filter, // Assuming filter is defined
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
+    customerId:Number(customer) ,
     status: Number(statusdata?.value),
     createdBy:String(userId),
   };
@@ -141,14 +141,16 @@ const {customerName,statusMasterId,...filter}=data
 
   function onUpdate(data: statusUpdateDTO): void {
 
- const customer = customerdata.find(v => v.customerName === data.customerName);
+ const customer = customerdata.find(v => v.customerName === data.customerName)?.customerId
+console.log(customer);
+
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
 const {customerName,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, 
-    customerId:Number(customer?.customerId) ,
+    customerId:Number(customer) ,
    status: Number(statusdata?.value),
     lastUpdatedBy:String(userId)
     
@@ -192,8 +194,8 @@ const fields: Array<Field> = [
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
   },
-  // ...(!isOEM
-  //   ? [
+  ...(session.userTypeName === "OEM"
+    ? [
         {
           name: 'customerName',
           label: 'Customer Name',
@@ -207,8 +209,8 @@ const fields: Array<Field> = [
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
         },
-    //   ]
-    // : []),
+      ]
+    : []),
   {
     name: 'status',
     label: 'Status',

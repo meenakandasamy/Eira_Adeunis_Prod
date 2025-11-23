@@ -269,7 +269,9 @@ const getActionButtons = (r: any) => (
 
   const tabs: Array<Tab> = [{ label: 'All Costs', value: 'all' }]
 
-  if (isSiteLoading || loading) return <Loader />
+  if (isSiteLoading || loading) return   <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
 
  const handleFormSubmit = async (data: any[]) => {
   try {
