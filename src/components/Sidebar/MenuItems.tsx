@@ -84,7 +84,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/errorCode', label: 'Error Codes', id: 'errorConfiguration', icon: Bug,},
       { to: '/user/datalogger', label: 'Parameters Mapping', id: 'dataLoggerConfiguration', icon: Upload, },
       { to: '/user/defmaster', label: 'Parameters Mapping Template', id: 'defMaster', icon: File ,},
-       { to: '/user/sitemap', label: 'Site Map', id: 'userSiteMap', icon: FolderKanban },
+       { to: '/user/sitemap', label: 'Users / Sites mapping', id: 'userSiteMap', icon: FolderKanban },
     ],
   },
    {
