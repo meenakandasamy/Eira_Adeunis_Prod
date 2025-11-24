@@ -231,11 +231,7 @@ useEffect(() => {
    const selectedEquipment = equipmentType.filter(
   (data) => data.categoryId === selectedCategory?.categoryId
 );
-
-      console.log("CategoryId:", selectedCategory.categoryId);
-      console.log("Matching Equipments:", selectedEquipment);
-
-       setEquipmentdata(selectedEquipment); // uncomment when needed
+       setEquipmentdata(selectedEquipment); 
     }
   }
 }, [formFields?.equipmentCategory, equipmentcatrgory, equipmentType]);
@@ -316,7 +312,7 @@ useEffect(() => {
         setTableValue(modified)
            setTableloading(false)
       },
-      id: siteIddata ?? '',
+      id: siteIddata,
     },
   ]
   const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
@@ -799,7 +795,7 @@ const equipmentMapDisplay = equipmentMap.reduce(
 
   return (
     <div className="m-2.5">
-      {isLoading&&Tableloading ? (
+      {Tableloading ? (
          <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>

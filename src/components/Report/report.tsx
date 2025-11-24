@@ -474,19 +474,19 @@ export const Report = (props: Report): JSX.Element => {
       },
     },
 
-    {
-      name: 'emailId_CC',
-      label: 'CC EmailId',
-      type: 'text',
-      // required:true,
-      placeholder: 'EmailId',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
+    // {
+    //   name: 'emailId_CC',
+    //   label: 'CC EmailId',
+    //   type: 'text',
+    //   // required:true,
+    //   placeholder: 'EmailId',
+    //   styles: {
+    //     wrapper: 'flex flex-col gap-1',
+    //     label: 'text-sm font-medium text-gray-500',
+    //     input:
+    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+    //   },
+    // },
     {
       name: 'exportType',
       label: 'Export Type',
