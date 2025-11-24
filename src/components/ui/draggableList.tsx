@@ -122,7 +122,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
                        bg-gray-100 dark:bg-gray-900 
                        shadow-md min-h-[300px]"
           >
-            <h3 className="font-bold mb-4 text-lg text-gray-800 dark:text-gray-100">
+            <h3 className="font-bold mb-2 text-lg text-gray-800 dark:text-gray-100">
               Available Parameters
             </h3>
             <SortableContext
@@ -147,7 +147,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
                        bg-gray-100 dark:bg-gray-900 
                        shadow-md min-h-[300px]"
           >
-            <h3 className="font-bold mb-4 text-lg text-gray-800 dark:text-gray-100">
+            <h3 className="font-bold mb-2 text-lg text-gray-800 dark:text-gray-100">
               Selected Parameters
             </h3>
             <SortableContext

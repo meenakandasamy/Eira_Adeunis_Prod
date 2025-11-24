@@ -151,7 +151,7 @@ export const Report = (props: Report): JSX.Element => {
   console.log(availableParameters, 'availableParameters')
   useEffect(() => {
     if (!Array.isArray(Parameter) || Parameter.length === 0) return
-  if (isOpen) return
+if (isOpen) return; 
     // build quick lookup map: id -> name
     const paramMap = new Map<number, string>()
     Parameter.forEach((p) => {
@@ -164,12 +164,16 @@ export const Report = (props: Report): JSX.Element => {
       id: String(param.parameterId),
       content: <div>{param.parameterName}</div>,
     }))
+    console.log(mapped);
+    
     setAvailableParameters(mapped)
     setSelectedParameters([])
 
     if (tableValue.length > 0) {
       const updatedTableValue = tableValue.map((item) => {
         let parameterName = item.parameterName || ''
+
+        // helper: normalize parameterIds into number array
         const normalizeIds = (raw: any): number[] => {
           if (raw == null) return []
           if (Array.isArray(raw)) {
@@ -192,12 +196,11 @@ export const Report = (props: Report): JSX.Element => {
         if (ids.length > 0) {
           // map ids -> names using paramMap (preserve given order)
           const names = ids
-
             .map((id) => paramMap.get(id) ?? '')
             .filter((n) => n !== '')
-            .join(' , ')
-          parameterName = names
+            .join(', ')
 
+          parameterName = names
         } else {
           // Fallback: item.parameterIds not present or empty.
           // Try to detect known parameter names inside the existing parameterName string
@@ -575,7 +578,7 @@ export const Report = (props: Report): JSX.Element => {
     setFormFields(defaultValues)
     setCurrentReportId('')
      setAvailableParameters([])
-    setSelectedParameters([])
+    // setSelectedParameters([])
   }
 
   function handleOptionClick(option: string, row: any) {
