@@ -1260,7 +1260,9 @@ const matchedSiteNames =
   return (
     <div className="m-2.5">
       {Istableloading ? (
-        <Loader />
+         <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
       ) : isError ? (
         toast.error('Failed to load products!')
       ) : (

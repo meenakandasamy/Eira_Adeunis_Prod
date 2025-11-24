@@ -510,9 +510,9 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
  return (
   <div className="m-2.5">
     {isLoading || Tableloading ? ( // 👈 Show loader until all data loads
-      <div className="flex justify-center items-center h-[80vh]">
-        <Loader />
-      </div>
+    <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
     ) : isError ? (
       toast.error('Failed to load data!')
     ) : (
