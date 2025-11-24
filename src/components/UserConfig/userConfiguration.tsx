@@ -317,7 +317,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
           setIsOpen(false)
           setFormFields(defaultValues)
         },
-        onError: (err: any) => setIsOpen(true),
+       onError: (err: any) => {
+        console.log(err.response.data.statusCode,"err");
+        if(err.response.data.statusCode=== 406){
+          toast.error(`Email already exists`)
+        }else{
+          toast.error(`Failed to update user: ${err.message}`)}
+        },
       },
     )
   }
@@ -379,7 +385,11 @@ export const UserConfiguration = (props: User): JSX.Element => {
           ;(setIsOpen(false), setFormFields(defaultValues))
         },
         onError: (err: any) => {
-          toast.error(`Failed to update user: ${err.message}`)
+          if(err.response.data.statusCode=== 406){
+          toast.error(`Email already exists`)
+        }else{
+          toast.error(`Failed to update user: ${err.message}`)}
+     
         },
       },
     )
