@@ -513,8 +513,8 @@ useEffect(() => {
     {
       name: 'displayName',
       label: 'Equipment Name',
-      type: 'text',
-      placeholder: 'Equipment Name',
+      type: 'toggletext',
+      placeholder: 'Enter Equipment Name as set in Data Logger .daq file',
       disabled: edit,
       required: true,
       styles: {
