@@ -89,7 +89,7 @@ export const Report = (props: Report): JSX.Element => {
     },
     {
       id: 'exportType',
-      label: 'Export Type',
+      label:'Export File Format',
       defaultView: true,
       view: true,
       filterable: true,
@@ -164,6 +164,8 @@ export const Report = (props: Report): JSX.Element => {
       id: String(param.parameterId),
       content: <div>{param.parameterName}</div>,
     }))
+    console.log(mapped);
+    
     setAvailableParameters(mapped)
     setSelectedParameters([])
 
@@ -285,7 +287,7 @@ export const Report = (props: Report): JSX.Element => {
     {
       queryKey: ReportsQuery.GET_ALL_PARAMETER,
       api: Reportsservices.FetchAllParameter,
-      setState: setParameter,
+
     },
 
     {
@@ -330,7 +332,7 @@ export const Report = (props: Report): JSX.Element => {
       }
       const parameterIds = selectedParameters.map((param) => Number(param.id))
 
-      if (data.range !== 'DGR' && parameterIds.length === 0) {
+      if (data.range !== 'Predefined daily report' && parameterIds.length === 0) {
         toast.error('Please select at least one parameter for this report type')
         return
       }
@@ -346,7 +348,7 @@ export const Report = (props: Report): JSX.Element => {
         categoryName: 'singleSites',
         isAbtMeter: false,
         exportType: data.exportType,
-        parameterIds: data.range !== 'DGR' ? parameterIds : [1, 2, 8],
+        parameterIds: data.range !== 'Predefined daily report' ? parameterIds : [1, 2, 8],
       }
       postMutation.mutate(
         { report: payload },
@@ -389,7 +391,7 @@ export const Report = (props: Report): JSX.Element => {
       // Get selected parameter IDs - require parameters for all ranges except DGR
       const parameterIds = selectedParameters.map((param) => Number(param.id))
 
-      if (data.range !== 'DGR' && parameterIds.length === 0) {
+      if (data.range !== 'Predefined daily report' && parameterIds.length === 0) {
         toast.error('Please select at least one parameter for this report')
         return
       }
@@ -405,11 +407,8 @@ export const Report = (props: Report): JSX.Element => {
         isAbtMeter: false,
         exportType: data.exportType,
         categoryName: 'singleSites',
-        parameterIds: data.range !== 'DGR' ? parameterIds : [1, 2, 8],
+        parameterIds: data.range !== 'Predefined daily report' ? parameterIds : [1, 2, 8],
       }
-
-      console.log('Updating payload:', payload)
-
       putMutation.mutate(
         { ReportsId: currentReportId, Reports: payload },
         {
@@ -489,7 +488,7 @@ export const Report = (props: Report): JSX.Element => {
     // },
     {
       name: 'exportType',
-      label: 'Export Type',
+      label: 'Export File Format',
       required: true,
       type: 'select',
       placeholder: '',
@@ -539,8 +538,8 @@ export const Report = (props: Report): JSX.Element => {
   const options = {
     status: status.map((state) => state.label),
     siteName: siteName.map((v) => v.siteName),
-    exportType: ['Pdf', 'csv'],
-    range: ['DGR', 'Daily', 'Weekly', 'Monthly', 'Yearly'],
+    exportType: ['PDF', 'CSV'],
+    range: ['Predefined daily report', 'Daily', 'Weekly', 'Monthly', 'Yearly'],
   }
 
   const formStyles = {
@@ -624,7 +623,7 @@ export const Report = (props: Report): JSX.Element => {
     setReportId(Number(value.reportId))
   }
   const Availabledata =
-    formFields?.range !== 'DGR'
+    formFields?.range !== 'Predefined daily report'
       ? availableParameters
       : formFields?.range.length === 0
         ? []
