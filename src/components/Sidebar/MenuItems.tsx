@@ -15,7 +15,7 @@ import {
   AlarmClock,
   FileText,
   Eye,
-  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2, BarChart3, Database
+  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2, BarChart3, Database,Network,Cable,Layers,Cog,ListChecks
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 export type SidebarItem = {
@@ -73,18 +73,18 @@ export const sidebarItems: Array<SidebarItem> = [
     id: 'configuration',
     icon: Wrench,
     items: [
-      { to: '/user/FTPConfiguration',sublabel:"", label: 'FTP Configuration', id: 'ftpConfiguration', icon: ServerCog },
-      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Hammer },
-        { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: ServerCog  },
-      { to: '/user/equipmentType', label: 'Equipment Model', id: 'equipmentTypeConfiguration', icon: SlidersHorizontal},
-       { to: '/user/standardParameter', label: 'Parameters Definition', id: 'standardParameter',icon: SlidersHorizontal },
+      { to: '/user/FTPConfiguration',sublabel:"", label: 'FTP Configuration', id: 'ftpConfiguration', icon: Network },
+      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Cable },
+        { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: Layers  },
+      { to: '/user/equipmentType', label: 'Equipment Model', id: 'equipmentTypeConfiguration', icon: Cog},
+       { to: '/user/standardParameter', label: 'Parameters Definition', id: 'standardParameter',icon: ListChecks },
       { to: '/user/manufacture', label: 'Manufacturer', id: 'industryConfiguration', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status', id: 'statusConfiguration', icon: ToggleLeft },
        { to: '/user/currency', label: 'Currency', id: 'currencyConfiguration', icon: FileText },
       { to: '/user/errorCode', label: 'Error Codes', id: 'errorConfiguration', icon: Bug,},
       { to: '/user/datalogger', label: 'Parameters Mapping', id: 'dataLoggerConfiguration', icon: Upload, },
       { to: '/user/defmaster', label: 'Parameters Mapping Template', id: 'defMaster', icon: File ,},
-       { to: '/user/sitemap', label: 'Site Map', id: 'userSiteMap', icon: FolderKanban },
+       { to: '/user/sitemap', label: 'Users / Sites mapping', id: 'userSiteMap', icon: FolderKanban },
     ],
   },
    {

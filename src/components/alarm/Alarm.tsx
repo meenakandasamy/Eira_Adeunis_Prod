@@ -119,32 +119,39 @@ function convertToUTC(timestamp: number | string) {
 //       },
 //       id: siteIdData,
 //     },
+
+
 {
-  queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
+queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
   api: AlarmService.FetchErrorListBySiteId,
   setState: (data: any) => {
-    const formattedData = data.map((item: any) => {
-      const lastOccurenceValue =
-        item.alertFlag === "ERROR_ALERT"
-          ? formatDateTimeDDMMYYYY(item.lastOccurence)
-          : convertToUTC(item.lastOccurence);
+    if (!Array.isArray(data)) return;
 
-      return {
-        ...item,
-        priority:
-          item.priority === 1
-            ? "Low"
-            : item.priority === 2
-            ? "Medium"
-            : "High",
+    const formattedData = data
+      .map((item: any) => {
+        const lastOccurenceValue =
+          item.alertFlag === "ERROR_ALERT"
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : convertToUTC(item.lastOccurence);
 
-        lastOccurence: lastOccurenceValue,
-      };
-    });
+        return {
+          ...item,
+          _rawDate: new Date(item.lastOccurence),
+          priority:
+            item.priority === 1
+              ? "Low"
+              : item.priority === 2
+              ? "Medium"
+              : "High",
+          lastOccurence: lastOccurenceValue,
+        };
+      })
+      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
 
-    setTableValue(formattedData);
+  setTableValue(formattedData);
   },
-  id: siteIdData,
+
+id: siteIdData,
 }
 
  
@@ -180,18 +187,22 @@ const statueinverter = [
       
         useQueriesFnWithIdd(statueinverter)
       const statusmulti = [
-  {
-    queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
-    api: AlarmService.FetchAllActive,
-    setState: (data: any) => {
-      if (!Array.isArray(data)) return;
-      const formattedData = data.map((item: any) => {
-         const lastOccurenceValue =
-        item.alertFlag === "ERROR_ALERT"
-          ? formatDateTimeDDMMYYYY(item.lastOccurence)
-          : convertToUTC(item.lastOccurence);
+{
+  queryKey: AlarmQuery.GET_ACTIVE_ALARMS,
+  api: AlarmService.FetchAllActive,
+  setState: (data: any) => {
+    if (!Array.isArray(data)) return;
+
+    const formattedData = data
+      .map((item: any) => {
+        const lastOccurenceValue =
+          item.alertFlag === "ERROR_ALERT"
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : convertToUTC(item.lastOccurence);
+
         return {
           ...item,
+          _rawDate: new Date(item.lastOccurence),
           priority:
             item.priority === 1
               ? "Low"
@@ -200,11 +211,15 @@ const statueinverter = [
               : "High",
           lastOccurence: lastOccurenceValue,
         };
-      });
-      setActiveAlarms(formattedData);
-    },
-    args: [fromDate, toDate, siteId],
+      })
+      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+
+    setActiveAlarms(formattedData);
   },
+
+  args: [fromDate, toDate, siteId],
+}
+
 ];
 
 useQueriesmultiiId(statusmulti);

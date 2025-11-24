@@ -273,7 +273,7 @@ console.log(filteredData);
         toast.error('Failed to load data!')
       ) : (
         <div>
-  <div className="bg-gray-200 dark:bg-gray-500 rounded-xl shadow p-4">
+  <div className="bg-[#e5e7eb] dark:bg-gray-500 rounded-xl shadow p-4">
   {details?.map((item, index) => {
     const combined = { ...item, ...filteredData?.[index] };
 

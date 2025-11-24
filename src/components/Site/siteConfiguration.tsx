@@ -825,9 +825,9 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     {
       name: 'latitude',
       label: 'Latitude',
-      type: 'text',
+      type: 'toggletext',
       required: true,
-      placeholder: '11.2356',
+      placeholder: '45.16239',
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -838,8 +838,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     {
       name: 'longitude',
       label: 'Longitude',
-      type: 'text',
-      placeholder: '73.7805158',
+      type: 'toggletext',
+      placeholder: ' 5.52251',
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

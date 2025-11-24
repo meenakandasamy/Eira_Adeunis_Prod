@@ -62,18 +62,22 @@ setCategoryOptions(
     return acc;
   }, {});
 
-  const mappedTable = equipmentMakes.map((item) => {
+const mappedTable = equipmentMakes
+  .map((item) => {
     const categoryNames = (item.equipmentCategoryIds || [])
-      .map((catId: number) => categoryMap[catId] || 'Unknown')
-      .filter(Boolean)
-      .sort((a: string, b: string) => a.localeCompare(b))
+      .map((catId: number) => categoryMap[catId])
+      .filter((name: string | undefined) => name && name.trim() !== "")
+      .sort((a, b) => a.localeCompare(b)); // sort inside row
 
     return {
       equipmentMakeId: item.equipmentMakeId,
       manufactureName: item.equipmentMakeName || 'N/A',
       categoryName: categoryNames.join(', '),
-    }
-  });
+    };
+  })
+  // 🔥 SORT TABLE ROWS ALPHABETICALLY BY CATEGORY NAME
+  .sort((a, b) => a.categoryName.localeCompare(b.categoryName));
+
 
   // ------------------ Mutations ------------------
   const postMutation = useMutationFn(equipmentMakeService.AddNewEquipmentMake, EquipmentMakeQuery.GET_ALL_EQUIPMENT_MAKE);

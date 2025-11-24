@@ -32,7 +32,8 @@ export function generateRaceChartOption(data?: Array<RaceChartData>): EChartsOpt
         };
     }
 
-    const timestamps = Array.from(new Set(data.map(d => d.timeStamp))).sort();
+const timestamps = Array.from(new Set(data.map(d => d.timeStamp)))
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
     async function exportToExcel() {
         const workbook = new ExcelJS.Workbook();

@@ -188,14 +188,14 @@ export default function SitOverview(): JSX.Element {
     },
     {
       id: 'exportEnergy',
-      label: 'Export Energy',
+      label: 'Export Energy (kWh)',
       defaultView: true,
       view: true,
       filterable: true,
     },
     {
       id: 'peakPower',
-      label: 'Peak Power',
+      label: 'Peak Power (kW)',
       defaultView: true,
       view: true,
       filterable: true,
@@ -401,9 +401,9 @@ export default function SitOverview(): JSX.Element {
           todayEnergy: item.todayEnergy?.toFixed(2),
           performanceRatio: item.performanceRatio?.replace('%', '').trim(),
            energyLastUpdate:
-          item.lastUpdatedTimestamp &&
-          !isNaN(new Date(item.lastUpdatedTimestamp).getTime())
-            ? item.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
+          item.energyLastUpdate &&
+          !isNaN(new Date(item.energyLastUpdate).getTime())
+            ? item.energyLastUpdate.slice(0, 16).replace("T", " ")
             : "-",
           statussiteName: item.derivedStatusName,
           siteStatus: item.derivedStatusName,

@@ -412,7 +412,7 @@ interface site extends BaseProps {}
               : result
         }
         isdropdown={false}
-        pageName="User Site Map"
+        pageName="Users / Sites mapping"
         functions={allFunctions}
         tablabel="Site Map"
         access={{
@@ -465,7 +465,7 @@ interface site extends BaseProps {}
             fields={fields}
             options={options}
             styles={formStyles}
-            label={edit ? 'Update Site Map' : 'Create New Site Map'}
+            label={edit ? 'Update Site Map' : 'Create New Users / Sites mapping'}
             buttonLabel={edit ? 'Update' : 'Submit'}
           />
         </Modal>

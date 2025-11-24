@@ -415,7 +415,9 @@ export const Analytics = () => {
                 METRIC_TYPE.INVERTER_EFFICIENCY,
                 METRIC_TYPE.DG_PV_GRID_MANAGEMENT,
                 METRIC_TYPE.DAILY_GENERATION,
-                METRIC_TYPE.SPECIFIC_YIELD]
+                METRIC_TYPE.SPECIFIC_YIELD,
+                METRIC_TYPE.PERFORMANCE_RATIO, 
+            ]
                 .includes(selectedMetric as METRIC_TYPE)
                 && [RANGE_TYPE.MONTHLY, RANGE_TYPE.YEARLY].includes(rangeType) && chartTypeView !== CHART_TYPE.BAR) {
                 setChartType(CHART_TYPE.BAR)

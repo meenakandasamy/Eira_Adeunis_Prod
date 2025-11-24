@@ -56,7 +56,7 @@ const [customerLogo, setCustomerLogo] = useState<string | null>(
       {/* ----------- HEADER (Full Width) ----------- */}
       <header
         className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative"
-        style={{ backgroundColor: 'rgb(5, 134, 142)' }}
+style={{ backgroundColor: '#2d5475' }}
       >
         <div className="flex items-center gap-4">
           {/* Menu Buttons */}
@@ -77,7 +77,7 @@ const [customerLogo, setCustomerLogo] = useState<string | null>(
 
           {/* Logo */}
           <img
-            src={`${import.meta.env.BASE_URL}green_logo.jpeg`}
+            src={`${import.meta.env.BASE_URL}Webdyn - Solid-White.png`}
             alt="Logo"
             className="h-10"
           />

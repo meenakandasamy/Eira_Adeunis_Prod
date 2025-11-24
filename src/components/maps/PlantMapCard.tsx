@@ -31,8 +31,9 @@ interface PlantMapCardPageProps {
   resetKey?: number;
 }
 
-const DEFAULT_CENTER: [number, number] = [23.5, 78.0];
-const DEFAULT_ZOOM = 5;
+const DEFAULT_CENTER: [number, number] = [20, 0]; // Center of world
+const DEFAULT_ZOOM = 2; // World view
+
 
 export function PlantMapCardPage({
   selectedStatus,
@@ -201,22 +202,23 @@ function PlantMap({
 
     map.addLayer(markers);
 
-    // CASE 1: Total Sites → show WHOLE MAP
-    if (!selectedStatus) {
-      map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-    } else if (markers.getLayers().length > 0) {
-      map.fitBounds(markers.getBounds(), { padding: [50, 50] });
-    }
+  // Auto-fit all markers (whether filtered or total)
+if (markers.getLayers().length > 0) {
+  map.fitBounds(markers.getBounds(), { padding: [50, 50] });
+}
+
   }, [blockSiteData, selectedStatus, router]);
 
   // Reset zoom when user toggles Total Sites
   useEffect(() => {
     if (!leafletMapRef.current) return;
-    if (!selectedStatus) {
-      leafletMapRef.current.setView(DEFAULT_CENTER, DEFAULT_ZOOM, {
-        animate: true,
-      });
-    }
+  if (clusterRef.current && clusterRef.current.getLayers().length > 0) {
+  leafletMapRef.current.fitBounds(
+    clusterRef.current.getBounds(),
+    { padding: [50, 50] }
+  );
+}
+
   }, [resetKey, selectedStatus]);
 
   return (
