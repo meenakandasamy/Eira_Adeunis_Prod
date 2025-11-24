@@ -181,8 +181,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
   const [CustomerId, setCustomerId] = useState<number>(0)
-  console.log(formFields);
-  
+
   const [Istableloading, setIstableloading] = useState<boolean>(true)
   const state = [
     {
@@ -278,31 +277,24 @@ export const UserConfiguration = (props: User): JSX.Element => {
   )
 
   const onSubmit = (data: UserDTO) => {
-    console.log(data, 'data')
-
     const selectRolre = role.find((r) => r.roleName === data.roleName)
-    console.log(data, 'data')
-
     const ids = data.siteName.map((v) => Number(v.split('--')[1]))
     const selectedUserType = userTypes.find(
       (u) => u.userTypeName === data.userTypeName,
-    )
+    )?.userTypeId||session.userTypeId
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
-    )
+    )?.customerId||session.customerId
 
     const { customerName, userTypeName, roleName, ...filteredData } = data
 
     const payload: UserDTO = {
       ...filteredData,
-      userTypeId: Number(selectedUserType?.userTypeId),
+      userTypeId: Number(selectedUserType),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-      customerId:
-        selectedUserType?.userTypeId === 3
-          ? Number(session.customerId)
-          : Number(selectedCustomer?.customerId),
+      customerId:Number(selectedCustomer),
       roleId: Number(selectRolre?.roleId),
       siteIds: ids,
       status: data.status === 'Active' ? 1 : 0,
@@ -333,10 +325,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
     const selectedRole = role.find((r) => r.roleName === data.roleName)
     const selectedUserType = userTypes.find(
       (u) => u.userTypeName === data.userTypeName,
-    )
-    siteName
-    console.log(data, 'data')
-
+    )?.userTypeId||session.userTypeId
     const {
       userTypeName,
       roleName,
@@ -358,19 +347,16 @@ export const UserConfiguration = (props: User): JSX.Element => {
     const ids = data.siteName.map((v) => Number(v.split('--')[1]))
     const selectedCustomer = customerList.find(
       (c) => c.customerName === data.customerName,
-    )
+    )?.customerId||session.customerId
     const payload: UserUpdateDTO = {
       ...filteredData,
-      userTypeId: Number(selectedUserType?.userTypeId),
+      userTypeId: Number(selectedUserType),
       postalCode: String(data.postalCode),
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
       siteIds: ids,
-      customerId:
-        selectedUserType?.userTypeId === 3
-          ? Number(session.customerId)
-          : Number(selectedCustomer?.customerId),
+      customerId:Number(selectedCustomer),
       roleId: Number(selectedRole?.roleId),
       status: data.status === 'Active' ? 1 : 0,
       useradditionalfield: [],
@@ -553,6 +539,8 @@ export const UserConfiguration = (props: User): JSX.Element => {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
+    ...(session.userTypeName === "OEM"
+    ? [
     {
       name: 'userTypeName',
       label: 'User Type',
@@ -577,7 +565,9 @@ export const UserConfiguration = (props: User): JSX.Element => {
         input:
           'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-    },
+    },]:[]),
+     ...(session.userTypeName === "OEM"
+    ? [
     {
       name: 'customerName',
       label: 'Customer Name',
@@ -607,7 +597,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
         input:
           'w-full h-9 px-3 py-2 rounded-md dark:text-white dark:bg-gray-700 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-    },
+    }]:[]),
 
     {
       name: 'designation',
@@ -642,7 +632,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       label: 'List of sites accessible by the user',
       type: 'multiSelect',
       placeholder: 'Site Name',
-      disabled:
+      disabled:session?.userTypeName==="End Customer"?false:
         formFields?.userTypeName === 'OEM'
           ? false
           : formFields?.customerName !== ""
@@ -780,8 +770,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
               label={edit ? 'Update User Details' : 'Create New User'}
               buttonLabel={edit ? 'Update' : 'Submit'}
               options={options}
-              //footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
-            />
+         footerNote={
+  session.userTypeName === "End Customer"
+    ? "Note: The user has been given Admin access"
+    : ""
+}
+
+/>
           </Modal>
         </div>
       )}
