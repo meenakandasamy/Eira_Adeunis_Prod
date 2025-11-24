@@ -42,6 +42,7 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
+       { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
     { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
   ];
@@ -50,6 +51,7 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
     { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
+    { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
        { id: 'ackDate', label: 'Ack Date', view: true, filterable: true },
@@ -311,7 +313,9 @@ function handleAcknowledgeChange(updatedRow: Row) {
   return (
     <div className="m-2.5">
       {isLoading ? (
+         <div className="flex justify-center items-center h-[80vh]">
         <Loader />
+      </div>
       ) : isError ? (
         toast.error('Failed to load data!')
       ) : (

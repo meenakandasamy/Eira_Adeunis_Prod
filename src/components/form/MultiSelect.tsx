@@ -24,13 +24,14 @@ export const MultiSelect = ({
   // 👉 Get form field from tanstack
   const field = useFieldContext<Array<string>>();
   console.log(field,"field ");
-  
-  const value = field.state.value || []; // FORM VALUE (always correct)
-console.log(field.state.value,"dfghj");
+    const getName = (value: string) => value.split("--")[0];
+const value = (field.state.value || [])
+  .filter(Boolean)
+  .sort((a, b) => getName(a).localeCompare(getName(b)));
 
   const errors = useStore(field.store, (state) => state.meta.errors);
 
-  const getName = (value: string) => value.split("--")[0];
+
 
   /* ---------------- FILTER ---------------- */
   useEffect(() => {
@@ -148,7 +149,7 @@ const toggleOption = (option: string) => {
                         : "border-gray-300"
                     )}
                   >
-                    {value.includes(opt) && <Check className="h-3 w-3" />}
+                    {/* {value.includes(opt) && <Check className="h-3 w-3" />} */}
                   </div>
 
                   {getName(opt)}

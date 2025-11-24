@@ -492,7 +492,7 @@ setEquipmentIds(equipmentId)
         if (!siteId) return
         setSiteId(siteId)
 
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        setFormFields((prev: any) => ({ ...prev,displayName:"",[name]: value }))
       },
 
         styles: {

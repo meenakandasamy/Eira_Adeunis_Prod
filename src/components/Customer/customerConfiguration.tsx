@@ -692,7 +692,7 @@ customerLogoPath:row.customerLogoPath
           tabsData={tabs}
           tablabel="Company"
           hide={{
-            add: !hasCreateAccess,
+            add:session.userTypeName==="OEM"?!hasCreateAccess:true,
             filter: false,
             hidden: false,
             download: false,

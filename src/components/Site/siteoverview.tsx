@@ -266,7 +266,9 @@ console.log(filteredData);
   return (
     <div>
       {isLoading ? (
+   <div className="flex justify-center items-center h-[80vh]">
         <Loader />
+      </div>
       ) : isError ? (
         toast.error('Failed to load data!')
       ) : (

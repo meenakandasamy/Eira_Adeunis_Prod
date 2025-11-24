@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { validationSchema } from './validations'
 import MultiSelectWithContainer from './MultiSelectContainer'
-import {FileUpload} from '../form/fileUpload'
+import { FileUpload } from '../form/fileUpload'
 import { ProductsViewer } from './productsViewer'
 import type { Field } from '@/types/form'
 import { CheckboxField } from '../form/Checkbox'
@@ -14,15 +14,15 @@ interface CustomFormProps {
   submitFunction: (value: any) => void
   onClose: () => void
   onChange?: (name: string, value: any, form?: any) => void
-  fields: Array<Field>,
-  fielddata:Array<Field>,
+  fields: Array<Field>
+  fielddata: Array<Field>
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
   label?: string
   buttonLabel?: string
   validators?: Record<string, any>
   // Add draggable list props
-  folderPath?:string
+  folderPath?: string
   availableItems?: DraggableItem[]
   selectedItems?: DraggableItem[]
   onSelectedChange?: (items: DraggableItem[]) => void
@@ -51,15 +51,14 @@ export function CustomForm({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      console.log(value,"value");
-      
+      console.log(value, 'value')
+
       submitFunction(value)
     },
   })
-  console.log(fields);
-  console.log(fielddata);
-  
-  
+  console.log(fields)
+  console.log(fielddata)
+
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
 
   useEffect(() => {
@@ -72,8 +71,8 @@ export function CustomForm({
     input:
       'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
   }
-  console.log(folderPath);
-  
+  console.log(folderPath)
+
   return (
     <div
       className={
@@ -85,8 +84,8 @@ export function CustomForm({
         onSubmit={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          console.log(form);
-          
+          console.log(form)
+
           form.handleSubmit()
         }}
         className={
@@ -110,10 +109,10 @@ export function CustomForm({
         {/* Scrollable Form Fields */}
         <div className="overflow-y-auto overflow-x-hidden  flex-1 p-4 md:p-6">
           <div
-           className={
-  styles?.grid ||
-  `grid grid-cols-1 ${buttonLabel === "Report" ? "sm:grid-cols-3" : "grid-cols-2"} gap-4 md:gap-6 w-full`
-}
+            className={
+              styles?.grid ||
+              `grid grid-cols-1 ${buttonLabel === 'Report' ? 'sm:grid-cols-3' : 'grid-cols-2'} gap-4 md:gap-6 w-full`
+            }
           >
             {fields.map((fieldItem: Field) => (
               <div key={fieldItem.name}>
@@ -129,13 +128,12 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
-                          hidden={fieldItem.hidden}
+                        hidden={fieldItem.hidden}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value)
                           form.setFieldValue(name, value)
                         }}
-                      
-                         required={fieldItem.required}
+                        required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'number' ? (
@@ -150,7 +148,7 @@ export function CustomForm({
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
                         }}
-                          required={fieldItem.required}
+                        required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'select' ? (
@@ -166,7 +164,7 @@ export function CustomForm({
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
                         }}
-                          required={fieldItem.required}
+                        required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'date' ? (
@@ -222,8 +220,8 @@ export function CustomForm({
                     ) : fieldItem.type === 'multiSelect' ? (
                       <fieldProps.MultiSelect
                         label={fieldItem.label}
-                        options={options[fieldItem.name]??[]}
-                            //  values={options[fieldItem.name]}
+                        options={options[fieldItem.name] ?? []}
+                        //  values={options[fieldItem.name]}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
@@ -236,12 +234,11 @@ export function CustomForm({
                         placeholder={fieldItem.placeholder || 'Select options'}
                         disabled={fieldItem.disabled}
                       />
-                    ) 
-                    : fieldItem.type === 'multifieldselect' ? (
+                    ) : fieldItem.type === 'multifieldselect' ? (
                       <fieldProps.Multifieldselect
                         label={fieldItem.label}
-                        options={options[fieldItem.name]??[]}
-                            //  values={options[fieldItem.name]}
+                        options={options[fieldItem.name] ?? []}
+                        //  values={options[fieldItem.name]}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
@@ -249,12 +246,15 @@ export function CustomForm({
                         onChange={(value) => {
                           fieldItem.onChange?.(fieldItem.name, value, form)
                           form.setFieldValue(fieldItem.name, value)
+                          if (fieldItem.name === 'siteName') {
+                            form.setFieldValue('displayName', '')
+                          }
                         }}
                         required={fieldItem.required}
                         placeholder={fieldItem.placeholder || 'Select options'}
                         disabled={fieldItem.disabled}
                       />
-                    ): fieldItem.type === 'toggle' ? (
+                    ) : fieldItem.type === 'toggle' ? (
                       <fieldProps.ToggleField
                         label={fieldItem.label}
                         placeholder={fieldItem.placeholder}
@@ -275,7 +275,7 @@ export function CustomForm({
                         toggleValue={
                           form.getFieldValue(`${fieldItem.name}Toggle`) ?? false
                         }
-                          required={fieldItem.required}
+                        required={fieldItem.required}
                         onToggleChange={(name, value) => {
                           form.setFieldValue(`${fieldItem.name}Toggle`, value)
                           fieldItem.onChange?.(`${fieldItem.name}Toggle`, value)
@@ -283,7 +283,7 @@ export function CustomForm({
                         disabled={fieldItem.disabled}
                         placeholder={fieldItem.placeholder}
                       />
-                  ) : fieldItem.type === 'file' ? (
+                    ) : fieldItem.type === 'file' ? (
                       <FileUpload
                         label={fieldItem.label}
                         // values={options[fieldItem.name]}
@@ -296,32 +296,32 @@ export function CustomForm({
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
                         }}
-                          required={fieldItem.required}
+                        required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : null
-
-
                   }
                 </form.AppField>
               </div>
             ))}
           </div>
 
-{label==="Update FTP Configuration Details"&&formData?.modeOfTransfer==="FTP"&&(
+          {label === 'Update FTP Configuration Details' &&
+            formData?.modeOfTransfer === 'FTP' && (
               <div className="mt-6">
-          <div className="grid grid-cols-2 gap-1 items-center">
-            <div className="dark:bg-[var(--background)]">CONFIG</div>
-            <div>Webdyn\\{formData?.ftpFolder}\CONFIG</div>
+                <div className="grid grid-cols-2 gap-1 items-center">
+                  <div className="dark:bg-[var(--background)]">CONFIG</div>
+                  <div>Webdyn\\{formData?.ftpFolder}\CONFIG</div>
 
-            <div className="dark:bg-[var(--background)]">DEF</div>
-            <div>Webdyn\\{formData?.ftpFolder}\DEF</div>
+                  <div className="dark:bg-[var(--background)]">DEF</div>
+                  <div>Webdyn\\{formData?.ftpFolder}\DEF</div>
 
-            <div className="dark:bg-[var(--background)]">DATA</div>
-            <div>Webdyn\\{formData?.ftpFolder}\DATA</div>
-          </div>
-        </div>)}
-          {folderPath==="Report" && (
+                  <div className="dark:bg-[var(--background)]">DATA</div>
+                  <div>Webdyn\\{formData?.ftpFolder}\DATA</div>
+                </div>
+              </div>
+            )}
+          {folderPath === 'Report' && (
             <div>
               {' '}
               <DraggableList
@@ -336,52 +336,46 @@ export function CustomForm({
               />
             </div>
           )}
-        
-
-          
         </div>
 
         {/* Footer Section */}
-      <div className="bg-white pt-4 pb-2 border-t border-gray-200">
-   <div className="flex flex-col sm:flex-row justify-start gap-3 px-4 items-start">
-  {footerNote && (
-    <p className="text-xs text-gray-500 dark:text-gray-400 text-left mt-2 sm:mb-0">
-      {footerNote}
-    </p>
-  )}
-</div>
-            <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
-     
-              <form.AppForm>
-                <form.buttonField
-                  label="Cancel"
-                  className={
-                    styles?.cancelButton ||
-                    'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
-                  }
-                  buttonType="reset"
-                  onClick={() => {
-                    form.reset();
-                    onClose();
-                  }}
-                />
-              </form.AppForm>
-              <form.AppForm>
-                <form.ParameterButton
-                  label={buttonLabel || 'Submit'}
-                  //  disabled={disabled}
-                  className={
-                   
-                    styles?.submitButton ||
-                    'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
-                  }
-                  buttonType="submit"
-                />
-              </form.AppForm>
-            </div>
+        <div className="bg-white pt-4 pb-2 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row justify-start gap-3 px-4 items-start">
+            {footerNote && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 text-left mt-2 sm:mb-0">
+                {footerNote}
+              </p>
+            )}
           </div>
-
+          <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
+            <form.AppForm>
+              <form.buttonField
+                label="Cancel"
+                className={
+                  styles?.cancelButton ||
+                  'w-full sm:w-auto border border-red-500 text-red-500 py-2 px-4 rounded cursor-pointer hover:bg-red-500 hover:text-white transition-colors'
+                }
+                buttonType="reset"
+                onClick={() => {
+                  form.reset()
+                  onClose()
+                }}
+              />
+            </form.AppForm>
+            <form.AppForm>
+              <form.ParameterButton
+                label={buttonLabel || 'Submit'}
+                //  disabled={disabled}
+                className={
+                  styles?.submitButton ||
+                  'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50'
+                }
+                buttonType="submit"
+              />
+            </form.AppForm>
+          </div>
+        </div>
       </form>
     </div>
-  ) 
+  )
 }

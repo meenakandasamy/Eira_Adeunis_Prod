@@ -91,6 +91,8 @@ interface site extends BaseProps {}
     userName: user.userName,
     siteNames: user.sitemap.map((site) => site.siteName).join(','),
   }))
+  console.log(userList,"userList");
+  
   const userfiltermap = tableValue
     .filter((user) => user.userName === selectedRole)
     .flatMap((user) =>
@@ -262,7 +264,7 @@ interface site extends BaseProps {}
     status: status.map((state) => state.label),
     customerName: customerdata.map((type) => type.customerName),
     siteName: siteList.map((site) => site.siteName+"--"+site.siteId),
-    userName: userList.map((user) => user.userName),
+    userName: userList.map((user) => user.userName).filter(Boolean).sort((a, b) => a.localeCompare(b)),
   }
 
   const formStyles = {
