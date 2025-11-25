@@ -1,20 +1,20 @@
-import React, { useState, useEffect, ChangeEvent } from "react";
-import { useFieldContext } from "@/hooks/app.form-context";
-import { useStore } from "@tanstack/react-form";
-import { ErrorMessages } from "./errorMessage";
+import React, { useState, useEffect } from 'react'
+import { useFieldContext } from '@/hooks/app.form-context'
+import { useStore } from '@tanstack/react-form'
+import { ErrorMessages } from './errorMessage'
 
 interface TimeFieldProps {
-  label: string;
-  placeholder?: string;
+  label: string
+  placeholder?: string
   styles?: {
-    wrapper?: string;
-    label?: string;
-    input?: string;
-  };
-  value?: string; // expected format: "HH:mm"
-  disabled?: boolean;
-  required?: boolean;
-  onChange?: (name: string, value: string | null) => void;
+    wrapper?: string
+    label?: string
+    input?: string
+  }
+  value?: string // expected format: "HH:mm"
+  disabled?: boolean
+  required?: boolean
+  onChange?: (name: string, value: string | null) => void
 }
 
 export function TimePickers({
@@ -25,58 +25,120 @@ export function TimePickers({
   onChange,
   required,
 }: TimeFieldProps) {
-  const field = useFieldContext<string>();
-  const errors = useStore(field.store, (state) => state.meta.errors);
+  const field = useFieldContext<string>()
+  const errors = useStore(field.store, (state) => state.meta.errors)
 
-  const [timeValue, setTimeValue] = useState<string>(value ?? field.state.value ?? "00:00");
+  const [timeValue, setTimeValue] = useState<string>(
+    value ?? field.state.value ?? '',
+  )
+  const [hour, setHour] = useState('')
+  const [minute, setMinute] = useState('')
+
+  const formatTo24Hour = (time: string | Date | null): string => {
+    if (!time) return '00:00'
+    if (typeof time === 'string') {
+      const [h = '00', m = '00'] = time.split(':')
+      return `${h.padStart(2, '0')}:${m.padStart(2, '0')}`
+    }
+    const hours = time.getHours().toString().padStart(2, '0')
+    const minutes = time.getMinutes().toString().padStart(2, '0')
+    return `${hours}:${minutes}`
+  }
 
   // Sync with external value changes
   useEffect(() => {
     if (value !== undefined) {
-      setTimeValue(value || "00:00");
+      const formatted = value || ''
+      setTimeValue(formatted)
+      const [h, m] = (formatted || '00:00').split(':')
+      setHour(h || '')
+      setMinute(m || '')
     }
-  }, [value]);
+  }, [value])
 
   useEffect(() => {
     if (value === undefined && field.state.value !== undefined) {
-      setTimeValue(field.state.value || "00:00");
+      const formatted = field.state.value || ''
+      setTimeValue(formatted)
+      const [h, m] = (formatted || '00:00').split(':')
+      setHour(h || '')
+      setMinute(m || '')
     }
-  }, [field.state.value]);
+  }, [field.state.value])
 
-  const handleTimeChange = (e: ChangeEvent<HTMLInputElement>) => {
-    let newTime = e.target.value;
+  const updateTime = (newHour: string, newMinute: string) => {
+    const formatted = formatTo24Hour(`${newHour}:${newMinute}`)
+    setTimeValue(formatted)
+    field.setValue(formatted)
+    onChange?.(field.name, formatted)
+  }
 
-    // Ensure 24-hour format "HH:mm"
-    if (newTime) {
-      const [h, m] = newTime.split(":");
-      const hours = String(h).padStart(2, "0");
-      const minutes = String(m).padStart(2, "0");
-      newTime = `${hours}:${minutes}`;
-    }
+  const handleHourChange = (newHour: string) => {
+    setHour(newHour)
+    updateTime(newHour, minute)
+  }
 
-    setTimeValue(newTime);
-    field.setValue(newTime);
-    onChange?.(field.name, newTime);
-  };
+  const handleMinuteChange = (newMinute: string) => {
+    setMinute(newMinute)
+    updateTime(hour, newMinute)
+  }
+
+  const hoursOptions = Array.from({ length: 24 }, (_, i) =>
+    String(i).padStart(2, '0'),
+  )
+  const minutesOptions = Array.from({ length: 60 }, (_, i) =>
+    String(i).padStart(2, '0'),
+  )
 
   return (
-    <div className={styles.wrapper || "mb-4"}>
+    <div className={styles.wrapper || 'mb-4'}>
       {label && (
-        <label className={styles.label || "block mb-1 font-medium"}>
+        <label className={styles.label || 'block mb-1 font-medium'}>
           {label}
           {required && <span className="text-red-400"> *</span>}
         </label>
       )}
-      <input
-  type="time"
-  value={timeValue}
-  step={60} // 1-minute steps
-  onChange={handleTimeChange}
-  disabled={disabled}
-  // lang="en-GB" // ✅ Force 24-hour format
-  className={styles.input || "border rounded px-2 py-1 w-full"}
-/>
+      <div className="flex gap-2">
+        <select
+          value={hour}
+          disabled={disabled}
+          onChange={(e) => handleHourChange(e.target.value)}
+          className={
+            styles.input
+              ? `${styles.input} flex-1`
+              : 'border rounded px-2 py-2 flex-1 bg-white dark:bg-gray-800'
+          }
+        >
+          <option value="" disabled hidden>
+            HH
+          </option>
+          {hoursOptions.map((hr) => (
+            <option key={hr} value={hr}>
+              {hr}
+            </option>
+          ))}
+        </select>
+        <select
+          value={minute}
+          disabled={disabled}
+          onChange={(e) => handleMinuteChange(e.target.value)}
+          className={
+            styles.input
+              ? `${styles.input} flex-1`
+              : 'border rounded px-2 py-2 flex-1 bg-white dark:bg-gray-800'
+          }
+        >
+          <option value="" disabled hidden>
+            MM
+          </option>
+          {minutesOptions.map((mm) => (
+            <option key={mm} value={mm}>
+              {mm}
+            </option>
+          ))}
+        </select>
+      </div>
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
     </div>
-  );
+  )
 }
