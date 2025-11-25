@@ -365,25 +365,28 @@ interface site extends BaseProps {}
     { label: 'Active Status', value: 'active' },
     { label: 'Inactive Status', value: 'inactive' },
   ]
-  function handleCheckboxChange(updatedRow: Row) {
-    console.log(updatedRow)
+ function handleCheckboxChange(updatedRow: Row) {
+  setSelectedRows((prev) => {
+    if (updatedRow.check) {
+      // ADD the newly selected row
+      const exists = prev.some(row =>
+        selectedRole
+          ? row.siteId === updatedRow.siteId
+          : row.userId === updatedRow.userId
+      );
 
-    setSelectedRows((prev) => {
-      if (updatedRow.check && !selectedRole) {
-        return [
-          ...prev.filter((row) => row.userId !== updatedRow.userId),
-          updatedRow,
-        ]
-      } else if (updatedRow.check && selectedRole) {
-        return [
-          ...prev.filter((row) => row.siteId !== updatedRow.siteId),
-          updatedRow,
-        ]
-      } else {
-        return prev.filter((row) => row.userId !== updatedRow.userId)
-      }
-    })
-  }
+      if (!exists) return [...prev, updatedRow];
+      return prev;
+    } else {
+      // REMOVE only the row that was unchecked
+      return prev.filter(row =>
+        selectedRole
+          ? row.siteId !== updatedRow.siteId       // site-level delete
+          : row.userId !== updatedRow.userId       // user-level delete
+      );
+    }
+  });
+}
 
   const handlechangeUser = (value: string) => {
     setSelectedRole(value)
