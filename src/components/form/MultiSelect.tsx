@@ -70,25 +70,24 @@ const toggleOption = (option: string) => {
   
 };
 
-
-  const displayText =
-    value.length > 0 ? value.map(getName).join(", ") : "";
+const displayText = value
+  .filter((v) => filtered.includes(v)) // only show selected options still visible in dropdown
+  .map(getName)
+  .join(", ");
 
   /* ---------------- DROPDOWN POSITIONING ---------------- */
-  const getPortalStyle = () => {
-    const rect = inputWrapperRef.current?.getBoundingClientRect();
-    if (!rect) return {};
+const getPortalStyle = (): React.CSSProperties => {
+  const rect = inputWrapperRef.current?.getBoundingClientRect();
+  if (!rect) return {};
 
-    return {
-      position: "absolute",
-      top: rect.bottom + window.scrollY,
-      left: rect.left + window.scrollX,
-      width: rect.width,
-      zIndex: 9999,
-    };
+  return {
+    position: "absolute", // TS now knows it's a valid value
+    top: rect.bottom + window.scrollY,
+    left: rect.left + window.scrollX,
+    width: rect.width,
+    zIndex: 9999,
   };
-  console.log(field.state.meta.isTouched);
-  
+};
 
   return (
     <div className="w-full">
@@ -96,8 +95,6 @@ const toggleOption = (option: string) => {
         {label}
         {required && <span className=" text-red-400 "> *</span>}
       </label>
-
-      {/* INPUT WRAPPER */}
       <div
         ref={inputWrapperRef}
         className={cn(

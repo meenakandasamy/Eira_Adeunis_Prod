@@ -57,8 +57,6 @@ export const Multifieldselect: React.FC<MultiSelectProps> = ({
   };
 
   const toggleOption = (value: string | number) => {
-    console.log(selected.includes(value));
-    
     if (selected.includes(value)) {
       onChange(selected.filter((v) => v !== value));
     } else {

@@ -8,7 +8,7 @@ import { CheckboxField } from '../form/Checkbox'
 import { useAppForm } from '@/hooks/app.form'
 import DraggableList from './../ui/draggableList'
 import type { DraggableItem } from './../ui/draggableList'
-
+import { toast } from 'sonner';
 interface CustomFormProps {
   initialValues: Record<string, any>
   submitFunction: (value: any) => void
@@ -56,15 +56,9 @@ export function CustomForm({
       submitFunction(value)
     },
   })
-  console.log(fields);
-  console.log(fielddata);
-  
+ 
   
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-
-  useEffect(() => {
-    setFormData(initialValues)
-  }, [initialValues])
 
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
@@ -129,7 +123,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
-                          hidden={fieldItem.hidden}
+                          // hidden={fieldItem.hidden}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value)
                           form.setFieldValue(name, value)
@@ -158,7 +152,7 @@ export function CustomForm({
                         label={fieldItem.label}
                         values={options[fieldItem.name]}
                         placeholder={fieldItem.placeholder}
-                        hidden={fieldItem.hidden}
+                        // hidden={fieldItem.hidden}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
@@ -179,7 +173,7 @@ export function CustomForm({
                           fieldItem.onChange?.(fieldItem.name, date, form)
                           form.setFieldValue(fieldItem.name, date)
                         }}
-                        required={fieldItem.required}
+                        // required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'time' ? (
@@ -206,7 +200,7 @@ export function CustomForm({
                               : fieldItem.styles
                           }
                           selected={fieldItem.value! as Array<string | number>}
-                          onChange={(value) => {
+                          onChange={(value:any) => {
                             fieldItem.onChange?.(fieldItem.name, value)
                             fieldProps.setValue(value)
                           }}
@@ -228,7 +222,7 @@ export function CustomForm({
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
                         selected={fieldItem.value! as Array<string>}
-                        onChange={(value) => {
+                        onChange={(value:any) => {
                           fieldItem.onChange?.(fieldItem.name, value, form)
                           form.setFieldValue(fieldItem.name, value)
                         }}
@@ -291,8 +285,8 @@ export function CustomForm({
                       <FileUpload
                         label={fieldItem.label}
                         // values={options[fieldItem.name]}
-                        placeholder={fieldItem.placeholder}
-                        hidden={fieldItem.hidden}
+                        // placeholder={fieldItem.placeholder}
+                        // hidden={fieldItem.hidden}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
@@ -351,11 +345,11 @@ export function CustomForm({
         {/* Footer Section */}
       <div className="bg-white pt-4 pb-2 border-t border-gray-200">
    <div className="flex flex-col sm:flex-row justify-start gap-3 px-4 items-start">
-  {footerNote && (
-    <p className="text-xs text-gray-500 dark:text-gray-400 text-left mt-2 sm:mb-0">
-      {footerNote}
-    </p>
-  )}
+   {footerNote && (
+      <p className="text-xs text-gray-500 dark:text-gray-400 text-left mt-2 sm:mb-0">
+        {footerNote}
+      </p>
+    )}
 </div>
             <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
      

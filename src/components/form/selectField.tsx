@@ -23,7 +23,7 @@ export function SelectField({
   required?: boolean;
   hidden?: boolean;
   placeholder?: string;
-  onChange?: (name: string, value: any) => void;
+  onChange?: (name: string, value: any,from:any) => void;
   disabledOptions?: Array<string>;
 }) {
   const field = useFieldContext<string>();
@@ -79,7 +79,7 @@ console.log(field.state.meta.isTouched);
 
     field.handleChange(value.toString());
     field.handleBlur();
-    onChange?.(field.name, value);
+    onChange?.(field.name, value,"");
     setSearchTerm("");
     setIsOpen(false);
     setFilteredValues(values);

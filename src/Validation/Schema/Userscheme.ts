@@ -19,8 +19,11 @@ const BaseUserSchema = z.object({
   customerId: z.number(),
   designation: z.string(),
   useradditionalfield: z.array(z.any()),
-  userId: z.number().optional(),
-siteIds:z.array(z.number())
+  statusId:z.number(),
+siteIds:z.array(z.number()),
+
+siteName:z.any().optional(),
+
 })
 const BaseUserSchemaupdate = z.object({
   city: z.string(),
@@ -48,7 +51,9 @@ emailId: z
   designation: z.string(),
   useradditionalfield: z.array(z.any()),
   userId: z.number().optional(),
+siteName:z.any().optional(),
 
+statusId:z.number()
 })
 export const UserSaveSchema = BaseUserSchema;
 export const UserUpdateSchema = BaseUserSchemaupdate.partial();
