@@ -89,32 +89,41 @@ interface site extends BaseProps {}
     //  ...tableValue,
     userId: user.userId,
     userName: user.userName,
-    siteNames: user.sitemap.map((site) => site.siteName).join(','),
+siteNames: user.sitemap
+  .map((site) => site.siteName)
+  .sort((a, b) => a.localeCompare(b))
+  .join(','),
   }))
   console.log(userList,"userList");
   
   const userfiltermap = tableValue
     .filter((user) => user.userName === selectedRole)
     .flatMap((user) =>
-      user.sitemap.map((site) => ({
-        siteId: site.siteId,
-        customerId: site.customerId,
-        siteNames: site.siteName,
-        customerName: site.customerName,
-        userId: user.userId,
-        userName: user.userName,
-      })),
+  user.sitemap
+  .slice()                           // copy
+  .sort((a, b) => a.siteName.localeCompare(b.siteName))
+  .map((site) => ({
+    siteId: site.siteId,
+    customerId: site.customerId,
+    siteNames: site.siteName,
+    customerName: site.customerName,
+    userId: user.userId,
+    userName: user.userName,
+  })),
+
     )
   const customerfiltermap = userfiltermap
     .filter((user) => user.customerName.trim() === selectedCustomer.trim())
-    .map((site) => ({
-      siteId: site.siteId,
-      customerId: site.customerId,
-      siteNames: site.siteNames,
-      customerName: site.customerName.trim(),
-      userId: site.userId,
-      userName: site.userName,
-    }))
+    .sort((a, b) => a.siteNames.localeCompare(b.siteNames))
+.map((site) => ({
+  siteId: site.siteId,
+  customerId: site.customerId,
+  siteNames: site.siteNames,
+  customerName: site.customerName.trim(),
+  userId: site.userId,
+  userName: site.userName,
+}))
+
 
   console.log(customerfiltermap)
 
