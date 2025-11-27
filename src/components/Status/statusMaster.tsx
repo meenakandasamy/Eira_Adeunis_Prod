@@ -58,7 +58,10 @@ export default function RouteComponent(): JSX.Element {
     statusMessage: '',
     description: '',
     status: 'Active',
-    statusMapingId: '',
+    statusMapingId: 0,
+    statusMasterId:filteredMaster[0]?.statusMasterId,
+    derivedStatusId:0,
+    statusId:0,
     statusMasterName: filteredMaster[0]?.statusMasterName,
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -114,21 +117,16 @@ export default function RouteComponent(): JSX.Element {
   const postMutation = useMutationFn(AddNewstatus, statusQuery.GET_ALL_STATUS)
 
   function onSubmit(data: statusmasterDTO): void {
-    const derived = derivedstatus.find(
-      (v) => v.derivedStatusName === data.derivedStatusName,
-    )
-    const statusData = status.find((v) => v.label === String(data.status))
-    const { derivedStatusName, statusMapingId, ...rest } = data
-
     const payload: statusmasterDTO = {
-      ...rest,
-      derivedStatus: Number(derived?.derivedStatusId),
-      status: Number(statusData?.value),
+      derivedStatus: Number(data?.derivedStatusId),
+      status: Number(1),
+      description:(data.description),
       statusCode: Number(data?.statusCode),
-      statusMasterId: Number(statusMasterId),
+      statusMasterId: Number(formFields.statusMasterId),
       createdBy: String(userId),
       statusMessage: "yes",
     }
+console.log(payload);
 
     postMutation.mutate(
       { Statusmaster: payload },
@@ -146,22 +144,18 @@ export default function RouteComponent(): JSX.Element {
   }
 
   function onUpdate(data: statusmasterUpdateDTO): void {
-    const derived = derivedstatus.find(
-      (v) => v.derivedStatusName === data.derivedStatusName,
-    )
-    const statusData = status.find((v) => v.label === String(data.status))
-    const { derivedStatusName, ...rest } = data
-
     const payload: statusmasterUpdateDTO = {
-      ...rest,
+
             statusCode: Number(data?.statusCode),
-      statusMasterId: Number(statusMasterId),
-      derivedStatus: Number(derived?.derivedStatusId),
-      status: Number(statusData?.value),
+      statusMasterId: Number(data?.statusMasterId),
+      derivedStatus: Number(data.derivedStatusId),
+      status: Number(data.statusId),
       lastUpdatedBy: String(userId),
+      description:(data.description),
        statusMessage: "yes",
     }
-
+    console.log(payload);
+    
     putMutation.mutate(
       {
         StatusmasterId: data.statusMapingId?.toString() || '',
@@ -213,6 +207,14 @@ export default function RouteComponent(): JSX.Element {
       label: 'Derived Status',
       type: 'select',
       placeholder: 'Derived Status',
+        onChange: (name: string, value: any,form:any) => {
+    const derived = derivedstatus.find(
+      (v) => v.derivedStatusName === value,
+    )?.derivedStatusId
+               form.setFieldValue('derivedStatusId',derived)
+       
+      },
+    
       required: true,
     styles: {
         wrapper: 'flex flex-col gap-1',
@@ -251,6 +253,16 @@ export default function RouteComponent(): JSX.Element {
       name: 'status',
       label: 'Status',
       type: 'select',
+        onChange: (name: string, value: any,form:any) => {
+        const statusId = status.find((c) => c.label === value)?.value
+               form.setFieldValue('statusId',statusId)
+        setFormFields((prev: any) => ({
+          ...prev,
+          statusId: statusId,
+          [name]: value,
+        }))
+      },
+      disabled:!edit,
       placeholder: 'Select Status',
       required: true,
     styles: {
@@ -301,7 +313,10 @@ export default function RouteComponent(): JSX.Element {
       Object.keys(defaultValues).forEach((key) => {
         filteredValues[key] = row[key] ?? defaultValues[key]
       })
-      setFormFields(filteredValues)
+           const statusId = status.find(
+        (c) => c.label === row.status,
+      )?.value
+      setFormFields({...filteredValues,statusId:statusId})
       setEdit(true)
       setIsOpen(true)
     }
@@ -336,14 +351,6 @@ export default function RouteComponent(): JSX.Element {
   view: true,
   filterable: true,
 },
-
-    // {
-    //   id: 'statusMessage',
-    //   label: 'Status Message',
-    //   defaultView: true,
-    //   view: true,
-    //   filterable: true,
-    // },
     {
       id: 'lastUpdatedDate',
       label: 'LastUpdatedDate',

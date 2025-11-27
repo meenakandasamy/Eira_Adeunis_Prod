@@ -9,7 +9,7 @@ createdBy:z.string().optional(),
   customerName:z.string().optional(),
   statusMasterId:z.number().optional(),
   createdDate:z.number().optional(),
-
+statusId:z.number().optional()
 })
 
 export const statusSaveSchema = statusPayloadSchema

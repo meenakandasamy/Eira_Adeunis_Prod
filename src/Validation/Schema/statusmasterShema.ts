@@ -10,7 +10,9 @@ createdBy:z.string().optional(),
   statusMessage:z.string(),
   derivedStatus:z.number(),
   derivedStatusName:z.string().optional(),
-
+  statusMapingId:z.string().optional(),
+  derivedStatusId:z.number().optional(),
+statusId:z.number().optional()
 
 })
 

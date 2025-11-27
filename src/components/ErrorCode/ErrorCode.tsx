@@ -628,7 +628,7 @@ equipmentType: EquipmentIdds
         }}
         tabsData={tabs}
         isdropdown={true}
-        labeldata="Equipment:"
+        labeldata="Equipment Model:"
         customSelectOptions={{
           options: options.equipmentType,
           selectedValue: equipmenttypename || EquipmentIdds[0]?.equipmentType,
