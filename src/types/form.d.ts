@@ -4,6 +4,7 @@ export type Field = {
   type: string;
    required?: boolean 
   placeholder?: string;
+  isPlaceholder?:boolean,
   value?: string | Array<string | number>;
   disabled?: boolean;
   viewer?: any;

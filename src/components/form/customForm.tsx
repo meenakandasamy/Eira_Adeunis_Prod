@@ -21,8 +21,8 @@ interface CustomFormProps {
   label?: string
   buttonLabel?: string
   validators?: Record<string, any>
-  // Add draggable list props
   folderPath?:string
+  isPlaceholder?:boolean,
   availableItems?: DraggableItem[]
   selectedItems?: DraggableItem[]
   onSelectedChange?: (items: DraggableItem[]) => void
@@ -51,8 +51,6 @@ export function CustomForm({
   const form = useAppForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      console.log(value,"value");
-      
       submitFunction(value)
     },
   })
@@ -123,6 +121,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
+                          isPlaceholder={fieldItem.isPlaceholder}
                           // hidden={fieldItem.hidden}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value)
@@ -140,6 +139,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
+                           isPlaceholder={fieldItem.isPlaceholder}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
@@ -153,6 +153,7 @@ export function CustomForm({
                         values={options[fieldItem.name]}
                         placeholder={fieldItem.placeholder}
                         // hidden={fieldItem.hidden}
+                        isPlaceholder={fieldItem.isPlaceholder}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }

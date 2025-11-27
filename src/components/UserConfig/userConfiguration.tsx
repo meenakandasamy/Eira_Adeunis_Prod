@@ -462,9 +462,10 @@ const options = {
     {
       name: 'emailId',
       label: 'Email ID',
-      type: 'toggletext',
+      type: 'text',
       placeholder: 'contact1@mail.com',
       required: true,
+      isPlaceholder:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -475,9 +476,10 @@ const options = {
     {
       name: 'mobileNo',
       label: 'Mobile No',
-      type: 'toggletext',
+      type: 'text',
       placeholder: '+91 987654321, +33 123456789',
       required: true,
+        isPlaceholder:true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

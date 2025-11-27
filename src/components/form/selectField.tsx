@@ -12,6 +12,7 @@ export function SelectField({
   disabled,
   hidden,
   placeholder,
+  isPlaceholder,
   onChange,
   required = false,
   disabledOptions = [],
@@ -23,6 +24,7 @@ export function SelectField({
   required?: boolean;
   hidden?: boolean;
   placeholder?: string;
+  isPlaceholder?:boolean,
   onChange?: (name: string, value: any,from:any) => void;
   disabledOptions?: Array<string>;
 }) {
@@ -124,7 +126,7 @@ console.log(field.state.meta.isTouched);
               ? searchTerm
               : field.state.value ?? "" // show selected value when closed
           }
-          placeholder={ `Enter ${label}`}
+          placeholder={isPlaceholder?placeholder:`Enter ${label}`}
           onChange={(e) => {
             const value = e.target.value;
             setSearchTerm(value);

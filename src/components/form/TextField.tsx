@@ -7,7 +7,8 @@ interface TextFieldProps {
   placeholder?: string
   type?: string
   required?: boolean
-  hidden?:boolean
+  isPlaceholder:boolean | undefined
+  hidden?: boolean
   styles?: {
     wrapper?: string
     label?: string
@@ -24,7 +25,8 @@ export function TextField({
   type = 'text',
   styles = {},
   value,
-  hidden=false,
+  isPlaceholder,
+  hidden = false,
   required = false,
   disabled = false,
   onChange,
@@ -37,13 +39,11 @@ export function TextField({
     field.handleChange(newValue)
     onChange?.(field.name, newValue)
   }
- if (hidden) {
+  if (hidden) {
     return null
   }
-    console.log(field);
+  console.log(field)
   return (
-  
-    
     <div className={styles.wrapper || 'mb-4'}>
       <label
         htmlFor={field.name}
@@ -56,7 +56,11 @@ export function TextField({
         id={field.name}
         value={value ?? field.state.value}
         // placeholder={placeholder}
-         placeholder={ `Enter ${  label===""?placeholder:label}`}
+        placeholder={
+          isPlaceholder
+            ? placeholder
+            : `Enter ${label === '' ? placeholder : label}`
+        }
         type={type}
         disabled={disabled}
         onBlur={field.handleBlur}
