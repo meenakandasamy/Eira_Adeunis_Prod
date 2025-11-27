@@ -1,8 +1,5 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
-import TimePicker from 'react-time-picker'
-import 'react-time-picker/dist/TimePicker.css'
-import 'react-clock/dist/Clock.css'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type {
@@ -145,8 +142,8 @@ export const Customizealert = (props: Equipment): JSX.Element => {
     emailId: '',
     errorMessage: '',
     status: 'Active',
-    fromTime: '00:00',
-    toTime: '00:00',
+    fromTime: '00:01',
+    toTime: '23:59',
     priority: '',
     value: '',
     condition: 'NONE',

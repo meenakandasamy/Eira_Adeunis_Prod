@@ -33,7 +33,8 @@ export default function StringTable({ row }: { row: any[] }) {
 
   const formatKeyName = (key: string) => {
     if (key.startsWith("inputCurrent_")) {
-      return key.replace("inputCurrent_", "String_");
+      // String rows represent input currents, append amps unit
+      return `${key.replace("inputCurrent_", "String_")} (A)`;
     }
     return key;
   };

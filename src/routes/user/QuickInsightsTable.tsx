@@ -137,8 +137,8 @@ export function QuickInsightsTable({
               : "-",
         };
       })
-      .sort((a, b) => {
-        const dateA = new Date(a.lastUpdatedTimestamp).getTime() || 0;
+.sort((a: any, b: any) => {
+          const dateA = new Date(a.lastUpdatedTimestamp).getTime() || 0;
         const dateB = new Date(b.lastUpdatedTimestamp).getTime() || 0;
         return dateB - dateA; // 🔹 Descending (newest first)
       });

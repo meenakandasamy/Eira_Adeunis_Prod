@@ -98,7 +98,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   }}
   className={`font-normal w-full flex items-center ${isOpen ? 'justify-start px-3 gap-1' : 'justify-center'} rounded-lg
     ${isActive ? 'bg-teal-600 text-white' : 'bg-[#05868E] text-white'} 
-    hover:bg-[rgb(73,169,169)] hover:text-white 
+    hover:bg-#05868E] hover:text-white 
     py-2 text-sm lg:text-base transition`}
 >
   {item.icon && <item.icon size={16} />}
@@ -117,7 +117,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   onClick={() => toggleSection(item.label)}
   className={`w-full flex flex-col items-center justify-center rounded-lg rounded-2xl
     ${isOpen ? 'flex-row justify-between px-3' : 'p-3'}
-    bg-[rgb(5,134,142)] hover:bg-[rgb(73,169,169)] text-white
+    bg-[rgb(5,134,142)]  text-white
     py-2 text-sm lg:text-base transition`}
 >
   {item.icon && (

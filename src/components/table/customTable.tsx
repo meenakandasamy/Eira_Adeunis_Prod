@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Edit } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
-import CustomField from './customFields'
+import CustomField from './CustomFields'
 import { SearchBar } from './SearchBar';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
