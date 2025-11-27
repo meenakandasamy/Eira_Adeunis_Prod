@@ -1,7 +1,6 @@
 import {
   Bug,
   Building,
-  ChartArea,
   ChartBarBig,
   Cpu,
   Hammer,
@@ -10,68 +9,93 @@ import {
   MapPin,
   ServerCog,
   ShieldCheck,
+  OctagonAlert,
   SlidersHorizontal,
-  ToggleLeft, Users, Wrench
+  Factory,
+  AlarmClock,
+  FileText,
+  Eye,
+  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2, BarChart3, Database,Network,Cable,Layers,Cog,ListChecks
 } from 'lucide-react';
-
+import type { LucideIcon } from 'lucide-react';
 export type SidebarItem = {
   type: 'link' | 'section';
   to?: string;
   label: string;
-  icon: React.ReactNode;
+  sublabel?:string;
+  id: string;
+  icon: LucideIcon;
   items?: Array<Omit<SidebarItem, 'items' | 'type'>>;
 }
 
 export const sidebarItems: Array<SidebarItem> = [
   {
     type: 'link',
-    to: '/user/home',
     label: 'Dashboard',
-    icon: <LayoutDashboard size={20} />,
+    id: 'dashboard',
+    to: '/user/home',
+    icon: LayoutDashboard ,
   },
-  {
-    type: 'link',
-    to: '/user/alarm',
-    label: 'Alarm',
-    icon: <Bug size={20} />,
-  },
-
+ 
+   
   {
     type: 'section',
-    label: 'Configuration',
-    icon: <Wrench size={16} />,
+    label: 'Monitoring',
+    id: 'monitoring',
+    icon: Eye,
     items: [
-      { to: '/user/FTPConfiguration', label: 'FTP Configuration', icon: <ServerCog size={16} /> },
-      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', icon: <Hammer size={16} /> },
-      { to: '/user/standardParameter', label: 'Standard Parameter', icon: <SlidersHorizontal size={16} /> },
-      { to: '/user/manufacture', label: 'Manufacture', icon: <SlidersHorizontal size={16} /> },
-      { to: '/user/statusConfiguration', label: 'Status Configuration', icon: <ToggleLeft size={16} /> },
-      { to: '/user/errorCode', label: 'Error Code', icon: <Bug size={16} /> },
-      //{ to: '/user/equipmentCategory', label: 'Equipment Category', icon: <ServerCog size={16} /> },
-      
+      { to: '/user/siteoverview', label: 'Site summary', id: 'siteList', icon: ServerCog },
+      { to: '/user/analytics', label: 'Site Analysis', id: 'analytics', icon: ChartBarBig  },
+      { to: '/user/alarm', label: 'Alarms', id: 'customizedAlert', icon: AlarmClock },
+      { to: '/user/report', label: 'Report', id: 'report', icon: FileText  },
     ],
   },
   {
     type: 'section',
     label: 'Administration',
-    icon: <KeyRound size={16} />,
+    id: 'administration',
+    icon: KeyRound,
     items: [
-      { to: '/user/customerConfiguration', label: 'Customer Configuration', icon: <Building size={16} /> },
-      { to: '/user/siteConfiguration', label: 'Site Configuration', icon: <MapPin size={16} /> },
-      { to: '/user/equipmentDetails', label: 'Equipment Details', icon: <Cpu size={16} /> },
-       { to: '/user/user-config', label: 'User Configuration', icon: <Users size={16} />},
-       { to: '/user/userRole', label: 'User Role',   icon: <ShieldCheck size={16} />},
-  
-  
+      { to: '/user/customerConfiguration', label: 'Customer Configuration', id: 'customerConfiguration', icon: Building },
+      // { to: '/user/companyconfiguration', label: 'Company Configuration', id: 'companyConfiguration', icon: Building2 },
+      { to: '/user/siteConfiguration',label: 'Site Configuration', id: 'siteConfiguration', icon: MapPin  },
+      { to: '/user/equipmentDetails',label: 'Site Equipment', id: 'equipmentList', icon: Cpu },
+       { to: '/user/CustomizeAlert',label: 'Customized Alarms',sublabel:"Configuration" ,id: 'customizedAlert', icon: OctagonAlert },
+      { to: '/user/user-config',label: 'User Configuration', id: 'userConfiguration', icon: Users  },
+      { to: '/user/userRole' ,label: 'User Role', id: 'userRoleConfiguration', icon: ShieldCheck },
+
      
     ],
   },
   {
     type: 'section',
-    label: 'Analytics',
-    icon: <ChartArea size={16} />,
+    label: 'Configuration',
+    id: 'configuration',
+    icon: Wrench,
     items: [
-      { to: '/user/analytics', label: 'Quick Analytics', icon: <ChartBarBig size={16} /> },
+      { to: '/user/FTPConfiguration',sublabel:"", label: 'FTP Configuration', id: 'ftpConfiguration', icon: Network },
+      { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Cable },
+        { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: Layers  },
+      { to: '/user/equipmentType', label: 'Equipment Model', id: 'equipmentTypeConfiguration', icon: Cog},
+       { to: '/user/standardParameter', label: 'Parameters Definition', id: 'standardParameter',icon: ListChecks },
+      { to: '/user/manufacture', label: 'Manufacturer', id: 'industryConfiguration', icon: Factory },
+      { to: '/user/statusConfiguration', label: 'Status', id: 'statusConfiguration', icon: ToggleLeft },
+       { to: '/user/currency', label: 'Currency', id: 'currencyConfiguration', icon: FileText },
+      { to: '/user/errorCode', label: 'Error Codes', id: 'errorConfiguration', icon: Bug,},
+      { to: '/user/datalogger', label: 'Parameters Mapping', id: 'dataLoggerConfiguration', icon: Upload, },
+      { to: '/user/defmaster', label: 'Parameters Mapping Template', id: 'defMaster', icon: File ,},
+       { to: '/user/sitemap', label: 'Users / Sites mapping', id: 'userSiteMap', icon: FolderKanban },
     ],
+  },
+   {
+    type: 'link',
+    label: 'Public Dashboard URL',
+    id: 'userSiteMap',
+    to: '/user/handleGenerateURL',
+    icon: BarChart3 ,
   }
+
 ];
+console.log('Sidebar items:', sidebarItems);
+
+

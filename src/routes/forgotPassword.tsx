@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { forgotPassword } from '@/integrations/Services/auth'; // ✅ Import the function
-
+import { toast } from 'sonner'
 export const Route = createFileRoute('/forgotPassword')({
   component: ForgotPasswordPage,
 });
@@ -23,7 +23,11 @@ function ForgotPasswordPage() {
     setError(null);
 
     try {
-      const data = await forgotPassword(email); // ✅ Use the API wrapper
+      const data = await forgotPassword(email); 
+       toast.success('Your password has been reset successfully')
+       console.log();
+       
+       navigate({ to: '/login' });
       setMessage(data.message || 'Reset link sent to your email.');
     } catch (err: any) {
       setError(err.message || 'Failed to send reset link.');
@@ -31,12 +35,11 @@ function ForgotPasswordPage() {
       setLoading(false);
     }
   };
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded shadow max-w-md w-full">
         <div className="flex justify-center mb-6">
-          <img src={`${import.meta.env.BASE_URL}adeunisLogo.png`} alt="Logo" className="h-12" />
+          <img src={`${import.meta.env.BASE_URL}green_logo.jpeg`} alt="Logo" className="h-12" />
         </div>
         <h2 className="text-2xl font-bold text-center mb-2">
           Forgot Password <span role="img" aria-label="lock">🔒</span>

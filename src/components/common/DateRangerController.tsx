@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import {
     addDays,
+    addMonths,
+    addYears,
     endOfMonth,
     endOfWeek,
     endOfYear,
@@ -18,7 +20,7 @@ import {
 } from "lucide-react"
 import debounce from 'lodash-es/debounce';
 import { RANGE_TYPE } from "../analytics/AnalyticsConstants";
-import type { DateRange } from "react-day-picker"
+import type { DateRange, OnSelectHandler } from "react-day-picker"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -32,10 +34,11 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 
 const buttonClass =
-    "cursor-pointer hover:bg-muted/20 focus-visible:ring-0 focus:outline-none active:bg-muted/30 transition-colors hover:text-muted-foreground"
+    "cursor-pointer hover:bg-muted/20 focus-visible:ring-0 focus:outline-none active:bg-muted/30 transition-colors hover:text-muted-foreground px-2 py-1 text-xs md:text-sm"
 
 const Divider = () => (
     <div className="w-px bg-muted-foreground/20 self-stretch mx-1" />
@@ -47,6 +50,12 @@ interface DateRangeControllerProps {
     onChange: (range: DateRange) => void
     onRangeTypeChange: (type: RANGE_TYPE) => void
     disabled?: boolean
+    ItemsDisabled?: {
+        disablePrevious: boolean
+        disableNext: boolean
+        disablePreset: boolean
+        disableCustom: boolean
+    }
 }
 
 
@@ -64,10 +73,20 @@ interface DateRangeControllerProps {
  * @param {(range: DateRange) => void} props.onChange - Callback when the date range changes.
  * @param {(type: RANGE_TYPE) => void} props.onRangeTypeChange - Callback when the range type changes.
  * @param {boolean} [props.disabled] - Whether the component is disabled.
+ * @param {{ disablePrevious: boolean, disableNext: boolean, disablePreset: boolean, disableCustom: boolean }} [props.ItemsDisabled] - An object containing the disabled state of each item.
  *
  * @returns {JSX.Element} The rendered DateRangeController component.
  */
-export function DateRangeController({ value, range, onChange, onRangeTypeChange, disabled }: DateRangeControllerProps) {
+export function DateRangeController(props: DateRangeControllerProps) {
+    const {
+        value,
+        range,
+        onChange,
+        onRangeTypeChange,
+        disabled,
+        ItemsDisabled
+    } = props
+
     const [rangeType, setRangeType] = useState<RANGE_TYPE>(range)
 
     const [isPopoverOpen, setIsPopoverOpen] = useState(false)
@@ -82,7 +101,11 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
             setEndDate(value.to)
             setCustomRange(value)
         }
-    }, [value.from?.getTime(), value.to?.getTime()])
+
+        if (range !== rangeType) {
+            setRangeType(range)
+        }
+    }, [value.from?.getTime(), value.to?.getTime(), range])
 
 
     /**
@@ -143,27 +166,43 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
         let end = referenceDate
 
         switch (type) {
-            case "daily":
+            case RANGE_TYPE.DAILY:
                 start = end = referenceDate
                 break
-            case "weekly":
+
+            case RANGE_TYPE.WEEKLY:
                 start = startOfWeek(referenceDate, { weekStartsOn: 1 })
                 end = endOfWeek(referenceDate, { weekStartsOn: 1 })
                 break
-            case "monthly":
+
+            case RANGE_TYPE.THIS_MONTH:
                 start = startOfMonth(referenceDate)
                 end = endOfMonth(referenceDate)
                 break
-            case "yearly":
+
+            case RANGE_TYPE.YEARLY:
+            case RANGE_TYPE.MONTHLY:
                 start = startOfYear(referenceDate)
                 end = endOfYear(referenceDate)
                 break
-            case "custom":
+
+            case RANGE_TYPE.LAST_7_DAYS:
+                end = referenceDate
+                start = addDays(referenceDate, -6)
+                break
+
+            case RANGE_TYPE.LAST_30_DAYS:
+                end = referenceDate
+                start = addDays(referenceDate, -29)
+                break
+
+            case RANGE_TYPE.CUSTOM:
                 start = customRange.from || new Date()
                 end = customRange.to || new Date()
                 break
         }
 
+        // Clamp to today
         if (end > today) end = today
         if (start > end) start = end
 
@@ -185,28 +224,65 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
         let reference = startDate
 
         switch (rangeType) {
-            case "daily":
+            case RANGE_TYPE.DAILY:
                 reference = addDays(startDate, factor)
                 break
-            case "weekly":
+
+            case RANGE_TYPE.WEEKLY:
                 reference = addDays(startDate, 7 * factor)
                 break
-            case "monthly":
-                reference = addDays(startOfMonth(startDate), 30 * factor)
+
+            case RANGE_TYPE.THIS_MONTH:
+                reference = addMonths(startOfMonth(startDate), factor)
                 break
-            case "yearly":
-                reference = addDays(startOfYear(startDate), 365 * factor)
+
+            case RANGE_TYPE.YEARLY:
+            case RANGE_TYPE.MONTHLY:
+                reference = addYears(startOfYear(startDate), factor)
                 break
-            case "custom": {
+
+            case RANGE_TYPE.LAST_7_DAYS: {
+                const newStart = addDays(startDate, 7 * factor)
+                const newEnd = addDays(endDate, 7 * factor)
+
+                const today = new Date()
+                const clampedEnd = newEnd > today ? today : newEnd
+                const clampedStart = newStart > clampedEnd ? clampedEnd : newStart
+
+                setStartDate(clampedStart)
+                setEndDate(clampedEnd)
+                setCustomRange({ from: clampedStart, to: clampedEnd })
+                updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_7_DAYS)
+                return
+            }
+
+            case RANGE_TYPE.LAST_30_DAYS: {
+                const newStart = addDays(startDate, 30 * factor)
+                const newEnd = addDays(endDate, 30 * factor)
+
+                const today = new Date()
+                const clampedEnd = newEnd > today ? today : newEnd
+                const clampedStart = newStart > clampedEnd ? clampedEnd : newStart
+
+                setStartDate(clampedStart)
+                setEndDate(clampedEnd)
+                setCustomRange({ from: clampedStart, to: clampedEnd })
+                updateDates(clampedStart, clampedEnd, RANGE_TYPE.LAST_30_DAYS)
+                return
+            }
+
+            case RANGE_TYPE.CUSTOM: {
                 const diff = endDate.getTime() - startDate.getTime()
                 const newStart = addDays(startDate, factor)
                 const newEnd = new Date(newStart.getTime() + diff)
                 setStartDate(newStart)
                 setEndDate(newEnd)
                 setCustomRange({ from: newStart, to: newEnd })
+                updateDates(newStart, newEnd, rangeType)
                 return
             }
         }
+        console.log(reference);
 
         updateRange(rangeType, reference)
     }
@@ -227,18 +303,19 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
 
     return (
         <TooltipProvider>
-            <div className={`flex items-center border rounded-md px-1 bg-background shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
-                <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} />
+            <div className={`flex items-center border rounded-md px-1 bg-background dark:bg-gray-900 border-gray-200 dark:border-gray-700 
+                shadow-sm w-fit ${disabled && "pointer-events-none opacity-50"}`}>
+                <PrevNextButton direction="prev" onClick={() => shiftRange("prev")} disabled={ItemsDisabled?.disablePrevious || disabled} />
 
                 <Divider />
 
-                <span className="text-sm font-medium whitespace-nowrap w-[220px] text-center">
+                <span className="text-xs md:text-sm font-medium  w-[160px] md:w-[220px] text-center">
                     {formatDate(startDate)} - {formatDate(endDate)}
                 </span>
 
                 <Divider />
 
-                <PrevNextButton disabled={isToday(endDate)} direction="next" onClick={() => shiftRange("next")} />
+                <PrevNextButton direction="next" onClick={() => shiftRange("next")} disabled={isToday(endDate) || ItemsDisabled?.disableNext || disabled} />
 
                 <Divider />
 
@@ -247,6 +324,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
                     onRangeTypeChange={handleRangeTypeChange}
                     isOpen={isPopoverOpen}
                     onOpenChange={setIsPopoverOpen}
+                    disabled={ItemsDisabled?.disablePreset || disabled}
                 />
 
                 <Divider />
@@ -255,6 +333,7 @@ export function DateRangeController({ value, range, onChange, onRangeTypeChange,
                     customRange={customRange}
                     updateDates={(from, to) => updateDates(from, to, RANGE_TYPE.CUSTOM)}
                     setRangeType={setRangeType}
+                    disabled={ItemsDisabled?.disableCustom || disabled}
                 />
             </div>
         </TooltipProvider>
@@ -306,7 +385,7 @@ function PrevNextButton({
                     aria-label={tooltipText}
                     disabled={disabled}
                 >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4 md:h-5 md:w-5" />
                 </Button>
             </TooltipTrigger>
             <TooltipContent>{tooltipText}</TooltipContent>
@@ -322,6 +401,7 @@ function PrevNextButton({
  * - `onRangeTypeChange`: a function that will be called when the user selects a new range type.
  * - `isOpen`: whether the popover is currently open.
  * - `onOpenChange`: a function that will be called when the popover's open state changes.
+ * - `disabled`: whether the popover is disabled.
  *
  * @returns a Popover component containing a Button with a Settings icon and a Tooltip with
  * the text "Select Range Type". When the Button is clicked, the Popover will appear, displaying
@@ -334,19 +414,45 @@ function SettingsPopover({
     onRangeTypeChange,
     isOpen,
     onOpenChange,
+    disabled
 }: {
     rangeType: RANGE_TYPE
     onRangeTypeChange: (type: RANGE_TYPE) => void
     isOpen: boolean
     onOpenChange: (open: boolean) => void
+    disabled?: boolean
 }) {
+    /**
+     * Formats a given range type string by capitalizing the first letter of each word and replacing underscores with spaces.
+     *
+     * @param {string} type - The range type string to format.
+     * @returns {string} The formatted range type string with capitalized words.
+     */
+    function formatRangeType(type: string) {
+        return type
+            .split('_')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    }
+
+    const rangeTypes: Array<RANGE_TYPE> = [
+        RANGE_TYPE.DAILY,
+        RANGE_TYPE.LAST_7_DAYS,
+        RANGE_TYPE.WEEKLY,
+        RANGE_TYPE.LAST_30_DAYS,
+        RANGE_TYPE.THIS_MONTH,
+        RANGE_TYPE.MONTHLY,
+        RANGE_TYPE.YEARLY
+    ]
+
+
     return (
         <Popover open={isOpen} onOpenChange={onOpenChange}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
-                        <PopoverTrigger asChild>
-                            <Button variant="ghost" size="icon" className={`ml-1 ${buttonClass}`} aria-label="Select Range Type">
+                        <PopoverTrigger asChild disabled={disabled}>
+                            <Button variant="ghost" size="icon" className={`ml-1 ${buttonClass}`} aria-label="Select Range Type" disabled={disabled}>
                                 <Settings className="h-5 w-5" />
                             </Button>
                         </PopoverTrigger>
@@ -354,16 +460,17 @@ function SettingsPopover({
                 </TooltipTrigger>
                 <TooltipContent>Select Range Type</TooltipContent>
             </Tooltip>
-            <PopoverContent className="w-40 p-2">
+            <PopoverContent className="w-40 p-2 bg-white dark:bg-gray-900 text-black dark:text-white border border-gray-200 dark:border-gray-700">
                 <div className="flex flex-col gap-1">
-                    {(["daily", "weekly", "monthly", "yearly"] as Array<RANGE_TYPE>).map((type) => (
+                    {rangeTypes.map((type) => (
                         <Button
                             key={type}
+                            value={type}
                             variant={rangeType === type ? "secondary" : "ghost"}
                             onClick={() => onRangeTypeChange(type)}
                             className="justify-start text-sm"
                         >
-                            {type.charAt(0).toUpperCase() + type.slice(1)}
+                            {formatRangeType(type)}
                         </Button>
                     ))}
                 </div>
@@ -381,6 +488,7 @@ function SettingsPopover({
  * - `setStartDate`: a function to update the start date of the range.
  * - `setEndDate`: a function to update the end date of the range.
  * - `setRangeType`: a function to set the range type to "custom" when a date range is selected.
+ * - `disabled`: whether the popover is disabled.
  *
  * @returns a Popover component that contains a Button with a Calendar icon and a Tooltip with
  * the text "Pick Custom Date". When the Button is clicked, the Popover appears, displaying
@@ -388,22 +496,67 @@ function SettingsPopover({
  * relevant state accordingly. The popover closes when a date range is selected.
  */
 function CalendarPopover({
-    customRange,
     updateDates,
     setRangeType,
+    disabled
 }: {
     customRange: DateRange | undefined
     updateDates: (from: Date, to: Date) => void
     setRangeType: React.Dispatch<React.SetStateAction<RANGE_TYPE>>
+    disabled?: boolean
 }) {
+    const isMobile = useIsMobile()
+    const [internalRange, setInternalRange] = useState<DateRange | undefined>(undefined)
+    const [isOpen, setIsOpen] = useState(false)
+
+    const normalize = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+    const today = normalize(new Date())
+
+    const handleSelect = (date: Date | undefined) => {
+        if (!date) return
+        const normalizedDate = normalize(date)
+
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        if (!internalRange?.from || (internalRange.from && internalRange.to)) {
+            // First click or reset after both dates selected
+            setInternalRange({ from: normalizedDate, to: undefined })
+        } else if (!internalRange.to) {
+            let from = internalRange.from
+            let to = normalizedDate
+
+            if (from > to) [from, to] = [to, from]
+            if (to > today) to = today
+            if (from > to) from = to
+
+            setInternalRange({ from, to })
+
+            // Trigger update
+            updateDates(from, to)
+            setRangeType(RANGE_TYPE.CUSTOM)
+
+            // Close the popover after both dates are chosen
+            setIsOpen(false)
+        }
+    }
+
     return (
-        <Popover>
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div>
-                        <PopoverTrigger asChild>
-                            <Button variant="ghost" size="icon" className={buttonClass} aria-label="Pick Custom Date">
-                                <CalendarIcon className="h-5 w-5" />
+                        <PopoverTrigger asChild disabled={disabled}>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className={buttonClass}
+                                aria-label="Pick Custom Date"
+                                disabled={disabled}
+                                onClick={() => {
+                                    setInternalRange(undefined)
+                                    setIsOpen(true)
+                                }}
+                            >
+                                <CalendarIcon className="h-4 w-4 md:h-5 md:w-5" />
                             </Button>
                         </PopoverTrigger>
                     </div>
@@ -411,24 +564,19 @@ function CalendarPopover({
                 <TooltipContent>Pick Custom Date</TooltipContent>
             </Tooltip>
 
-            <PopoverContent className="w-auto p-0" align="center">
+            <PopoverContent className="w-auto p-2 bg-white dark:bg-gray-900 text-black dark:text-white border border-gray-200 dark:border-gray-700">
                 <Calendar
                     autoFocus
                     mode="range"
-                    defaultMonth={startOfMonth(subMonths(new Date(), 1))}
+                    selected={internalRange}
+                    defaultMonth={startOfMonth(subMonths(new Date(), isMobile ? 0 : 1))}
                     endMonth={endOfMonth(new Date())}
-                    selected={customRange}
-                    onSelect={(range) => {
-                        if (range?.from && range.to) {
-                            const today = new Date()
-                            const clampedTo = range.to > today ? today : range.to
-                            const clampedFrom = range.from > clampedTo ? clampedTo : range.from
-                            updateDates(clampedFrom, clampedTo)
-                            setRangeType(RANGE_TYPE.CUSTOM)
-                        }
-                    }}
-                    numberOfMonths={2}
+                    onSelect={(_range, selectedDate) => handleSelect(selectedDate)}
+                    modifiers={{ today: new Date() }}
+                    modifiersClassNames={{ today: "bg-blue-500 text-white rounded-md" }}
+                    numberOfMonths={isMobile ? 1 : 2}
                     hidden={{ after: new Date() }}
+                    captionLayout="dropdown"
                 />
             </PopoverContent>
         </Popover>

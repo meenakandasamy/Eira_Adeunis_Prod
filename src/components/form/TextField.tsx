@@ -1,18 +1,22 @@
-import { useStore } from '@tanstack/react-form';
-import { useFieldContext } from '@/hooks/app.form-context';
-import { ErrorMessages } from './errorMessage';
+import { useStore } from '@tanstack/react-form'
+import { ErrorMessages } from './errorMessage'
+import { useFieldContext } from '@/hooks/app.form-context'
+
 interface TextFieldProps {
-  label: string;
-  placeholder?: string;
-  type?: string;
+  label: string
+  placeholder?: string
+  type?: string
+  required?: boolean
+  isPlaceholder:boolean | undefined
+  hidden?: boolean
   styles?: {
-    wrapper?: string;
-    label?: string;
-    input?: string;
-  };
-  value?: string;
-  disabled?: boolean;
-  onChange?: (name: string, value: any) => void;
+    wrapper?: string
+    label?: string
+    input?: string
+  }
+  value?: string
+  disabled?: boolean
+  onChange?: (name: string, value: any) => void
 }
 
 export function TextField({
@@ -21,31 +25,42 @@ export function TextField({
   type = 'text',
   styles = {},
   value,
+  isPlaceholder,
+  hidden = false,
+  required = false,
   disabled = false,
   onChange,
 }: TextFieldProps) {
-  const field = useFieldContext<string>();
-  const errors = useStore(field.store, (state) => state.meta.errors);
+  const field = useFieldContext<string>()
+  const errors = useStore(field.store, (state) => state.meta.errors)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value;
-    field.handleChange(newValue);
-    onChange?.(field.name, newValue);
-  };
-  // console.log(field.state.meta.isTouched);
-
+    const newValue = e.target.value
+    field.handleChange(newValue)
+    onChange?.(field.name, newValue)
+  }
+  if (hidden) {
+    return null
+  }
+  console.log(field)
   return (
     <div className={styles.wrapper || 'mb-4'}>
       <label
         htmlFor={field.name}
-        className={styles.label || 'block mb-1 font-medium text-gray-700'}
+        className={styles.label || 'block mb-1 font-medium text-gray-700 '}
       >
         {label}
+        {required && <span className="text-red-400"> *</span>}
       </label>
       <input
         id={field.name}
         value={value ?? field.state.value}
-        placeholder={placeholder}
+        // placeholder={placeholder}
+        placeholder={
+          isPlaceholder
+            ? placeholder
+            : `Enter ${label === '' ? placeholder : label}`
+        }
         type={type}
         disabled={disabled}
         onBlur={field.handleBlur}
@@ -56,5 +71,5 @@ export function TextField({
       />
       {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
     </div>
-  );
+  )
 }

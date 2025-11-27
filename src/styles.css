@@ -54,6 +54,20 @@ code {
   --sidebar-ring: oklch(0.871 0.006 286.286);
 }
 
+/* Hide default password eye icon */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Custom style for password input with no icon */
+.password-input-no-icon::-webkit-inner-spin-button,
+.password-input-no-icon::-webkit-calendar-picker-indicator,
+.password-input-no-icon::-webkit-clear-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
 .dark {
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
@@ -150,4 +164,48 @@ code {
 
 .tabs-content-fade {
   animation: fadeIn 0.3s ease-out;
+}
+
+/* Mobile responsive sidebar styles */
+@media (max-width: 1023px) {
+  .sidebar-mobile {
+    transform: translateX(-100%);
+  }
+  
+  .sidebar-mobile.open {
+    transform: translateX(0);
+  }
+}
+
+/* Smooth transitions for sidebar */
+.sidebar-transition {
+  transition: transform 0.3s ease-in-out, width 0.3s ease-in-out;
+}
+
+/* Prevent body scroll when sidebar is open on mobile */
+body.sidebar-open {
+  overflow: hidden;
+}
+
+/* Ensure proper z-index stacking */
+.sidebar-backdrop {
+  z-index: 40;
+}
+
+.sidebar-content {
+  z-index: 50;
+}
+
+/* Mobile menu button styles */
+.mobile-menu-button {
+  @apply lg:hidden;
+}
+
+/* Responsive text sizing */
+.sidebar-text {
+  @apply text-sm lg:text-base;
+}
+
+.sidebar-submenu-text {
+  @apply text-xs lg:text-sm;
 }

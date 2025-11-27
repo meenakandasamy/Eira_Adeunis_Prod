@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import { useRouter } from '@tanstack/react-router';
+import type { BaseProps } from '@/types/common'
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils';
 import { CustomTable } from '@/components/table/customTable';
 import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import { equipmentMakeService, EquipmentMakeQuery } from '@/integrations/Services/manufactureService';
-
-export default function Manufacture(): JSX.Element {
+interface Manufacture extends BaseProps {}
+  export const Manufacture = (props: Manufacture): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
   const router = useRouter();
 
   // ------------------ Table Columns ------------------
   const headCells: Array<HeadCell> = [
-    { id: 'manufactureName', label: 'Manufacture Name*', defaultView: true, view: true, filterable: true },
-    { id: 'categoryName', label: 'Category Names*', defaultView: true, view: true, filterable: true },
+    { id: 'manufactureName', label: 'Manufacturer', defaultView: true, view: true, filterable: true },
+    { id: 'categoryName', label: 'Category Names', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
 
@@ -28,6 +30,7 @@ export default function Manufacture(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [equipmentMakes, setEquipmentMakes] = useState<Array<any>>([]);
+  const [Tableloading, setTableloading] = useState<boolean>(true);
   const [categories, setCategories] = useState<Array<any>>([]);
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
 
@@ -43,7 +46,12 @@ export default function Manufacture(): JSX.Element {
       api: equipmentMakeService.FetchAllCategoryList,
       setState: (data: Array<any>) => {
         setCategories(data);
-        setCategoryOptions(data.map((c) => c.equipmentCategory));
+setCategoryOptions(
+  data
+    .map((c) => c.equipmentCategory || '')
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b))
+);
       },
     },
   ]);
@@ -54,13 +62,22 @@ export default function Manufacture(): JSX.Element {
     return acc;
   }, {});
 
-  const mappedTable = equipmentMakes.map((item) => ({
-    equipmentMakeId: item.equipmentMakeId,
-    manufactureName: item.equipmentMakeName || 'N/A',
-    categoryName: (item.equipmentCategoryIds || [])
-      .map((catId: number) => categoryMap[catId] || 'Unknown')
-      .join(', '),
-  }));
+const mappedTable = equipmentMakes
+  .map((item) => {
+    const categoryNames = (item.equipmentCategoryIds || [])
+      .map((catId: number) => categoryMap[catId])
+      .filter((name: string | undefined) => name && name.trim() !== "")
+      .sort((a, b) => a.localeCompare(b)); // sort inside row
+
+    return {
+      equipmentMakeId: item.equipmentMakeId,
+      manufactureName: item.equipmentMakeName || 'N/A',
+      categoryName: categoryNames.join(', '),
+    };
+  })
+  // 🔥 SORT TABLE ROWS ALPHABETICALLY BY CATEGORY NAME
+  .sort((a, b) => a.categoryName.localeCompare(b.categoryName));
+
 
   // ------------------ Mutations ------------------
   const postMutation = useMutationFn(equipmentMakeService.AddNewEquipmentMake, EquipmentMakeQuery.GET_ALL_EQUIPMENT_MAKE);
@@ -110,10 +127,11 @@ export default function Manufacture(): JSX.Element {
   const fields: Array<Field> = [
     {
       name: 'manufactureName',
-      label: 'Manufacture Name*',
+      label: 'Manufacturer',
       type: 'text',
       placeholder: 'Enter Manufacture Name',
-      styles: {
+      required: true,
+        styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -122,10 +140,11 @@ export default function Manufacture(): JSX.Element {
     },
     {
       name: 'categoryName',
-      label: 'Category Names*',
+      label: 'Category Names',
       type: 'select',
       placeholder: 'Select Category',
-      styles: {
+     required: true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -138,14 +157,16 @@ export default function Manufacture(): JSX.Element {
 
   // ------------------ Form Styles ------------------
   const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
-    container: 'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto',
+     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   };
+
 
   // ------------------ Handlers ------------------
   const handleOpen = () => {
@@ -173,56 +194,68 @@ export default function Manufacture(): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
+   const tabs:Array<Tab>=[
+     
 
+  
+    ]
   // ------------------ JSX ------------------
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading  ? ( // Show loader when loading or table empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load data!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={mappedTable}
-          pageName="Manufacture"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-          labeldata={''}
-          isdropdown={false}
-          tablabel="Manufacture"
-          hide={{
-            add: false,
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={mappedTable}
+        pageName="Manufacturer"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        tabsData={tabs}
+        labeldata={''}
+        isdropdown={false}
+        tablabel="Manufacturer"
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Manufacture' : 'Create Manufacture'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  );
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={edit ? 'Update Manufacturer Details' : 'Create New Manufacturer'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

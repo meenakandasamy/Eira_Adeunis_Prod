@@ -8,13 +8,14 @@ export enum SiteoverviewQuery {
   GET_ALL_STRING = 'getAllString',
   GET_ALL_INVERTER = 'getAllInverter',
   GET_ALL_EQUIPMENT = 'getEquipment',
+  GET_ALL_SENSORS='getAllsensors'
 }
 enum SiteoverviewEndpoints {
   getAllSitedetails = import.meta.env.VITE_SITE_DETAILS,
   getAllInverter = import.meta.env.VITE_SITE_BASE_INVERTER,
   getAllString = import.meta.env.VITE_SITE_BASE_STRING,
+   getAllsensors = import.meta.env.VITE_SITE_BASE_SENSORS,
   getEquipment = import.meta.env.VITE_EQUIPMENT_DROPDOWN,
-
   getAllMeters = import.meta.env.VITE_SITE_BASE_METER,
 }
 
@@ -64,6 +65,17 @@ export const FetchAllString = async (SiteId: string | number) => {
     throw error
   }
 }
+export const FetchAllSensors = async (SiteId: string | number) => {
+  try {
+    const response = await baseUrl.get(
+      `${SiteoverviewEndpoints.getAllsensors}/${SiteId}`,
+    )
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching Equipmentdetailss:', error.message)
+    throw error
+  }
+}
 export const FetchAllEquipement = async (SiteId: string | number) => {
   try {
     const response = await baseUrl.get(
@@ -82,4 +94,5 @@ export const SiteOverviewService = {
   FetchAllMeter,
   FetchAllEquipement,
   FetchAllInverter,
+  FetchAllSensors,
 }

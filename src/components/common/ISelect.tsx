@@ -13,6 +13,7 @@ type Option = {
 };
 
 interface SelectProps {
+    ID: string
     options: Array<Option>;
     placeholder: string;
     onChange: (value: string) => void;
@@ -24,6 +25,7 @@ interface SelectProps {
  * ISelect is a custom select component that renders a dropdown menu for selecting options.
  *
  * Props:
+ * - `ID`: A unique identifier for the component.
  * - `options`: An array of option objects, each containing a `label` and `value`.
  * - `placeholder`: A string to display when no option is selected.
  * - `onChange`: A callback function triggered with the selected option's value.
@@ -36,20 +38,42 @@ interface SelectProps {
  */
 
 export const ISelect: React.FC<SelectProps> = ({
+    ID,
     options,
     placeholder,
     onChange,
     maxHeight = '250px',
     value,
 }) => {
+
     return (
-        <Select value={value ?? ''} onValueChange={onChange}>
-            <SelectTrigger className="w-full">
-                <SelectValue placeholder={placeholder} />
+        <Select key={ID} value={value ?? ''} onValueChange={onChange}>
+            <SelectTrigger
+                key={ID + "trigger"}
+                aria-label={ID + "trigger"}
+                className={`
+                    w-full 
+                    bg-white dark:bg-gray-900 
+                    border border-gray-300 dark:border-gray-700 
+                    text-gray-800 dark:text-gray-200 
+                    placeholder-gray-500 dark:placeholder-gray-400 
+                    hover:border-gray-400 dark:hover:border-gray-500
+                `}
+            >
+                <SelectValue key={ID + "Triggervalue"} placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent style={{ maxHeight, overflowY: 'auto' }}>
+
+            <SelectContent
+                style={{ maxHeight, overflowY: 'auto' }}
+                className="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
+            >
                 {options.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value as string}>
+                    <SelectItem
+                        id={opt.value as string}
+                        key={opt.value}
+                        value={opt.value as string}
+                        className="hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
                         {opt.label}
                     </SelectItem>
                 ))}

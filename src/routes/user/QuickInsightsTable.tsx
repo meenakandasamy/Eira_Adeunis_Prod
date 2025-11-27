@@ -1,139 +1,223 @@
-import { createFileRoute } from '@tanstack/react-router';
-import React, { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
-import { Card, CardContent } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { CustomTable } from '@/components/table/customTable';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { RefreshCw, BarChart3 } from 'lucide-react';
-import { useRouter } from '@tanstack/react-router'
-export const Route = createFileRoute('/user/QuickInsightsTable')({
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import React, { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  dashboardService,
+  SiteQuery,
+} from "@/integrations/Services/dashboardService";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CustomTable } from "@/components/table/customTable";
+import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
+
+export const Route = createFileRoute("/user/QuickInsightsTable")({
   component: QuickInsightsTable,
 });
 
-export function QuickInsightsTable() {
-  const userId = sessionStorage.getItem('userId') ?? '3';
+interface QuickInsightPageProps {
+  selectedStatus: string | null;
+  setSelectedId: any;
+}
 
-  // ✅ Key for forcing table re-render
-  const [tableKey, setTableKey] = useState(0);
+const stripUnits = (val: any) => {
+  if (val === null || val === undefined) return "-";
+  if (typeof val === "number") return val;
+  if (typeof val === "string") {
+    const num = val.match(/[\d.]+/g);
+    return num ? num.join("") : val;
+  }
+  return val;
+};
 
-  const { data = [], isLoading, refetch } = useQuery({
+// 🔹 Helper to get text color class based on site status
+const getStatusColor = (status?: string) => {
+  switch (status?.toLowerCase()) {
+    case "active":
+      return "text-green-600";
+    case "down":
+      return "text-red-600";
+    case "warning":
+      return "text-yellow-500";
+    case "offline":
+      return "text-gray-500";
+    default:
+      return "text-gray-700";
+  }
+};
+
+export function QuickInsightsTable({
+  selectedStatus,
+  setSelectedId,
+}: QuickInsightPageProps) {
+  const userId = sessionStorage.getItem("userId") ?? "3";
+  const router = useRouter();
+
+  const {
+    data = [],
+    isLoading,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
+    refetchOnWindowFocus: false,
+    staleTime: 0,
   });
-const router = useRouter()
 
-  // ✅ Table columns
+  setSelectedId(data);
+
   const headcells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
-    { id: 'performanceRatio', label: 'PR (%)', defaultView: true, view: true, filterable: true },
-    { id: 'sumOfActivePower', label: 'Active Power', defaultView: true, view: true, filterable: true },
-    { id: 'irradiation', label: 'Irradiation', defaultView: true, view: true, filterable: true },
-    { id: 'specificYield', label: 'Specific Yield', defaultView: true, view: true, filterable: true },
-    { id: 'sumOfTodayEnergy', label: 'Today Energy', defaultView: true, view: true, filterable: true },
-    { id: 'cuf', label: 'CUF (%)', defaultView: true, view: true, filterable: true },
-    { id: 'inverter', label: 'Inverter', defaultView: true, view: true, filterable: true },
-    { id: 'ambientTemperature', label: 'Ambient Temp', defaultView: true, view: true, filterable: true },
-    { id: 'moduleTemperature', label: 'Module Temp', defaultView: true, view: true, filterable: true },
-    { id: 'lastUpdatedTimestamp', label: 'Last Updated', defaultView: true, view: true, filterable: true },
+    { id: "statussiteName", label: "Site", defaultView: true, view: true, filterable: true },
+    { id: "totalportfoliocapacity", label: "Portfolio Cap (kW)", defaultView: true, view: true, filterable: true },
+    { id: "totalenergy", label: "Total Gen (MWh)", defaultView: true, view: true, filterable: true },
+    { id: "sumOfTodayEnergy", label: "Today Gen (kWh)", defaultView: true, view: true, filterable: true },
+    { id: "sumOfActivePower", label: "Active Pwr (kW)", defaultView: true, view: true, filterable: true },
+    { id: "totalGenYr", label: "Year Gen (MWh)", defaultView: true, view: true, filterable: true },
+    { id: "totalGenMonth", label: "Month Gen (MWh)", defaultView: true, view: true, filterable: true },
+    { id: "inverter", label: "Inverters", defaultView: true, view: true, filterable: true },
+    { id: "performanceRatio", label: "PR (%)", defaultView: true, view: true, filterable: true },
+    { id: "cuf", label: "CUF (%)", defaultView: true, view: true, filterable: true },
+    { id: "specificYield", label: "Spec. Yield", defaultView: true, view: true, filterable: true },
+    { id: "insolation", label: "Insolation (kWh/m²)", defaultView: true, view: true, filterable: true },
+    { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
+    { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
 
-  // ✅ Prepare rows (Skeleton when loading)
-  // const rows = useMemo(() => {
-  //   if (isLoading) {
-  //     return Array.from({ length: 10 }).map(() => ({
-  //       siteName: <Skeleton className="h-6 w-24" />,
-  //       performanceRatio: <Skeleton className="h-6 w-16" />,
-  //       sumOfActivePower: <Skeleton className="h-6 w-16" />,
-  //       irradiation: <Skeleton className="h-6 w-16" />,
-  //       specificYield: <Skeleton className="h-6 w-16" />,
-  //       sumOfTodayEnergy: <Skeleton className="h-6 w-16" />,
-  //       cuf: <Skeleton className="h-6 w-16" />,
-  //       inverter: <Skeleton className="h-6 w-16" />,
-  //       ambientTemperature: <Skeleton className="h-6 w-16" />,
-  //       moduleTemperature: <Skeleton className="h-6 w-16" />,
-  //       lastUpdatedTimestamp: <Skeleton className="h-6 w-24" />,
-  //     }));
-  //   }
+  const rows = useMemo(() => {
+    if (isLoading || isFetching) {
+      return Array.from({ length: 10 }).map(() => ({
+        siteName: <Skeleton className="h-6 w-24" />,
+        totalportfoliocapacity: <Skeleton className="h-6 w-16" />,
+        totalenergy: <Skeleton className="h-6 w-16" />,
+        sumOfTodayEnergy: <Skeleton className="h-6 w-16" />,
+        sumOfActivePower: <Skeleton className="h-6 w-16" />,
+        totalGenYr: <Skeleton className="h-6 w-16" />,
+        totalGenMonth: <Skeleton className="h-6 w-16" />,
+        inverter: <Skeleton className="h-6 w-16" />,
+        irradiation: <Skeleton className="h-6 w-16" />,
+        performanceRatio: <Skeleton className="h-6 w-16" />,
+        cuf: <Skeleton className="h-6 w-16" />,
+        specificYield: <Skeleton className="h-6 w-16" />,
+        insolation: <Skeleton className="h-6 w-16" />,
+        co2: <Skeleton className="h-6 w-16" />,
+        lastUpdatedTimestamp: <Skeleton className="h-6 w-24" />,
+      }));
+    }
 
-  //   return data.map((site: any) => ({
-  //     siteName: site.siteName,
-  //     performanceRatio: site.performanceRatio,
-  //     sumOfActivePower: site.sumOfActivePower,
-  //     irradiation: site.irradiation,
-  //     specificYield: site.specificYield?.toFixed(2),
-  //     sumOfTodayEnergy: site.sumOfTodayEnergy,
-  //     cuf: site.cuf,
-  //     inverter: (
-  //       <Badge variant="outline">{`${site.activeInverterCount}/${site.inverterCount}`}</Badge>
-  //     ),
-  //     ambientTemperature: `${site.ambientTemperature}°C`,
-  //     moduleTemperature: `${site.moduleTemperature}°C`,
-  //     lastUpdatedTimestamp: new Date(site.lastUpdatedTimestamp).toLocaleString('en-IN', {
-  //       hour: '2-digit',
-  //       minute: '2-digit',
-  //       day: '2-digit',
-  //       month: 'short',
-  //     }),
-  //   }));
-  // }, [data, isLoading]);
+    // ✅ Map + sort by latest updated first
+    const sortedData = data
+      .map((site: any) => {
+        return {
+          siteId: site.siteId,
+          statussiteName:site.siteName,
+          totalportfoliocapacity: stripUnits(site.installationCapacity),
+          totalenergy: stripUnits(site.sumOfTotalEnergy),
+          sumOfTodayEnergy: stripUnits(site.sumOfTodayEnergy),
+          sumOfActivePower: stripUnits(site.sumOfActivePower),
+          totalGenYr: stripUnits(site.currentYearGen),
+          totalGenMonth: stripUnits(site.currentMonthGen),
+          inverter: `${site.activeInverterCount}/${site.inverterCount}`,
+          irradiation: stripUnits(site.latestIrradiation),
+          performanceRatio: stripUnits(site.performanceRatio),
+          cuf: stripUnits(site.cuf),
+          siteStatus: site.siteStatus,
+          specificYield:
+            site.specificYield != null
+              ? stripUnits(site.specificYield.toFixed(2))
+              : "-",
+          insolation:
+            site.irradiation != null
+              ? stripUnits(site.irradiation).toFixed(2)
+              : "-",
+          co2: stripUnits(site.co2),
+          lastUpdatedTimestamp:
+            site.lastUpdatedTimestamp &&
+            !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
+              ? site.lastUpdatedTimestamp.slice(0, 16).replace("T", " ")
+              : "-",
+        };
+      })
+.sort((a: any, b: any) => {
+          const dateA = new Date(a.lastUpdatedTimestamp).getTime() || 0;
+        const dateB = new Date(b.lastUpdatedTimestamp).getTime() || 0;
+        return dateB - dateA; // 🔹 Descending (newest first)
+      });
 
-  // ✅ Full refresh handler
+    return sortedData;
+  }, [data, isLoading, isFetching]);
+
   const handleRefresh = async () => {
-    setTableKey((prev) => prev + 1); // Force re-render
-    await refetch(); // Fetch new data
+    await refetch({ throwOnError: true });
   };
-  
-  
-    const handleSiteNameClick = (row: Row) => {
-      console.log(row);
-      
-      console.log(row.siteId,row?.siteName);
-      
+
+  const handleSiteNameClick = (row: any) => {
+    console.log(row);
+    localStorage.setItem("selectedSiteId", row.siteId.toString());
+    localStorage.setItem("selectedSiteName", row.statussiteName);
     router.navigate({
-      to: '/user/siteoverview',
+      to: "/user/siteoverview",
       search: {
-        siteName: row.siteName,
-        siteId: row.siteId // Pass only what's needed
+        siteName: row.statussiteName?.props?.children ?? "",
+        siteId: row.siteId,
       },
     });
   };
 
+  const filteredSites =
+    rows && selectedStatus
+      ? selectedStatus?.toLowerCase() === null
+        ? rows
+        : rows.filter(
+            (site: any) =>
+              site.siteStatus?.toLowerCase() === selectedStatus.toLowerCase()
+          )
+      : rows;
+
+  console.log(
+    "🧩 Site IDs rendered in QuickInsightsTable:",
+    rows.map((r: any) => r.siteId)
+  );
+
   return (
-    <div className="p-4">
-      {/* Header with refresh + analytics buttons */}
+    <div className="p-4 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-sm">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Quick Insights</h2>
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+          Quick Insights
+        </h2>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={handleRefresh} title="Refresh Table">
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="icon" onClick={() => console.log('Analytics')} title="Analytics">
-            <BarChart3 className="h-4 w-4" />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleRefresh}
+            title="Refresh Table"
+            disabled={isFetching}
+            className="dark:border-gray-600 dark:text-gray-200"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+            />
           </Button>
         </div>
       </div>
 
       {/* Table */}
-          <CustomTable
-            key={tableKey} // ✅ Forces full table reload
-            pageName="Quick Insights"
-            headcells={headcells}
-            rows={data}
-            labeldata=""
-            tablabel="Sites"
-            isdropdown={false}
-            functions={{
-              addFn: () => console.log('Add new site'),
-            }}
-            customSelectOptions={null}
-            access={{ hasCreateAccess: false, hasUpdateAccess: false }}
-             onClick={handleSiteNameClick}
+      <div className="overflow-x-hidden bg-white dark:bg-gray-800 rounded-lg p-2">
+        <CustomTable
+          pageName="Quick Insights"
+          headcells={headcells}
+          rows={filteredSites}
+          labeldata=""
+          tablabel="Sites"
+          tabsData={[]}
+          isdropdown={false}
+          functions={{ addFn: () => console.log("Add new site") }}
+          customSelectOptions={null}
+          access={{ hasCreateAccess: false, hasUpdateAccess: false }}
+          onClick={handleSiteNameClick}
           clickableColumn="siteName"
-            hide={true}
-          />
+          hide={true}
+        />
+      </div>
     </div>
   );
 }

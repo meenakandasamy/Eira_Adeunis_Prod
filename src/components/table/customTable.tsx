@@ -1,37 +1,52 @@
-
-import * as React from 'react';
-import { EllipsisVertical } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Edit } from 'lucide-react';
 import { Table, TableBody, TableHeader } from '../ui/table';
 import { ToolbarActions } from './ActionToolBar';
+import CustomField from './CustomFields'
 import { SearchBar } from './SearchBar';
 import { TableHeaderRow } from './TableHeader';
 import { TableRowComponent } from './TableRow';
+import { useAppForm } from '@/hooks/app.form'
 import { Pagination } from './Pagination';
+import type { Field } from '@/types/form'
+import { CustomTabs } from './CustomTab';
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
-import { Card, CardContent } from '@/components/ui/card';
+import TableCard from "@/components/table/stringTable";
+import { Siteoverview } from "../Site/siteoverview";
+
+import { Card, CardContent } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Typography } from '@mui/material';
+} from '@/components/ui/dropdown-menu'
+import { Typography } from '@mui/material'
 
 export const CustomTable = ({
   headcells,
   rows,
   pageName,
   labeldata,
+  labeldatas,
+  details,
+  fields,
   tablabel,
   isdropdown,
+  buttonLabel,
+   initialValues,
+  submitFunctionsdata,
+  tabsData,
+    options,
   functions = {},
+  onTabChange = () => {},
+  onAcknowledgeChange,
+  onDownloaddata,
+  ondownloadreport,
+  onCheckeddataChange,
+  onEyechange,
   customSelectOptions,
   access = { hasCreateAccess: true, hasUpdateAccess: true },
   hide,
@@ -39,59 +54,77 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
 }: TableProps) => {
-  const {
-    addFn = () => {},
-    optionHandler = () => {},
-  } = functions;
+   const form = useAppForm({
+      defaultValues: initialValues,
+      onSubmit: ({ value }) => {
+        submitFunctionsdata?.(value)
+      },
+    })
+  const { addFn = () => {}, optionHandler = () => {},handleDelete=()=>{} } = functions
 
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedTab, setSelectedTab] = React.useState('total');
-  const [handledHeadCells, setHandledHeadCells] = React.useState(headcells);
-  const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<Array<Row>>([]);
+  useEffect(() => {
+    setHandledHeadCells(headcells)
+  }, [headcells])
 
+  const [currentPage, setCurrentPage] = React.useState(1)
+  const [rowsPerPage, setRowsPerPage] = React.useState(10)
+  const [searchTerm, setSearchTerm] = React.useState('')
+  const [selectedTab, setSelectedTab] = React.useState(tabsData[0]?.value)
+  const [handledHeadCells, setHandledHeadCells] = React.useState(headcells)
+  const [filteredRowsByFilter, setFilteredRowsByFilter] = React.useState<
+    Array<Row>
+  >([])
   const handleHeadCellsFromTable = (modifiedHeadcells: Array<HeadCell>) => {
-    setHandledHeadCells(modifiedHeadcells);
-  };
+    setHandledHeadCells(modifiedHeadcells)
+  }
 
-  const [sortConfig, setSortConfig] = React.useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  const [sortConfig, setSortConfig] = React.useState<{
+    key: string
+    direction: 'asc' | 'desc'
+  } | null>(null)
 
   const sortedRows = React.useMemo(() => {
-    if (!sortConfig) return rows;
+    if (!sortConfig) return rows
 
     return [...rows].sort((a, b) => {
-      const aValue = a[sortConfig.key];
-      const bValue = b[sortConfig.key];
+      const aValue = a[sortConfig.key]
+      const bValue = b[sortConfig.key]
 
-      if (aValue === undefined || bValue === undefined) return 0;
+      if (aValue == null || bValue == null) return 0 // covers both null and undefined
 
-      const aStr = aValue.toString().toLowerCase();
-      const bStr = bValue.toString().toLowerCase();
+      const aStr = String(aValue).toLowerCase()
+      const bStr = String(bValue).toLowerCase()
 
-      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1;
-      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1;
-      return 0;
-    });
-  }, [rows, sortConfig]);
+      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1
+      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1
+      return 0
+    })
+  }, [rows, sortConfig])
 
-  // Apply sorting before filtering
   const filteredRows = React.useMemo(() => {
-    let tempRows = sortedRows;
+    let tempRows = sortedRows
 
     if (selectedTab === 'active') {
-      tempRows = tempRows.filter((row) => row.status === 'Active');
+      tempRows = tempRows.filter((row) => row.status === 'Active')
     } else if (selectedTab === 'inactive') {
-      tempRows = tempRows.filter((row) => row.status === 'Inactive');
+      tempRows = tempRows.filter((row) => row.status === 'Inactive')
     }
 
-    return tempRows.filter((row) =>
-      headcells.some((headcell) => {
-        const cellValue = row[headcell.id] ? row[headcell.id].toString().toLowerCase() : '';
-        return cellValue.includes(searchTerm.toLowerCase());
-      }),
-    );
-  }, [sortedRows, selectedTab, searchTerm, headcells]);
+  return tempRows.filter((row) =>
+  headcells.some((headcell) => {
+    const value = row[headcell.id]
+    console.log('CustomTable row:', row)
+
+    const cellValue =
+      typeof value === 'string' || typeof value === 'number'
+        ? value.toString().toLowerCase()
+        : ''
+        
+    return cellValue.includes(searchTerm.toLowerCase())
+  }),
+)
+
+  }, [sortedRows, selectedTab, searchTerm, headcells])
 
   const handleSort = (columnId: string) => {
     setSortConfig((prev) => {
@@ -99,204 +132,281 @@ export const CustomTable = ({
         return {
           key: columnId,
           direction: prev.direction === 'asc' ? 'desc' : 'asc',
-        };
+        }
       }
-      return { key: columnId, direction: 'asc' };
-    });
-  };
+      return { key: columnId, direction: 'asc' }
+    })
+  }
 
-  const excludedDownloadColumns = ['bankDetails', 'panDetails'];
-  const downloadableRows = filteredRows.filter(
-    (row) => !excludedDownloadColumns.some((column) => column in row),
-  );
+const idToLabelMap = handledHeadCells
+  .filter(cell => cell.view)
+  .reduce((acc, cell) => {
+    acc[cell.id] = cell.label;
+    return acc;
+  }, {} as Record<string, string>);
 
+const visibleHeadCells = handledHeadCells.filter(cell => cell.view);
+const downloadableRows = filteredRows.map(row => {
+  const newRow: Record<string, any> = {};
+  
+  visibleHeadCells.forEach(cell => {
+    const key = cell.label;
+    const id = cell.id;
+    // Skip the action column when creating downloadable rows
+    if (id in row && id !== 'action') {
+      newRow[key] = row[id];
+    }
+  });
+
+  return newRow;
+});
   const totalPages = Math.ceil(
     filteredRowsByFilter.length > 0
       ? filteredRowsByFilter.length / rowsPerPage
       : filteredRows.length / rowsPerPage,
-  );
+  )
 
   const paginatedRows =
     filteredRowsByFilter.length > 0
       ? filteredRowsByFilter
-      : filteredRows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
+      : filteredRows.slice(
+          (currentPage - 1) * rowsPerPage,
+          currentPage * rowsPerPage,
+        )
 
   const handleFilterTable = (filteredRow: Array<Row>) => {
-    setFilteredRowsByFilter(filteredRow);
-  };
-
-  const goToPage = (page: number) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
-
-  const handlePageSizeChange = (value: string | number) => {
-    setRowsPerPage(Number(value));
-    setCurrentPage(1);
-  };
-
-  function optionPopup(row: Row) {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            disabled={!access.hasUpdateAccess}
-            size="icon"
-            className="cursor-pointer"
-          >
-            <EllipsisVertical />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-32 cursor-pointer">
-          {editOptions.map((option, index) => {
-            const isDelete = option === 'Delete';
-            return (
-              <React.Fragment key={index}>
-                {isDelete && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  className={
-                    isDelete
-                      ? 'bg-red-100 text-red-600 cursor-pointer hover:bg-red-200'
-                      : 'cursor-pointer hover:bg-gray-50'
-                  }
-                  onClick={() => optionHandler(option, row)}
-                >
-                  {option}
-                </DropdownMenuItem>
-              </React.Fragment>
-            );
-          })}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
+    setFilteredRowsByFilter(filteredRow)
   }
 
+  const goToPage = (page: number) => {
+    if (page >= 1 && page <= totalPages) setCurrentPage(page)
+  }
+
+  const handlePageSizeChange = (value: string | number) => {
+    setRowsPerPage(Number(value))
+    setCurrentPage(1)
+  }
+
+function optionPopup(row: Row) {
+  return (
+    <Button
+      variant="ghost"
+      disabled={!access.hasUpdateAccess}
+      size="icon"
+      className="cursor-pointer"
+      onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
+    >
+      <Edit className="w-4 h-4" />
+    </Button>
+  );
+}
+
+  function handleAcknowledgeChange(row: Row) {
+    onAcknowledgeChange?.(row)
+  }
+  function handleDownload(row: Row) {
+    onDownloaddata?.(row)
+  }
+   function handleReport(row:Row) {
+    console.log(row,"row");
+ 
+    ondownloadreport?.(row)
+  }
+   function handleftpbutton(row: Row) {
+    optionHandler?.('Edit',row)
+  }
+  function handleOnclick(row: Row) {
+    console.log(row);
+    
+    onClick?.(row)
+  }
+ function handleChckbox(row: Row) {
+  console.log(row);
+  
+    onCheckeddataChange?.(row)
+  }
+  function handleEyechange(row: Row) {
+    onEyechange?.(row)
+  }
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-  };
+    setSearchTerm(e.target.value)
+  }
 
   return (
-    <div className="w-full">
-      {/* ✅ Conditional header and toolbar */}
+    <div className="w-full text-gray-900 dark:text-gray-100">
       {pageName !== 'Quick Insights' && (
         <>
-       <Card>
-  <CardContent>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      {/* Left side: Page title */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-        <Typography style={{ fontSize: '15px', fontWeight: 'bold' }}>{pageName}</Typography>
-      </div>
+          {/* Header Card */}
+          <Card className="dark:bg-gray-800 dark:border-gray-500">
+            <CardContent className="flex flex-col items-center justify-center gap-16 md:flex-row md:items-center md:justify-between">
+              {/* Page Name */}
+              <div className="text-lg font-semibold flex items-center justify-center md:mr-3 mb-3 md:mb-0">
+  {pageName}
+</div>
 
-      {/* Conditionally render Tabs in the center or right */}
-      {isdropdown && tablabel?.length > 0 && (
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-      )}
+              {/* Tabs */}
+              {tabsData?.length > 0 && (
+                <div className="w-full  flex justify-center md:w-auto">
+                  <CustomTabs
+                    tabItems={tabsData}
+                    selectedTab={selectedTab}
+                    onTabChange={(val) => {
+                      setSelectedTab(val)
+                      onTabChange(val)
+                    }}
+                  />
+                </div>
+              )}
 
-      {/* Right side: Tabs (if not in center), Label, and Select */}
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: '10px',
-        }}
-      >
-        {!isdropdown && tablabel?.length > 0 && (
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="total">Total {tablabel}</TabsTrigger>
-              <TabsTrigger value="active">Active {tablabel}</TabsTrigger>
-              <TabsTrigger value="inactive">Inactive {tablabel}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
+              <div className="flex items-center gap-4 w-full md:w-auto mt-4 md:mt-0">
+                {/* Label */}
+                <Typography className="text-sm whitespace-nowrap">
+                  {labeldata}
+                </Typography>
 
-        <Typography>{labeldata}</Typography>
+                {/* First Dropdown */}
+                {Array.isArray(customSelectOptions?.options) && (
+                  <select
+                    value={customSelectOptions.selectedValue}
+                    onChange={(e) =>
+                      customSelectOptions.onChange(e.target.value)
+                    }
+                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
+                  >
+                    {customSelectOptions.options.map((option, index) => (
+                      <option>{option}</option>
+                    ))}
+                  </select>
+                )}
+                <Typography className="text-sm whitespace-nowrap">
+                  {labeldatas}
+                </Typography>
+                {Array.isArray(customSelectOptions?.optionsdata) && (
+                  <select
+                    value={customSelectOptions?.selectedValuedata ?? ''}
+                    onChange={(e) =>
+                      customSelectOptions?.onChangedata?.(e.target.value)
+                    }
+                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
+                  >
+                    {customSelectOptions.optionsdata.map(
+                      (optionsdata, index) => (
+                        <option key={index} value={optionsdata}>
+                          {optionsdata}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
-        {Array.isArray(customSelectOptions?.options) && (
-          <select
-            value={customSelectOptions.selectedValue}
-            onChange={(e) => customSelectOptions.onChange(e.target.value)}
-            className="border rounded px-2 py-1"
-            style={{ width: '200px' }}
-          >
-            {customSelectOptions.options.map((option, index) => (
-              <option key={index} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-    </div>
-  </CardContent>
-</Card>
-
-
+          {/* Toolbar Card */}
           <div className="py-2">
-            <Card>
-              <CardContent className="flex justify-between">
-                <SearchBar searchTerm={searchTerm} onChange={handleSearch} key={pageName + 'search'} />
-                <ToolbarActions
-                  access={access}
-                  addFn={addFn}
-                  hide={hide}
-                  downloadableRows={downloadableRows}
-                  pageName={pageName}
-                  key={pageName + 'toolbar'}
-                  headCells={headcells}
-                  handleHeadCellsFromActions={handleHeadCellsFromTable}
-                  handleFilter={handleFilterTable}
-                />
-              </CardContent>
-            </Card>
+            {pageName !== 'Site Summary' && pageName !== 'Alarms' && (
+              <Card className="dark:bg-gray-800 dark:border-gray-500">
+                <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+                  <SearchBar
+                    searchTerm={searchTerm}
+                    onChange={handleSearch}
+                    key={pageName + 'search'}
+                  />
+                  <ToolbarActions
+                    access={access}
+                    addFn={addFn}
+                    hide={hide}
+                    downloadableRows={downloadableRows}
+                    pageName={pageName}
+                    key={pageName + 'toolbar'}
+                    headCells={headcells}
+                    handleHeadCellsFromActions={handleHeadCellsFromTable}
+                    handleFilter={handleFilterTable}
+                    handleDelete={handleDelete}
+                    ExcelUpload={function (): void {
+                      throw new Error('Function not implemented.')
+                    }}
+                  />
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+              <div className="py-1">
+            {pageName === 'Subscription' && (
+              <Card className="dark:bg-gray-800 dark:border-gray-500">
+                <CardContent className="flex flex-col gap-4 items-center sm:flex-row sm:justify-between sm:items-center">
+               <CustomField fields={fields} options={options} buttonLabel={buttonLabel} form={form} submitFunctionsdata={submitFunctionsdata} />
+                </CardContent>
+              </Card>
+            )}
           </div>
         </>
       )}
 
-      {/* ✅ Table Section */}
-      <Card className="h-[70dvh]">
-        <CardContent className="flex flex-col justify-between py-2 w-full">
-          <div className={filteredRows.length > 10 ? 'max-h-[600px] w-full overflow-auto' : 'overflow-visible'}>
-            <Table key={pageName}>
-              <TableHeader>
-                <TableHeaderRow headcells={handledHeadCells} sortConfig={sortConfig} onSort={handleSort} />
-              </TableHeader>
-              <TableBody>
-                {paginatedRows.map((row, idx) => (
-                  <TableRowComponent
-                    key={idx}
-                    row={row}
+      {/* Table Area */}
+      {selectedTab === 'overview' ? (
+        <div>
+          <Siteoverview details={details} />
+        </div>
+      ) : selectedTab === 'stringdata' ? (
+        <div>
+          <TableCard row={rows} />
+        </div>
+      ) : (
+    
+        <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
+          <CardContent className="flex flex-col justify-between  w-full">
+            <div
+              className={
+                filteredRows.length > 10
+                  ? 'max-h-[600px] w-full overflow-auto'
+                  : 'overflow-visible'
+              }
+            >
+              <Table key={pageName} className="dark:text-gray-100">
+                <TableHeader>
+                  <TableHeaderRow
                     headcells={handledHeadCells}
-                    optionPopup={optionPopup}
-                    onClick={onClick}
-                    clickableColumn={clickableColumn}
+                    sortConfig={sortConfig}
+                    onSort={handleSort}
                   />
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {paginatedRows.map((row, idx) => (
+                    <TableRowComponent
+                      key={idx}
+                      row={row}
+                      onAcknowledgeChange={handleAcknowledgeChange}
+                      headcells={handledHeadCells}
+                      optionPopup={optionPopup}
+                      onClick={handleOnclick}
+                      handlestatus={handleOnclick}
+                      Downloaddata={handleDownload}
+                      ftpbutton={handleftpbutton}
+                      clickableColumn={clickableColumn}
+                      selectedRowId={''}
+                      ondownloadreport={handleReport}
+                      optioneyePopup={handleEyechange}
+                      onCheckeddataChange={handleChckbox}
+                    />
+                  ))}
+                </TableBody>
+              </Table>
 
-            {/* ✅ Pagination */}
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={goToPage}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={handlePageSizeChange}
-            />
-          </div>
-        </CardContent>
-      </Card>
+              {/* Pagination */}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={goToPage}
+                rowsPerPage={rowsPerPage}
+                onRowsPerPageChange={handlePageSizeChange}
+              />
+            </div>
+          </CardContent>
+        </Card>
+     
+      )}
     </div>
-  );
-};
+  )
+}

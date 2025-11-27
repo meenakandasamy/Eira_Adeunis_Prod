@@ -9,9 +9,12 @@ export function getAccessPermissions(
   session: Session,
   activityName: string,
 ): AccessPermissions {
-  const matchedItem = session.poMapDetails.userMapDetails?.find(
+  console.log(session,'session in permission');
+  
+  const matchedItem = session.userMapDetails?.find(
     (item: UserRoleMapDetail) => item.activityName === activityName,
   );
+console.log(matchedItem,'matchedItem');
 
   return {
     view: !!matchedItem?.view,

@@ -1,360 +1,426 @@
-import { useState  } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type {   standardparameterDTO,
-  standardparameterUpdateDTO, } from '@/modal/standardparameterDTO';
+import { useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type {
+  standardparameterDTO,
+  standardparameterUpdateDTO,
+} from '@/modal/standardparameterDTO'
 import { useRouter } from '@tanstack/react-router'
-import type { BaseProps } from '@/types/common';
+import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
-import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
- import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
-import { commonServices, commonQuery } from '@/integrations/Services/commonService';
+import type { JSX } from 'react/jsx-runtime'
 import {
-FetchAllstandardparameters,
-AddNewstandardparameter,
-UpdatestandardparameterById,
-} from '@/integrations/Services/standardParameterService';
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
 import {
- standardparameterServices,
-  standardparameterQuery
-} from '@/integrations/Services/standardParameterService';
-export default function SiteConfiguration(): JSX.Element {
-    const router = useRouter()
+  commonServices,
+  commonQuery,
+} from '@/integrations/Services/commonService'
+import {
+  FetchAllstandardparameters,
+  AddNewstandardparameter,
+  UpdatestandardparameterById,
+} from '@/integrations/Services/standardParameterService'
+import {
+  standardparameterServices,
+  standardparameterQuery,
+} from '@/integrations/Services/standardParameterService'
+import { se } from 'date-fns/locale'
+interface Standardparameter extends BaseProps {}
+
+  export const Standardparameter = (props: Standardparameter): JSX.Element => {
+      const { hasCreateAccess, hasUpdateAccess, session } = props;
+  const router = useRouter()
   const headCells: Array<HeadCell> = [
-    { id: 'stdParameterName', label: 'Parameter Name ', defaultView: true, view: true, filterable: true },
-    { id: 'stdUom', label: 'UOM', defaultView: true, view: true, filterable: true },
-    { id: 'description', label: 'Description', defaultView: true, view: true, filterable: true },
- 
-    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
-  interface customer{
-    customerId: number; 
-customerName?: string;
+    {
+      id: 'stdParameterName',
+      label: 'Parameter Name ',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'stdUom',
+      label: 'Unit of Measurement',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'description',
+      label: 'Description',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
+  interface customer {
+    customerId: number
+    customerName?: string
   }
-    interface status {
-    value: number;
-label?: string;
+  interface status {
+    value: number
+    label?: string
   }
 
   const defaultValues = {
-    stdParameterName:"",
-    stdUom:"",
+    stdParameterName: '',
+    stdUom: '',
     status: 'Active',
-customerName:"",
-    description:"",
+    customerName: '',
+    description: '',
     // stdId:""
-  };
+  }
+  const tabs: Array<Tab> = [
+    { label: 'Total Parameter', value: 'total' },
+    { label: 'Active Parameter', value: 'active' },
+    { label: 'Inactive Parameter', value: 'inactive' },
+  ]
 
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  console.log(formFields);
-  
-  const [isOpen, setIsOpen] = useState(false);
-    const [edit, setEdit] = useState<boolean>(false);
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
-    const [status, setStatus] = useState<Array<status>>([]);
-    const [Customer,setCustomer]=useState<customer[]>([]);
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState<boolean>(false)
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [Tableloading, setTableloading] = useState<boolean>(true)
+  const [status, setStatus] = useState<Array<status>>([])
+  const [Customer, setCustomer] = useState<customer[]>([])
+
+  const User = sessionStorage.getItem('userId')
+  const companyId = sessionStorage.getItem('companyId')
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: standardparameterQuery. GET_ALL_STANDARDPARAMETER,
+      queryKey: standardparameterQuery.GET_ALL_STANDARDPARAMETER,
       api: FetchAllstandardparameters,
       setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
+        setTableloading(true)
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
+        setTableValue(modified)
+        setTableloading(false)
+      },
     },
-      {
-      queryKey: commonQuery.   GET_ALL_STATUS,
-      api:commonServices. FetchStatusList,
-      setState: setStatus
+    {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices.FetchStatusList,
+      setState: setStatus,
     },
-      {
-      queryKey: commonQuery. GET_ALL_CUSTOMER,
-      api:commonServices. FetchAllCustomerr,
-      setState:setCustomer,
+  ])
+  const StateCallQuery = [
+    {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api: commonServices.FetchAllCustomerr,
+      setState: setCustomer,
+      id: companyId,
     },
-
-
-  ]);
-   const User=sessionStorage.getItem("userId")
-console.log(User);
+  ]
+  useQueriesFnWithId(StateCallQuery)
 
   const putMutation = useMutationFn(
     UpdatestandardparameterById,
-   standardparameterQuery.GET_ALL_STANDARDPARAMETER,
-  );
+    standardparameterQuery.GET_ALL_STANDARDPARAMETER,
+  )
   const postMutation = useMutationFn(
     AddNewstandardparameter,
-  standardparameterQuery.GET_ALL_STANDARDPARAMETER,
-  );
+    standardparameterQuery.GET_ALL_STANDARDPARAMETER,
+  )
 
-function onSubmit(data: standardparameterDTO): void {
-    console.log(data);
-    
-  const statusdata = status.find(v => v.label === String(data.status));
-    const customerr = Customer.find(v => v.customerName === data.customerName);
-    console.log(customerr,statusdata);
-    
+  function onSubmit(data: standardparameterDTO): void {
+    const statusdata = status.find((v) => v.label === String(data.status))
+    const customerr = Customer.find((v) => v.customerName === data.customerName)?.customerId||session.customerId
+    console.log(customerr, statusdata)
 
-  const payload: standardparameterDTO = {
-   ...data,
-   status:statusdata?.value || 0,
-   customerId:customerr?.customerId||0,
-  createdBy: Number(User),
-
-
-
-  };
-
-  console.log('Payload for submission:', payload);
-
-  postMutation.mutate(
-    { standard: [payload] },
-    {
-      onSuccess: () => {
-        toast.success('Standard Parameter added successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add Site: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
-    }
-  );
-}
-
-
-  function onUpdate(data: standardparameterUpdateDTO): void {
-    console.log(data);
-    
-    
-  const statusdata = status.find(v => v.label === String(data.status));
-    const customerr = Customer.find(v => v.customerName === data.customerName);
-    console.log(customerr,statusdata);
-    
-
-  const payload: standardparameterUpdateDTO = {
+    const payload: standardparameterDTO = {
       ...data,
-   status:statusdata?.value || 0,
-   customerId:customerr?.customerId||0,
-  lastUpdatedBy: Number(User),
-  };
-
-    console.log('Data before validation:', payload);
-    console.log(data?.stdId);
-    putMutation.mutate(
-      { standardId: data?.stdId , standard: payload },
+      status: statusdata?.value,
+      customerId:Number(Customer),
+      createdBy: Number(User),
+    }
+    postMutation.mutate(
+      { standard: [payload] },
       {
         onSuccess: () => {
-          toast.success('Standard Parameter updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
+          toast.success('Parameters Definition  added successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to update standard Parameter: ${error.message || error}`);
-          setFormFields(defaultValues);
+          toast.error(`Failed to add Parameters Definition : ${error.message || error}`)
+          setFormFields(defaultValues)
         },
       },
-    );
+    )
   }
-  const fields: Array<Field> = [
-       {
-      name: 'stdParameterName',
-      label: 'Parameter Name',
-      type: 'text',
-      placeholder: 'ActivePower',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-        {
-      name: 'stdUom',
-      label: 'UOM',
-      type: 'text',
-      placeholder: 'watt',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-     {
-      name: 'description',
-      label: 'Description',
-      type: 'text',
-      placeholder: 'watt',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-        {
-      name: 'customerName',
-      label: 'Customer Name',
-      type: 'select',
-      placeholder: 'Choose Customer',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-         {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-  ];
-  const options = {
 
-      status: status.map((state) => state.label || ''),
-    customerName: Customer.map((state) => state.customerName || ''),
- 
-  };
+  function onUpdate(data: standardparameterUpdateDTO): void {
+    console.log(data)
+
+    const statusdata = status.find((v) => v.label === String(data.status))
+    const customerr = Customer.find((v) => v.customerName === data.customerName)?.customerId||session.customerId
+    console.log(customerr, statusdata)
+
+    const payload: standardparameterUpdateDTO = {
+      ...data,
+      status: statusdata?.value ,
+      customerId:Number(customerr),
+      lastUpdatedBy: Number(User),
+    }
+
+    console.log('Data before validation:', payload)
+    console.log(data?.stdId)
+    putMutation.mutate(
+      { standardId: data?.stdId, standard: payload },
+      {
+        onSuccess: () => {
+          toast.success('Parameters Definition  updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues) // Reset form fields
+        },
+        onError: (error: any) => {
+          toast.error(
+            `Failed to update Parameters Definition : ${error.message || error}`,
+          )
+          setFormFields(defaultValues)
+        },
+      },
+    )
+  }
+const fields: Array<Field> = [
+  {
+    name: 'stdParameterName',
+    label: 'Parameter Name',
+    type: 'text',
+    placeholder: 'ActivePower',
+   required: true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+  },
+  {
+    name: 'stdUom',
+    label: 'Unit of Measurement',
+    type: 'text',
+    placeholder: 'V',
+  required: true,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+  },
+  {
+    name: 'description',
+    label: 'Description',
+    type: 'text',
+    placeholder: 'Description',
+   required: true,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+  },
+
+    ...(session.userTypeName === "OEM"
+    ? [
+        {
+          name: 'customerName',
+          label: 'Customer Name',
+          type: 'select',
+          placeholder: 'Customer Name',
+          required: true,
+          // disabled: edit,
+          onChange: (name: string, value: any) => {
+            const customerId = customer.find(
+              (country) => country.customerName === value,
+            )?.customerId;
+            if (!customerId) return;
+
+            setCustomerId(customerId);
+            setFormFields((prev: any) => ({
+              ...prev,
+              combinedSites: '',
+              [name]: value,
+            }));
+          },
+          styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
+        },
+      ]
+    : []),
+        
+
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select',
+    placeholder: 'Active',
+    required: true,
+       styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+  },
+];
+
+  const options = {
+    status: status.map((state) => state.label || ''),
+customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
+    a.localeCompare(b)
+  ),  }
 
   const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
+  }
 
   const handleOpen = () => {
-    setFormFields(defaultValues); 
-    setEdit(false); 
-    setIsOpen(true);
-  };
-  const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); 
-    setFormFields(defaultValues); 
-
-  };
-
-
-
-function handleOptionClick(option: string, row: any) {
-  if (option === 'Edit') {
-     const defaultKeys = Object.keys(defaultValues);
-
-    const datas = defaultKeys.reduce((acc: any, key) => {
-      acc[key] = row[key] ?? defaultValues[key];
-      return acc;
-    }, {});
-    const datavalue ={
-        ...datas,
-        
-        
-      stdId:row?.stdId
-    }
-    console.log(datavalue);
-    
-    setFormFields(datavalue);
-    setIsOpen(true);
-    setEdit(true);
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
   }
-}
+  const handleClose = () => {
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
+
+  function handleOptionClick(option: string, row: any) {
+    if (option === 'Edit') {
+      const defaultKeys = Object.keys(defaultValues)
+
+      const datas = defaultKeys.reduce((acc: any, key) => {
+        acc[key] = row[key] ?? defaultValues[key]
+        return acc
+      }, {})
+      const datavalue = {
+        ...datas,
+
+        stdId: row?.stdId,
+      }
+      console.log(datavalue)
+
+      setFormFields(datavalue)
+      setIsOpen(true)
+      setEdit(true)
+    }
+  }
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
+  }
 
   const handleSiteNameClick = (row: Row) => {
-    console.log(row.siteId,row?.siteName);
-    
-  router.navigate({
-    to: '/user/siteoverview',
-    search: {
-      siteName: row.siteName,
-      siteId: row.siteId
-    },
-  });
-};
-console.log(tableValue);
-console.log(headCells);
+    console.log(row.siteId, row?.siteName)
 
+    router.navigate({
+      to: '/user/siteoverview',
+      search: {
+        siteName: row.siteName,
+        siteId: row.siteId,
+      },
+    })
+  }
+  console.log(tableValue)
+  console.log(headCells)
 
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading ||Tableloading ? ( // Show loader when data fetching or temporarily empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load products!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        tabsData={tabs}
+        pageName="Parameters Definition"
+        tablabel="Site"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+        onClick={handleSiteNameClick}
+        clickableColumn="siteName"
+      />
+    )}
 
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Standard Parameter"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-            labeldata={""} 
-          isdropdown={false}
-          tablabel="Site"
-          hide={{
-           add:false,
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-               onClick={handleSiteNameClick}
-          clickableColumn="siteName"
-        />
-        
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Standard Parameter' : 'Create Standard Parameter'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  );
+            fields={fields}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Parameters Definition Details'
+                : 'Create New Parameters Definition'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            options={options}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

@@ -1,9 +1,11 @@
 import { renderToString } from "react-dom/server";
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
+import { format } from "date-fns";
+import Swal from 'sweetalert2';
 import { METRIC_TYPE } from "../analytics/AnalyticsConstants";
 import { DataViewTable } from './DataViewTable';
-import { generateSeriesData } from './SeriesDataGenerator'
+import { formatTimestampForChart, generateSeriesData } from './SeriesDataGenerator'
 import type { SeriesConfigItem } from './SeriesDataGenerator'
 import type {
   EChartsOption,
@@ -11,17 +13,111 @@ import type {
   SeriesOption,
 } from 'echarts'
 
+/**
+ * Shows a Swal popup containing the deemed generation formula
+ * and definitions for related terms.
+ *
+ * @function
+ * @returns {void}
+ */
+
+import 'sweetalert2/dist/sweetalert2.min.css';
+
+function getResponsiveTitleFontSize(): number {
+  if (typeof window === 'undefined') return 16 // default for SSR or unknown env
+
+  const width = window.innerWidth;
+
+  if (width < 480) return 12;       // Small mobile devices
+  if (width < 768) return 14;       // Tablets or large phones
+  return 16;                        // Desktop
+}
 
 interface OptionsGeneratorProps {
   metric: METRIC_TYPE
+  siteName: string
   series: Array<EChartsSeriesOption>
   xAxisData: Array<any>
+  originalDateTimeList: Array<any>
   xRotate: number | undefined
   xAxisName?: string
   yAxisNames?: Array<string>
   title?: string
   stacked?: boolean
+  isTimeSeries?: boolean
+  showSymbol?: boolean
+  bottomPad?: number
+  mode?: boolean
 }
+
+/**
+ * Shows a Swal popup containing the deemed generation formula
+ * and definitions for related terms.
+ *
+ * The popup shows the formula for potential and deemed generation,
+ * an explanation for the formula, and definitions for expected PR,
+ * set point, and deemed generation.
+ */
+
+const showDeemedGenerationFormula = () => {
+  Swal.fire({
+    html: `
+      <div class="text-gray-800 dark:text-gray-100 font-semibold text-2xl leading-tight p-2">
+        Deemed Generation Formula
+      </div>
+
+      <div class="text-sm text-gray-700 dark:text-gray-200 leading-relaxed text-left font-inter">
+
+        <!-- Formula -->
+        <section class="mb-3">
+          <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Formula</div>
+         <pre class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-2.5 text-[13px] font-mono text-gray-800 dark:text-gray-100 whitespace-pre-wrap text-left">
+<code>
+Potential Generation = (Irradiation (kWh/m²) × DC Capacity × Expected PR)
+
+If (Set Point < 100%)
+  Deemed Generation = Potential Generation − Energy Generation
+Else
+  Deemed Generation = 0
+</code>
+          </pre>
+        </section>
+
+        <!-- Explanation -->
+        <section class="mb-3">
+          <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Explanation</div>
+          <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-2 text-[13px]">
+            This formula estimates the <b>theoretical energy generation</b> under unconstrained conditions. 
+            When <b>Set Point</b> is below 100%, the difference between potential and actual generation 
+            is reported as <b>Deemed Generation</b>.
+          </div>
+        </section>
+
+        <!-- Definitions -->
+        <section>
+          <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Definitions</div>
+          <ul class="list-disc list-inside space-y-1 text-[13px]">
+            <li><b>Expected PR (Performance Ratio):</b> Forecasted system efficiency, typically derived from <i>PVsyst</i>.</li>
+            <li><b>Set Point:</b> Percentage of inverter capacity available after curtailment.</li>
+            <li><b>Deemed Generation:</b> Energy lost due to curtailment, used for performance analysis.</li>
+          </ul>
+        </section>
+
+      </div>
+    `,
+    background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
+    color: document.documentElement.classList.contains('dark') ? '#e5e7eb' : '#1f2937',
+    width: 650,
+    showCloseButton: true,
+    showConfirmButton: false,
+    buttonsStyling: true,
+    padding: '1.25em 1.5em',
+    backdrop: 'rgba(0,0,0,0.45)',
+    customClass: {
+      popup: 'rounded-lg shadow-lg border border-gray-200 dark:border-gray-700'
+    },
+  });
+};
 
 /**
  * Generates an echarts options object for a chart based on the given props.
@@ -30,79 +126,149 @@ interface OptionsGeneratorProps {
  * - `metric`: The metric type for the chart.
  * - `series`: An array of echarts series objects.
  * - `xAxisData`: An array of values for the x-axis.
+ * - `originalDateTimeList`: An array of original datetime values.
  * - `xAxisName`: Optional. The name of the x-axis.
  * - `yAxisNames`: Optional. An array of names for the y-axes.
  * - `title`: Optional. The title of the chart.
  * - `stacked`: Optional. Whether to stack the series.
+ * - `isTimeSeries`: Optional. Whether the chart is a time series chart.
+ * - `showSymbol`: Optional. Whether to show the symbol on the chart.
+ * - `bottomPad`: Optional. The padding at the bottom of the chart.
+ * -  `mode`: Optional. The theme mode of application
  *
  * The function returns an echarts options object.
  */
 function generateOptions({
   metric,
+  siteName,
   series,
   xAxisData,
   xRotate = 0,
   xAxisName = '',
   yAxisNames = [],
   title = '',
-  stacked = false
+  stacked = false,
+  isTimeSeries = false,
+  showSymbol = false,
+  // bottomPad = 140,
+  mode
 }: OptionsGeneratorProps): EChartsOption {
 
+  const gridBottom = 10;
 
   return {
-    title: { text: title },
+    title: {
+      text: title, textStyle: { fontSize: getResponsiveTitleFontSize() },
+      left: 'center',
+    },
     tooltip: {
       trigger: 'axis',
       enterable: true,
       confine: true,
-      extraCssText: 'max-height: 200px; overflow-y: auto;',
+      extraCssText: `
+    max-height: 400px;
+    overflow-y: hidden;
+    padding: 0;
+    background: #fff;
+    border: 1px solid #ccc;
+  `,
       position: "top",
       align: "center",
       formatter: (params: any) => {
-        let total = 0
+        if (!params || params.length === 0) return '';
+        let total = 0;
+
+        const formatValue = (num: number | string): string => {
+          const n = Number(num);
+          if (isNaN(n)) return '0.00';
+          if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+          if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+          if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(2) + 'k';
+          return n.toFixed(2);
+        };
+
         const rows = params.map((item: any) => {
-          const val = item.value ?? 0
-          total += Number(val)
-          return `${item.marker} ${item.seriesName}: ${val}`
-        })
+          const val = isTimeSeries ? item.value[1] ?? '0.00' : isNaN(item.value) ? '0.00' : item.value;
+          total += Number(val);
+          return `<div>${item.marker} ${item.seriesName}: ${formatValue(val)}</div>`;
+        });
+
         if (stacked) {
-          rows.push(`<strong>Total: ${total}</strong>`)
+          rows.push(`<div style="font-weight:bold; border-top:1px solid #eee; margin-top:5px; padding-top:5px;">Total: ${formatValue(total)}</div>`);
         }
-        return rows.join('<br/>')
+
+        const rawTime = params[0]?.axisValueLabel ?? params[0]?.value?.[0];
+        const dateTimeRegex = /^\d{2}-\d{2}-\d{4}( \d{2}:\d{2})?$/;
+
+        let formattedTime: string;
+
+        if (typeof rawTime === 'string' && !dateTimeRegex.test(rawTime)) {
+          formattedTime = rawTime;
+        } else {
+          const dateObj = new Date(rawTime);
+          formattedTime = !isNaN(dateObj.getTime())
+            ? format(dateObj, isTimeSeries ? 'dd-MM-yyyy HH:mm' : 'dd-MM-yyyy')
+            : rawTime;
+        }
+
+        return `
+      <div style="max-height: 200px; overflow-y: auto;">
+        <div style="
+          position: sticky;
+          top: 0;
+          background: #f9f9f9;
+          font-weight: bold;
+          padding: 8px;
+          border-bottom: 1px solid #ccc;
+          z-index: 10;
+        ">
+          ${formattedTime}
+        </div>
+        <div style="padding: 8px;">
+          ${rows.join('')}
+        </div>
+      </div>
+    `;
       },
     },
 
     legend: {
-      type: 'scroll',
-      orient: 'horizontal',
-      height: 40,
-      width: 460,
-      itemGap: 10,
-      pageIconSize: 12,
-      pageTextStyle: {
-        color: '#999',
-      },
-      data: series.map((s) => s.name).filter((n): n is string => !!n),
+      show: false,
     },
 
-    xAxis: {
-      type: 'category',
-      data: xAxisData,
-      name: xAxisName,
-      nameLocation: 'middle',
-      nameGap: 35,
-      axisLabel: {
-        rotate: xRotate,
-        formatter: (val: string) =>
-          val.length > 10 ? val.slice(0, 10) + '...' : val,
+    xAxis: isTimeSeries
+      ? {
+        type: 'time',
+        name: xAxisName,
+        nameLocation: 'middle',
+        nameGap: 60,
+        axisLabel: {
+          rotate: xRotate || 0,
+          formatter: (value: string | number) => {
+            return formatTimestampForChart(value)
+          }
+        },
+        axisLine: {
+          onZero: false,
+        },
+      }
+      : {
+        type: 'category',
+        data: xAxisData,
+        name: xAxisName,
+        nameLocation: 'middle',
+        nameGap: 60,
+        axisLabel: {
+          interval: 'auto',
+          rotate: xRotate || 0,
+        },
+        axisLine: {
+          onZero: false,
+        },
+        axisTick: {
+          alignWithLabel: true,
+        },
       },
-      axisLine: {
-        onZero: false,
-      },
-      axisTick: {
-        alignWithLabel: true,
-      },
-    },
 
     yAxis:
       yAxisNames.length > 0
@@ -132,38 +298,34 @@ function generateOptions({
 
     series: series.map((s) => ({
       ...s,
-      showSymbol: false,
+      showSymbol: showSymbol,
       emphasis: { focus: 'series', blurScope: 'coordinate' } as SeriesOption['emphasis'],
       ...(stacked && s.type === 'bar' ? { stack: 'total' } : {}),
     })) as Array<SeriesOption>,
 
-    dataZoom: [
-      {
-        type: 'slider',
-        show: true,
-        xAxisIndex: 0,
-        start: 0,
-        end: 100,
-      },
-      {
-        type: 'inside',
-        xAxisIndex: 0,
-        start: 0,
-        end: 100,
-      },
-    ],
-
     grid: {
-      top: 80,
+      // left: 45,
+      // right: 45,
+      bottom: gridBottom,
       containLabel: true,
     },
 
+
+    dataZoom: [
+      {
+        type: 'inside',
+      },
+    ],
+
     toolbox: {
       feature: {
-        dataZoom: { yAxisIndex: 'none', },
+        restore: { show: true, title: 'Reset' },
+        dataZoom: { title: { zoom: 'Zoom by Time Range', back: 'Zoom Back' }, yAxisIndex: "none" },
         dataView: {
-          readOnly: false, optionToContent: (opt) => {
-            return renderToString(<DataViewTable option={opt as EChartsOption} />);
+          backgroundColor: mode ? "#100c2a" : "white",
+          textColor: mode ? "white" : "black",
+          readOnly: true, optionToContent: (opt) => {
+            return renderToString(<DataViewTable option={opt as EChartsOption} isTimeSeries={isTimeSeries} />);
           },
         },
         saveAsImage: {},
@@ -172,35 +334,63 @@ function generateOptions({
           title: 'Export to Excel',
           icon: 'path://M10 1v2h4V1h2v2h4V1h2v6H8V1h2zm-1 8h18v13H9V9zm2 2v9h14v-9H11z',
           onclick: async function (chart: any) {
-            const opt = chart.getOption()
-            const xData = opt.xAxis?.[0]?.data || []
-            const seriesData = opt.series || []
+            const opt = chart.getOption();
+            const seriesData = opt.series || [];
 
-            const workbook = new ExcelJS.Workbook()
-            const sheet = workbook.addWorksheet('Chart Data')
+            let xAxisDataExcel = [];
+            let xAxisNameExcel = 'Category';
 
-            // Header row
-            const header = ['Time', ...seriesData.map((s: any) => s.name)]
-            sheet.addRow(header)
-
-            // Data rows
-            for (let i = 0; i < xData.length; i++) {
-              const row = [xData[i]]
-              seriesData.forEach((s: any) => {
-                row.push(s.data?.[i] ?? '')
-              })
-              sheet.addRow(row)
+            if (isTimeSeries) {
+              // Extract timestamp from first value of each data point and format
+              xAxisDataExcel = seriesData[0].data.map((item: any) => {
+                const timestamp = item?.value?.[0];
+                return timestamp ? new Date(timestamp).toLocaleString('en-GB') : '';
+              });
+              xAxisNameExcel = 'Time';
+            } else {
+              xAxisDataExcel = opt.xAxis?.[0]?.data || [];
+              xAxisNameExcel = opt.xAxis?.[0]?.name || 'Category';
             }
 
-            const buffer = await workbook.xlsx.writeBuffer()
+            const workbook = new ExcelJS.Workbook();
+            const sheet = workbook.addWorksheet('Analytical Data');
 
-            const titleText = opt.title?.[0]?.text || 'data'
-            const locale = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-            const filename = `${titleText}-${locale}.xlsx`
+            // Header row
+            const header = [xAxisNameExcel, ...seriesData.map((s: any) => s.name)];
+            sheet.addRow(header);
 
-            saveAs(new Blob([buffer]), filename)
+            // Data rows
+            for (let i = 0; i < xAxisDataExcel.length; i++) {
+              const row = [xAxisDataExcel[i]];
+              seriesData.forEach((s: any) => {
+                const val = isTimeSeries
+                  ? s.data?.[i]?.value?.[1] ?? ''
+                  : s.data?.[i] ?? '';
+
+                row.push(typeof val === 'object' && val !== null ? JSON.stringify(val) : val);
+              });
+              sheet.addRow(row);
+            }
+
+            const buffer = await workbook.xlsx.writeBuffer();
+
+            const titleText = opt.title?.[0]?.text || 'data';
+            const locale = new Date().toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric"
+            });
+            const filename = `${titleText} (${siteName})-${locale}.xlsx`;
+
+            saveAs(new Blob([buffer]), filename);
           }
         },
+        myFormulaInfo: {
+          show: metric === METRIC_TYPE.DEEMED_GENERATION,
+          title: 'Explain Analysis',
+          icon: `"M7.5 12V10.7361C7.5 9.36566 8.27427 8.11287 9.5 7.5C10.7257 6.88713 11.5 5.61338 11.5 4.24297C11.5 2.19498 9.83978 0.5 7.7918 0.5H7.58498C6.24999 0.5 4.96968 1.03032 4.02569 1.97431L3.5 2.5M7 14.5H8`,
+          onclick: showDeemedGenerationFormula
+        }
       },
       right: 10,
     },
@@ -220,6 +410,7 @@ interface YAxisConfigItem {
 
 export interface FinalOptionsProps {
   metric: METRIC_TYPE
+  siteName: string
   data: Array<Record<string, any>>
   seriesConfig: Array<SeriesConfigItem>
   xAxisKey: string
@@ -229,7 +420,15 @@ export interface FinalOptionsProps {
   yAxis?: Array<YAxisConfigItem>
   showOnlyTimeOnXAxis?: boolean
   groupByKey?: string;
-  stacked?: boolean
+  allowParamsLabels?: boolean
+  stacked?: boolean;
+  useAxisMap?: boolean
+  axisMap?: Record<string, Array<string>>
+  selectedParams?: Array<string>
+  isTimeSeries?: boolean
+  showSymbol?: boolean
+  bottomPad?: number
+  mode?: boolean
 }
 
 /**
@@ -254,11 +453,18 @@ export interface FinalOptionsProps {
  * - `showOnlyTimeOnXAxis`: Optional, defaults to false, whether to show only the time on the x-axis.
  * - `groupByKey`: Optional, defaults to null, the key to group the data by.
  * - `stacked`: Optional, defaults to false, whether to stack the series.
- *
+ * - `useAxisMap`: Optional, defaults to false, whether to use the axis map.
+ * - `axisMap`: Optional, defaults to an empty object, the axis map.
+ * - `selectedParams`: Optional, defaults to an empty array, the selected parameters to filter by.
+ * - `isTimeSeries`: Optional, defaults to false, whether the data is a time series.
+ * - `showSymbol`: Optional, defaults to false, whether to show the symbol on the chart.
+ * - `bottomPad`: Optional, defaults to 120, the bottom padding of the chart.
+ * - `mode`: Optional, application theme.
  * The function returns an `EChartsOption` object.
  */
 export function generateFinalOptions({
   metric,
+  siteName,
   data,
   seriesConfig,
   xAxisKey,
@@ -268,7 +474,15 @@ export function generateFinalOptions({
   yAxis = [],
   showOnlyTimeOnXAxis = false,
   groupByKey,
+  allowParamsLabels,
   stacked = false,
+  useAxisMap = false,
+  axisMap = {},
+  selectedParams,
+  isTimeSeries = false,
+  showSymbol = false,
+  bottomPad = 120,
+  mode
 }: FinalOptionsProps): EChartsOption {
 
   /**
@@ -280,12 +494,14 @@ export function generateFinalOptions({
    * @param {boolean} showOnlyTimeOnXAxis Whether to show only the time on the x-axis.
    * @returns {Array<string>} The array of unique dates.
    */
-  const xAxisData = (() => {
+  const { xAxisData, originalDateTimeList } = (() => {
     const uniqueDateTimeList = Array.from(
       new Set(data.map((item) => item[xAxisKey]).filter(Boolean))
     );
 
-    if (!showOnlyTimeOnXAxis) return uniqueDateTimeList;
+    if (!showOnlyTimeOnXAxis) {
+      return { xAxisData: uniqueDateTimeList, originalDateTimeList: uniqueDateTimeList };
+    }
 
     /**
      * A set to keep track of the dates we have seen so we don't repeat them.
@@ -296,7 +512,7 @@ export function generateFinalOptions({
      * Maps over the unique dates and formats them to only show the time
      * and the date is only shown once.
      */
-    return uniqueDateTimeList.map((val) => {
+    const resultXAxisData = uniqueDateTimeList.map((val) => {
       const [dateStr, timeFull] = val.split(' ');
       const timeStr = timeFull?.slice(0, 5);
 
@@ -311,24 +527,32 @@ export function generateFinalOptions({
 
       return timeStr;
     });
+
+    return { xAxisData: resultXAxisData, originalDateTimeList: uniqueDateTimeList };
   })();
 
   /**
    * Generates an array of series data based on the given data and series config.
    */
-  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey });
+  const series = generateSeriesData({ data, seriesConfig, groupByKey, timestampKey: xAxisKey, useAxisMap, axisMap, selectedParams, allowParamsLabels, isTimeSeries });
 
   /**
    * Generates the final echarts options based on the generated series data.
    */
   return generateOptions({
     metric,
+    siteName,
     series,
     xAxisData,
+    originalDateTimeList,
     title,
     xAxisName,
     xRotate,
     yAxisNames: yAxis.map((y) => y.name),
-    stacked
+    stacked,
+    bottomPad,
+    isTimeSeries,
+    showSymbol,
+    mode
   })
 }

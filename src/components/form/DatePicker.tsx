@@ -5,6 +5,7 @@ import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { useFieldContext } from '../../hooks/app.form-context';
 import { ErrorMessages } from './errorMessage';
+
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -18,6 +19,7 @@ export function DatePicker({
   label,
   styles,
   onChange,
+  disabled,
 }: {
   label: string;
   styles?: any;
@@ -38,18 +40,19 @@ export function DatePicker({
     field.handleChange(rawDate?.toDateString() as string);
     onChange?.(field.name, rawDate);
     setDate(rawDate);
+    field.handleBlur();
   };
 
   return (
     <div className={styles?.wrapper ?? 'flex flex-col gap-1'}>
       <label
         htmlFor={label}
-        className={styles?.label ?? 'text-sm font-medium text-gray-700'}
+        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-100'}
       >
         {label}
       </label>
       <Popover>
-        <PopoverTrigger asChild>
+        <PopoverTrigger asChild disabled={disabled}>
           <Button
             variant={'outline'}
             className={cn(

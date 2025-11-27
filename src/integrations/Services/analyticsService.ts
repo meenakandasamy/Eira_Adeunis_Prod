@@ -15,7 +15,10 @@ export enum ANALYTICS_QUERY {
   GET_CO2_DATA = 'getCo2Data',
   GET_DEEMED_GENERATION = 'getDeemedGeneration',
   GET_PERFORAMANCE_RATIO = 'getPerformanceRatio',
-
+  GET_PARAMETER_COMPARISON_DATA = 'getParameterComparisonData',
+  GET_STRING_CURRENT = 'getStringCurrent',
+  GET_REVENUE_GENERATION = 'getRevenueGeneration',
+  GET_YIELD_RANKING = 'getYieldRanking',
   // Utility Functions
   GET_PARAMS_WITH_LOGGER_ID = 'getParamsWithLoggerId',
 }
@@ -24,13 +27,14 @@ enum analyticsEndpoints {
   getTotalActivePower = env.VITE_GET_TOTAL_ACTIVE_POWER as unknown as number,
   getCummulativeGeneration = env.VITE_GET_CUMMULATIVE_GENERATION as unknown as number,
   getSpecificYield = env.VITE_GET_SPECIFIC_YIELD_DATA as unknown as number,
-  getEnergyPerformance = env.VITE_GET_ENERGY_PERFORMANCE as unknown as number,
+  getInverterEfficiency = env.VITE_GET_INVERTER_EFFICIENCY as unknown as number,
   getDgPvData = env.VITE_GET_DG_PV_DATA as unknown as number,
   getParameterComparisonData = env.VITE_GET_PARAMETER_COMPARISON_DATA as unknown as number,
   getCo2Data = env.VITE_GET_CO2_DATA as unknown as number,
   getDeemedGeneration = env.VITE_GET_DEEMED_GENERATION as unknown as number,
   getPerformanceRatio = env.VITE_GET_PERFORMANCE_RATIO as unknown as number,
-
+  getRevenueGeneration = env.VITE_GET_REVENUE_DATA as unknown as number,
+  getYieldRanking = env.VITE_GET_YIELD_RANKING as unknown as number,
   // Utility Functions
   getParamsUsingDataloggerId = env.VITE_GET_PARAMS_USING_DATALOGGERID as unknown as number,
 }
@@ -77,10 +81,10 @@ const fetchSpecificYield = async (payload: AnalyticsPayload) => {
   }
 }
 
-const fetchEnergyPerformance = async (payload: AnalyticsPayload) => {
+const fetchInverterEfficiency = async (payload: AnalyticsPayload) => {
   try {
     const response = await analyticsBaseUrl.post(
-      `${analyticsEndpoints.getEnergyPerformance}`,
+      `${analyticsEndpoints.getInverterEfficiency}`,
       payload,
     )
     return response.data
@@ -162,6 +166,34 @@ const fetchPerformanceRatio = async (payload: AnalyticsPayload) => {
   }
 }
 
+const fetchRevenueGenerationData = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getRevenueGeneration}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch revenue data',
+    )
+  }
+}
+
+const fetchYieldRanking = async (payload: AnalyticsPayload) => {
+  try {
+    const response = await analyticsBaseUrl.post(
+      `${analyticsEndpoints.getYieldRanking}`,
+      payload,
+    )
+    return response.data
+  } catch (error: any) {
+    throw new Error(
+      error.response?.data?.message || 'Failed to fetch yield ranking',
+    )
+  }
+}
+
 // Utility Functions
 const fetchParamsUsingDataloggerId = async (payload: {
   dataloggerId: Array<number>
@@ -171,7 +203,9 @@ const fetchParamsUsingDataloggerId = async (payload: {
       `${analyticsEndpoints.getParamsUsingDataloggerId}`,
       payload,
     )
-    return response.data
+    return response.data.filter(
+      (param: Param) => param.stdParameterName !== 'Dummy',
+    )
   } catch (error: any) {
     throw new Error(
       error.response?.data?.message ||
@@ -184,13 +218,14 @@ export const AnalyticsServices = {
   fetchTotalActivePower,
   fetchCummulativeGeneration,
   fetchSpecificYield,
-  fetchEnergyPerformance,
+  fetchInverterEfficiency,
   fetchDgPvData,
   fetchParameterComparisonData,
   fetchCo2Data,
   fetchDeemedGeneration,
   fetchPerformanceRatio,
-
+  fetchRevenueGenerationData,
+  fetchYieldRanking,
   // Utility Functions
   fetchParamsUsingDataloggerId,
 }

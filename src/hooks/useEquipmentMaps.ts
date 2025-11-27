@@ -1,10 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { useEffect, useState } from 'react'
 import type {
   Equipment,
-  EquipmentMaps,
   Param,
 } from '@/components/analytics/AnalyticsConstants'
+import { useAnalyticsStore } from '@/store/useAnalyticsStore'
 
 export function useEquipmentMaps(
   equipmentList: Array<Equipment> | undefined,
@@ -12,34 +11,37 @@ export function useEquipmentMaps(
     dataloggerId: Array<number>
   }) => Promise<Array<Param> | null>,
 ) {
-  const [maps, setMaps] = useState<EquipmentMaps | null>(null)
+  const maps = useAnalyticsStore((state) => state.equipMaps)
+  const setMaps = useAnalyticsStore((state) => state.setEquipMaps)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
-    if (!equipmentList || equipmentList.length === 0) {
-      return
-    }
+    if (!equipmentList || equipmentList.length === 0) return
 
     const buildMaps = async () => {
       try {
         setLoading(true)
+
         const dataloggerIdToequipMap: Record<number, Array<string>> = {}
         const catgoryAndEquipmap: Record<string, Array<string>> = {}
         const dataloggerIdToParamsMap: Record<number, Array<string>> = {}
+        const categoryToParamsSet: Record<string, Set<string>> = {}
+
+        const loggerIdToCategory: Record<number, string> = {}
 
         for (const equip of equipmentList) {
           const { dataLoggerId, displayName, equipmentCategory } = equip
 
-          if (!dataloggerIdToequipMap[dataLoggerId]) {
-            dataloggerIdToequipMap[dataLoggerId] = []
-          }
+          // Equipment grouping
+          dataloggerIdToequipMap[dataLoggerId] ??= []
           dataloggerIdToequipMap[dataLoggerId].push(displayName)
 
-          if (!catgoryAndEquipmap[equipmentCategory]) {
-            catgoryAndEquipmap[equipmentCategory] = []
-          }
+          catgoryAndEquipmap[equipmentCategory] ??= []
           catgoryAndEquipmap[equipmentCategory].push(displayName)
+
+          // Track loggerId to category
+          loggerIdToCategory[dataLoggerId] = equipmentCategory
         }
 
         const uniqueDataloggerIds = [
@@ -48,20 +50,34 @@ export function useEquipmentMaps(
 
         for (const id of uniqueDataloggerIds) {
           if (!id) continue
-          const params = await fetchParams({ dataloggerId: [id] })
 
-          if (!params) {
-            continue
-          }
-          dataloggerIdToParamsMap[id] = params.map(
+          const params = await fetchParams({ dataloggerId: [id] })
+          if (!params) continue
+
+          const paramNames = params.map(
             (p) => `${p.stdParameterName} (${p.stdUom})`,
           )
+          dataloggerIdToParamsMap[id] = paramNames
+
+          const category = loggerIdToCategory[id]
+          categoryToParamsSet[category] ??= new Set()
+
+          for (const pname of paramNames) {
+            categoryToParamsSet[category].add(pname)
+          }
+        }
+
+        // Convert Sets to Arrays
+        const categoryToParamsMap: Record<string, Array<string>> = {}
+        for (const [cat, paramSet] of Object.entries(categoryToParamsSet)) {
+          categoryToParamsMap[cat] = [...paramSet]
         }
 
         setMaps({
           dataloggerIdToequipMap,
           catgoryAndEquipmap,
           dataloggerIdToParamsMap,
+          categoryToParamsMap,
         })
       } catch (err) {
         console.error('Error building equipment maps:', err)

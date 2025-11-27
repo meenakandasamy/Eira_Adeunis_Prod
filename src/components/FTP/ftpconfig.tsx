@@ -1,453 +1,566 @@
-import { useState } from 'react';
-import Modal from '@mui/material/Modal';
-import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
-import type {   FtpUpdateDTO,
-  FtpDTO, } from '@/modal/FtpDTO';
+import { useEffect, useState } from 'react'
+import Modal from '@mui/material/Modal'
+import { toast } from 'sonner'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type { FtpUpdateDTO, FtpDTO } from '@/modal/FtpDTO'
 
-import type { BaseProps } from '@/types/common';
+import type { BaseProps } from '@/types/common'
 // import type { Field } from '@/types/form';
-import type { JSX } from 'react/jsx-runtime';
-import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
-import { CustomTable } from '@/components/table/customTable';
- import { CustomForm } from '@/components/form/customForm';
-import Loader from '@/utils/common/components/loader';
-import { dropdownServices, dropdownQuery } from '@/integrations/Services/dropdownService';
+import type { JSX } from 'react/jsx-runtime'
 import {
-FetchAllFtp,
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
+} from '@/utils/common/queryUtils'
+import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
+import Loader from '@/utils/common/components/loader'
+import {
+  dropdownServices,
+  dropdownQuery,
+} from '@/integrations/Services/dropdownService'
+import {
+  FetchAllFtp,
   FetchAllMode,
-FetchAllType,
-UpdateFtpById,
-AddNewFtp
-} from '@/integrations/Services/FTPService';
+  FetchAllType,
+  UpdateFtpById,
+  AddNewFtp,
+} from '@/integrations/Services/FTPService'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
-import {
- FtpQuery,
-  Ftpervices,
-} from '@/integrations/Services/FTPService';
+import { FtpQuery, FtpServices } from '@/integrations/Services/FTPService'
+import { Typography } from '@mui/material'
 
-interface ftpProps extends BaseProps { }
+interface ftpProps extends BaseProps {}
 export default function FtpConfiguration(props: ftpProps): JSX.Element {
-const User=sessionStorage.getItem("userId")
-   interface fileType {
-    fileTypeId: number;
-fileType?: string;
+  const User = sessionStorage.getItem('userId')
+  interface fileType {
+    fileTypeId: number
+    fileType?: string
   }
-  
-   interface Mode {
-    fileModeId: number;
-fileMode?: string;
+
+  interface Mode {
+    fileModeId: number
+    fileMode?: string
   }
   const headCells: Array<HeadCell> = [
-    { id: 'siteName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
-    { id: 'siteCode', label: 'Site Code', defaultView: true, view: true, filterable: true },
+    {
+      id: 'siteName',
+      label: 'Site Name ',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'siteCode',
+      label: 'Site Code',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
     {
       id: 'installationCapacity',
       label: 'Installation Capacity',
       defaultView: true,
-      view: true, filterable: true
+      view: true,
+      filterable: true,
     },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ];
+    {
+      id: 'fileFrequency',
+      label: 'File Frequency (in minutes)',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'modeOfTransfer',
+      label: 'Mode',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'fileType',
+      label: 'File Type',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'ftpuserName',
+      label: 'FTP User Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'filepassword',
+      label: 'FTP Password',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'ftphosturl',
+      label: 'FTP Host Url',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'ftpFolder',
+      label: 'FTP Folder Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+
+    {
+      id: 'ftpbutton',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
 
   const defaultValues = {
-ftpuserName:"eira_hs_qa"  ,
-ftphosturl:"ftpuserName",
-filepassword:"hs@123",
-siteName:"",
-siteCode:"",
-installationCapacity:"",
-fileType:"",
-ftpFolder:"",
-status:"",
-alarm_Dir:"",
-bin_Dir:"",
-cert_Dir:"",
-cmd_Dir:"",
-data_Dir:"",
-  site_Configurationid:"",
-  modeOfTransfer:"",
-  siteId:"",
+    ftpuserName: 'eira_hs_qa',
+    ftphosturl: 'http://3.109.2.47',
+    filepassword: 'hs@123',
+    fileFrequency: '',
+    siteName: '',
+    siteCode: '',
+    installationCapacity: '',
+    fileType: '',
+    ftpFolder: '',
+    status: '',
+    alarm_Dir: '',
+    bin_Dir: '',
+    cert_Dir: '',
+    cmd_Dir: '',
+    data_Dir: '',
+    site_Configurationid: '',
+    modeOfTransfer: 'FTP',
+    siteId: '',
+    isDirectoryCreated: '',
+  }
 
-};
-
-
-  const [formFields, setFormFields] = useState<any>(defaultValues);
-  const [isOpen, setIsOpen] = useState(false);
-  const [mode, setMode] = useState<Array<Mode>>([]);
-    const [fileType, setfileType] = useState<Array<fileType>>([]);
-  const [edit, setEdit] = useState<boolean>(false);
-  const [tableValue, setTableValue] = useState<Array<Row>>([]);
+  const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [isOpen, setIsOpen] = useState(false)
+  const [mode, setMode] = useState<Array<Mode>>([])
+  const [fileType, setfileType] = useState<Array<fileType>>([])
+  const [edit, setEdit] = useState<boolean>(false)
+  const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [siteTable, setSiteTable] = useState<Array<Row>>([])
+  const [siteIds, setSiteIds] = useState<Array<Number>>([])
+    const [Tableloading, setTableloading]= useState<boolean>(true)
+  const ftpMode = mode.filter((item) => item.fileMode === 'FTP')
 
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: FtpQuery.GET_ALL_FTP,
       api: FetchAllFtp,
       setState: (data: Array<Row>) => {
-    const modified = data.map((item) => ({
-      ...item,
-      status: item.status === 1 ? "Active" : "Inactive",
-    }));
-    setTableValue(modified);
-  },
+        setTableloading(true)
+        const modified = data.map((item) => ({
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+          ftpuserName: 'eira_hs_qa',
+          filepassword: 'hs@123',
+          ftphosturl: 'http://3.109.2.47',
+          modeOfTransfer: 'FTP',
+        }))
+        const filter = modified.map((item) => item.siteId).join(',')
+        setSiteIds(filter)
+
+        setTableValue(modified)
+      },
     },
-       {
+
+    {
       queryKey: FtpQuery.GET_ALL_FTP_Mode,
       api: FetchAllMode,
       setState: setMode,
     },
-        {
-      queryKey: FtpQuery.  GET_ALL_FTP_TYPE,
+    {
+      queryKey: FtpQuery.GET_ALL_FTP_TYPE,
       api: FetchAllType,
       setState: setfileType,
     },
-
-  ]);
-    const { hasCreateAccess, hasUpdateAccess, session } = props;
-
-  const putMutation = useMutationFn(
-    UpdateFtpById,
-   FtpQuery.GET_ALL_FTP,
-  );
-  const postMutation = useMutationFn(
-    AddNewFtp,
-  FtpQuery.GET_ALL_FTP,
-  );
-
-
-
-
-function onUpdate(data: FtpUpdateDTO): void {
-  console.log(data);
-
-  const {
-    ftpuserName,
-    ftphosturl,
-    filepassword,
-    siteName,
-    ftpFolder,
-    ...filter
-  } = data;
-
-  const status = String(data?.status) === "Active" ? 1 : 0;
-
-  // ✅ Validate ftpFolder
-  if (!ftpFolder || typeof ftpFolder !== 'string' || !ftpFolder.trim()) {
-    toast.error("Invalid FTP folder path");
-    return;
-  }
-
-  // ✅ Format ftpFolder
-  let folderName = ftpFolder;
-  let beforeStr = folderName.replace(/\\/g, '\\\\');
-  let fullPart = beforeStr.split('\\');
-  let firstPart = fullPart[0].toLowerCase();
-
-  if (firstPart === 'ice' || firstPart === 'enerparc') {
-    fullPart[0] = './';
-  }
-
-  beforeStr = fullPart.join('\\');
-  const returnableStr = beforeStr.replace(/\\\\/g, '\\');
-  console.log(returnableStr, 'returnableStr');
-
-  const payload: FtpUpdateDTO = {
-    // ...filter,
-    // config_Dir: `${data?.siteCode}/CONFIG`,
-    // log_Dir: `${data.siteCode}/LOG`,
-    // script_Dir: `${data.siteCode}/SCRIPT`,
-    // def_Dir: `${data.siteCode}/DEF`,
-    fileType: data.fileType,
-    fileFrequency: data.fileFrequency,
-    createdBy: User,
-    siteId: data.siteId,
-    siteCode: data.siteCode,
-    modeOfTransfer:data.modeOfTransfer,
-    // status: status,
- 
-    ftpFolder: returnableStr,
-  };
-
-  console.log(payload);
-
-  postMutation.mutate(
-    { Ftp: payload },
+  ])
+  const StateCallQuery = [
     {
-      onSuccess: () => {
-        toast.success('FTP Updated successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to add Product: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
-    }
-  );
-
-  // Uncomment if you use putMutation
-  /*
-  putMutation.mutate(
-    { FtpId: data.FtpId?.toString() || '', Ftp: payload },
-    {
-      onSuccess: () => {
-        toast.success('Ftp updated successfully!');
-        setIsOpen(false);
-        setFormFields(defaultValues);
-      },
-      onError: (error: any) => {
-        toast.error(`Failed to update Product: ${error.message || error}`);
-        setFormFields(defaultValues);
-      },
+      queryKey: FtpQuery.GET_ALL_FTP,
+      api: FtpServices.FetchFtpsite,
+      setState: setSiteTable,
+      id: siteIds,
     },
-  );
-  */
-}
+  ]
+  useQueriesFnWithId(StateCallQuery)
+  const { hasCreateAccess, hasUpdateAccess, session } = props
+  const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP,FtpQuery.GET_ALL_FTP_ALL_SITE)
+  const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
+  function onSubmit(data: FtpUpdateDTO): void {
+    const folder = `Webdyn\\${formFields.ftpFolder}`
+    const payload: FtpUpdateDTO = {
+      fileType: data.fileType,
+      fileFrequency: Number(data.fileFrequency),
+      createdBy: Number(User),
+      siteId: data.siteId,
+      siteCode: data.siteCode,
+      modeOfTransfer: data.modeOfTransfer,
 
+      ftpFolder: folder,
+    }
+    postMutation.mutate(
+      { Ftp: payload },
+      {
+        onSuccess: () => {
+          toast.success('FTP Created successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+       onError: (error: any) => {
+  const message = error?.response?.data;
+
+  if (message?.includes("folder already exists")) {
+    toast.error("Ftp Folder Name already exists");
+    
+  }else{
+  toast.error(`Failed to Update FTP: ${message || error}`);}
+},
+
+      },
+    )
+  }
+
+  function onUpdate(data: FtpUpdateDTO): void {
+    const folder = `Webdyn\\${formFields.ftpFolder}`
+    const payload: FtpUpdateDTO = {
+      fileType: data.fileType,
+      fileFrequency: Number(data.fileFrequency),
+      lastUpdatedBy: Number(User),
+      siteId: data.siteId,
+      siteCode: data.siteCode,
+      modeOfDataTransfer: data.modeOfTransfer,
+      ftpFolder: folder,
+      alarm_Dir: '',
+      bin_Dir: '',
+      cert_Dir: '',
+      cmd_Dir: '',
+      data_Dir: '',
+      def_Dir: '',
+      script_Dir: `${data.siteCode}/SCRIPT`,
+      log_Dir: `${data.siteCode}/LOG`,
+      config_Dir: `${data.siteCode}/CONFIG`,
+      def_Directory: `${data.siteCode}/DEF`,
+      site_Configurationid: formFields.site_Configurationid,
+    }
+    putMutation.mutate(
+      { Ftp: payload, Id: formFields.site_Configurationid },
+      {
+        onSuccess: () => {
+          toast.success('FTP Updated successfully!')
+          setIsOpen(false)
+          setFormFields(defaultValues)
+        },
+        onError: (error: any) => {
+          toast.error(`Failed to Update FTP: ${error.message || error}`)
+          // setFormFields(defaultValues)
+        },
+      },
+    )
+  }
   const fields: Array<Field> = [
     {
       name: 'siteName',
       label: 'Site Name',
       type: 'text',
       placeholder: 'Site Name',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      required: true,
+      disabled: edit,
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
-   
-    
-          {
+
+    {
       name: 'siteCode',
       label: 'Site Code',
       type: 'text',
+      required: true,
+      disabled: edit,
       placeholder: 'site code',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
-        {
+    {
       name: 'fileFrequency',
-      label: 'File Frequency',
+      label: 'File Frequency (in minutes)',
       type: 'text',
+      required: true,
       placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+     styles: {
+            wrapper: 'flex flex-col gap-1',
+            label: 'text-sm font-medium text-gray-500',
+            input:
+              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          },
     },
 
     {
       name: 'modeOfTransfer',
       label: 'Mode',
       type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      placeholder: 'Mode',
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
+      required: true,
+      styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
-      {
+    {
       name: 'fileType',
       label: 'File Type',
       type: 'select',
-      placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      placeholder: 'File Type',
+      required: true,
+      hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
+     styles: {
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
-       {
+    {
       name: 'ftpuserName',
       label: 'FTP User Name',
       type: 'text',
-      placeholder: 'Unit Price',
+      placeholder: 'FTP User Name',
+      required: true,
+      disabled: edit,
+      hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
-        {
+    {
       name: 'filepassword',
       label: 'FTP Password',
       type: 'text',
-      placeholder: 'Unit Price',
+      hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
+      placeholder: 'Password',
+      required: true,
+      disabled: edit,
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
-        {
+    {
       name: 'ftphosturl',
       label: 'FTP Host Url',
       type: 'text',
       placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+      required: true,
+      disabled: edit,
+      hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
+       styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
     },
-     {
+    {
       name: 'ftpFolder',
       label: 'FTP Folder Name',
       type: 'text',
       placeholder: 'Unit Price',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      required: true,
+      disabled: formFields.isDirectoryCreated == 0 ? false : true,
+      hidden: formFields?.modeOfTransfer === 'FTP' ? false : true,
+      onChange: (name: string, value: string) => {
+        setFormFields((prev: any) => ({
+          ...prev,
+          [name]: value,
+        }))
       },
-    },
-         {
-      name: 'status',
-      label: 'Status',
-      type: 'select',
-      placeholder: 'Unit Price',
       styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+             wrapper: 'flex flex-col gap-1',
+             label: 'text-sm font-medium text-gray-500',
+             input:
+               'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+           },
     },
-  ];
+  ]
   const options = {
-    energyGenBasedOn: [
-      'Inverter',
-      'Energy Meter',
-    ],
-     status: [
-      'Active',
-      'InActive',
-    ],
-    modeOfTransfer:mode.map((map)=>map.fileMode||""),
-    fileType:fileType.map((type)=>type.fileType||"")
-  };
+    energyGenBasedOn: ['Inverter', 'Energy Meter'],
+    status: ['Active', 'InActive'],
+    modeOfTransfer: ftpMode.map((map) => map.fileMode || ''),
+    fileType: fileType.map((type) => type.fileType || ''),
+  }
 
   const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
-  };
-
-  const handleOpen = () => {
-    setFormFields(defaultValues); 
-    setEdit(false); 
-    setIsOpen(true);
-  };
-  const handleClose = () => {
-    setIsOpen(false);
-    setEdit(false); 
-    setFormFields(defaultValues); 
-  };
-
-
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Config') {
-      console.log(row);
-   const defaultKeys = Object.keys(defaultValues);
-
-    const datas = defaultKeys.reduce((acc: any, key) => {
-      acc[key] = row[key] ?? defaultValues[key];
-      return acc;
-    }, {});
-
-  const selectedTimezone = fileType.find(v => v.timezoneName === datas.timezoneName);
-  const data ={
-    ...datas,
-
-    ftpuserName:"eira_hs_qa"  ,
-ftphosturl:"http://3.109.2.47",
-filepassword:"hs@123"
   }
 
-      setFormFields(data);
-      setIsOpen(true);
-      setEdit(true);
-    }
+  const handleOpen = () => {
+    setFormFields(defaultValues)
+    setEdit(false)
+    setIsOpen(true)
+  }
+  const handleClose = (row:any) => {
+    console.log(row,"rowdata");
+    
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
+
+  function handleOptionClick(option: any, row: any) {
+    const filteredValues: any = {}
+    Object.keys(defaultValues).forEach((key) => {
+      filteredValues[key] = row[key] ?? defaultValues[key]
+    })
+    setSiteIds(row.siteId)
+    // const UpdatesiteTable=row.map((site:any)=>{
+    //   const  match=siteTable.find((sitee)=>sitee.siteId===site?.siteId)
+
+    //   return{
+    //     ...site,
+    //      fileFrequency: match?.fileFrequency || "",
+    //     fileType:match?.fileType || "",
+    //     site_Configurationid: match?.site_Configurationid || "",
+    //   }
+
+    // })
+    setFormFields(filteredValues)
+    setIsOpen(true)
+    setEdit(true)
   }
 
   const allFunctions = {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
-  };
+  }
+  const tabs: Array<Tab> = []
+useEffect(() => {
+  if (!Array.isArray(tableValue) || !Array.isArray(siteTable)) return;
+  if (siteTable.length === 0 || tableValue.length === 0) return;
 
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+  const updated = tableValue.map((site) => {
+    const match = siteTable.find((s) => s.siteId === site.siteId);
+
+    return {
+      ...site,
+      fileFrequency: match?.fileFrequency || site.fileFrequency,
+      fileType: match?.fileType || site.fileType,
+      site_Configurationid: match?.site_Configurationid || site.site_Configurationid,
+    };
+  });
+
+  const isSame = JSON.stringify(updated) === JSON.stringify(tableValue);
+  if (!isSame) {
+    setTableValue(updated);
+  }
+
+  setTableloading(false);
+}, [siteTable]);
+
+
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading? ( // 👈 Show loader until FTP data is ready
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load FTP data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="FTP Configuration"
+        functions={allFunctions}
+        tabsData={tabs}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: true,
+        }}
+        labeldata=""
+        isdropdown={false}
+        hide={{
+          add: true,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+      />
+    )}
 
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="FTP Configuartion"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: hasCreateAccess,
-            hasUpdateAccess: true,
-          }}
-             labeldata={""} 
-          isdropdown={false}
-         
-          tablabel=""
-          hide={{
-           
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-        />
-        
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <div>
             <CustomForm
               initialValues={formFields}
               submitFunction={(data) =>
-                edit ? onUpdate(data) :""
+                formFields.isDirectoryCreated == 0
+                  ? onSubmit(data)
+                  : onUpdate(data)
               }
               onClose={handleClose}
               fields={fields}
               options={options}
+              folderPath={formFields?.folderPath}
               styles={formStyles}
-              label={edit ? 'Update FTP Config' : 'Create FTP Config'}
+              label={
+                edit
+                  ? 'Update FTP Configuration Details'
+                  : 'Create New FTP Configuration'
+              }
               buttonLabel={edit ? 'Update' : 'Submit'}
             />
-          </Modal>
-        </div>
-      )}
-    </div>
-  );
+          </div>
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

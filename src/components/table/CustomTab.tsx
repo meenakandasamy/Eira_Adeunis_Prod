@@ -10,7 +10,6 @@ interface TabItem {
   value: string;
 }
 
-// ✅ Update the type of onTabChange here
 interface CustomTabsProps {
   tabItems: TabItem[];
   selectedTab?: string;
@@ -29,14 +28,32 @@ export const CustomTabs: React.FC<CustomTabsProps> = ({
       value={selectedTab}
       onValueChange={onTabChange}
       defaultValue={selectedTab || defaultTab}
+      className="w-full "
     >
-      <TabsList className="gap-10">
-        {tabItems.map((tab) => (
-          <TabsTrigger key={tab.value} value={tab.value}>
-            {tab.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+<TabsList className="flex flex-col gap-2 w-full bg-white dark:bg-gray-500 sm:bg-gray-100 sm:flex-row">
+  {tabItems.map((tab) => (
+    <TabsTrigger
+      key={tab.value}
+      value={tab.value}
+      className="
+        w-full
+        text-center
+        px-4
+        py-2
+        text-sm
+        sm:text-base
+        bg-gray-100
+        dark:bg-gray-500
+        dark:text-white
+        
+      "
+    >
+      {tab.label}
+    </TabsTrigger>
+  ))}
+</TabsList>
+
+
     </Tabs>
   );
-};
+}

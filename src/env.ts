@@ -14,8 +14,14 @@ export const env = createEnv({
 
   client: {
     VITE_API_BASE_URL: z.url(),
+    VITE_GET_FTP_URL: z.url(),
+    VITE_REPORT_SERVICE: z.url(),
     VITE_API_COMMON: z.url(),
+    VITE_CURRENCY_DATA_POST_PUT_BASE_URL: z.url(),
     VITE_DATACOLLECTION_API: z.url(),
+    VITE_FTP_SERVICE: z.url(),
+    VITE_DATASTREAM_DATACOLLECTION: z.url(),
+    VITE_ENERPARC_SERVICE: z.url(),
 
     VITE_ENCRYPT_KEY: z.string().length(32),
     VITE_ENCRYPT_IV: z.string().length(16),
@@ -45,7 +51,6 @@ export const env = createEnv({
     VITE_USER_ROLE: z.string(),
 
     VITE_GETALL_EQUIPMENT_DEATILS: z.string(),
-    VITE_CATEGORY_GETALL: z.string(),
     VITE_EQUIPMENT_TYPE_LIST: z.string(),
     VITE_GETALL_EQUIPMENT_DETAILS_ADD: z.string(),
     VITE_GETALL_EQUIPMENT_DETAILS_UPDATE: z.string(),
@@ -73,14 +78,18 @@ export const env = createEnv({
     VITE_GET_TOTAL_ACTIVE_POWER: z.string(),
     VITE_GET_CUMMULATIVE_GENERATION: z.string(),
     VITE_GET_SPECIFIC_YIELD_DATA: z.string(),
-    VITE_GET_ENERGY_PERFORMANCE: z.string(),
+    VITE_GET_INVERTER_EFFICIENCY: z.string(),
     VITE_GET_DG_PV_DATA: z.string(),
     VITE_GET_PARAMETER_COMPARISON_DATA: z.string(),
     VITE_GET_CO2_DATA: z.string(),
     VITE_GET_DEEMED_GENERATION: z.string(),
     VITE_GET_PERFORMANCE_RATIO: z.string(),
+    VITE_GET_REVENUE_DATA: z.string(),
+    VITE_GET_YIELD_RANKING: z.string(),
 
     VITE_GET_PARAMS_USING_DATALOGGERID: z.string(),
+
+    VITE_CATEGORY_GETALL: z.string(),
   },
   /**
    * What object holds the environment variables at runtime. This is usually

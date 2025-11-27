@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { string, z } from 'zod';
 
 const SitePayloadSchema = z.object({
   address: z.string(),
@@ -18,17 +18,34 @@ const SitePayloadSchema = z.object({
   energyCounter: z.string(),
   status: z.number(),
   customerId: z.number(),
+  countryCode:z.string().optional(),
   createdBy: z.string().optional(),
   lastUpdatedBy: z.string().optional(),
   sectorTypeId: z.number(),
   siteReference: z.string(),
-  combinedDataLogger: z.boolean(),
+  combinedSites:z.any().optional(),
+  combinedDataLogger: z.boolean()  ,
   sitedetailadditionalfield: z.array(z.any()), 
   siteTypeId: z.number(),
    siteId: z.number().optional(),
-    sectorType: z.string(),
+    sectorType: z.string().optional(),
   timezoneName:z. string(),
-  siteType:z. string(),
+  siteType:z. string().optional(),
+    alertsEmailId: z.string(),
+  subsEmailId: z.string(),
+  mobileNumber: z.string(),
+  alertsEmailIdToggle:z.boolean().optional(),
+  subsEmailIdToggle:z.boolean().optional(),
+  mobileNumberToggle:z.boolean().optional(),
+  isAlertEmailActive: z.boolean(),
+  isSubscriptionEmailActive: z.boolean(),
+  isMobileAlertActive: z.boolean(),
+  // siteNames:z.array(z.string()).optional(),
+  // userName:z.array(z.string()).optional(),
+  userIds:z.array(z.number()),
+  siteImage:string().optional().nullable(),
+    listCombinedDataloggerSites: z.array(z.number()).optional(),
+
 });
 
 export const SiteSaveSchema = SitePayloadSchema;

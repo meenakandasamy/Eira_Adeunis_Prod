@@ -1,76 +1,154 @@
-import React from 'react';
-import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router';
+import React, { useState, useEffect } from 'react';
+import { Outlet, createFileRoute, useNavigate, redirect } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import packageJson from '../../../package.json';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
-import { Menu } from 'lucide-react';
+import { Menu, Sun, Moon, RefreshCw } from 'lucide-react';
+import { useSidebar } from '@/hooks/useSidebar';
+import { useDarkMode } from '@/hooks/useDarkMode';
 
+// ✅ Protect the whole /user/* route tree
 export const Route = createFileRoute('/user')({
+  beforeLoad: () => {
+    const token = sessionStorage.getItem('jwtToken');
+    if (!token) {
+      throw redirect({ to: '/login' });
+    }
+  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = React.useState(true);
+  const { isOpen, toggleSidebar } = useSidebar();
+  const { darkMode, toggleDarkMode } = useDarkMode();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [userName, setUserName] = useState('');
+  
+  useEffect(() => {
+    const storedUserName = sessionStorage.getItem('userName');
+    if (storedUserName) {
+      setUserName(storedUserName);
+    }
+  }, []);
 
+const [customerLogo, setCustomerLogo] = useState<string | null>(
+  sessionStorage.getItem('customerLogoPath')
+);
+ console.log(customerLogo,"customerLogo");
+ 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
+    sessionStorage.clear();
     navigate({ to: '/login' });
+  };
+
+  const handleChangepassword = () => {
+    navigate({ to: '/resetpassword' });
+  }
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
   };
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
       {/* ----------- HEADER (Full Width) ----------- */}
-      <header className="w-full h-16 bg-gray-800  flex items-center justify-between px-4 shadow-md">
+      <header
+        className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative"
+style={{ backgroundColor: '#2d5475' }}
+      >
         <div className="flex items-center gap-4">
+          {/* Menu Buttons */}
           <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="text-teal-600 p-2 rounded hover:bg-gray-200 transition"
+            id="MobileMenuBtn"
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
+          <button
+            id="menuBtn"
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white/20 transition hidden lg:flex"
           >
             <Menu size={20} />
           </button>
 
+          {/* Logo */}
           <img
-            src={`${import.meta.env.BASE_URL}Webdyn.png`}
-            alt="Webdyn Logo"
-            className="h-8"
+            src={`${import.meta.env.BASE_URL}Webdyn - Solid-White.png`}
+            alt="Logo"
+            className="h-10"
           />
         </div>
 
         <div className="flex items-center gap-4">
-          <img
-            src={`${import.meta.env.BASE_URL}adeunis.jpeg`}
-            alt="Adeunis Logo"
-            className="h-10"
-          />
+          {/* Customer Logo */}
+       {customerLogo!=="null" &&(
+  <img
+    src={customerLogo}
+    // alt="Customer Logo"
+    className="h-8 w-auto rounded"
+  />
+)}
+          
+          {/* Dark/Light Toggle */}
+          <button
+            onClick={toggleDarkMode}
+            className="p-2 rounded-full hover:bg-white/20 transition"
+          >
+            {darkMode ? (
+              <Sun className="w-5 h-5 text-white" />
+            ) : (
+              <Moon className="w-5 h-5 text-white" />
+            )}
+          </button>
 
+          {/* Refresh Button */}
+          <button
+            onClick={handleRefresh}
+            className="p-2 rounded-full hover:bg-white/20 transition"
+          >
+            <RefreshCw className="w-5 h-5 text-white" />
+          </button>
+
+          {/* Profile Dropdown */}
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-              <Avatar className="h-8 w-8 cursor-pointer">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-                <AvatarFallback>DK</AvatarFallback>
-              </Avatar>
+              <div className="flex flex-col items-center cursor-pointer">
+                <img
+                  id="logoutTriggerBtn"
+                  src="logout.jpeg"
+                  alt="User"
+                  className="h-8 w-8 rounded-full object-cover"
+                />
+                {/* ✅ Show "Hi User" text below the image */}
+                {userName && (
+                  <span className="text-white text-xs mt-1">
+                    Hi, {userName}
+                  </span>
+                )}
+              </div>
             </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
               <DropdownMenu.Content
                 sideOffset={8}
-                className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
+                className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-[9999]"
               >
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Admin
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Profile
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="h-px bg-gray-200 my-1" />
                 <DropdownMenu.Item
+                  id="logoutBtn"
                   className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
                   onSelect={handleLogout}
                 >
-                  Sign Out
+                  Logout
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="px-3 py-2 hover:bg-blue-100 text-red-600 cursor-pointer"
+                  onSelect={handleChangepassword}
+                >
+                  Change Password
                 </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
@@ -79,16 +157,12 @@ function RouteComponent() {
       </header>
 
       {/* ----------- SIDEBAR + CONTENT ----------- */}
-      <div className="flex flex-1 bg-gray-50 overflow-hidden">
-        {/* Sidebar (Fixed Left) */}
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
-
-        {/* Content (Scrollable) */}
-        <div className="flex flex-col flex-1 overflow-y-auto">
-          <div className="p-6 flex-1">
-            <Outlet />
+      <div className="flex flex-1 bg-gray-50 dark:bg-gray-900 overflow-hidden relative">
+        <Sidebar isOpen={isOpen} setIsOpen={toggleSidebar} />
+        <div className="flex flex-col flex-1 overflow-y-auto w-full">
+          <div className="p-4 lg:p-6 flex-1">
+            <Outlet key={refreshKey} />
           </div>
-
           <Footer
             companyName="Adeunis"
             version={packageJson.version}

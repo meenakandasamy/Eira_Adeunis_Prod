@@ -1,5 +1,6 @@
 import { useMutation, useQueries, useQuery } from '@tanstack/react-query'
 import { getContext } from '@/integrations/tanstack-query/root-provider'
+import { toast } from 'sonner'
 
 const { queryClient } = getContext()
 
@@ -93,6 +94,25 @@ const useQueriesFnWithIdd = (queryConfig: Array<QueryConfig>) => {
 
   return { response, isLoading, isError }
 }
+const useQueriesmultiiId = (queryConfig: Array<QueryConfig>) => {
+  const response = useQueries({
+    queries: queryConfig.map(({ queryKey, api, setState, args = [] }) => ({
+      queryKey: [queryKey, ...args], // all 3 args included
+      queryFn: async () => {
+        const responseData = await api(...args) // supports any number of args
+        setState?.(responseData)
+        return responseData
+      },
+      enabled: args.every((arg) => arg !== undefined && arg !== null),
+    })),
+  })
+
+  const isLoading = response.some((res) => res.isLoading)
+  const isError = response.some((res) => res.isError)
+
+  return { response, isLoading, isError }
+}
+
 
 const useDependentQueries = (
   dependentStatus: Array<'success' | 'pending' | 'error'>,
@@ -163,18 +183,81 @@ const useDependentQueriesWithId = (
   }
 }
 // Mutation hook
-const useMutationFn = (api: any, refetch: any) => {
+// const useMutationFn = (api: any, refetch?: string, fetch?: string) => {
+//   const mutation = useMutation({
+//     mutationFn: (data: any) => api(data),
+
+//     onSuccess: (response: any) => {
+//       // ✅ Removed toast.success here
+//       if (refetch) refetchQuery(refetch)
+//       if (fetch) refetchQuery(fetch)
+//     },
+
+// onError: (error: any) => {
+//   let errorMessage =
+//     error?.response?.data?.statusDescription ||
+//     error?.response?.data?.message ||
+//     error?.response?.data ||
+//     error?.message ||
+//     'Something went wrong. Please try again.'
+
+//   // if (typeof errorMessage === 'string') {
+//   //   const msg = errorMessage.toLowerCase()
+
+
+//   //   if (msg.includes('customer')) {
+//   //     toast.error('Customer name already exists.')
+//   //     return        
+//   //   }
+
+//   //   if (msg.includes('userrole_unique_role_customer')) {
+//   //     toast.error('Role name already exists.')
+//   //     return
+//   //   }
+
+//   //   if (msg.includes('email') && msg.includes('exists')) {
+//   //     toast.error('Email already exists.')
+//   //     return
+//   //   }
+
+//   //   if (msg.includes('uplicate')) {
+//   //     toast.error('Duplicate entry detected.')
+//   //     return
+//   //   }
+
+//   //   if (errorMessage.length > 120) {
+//   //     toast.error('Something went wrong. Please check your input.')
+//   //     return
+//   //   }
+//   // }
+//   // console.log(errorMessage,"errorMessage");
+  
+
+//   toast.error(errorMessage)
+// }
+
+
+//   })
+
+//   return mutation
+// }
+const useMutationFn = (api: any, refetch: any,fetch?: any) => {
   const mutation = useMutation({
     mutationFn: (data: any) => api(data),
+
+ 
     onSuccess: () => {
-      refetchQuery(refetch)
+      refetchQuery(refetch);
+      refetchQuery(fetch);
     },
     onError: (error: any) => {
-      console.error(error)
+      console.error(error);
     },
-  })
-  return mutation
-}
+  });
+  console.log(mutation);
+  
+  return mutation;
+};
 
 export {
   useQueryFn,
@@ -183,6 +266,7 @@ export {
   useQueriesFnWithId,
   useQueriesFnWithIdd,
   useDependentQueries,
+  useQueriesmultiiId,
   useDependentQueriesWithId,
   invalidateQuery,
   refetchQuery,

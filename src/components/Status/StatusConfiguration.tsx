@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
-import type { HeadCell, Row } from '@/types/table';
+import type { HeadCell, Row ,Tab} from '@/types/table';
 import type {   statusUpdateDTO,
   statusDTO, } from '@/modal/statusDTO';
-
+import { useRouter } from '@tanstack/react-router'
 import type { BaseProps } from '@/types/common';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFn ,useQueriesFnWithId} from '@/utils/common/queryUtils';
@@ -15,7 +15,8 @@ import { commonQuery, commonServices } from '@/integrations/Services/commonServi
 import {
 FetchAllstatuss,
 UpdatestatusById,
-AddNewstatus
+AddNewstatus,
+FetchCustomerId
 } from '@/integrations/Services/statusService';
 import {
 FetchAllCustomerr
@@ -25,12 +26,15 @@ import {
  statusQuery,
   statusServices
 } from '@/integrations/Services/statusService';
-import { number, string } from 'zod';
 
-// interface userProps extends BaseProps { }
-export default function Statusconfig(): JSX.Element {
-   const isOEM = Number(sessionStorage.getItem("userTypeId")) == 1;
+interface status extends BaseProps {}
+
+  export const StatusConfiguration = (props: status): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props;
+   const router = useRouter()
+   const isOEM = String(sessionStorage.getItem("userTypeName")) == "OEM";
      const customerId = Number(sessionStorage.getItem("customerId"));
+     const companyId = sessionStorage.getItem("companyId");
           const userId = Number(sessionStorage.getItem("userId"));
     interface customerdata {
     customerId: number;
@@ -42,7 +46,7 @@ label?: string;
   }
 
   const headCells: Array<HeadCell> = [
-    { id: 'statusMasterName', label: 'Site Name ', defaultView: true, view: true, filterable: true },
+    { id: 'statusMasterName', label: 'Status Master Name ', defaultView: true, view: true, filterable: true },
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -52,6 +56,7 @@ label?: string;
     customerName:'',
     status:'Active',
     statusMasterId:"",
+    
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
@@ -61,9 +66,19 @@ label?: string;
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 
   const { isLoading, isError } = useQueriesFn([
+  
+     {
+      queryKey: commonQuery.GET_ALL_STATUS,
+      api: commonServices. FetchStatusList,
+      setState: setStatus
+      
+    },
+ 
+  ]);
+ const StateCallQuery = [
     {
       queryKey: statusQuery. GET_ALL_STATUS,
-      api: FetchAllstatuss,
+      api:session.userTypeName==='OEM'?FetchAllstatuss:FetchCustomerId,
       setState: (data: Array<Row>) => {
     const modified = data.map((item) => ({
       ...item,
@@ -71,25 +86,18 @@ label?: string;
     }));
     setTableValue(modified);
   },
-  
+  id:session.userTypeName==='OEM'?session.companyId:session.customerId,
     },
      {
-      queryKey: commonQuery.GET_ALL_STATUS,
-      api: commonServices. FetchStatusList,
-      setState: setStatus
-      
-    },
-     {
-      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      queryKey: commonQuery. GET_ALL_CUSTOMER,
       api: FetchAllCustomerr,
       setState: setCustomer,
-    },
-  
-    
+        id:companyId,
+  },
 
-  ]);
-
-
+   
+ ]
+ useQueriesFnWithId( StateCallQuery )
   const putMutation = useMutationFn(
     UpdatestatusById,
    statusQuery.GET_ALL_STATUS,
@@ -99,33 +107,31 @@ label?: string;
   statusQuery.GET_ALL_STATUS,
   );
 
-function onSubmit(data: statusDTO): void {
-  console.log('Form Data:', data);
 
-  const customer = customerdata.find(v => v.customerName === data.customerName);
+function onSubmit(data: statusDTO): void {
+  const customer = customerdata.find(v => v.customerName === data.customerName)?.customerId||session.customerId;
      const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
 const {customerName,statusMasterId,...filter}=data
   const payload: statusDTO = {
     ...filter, // Assuming filter is defined
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
+    customerId:Number(customer) ,
     status: Number(statusdata?.value),
     createdBy:String(userId),
   };
-
-  console.log('Payload for submission:', payload);
-
+  console.log(payload,"payload");
+  
   postMutation.mutate(
     { Status: payload },
     {
       onSuccess: () => {
-        toast.success('Status added successfully!');
+        toast.success('Status Master added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
       },
       onError: (error: any) => {
-        toast.error(`Failed to add Status: ${error.message || error}`);
+        toast.error(`Failed to add Status Master: ${error.message || error}`);
         setFormFields(defaultValues);
       },
     }
@@ -134,65 +140,74 @@ const {customerName,statusMasterId,...filter}=data
 
 
   function onUpdate(data: statusUpdateDTO): void {
-    console.log(data);  
 
- const customer = customerdata.find(v => v.customerName === data.customerName);
+ const customer = customerdata.find(v => v.customerName === data.customerName)?.customerId
+console.log(customer);
+
   const statusdata = status.find(
       (v) => v.label === String(data.status),
     )
-console.log(statusdata);
-console.log(customerId);
-
-
 const {customerName,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, 
-    customerId: isOEM?customerId:Number(customer?.customerId) ,
+    customerId:Number(customer) ,
    status: Number(statusdata?.value),
     lastUpdatedBy:String(userId)
     
   };
     putMutation.mutate(
-      { StatusId: data.statusMasterId?.toString() || '', Status: payload },
+      { StatusId: data.statusMasterId || '', Status: payload },
       {
         onSuccess: () => {
-          toast.success('Status updated successfully!');
+          toast.success('Status Master updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
         },
         onError: (error: any) => {
-          toast.error(`Failed to update status: ${error.message || error}`);
+          toast.error(`Failed to update Status Master: ${error.message || error}`);
           setFormFields(defaultValues);
         },
       },
     );
   }
+    const handleSiteNameClick = (row: Row) => {
+  
+  router.navigate({
+    to: '/user/statusMaster',
+    search: {
+
+      statusMasterId: row.statusMasterId // Pass only what's needed
+    },
+  });
+};
 const fields: Array<Field> = [
   {
     name: 'statusMasterName',
-    label: 'Status MasterName',
+    label: 'Status Master Name',
     type: 'text',
     placeholder: 'Site Name',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
+   required: true,
+       styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
   },
-  ...(!isOEM
+  ...(session.userTypeName === "OEM"
     ? [
         {
           name: 'customerName',
           label: 'Customer Name',
           type: 'select',
-          placeholder: 'Sector Type',
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
+          placeholder: 'Customer Name',
+        required: true,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
         },
       ]
     : []),
@@ -201,32 +216,38 @@ const fields: Array<Field> = [
     label: 'Status',
     type: 'select',
     placeholder: 'Unit Price',
-    styles: {
-      wrapper: 'flex flex-col gap-1',
-      label: 'text-sm font-medium text-gray-500',
-      input:
-        'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    },
+   required: true,
+ styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
   },
 ];
 
   const options = {
    status: status.map((state) => state.label ),
-      customerName: customerdata.map((type) => type.customerName || ''),
+customerName: customerdata
+  .map((type) => type.customerName || '')
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
 
 
   };
 
   const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
+    label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
       'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+     form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   };
+
+
 
   const handleOpen = () => {
     setFormFields(defaultValues); 
@@ -243,7 +264,6 @@ const fields: Array<Field> = [
 
   function handleOptionClick(option: string, row: any) {
      if (option === 'Edit') {
-      console.log(row);
       
   const filteredValues: any = {};
     Object.keys(defaultValues).forEach((key) => {
@@ -260,59 +280,77 @@ const fields: Array<Field> = [
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   };
-
+ const tabs:Array<Tab>=[
+     
+    { label: 'Total Status Master', value: 'total' },
+    { label: 'Active Status Master', value: 'active' },
+    { label: 'Inactive Status Master', value: 'inactive' },
+ 
+  
+    ]
   return (
-    <div className="m-2.5">
-      {isLoading ? (
+  <div className="m-2.5">
+    {isLoading || tableValue.length === 0 ? ( // Show loader when loading or table is empty
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load Status!')
-      ) : (
-
-   
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Status Configuartion"
-          functions={allFunctions}
-              tablabel="Status"
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-          hide={{
-           
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-        />
-    
-    
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load Status!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        isdropdown={false}
+        pageName="Status Master"
+        tablabel="Status"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        tabsData={tabs}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+          Delete: true,
+        }}
+        onClick={handleSiteNameClick}
+        clickableColumn="statusMasterName"
+      />
     )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal
-            open={isOpen}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal
+          open={isOpen}
+          onClose={handleClose}
+          aria-labelledby="modal-modal-title"
+          aria-describedby="modal-modal-description"
+        >
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
             onClose={handleClose}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-          >
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Status Configuration' : 'Create New Status Configuration'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  );
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Status Master Details'
+                : 'Create New Status Master'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+);
+
 }

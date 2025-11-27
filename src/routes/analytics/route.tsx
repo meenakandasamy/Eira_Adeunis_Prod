@@ -1,10 +1,11 @@
 import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { Menu, Moon, Sun } from 'lucide-react';
 import packageJson from '../../../package.json';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Footer from '@/components/footer';
 import Sidebar from '@/components/Sidebar/SideBar';
-import { HashBreadcrumbs } from '@/components/Sidebar/BreadCrumb';
+import { useSidebar } from '@/hooks/useSidebar';
+import { useDarkMode } from '@/hooks/useDarkMode';
 
 export const Route = createFileRoute('/analytics')({
   component: RouteComponent,
@@ -12,67 +13,110 @@ export const Route = createFileRoute('/analytics')({
 
 function RouteComponent() {
   const navigate = useNavigate();
+  const { isOpen, toggleSidebar } = useSidebar();
+  const { darkMode, toggleDarkMode } = useDarkMode();
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
     navigate({ to: '/login' });
   };
+  const handleChangepassword=()=>{
+  navigate({ to: '/forgotPassword' });
+   }
 
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar */}
-      <Sidebar />
+    <div className="flex flex-col h-screen overflow-hidden">
+      {/* ----------- HEADER (Full Width) ----------- */}
+      <header
+        className="w-full h-16 flex items-center justify-between px-4 shadow-md z-30 relative bg-background text-foreground"
+        style={{ backgroundColor: "rgb(83, 189, 189)" }}
+      >
+        <div className="flex items-center gap-4">
+          {/* Mobile Menu Button */}
+          <button
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
 
-      {/* Main Content */}
-      <div className="flex flex-col flex-1 bg-gray-50 min-h-screen justify-between">
-        {/* Top bar */}
-        <div className="flex justify-end items-center p-2">
+          {/* Desktop Menu Button */}
+          <button
+            onClick={toggleSidebar}
+            className="text-white p-2 rounded hover:bg-white hover:bg-opacity-20 transition hidden lg:flex"
+          >
+            <Menu size={20} />
+          </button>
+
+          {/* Logo */}
+          <img
+            src={`${import.meta.env.BASE_URL}adeunis_white.png`}
+            alt="Logo"
+            className="w-[200px] h-[201px]"
+          />
+        </div>
+
+        <div className="flex items-center gap-4">
+          {/* Dark/Light Toggle */}
+          <button
+            onClick={toggleDarkMode}
+            className="p-2 rounded-full hover:bg-white/20 transition"
+          >
+            {darkMode ? (
+              <Sun className="w-5 h-5 text-white" />
+            ) : (
+              <Moon className="w-5 h-5 text-white" />
+            )}
+          </button>
+
+          {/* Profile Dropdown */}
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-              <Avatar className="h-8 w-8 cursor-pointer">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-                <AvatarFallback>DK</AvatarFallback>
-              </Avatar>
+              <img
+                src="/adeuniseira/logout.jpeg"
+                alt="Logout"
+                className="h-8 w-8 rounded-full object-cover cursor-pointer"
+              />
             </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
               <DropdownMenu.Content
                 sideOffset={8}
-                className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-50"
+                className="min-w-[150px] rounded-md bg-white shadow-md border text-sm z-[9999]"
               >
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Admin
-                </DropdownMenu.Item>
-                <DropdownMenu.Item className="px-3 py-2 hover:bg-gray-100 cursor-pointer">
-                  Profile
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="h-px bg-gray-200 my-1" />
-                <DropdownMenu.Item
+                {/* <DropdownMenu.Item
                   className="px-3 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
                   onSelect={handleLogout}
                 >
-                  Sign Out
-                </DropdownMenu.Item>
+                  Logout
+                </DropdownMenu.Item> */}
+              
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
         </div>
+      </header>
 
-        {/* Routed Content */}
-        <div className="flex flex-1 p-6 flex-col">
-          <HashBreadcrumbs />
-          <Outlet />
+      {/* ----------- SIDEBAR + CONTENT ----------- */}
+      <div className="flex flex-1 bg-gray-50 dark:bg-gray-900 overflow-hidden relative">
+        {/* Sidebar */}
+        <Sidebar isOpen={isOpen} setIsOpen={toggleSidebar} />
+
+        {/* Content */}
+        <div className="flex flex-col flex-1 overflow-y-auto w-full">
+          <div className="p-4 lg:p-6 flex-1">
+            <Outlet />
+          </div>
+
+          <Footer
+            companyName="Adeunis"
+            version={packageJson.version}
+            links={[
+              { label: 'Privacy', href: '#' },
+              { label: 'Terms', href: '#' },
+            ]}
+          />
         </div>
-
-        {/* Footer */}
-        <Footer
-          companyName="Adeunis"
-          version={packageJson.version}
-          links={[
-            { label: 'Privacy', href: '#' },
-            { label: 'Terms', href: '#' },
-          ]}
-        />
       </div>
     </div>
   );

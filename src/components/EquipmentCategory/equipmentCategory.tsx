@@ -1,323 +1,240 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row } from '@/types/table'
-import type {
-  EquipmentdetailsUpdateDTO,
-  EquipmentdetailsDTO,
-} from '@/modal/equipmentdetailsDTO'
+import type { HeadCell, Row, Tab } from '@/types/table'
+import type { categoryDTO, categoryUpdateDTO } from '@/modal/categoryDTO'
 import type { BaseProps } from '@/types/common'
-// import type { Field } from '@/types/form';
+import type { Field } from '@/types/form'
 import type { JSX } from 'react/jsx-runtime'
-import {
-  useMutationFn,
-  useQueriesFn,
-  useQueriesFnWithId,
-} from '@/utils/common/queryUtils'
+import { useMutationFn, useQueriesFn } from '@/utils/common/queryUtils'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
 import {
-  dropdownServices,
-  dropdownQuery,
-} from '@/integrations/Services/dropdownService'
-// import {
-//   FetchAllEquipmentdetailss,
-//   AddNewEquipmentdetails,
-//   UpdateEquipmentdetailsById,
-//   FetchAllEquipmentType,
-// } from '@/integrations/Services/equipmentdetailsService'
-// import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
-import { FetchAllCategories } from '@/integrations/Services/CategoryService'
-import { categoryQuery } from '@/integrations/Services/CategoryService'
-import { commonQuery } from '@/integrations/Services/commonService'
-import { FetchSiteList } from '@/integrations/Services/commonService'
+  FetchAllCategories,
+  categoryQuery,
+  AddNewCategory,
+  UpdateCategoryById,
+  FetchAllSectorTypes,
+} from '@/integrations/Services/CategoryService'
 
-interface Equipment extends BaseProps {}
-export default function EquipmentCategory(props: Equipment): JSX.Element {
+interface Equipmentcategory extends BaseProps {}
+export default function EquipmentCategory(
+  props: Equipmentcategory,
+): JSX.Element {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
   interface Site {
     siteId: number
     siteName: string
   }
-  interface category {
-    categoryId: number
-    equipmentCategory?: string
-  }
-  interface EquipmentType {
-    equipmentTypeId: number
-    equipmentType?: string
-  }
- const headCells: Array<HeadCell> = [
-  {
-    id: 'sectorName',
-    label: 'Sector Name',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'equipmentCategory',
-    label: 'Equipment Category',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'categoryCode',
-    label: 'Category Code',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'categoryDescription',
-    label: 'Category Description',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'categoryGroup',
-    label: 'CategoryGroup',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'status',
-    label: 'Status',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'createdDate',
-    label: 'Created Date',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'updatedOn',
-    label: 'Updated On',
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: 'action',
-    label: 'Action',
-    defaultView: true,
-    view: true,
-    filterable: false, // usually actions are not filterable
-  },
-];
+
+  const UserId = sessionStorage.getItem('userId')
+
+  const headCells: Array<HeadCell> = [
+      {
+      id: 'equipmentCategory',
+      label: 'Equipment Category',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'sectorName',
+      label: 'Sector Name',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  
+    {
+      id: 'categoryDescription',
+      label: 'Category Description',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: false,
+    },
+  ]
 
   const defaultValues = {
-    siteName: '',
-    displayName: '',
+    categoryId: '',
+    sectorTypeId: '',
     equipmentCategory: '',
-    equipmentType: '',
-    acCapacity: '',
-    installationDate: '',
-    warrantyDate: '',
-    serialNo: '',
-    latitude: '',
-    longitude: '',
-    noOfComponents: '',
-    isPrimaryEquipment: '',
-    primaryMapEquip: '',
-    dcCapacity: '',
-    dcUnits: 'kwp',
-    acUnits: 'kW',
-    contactPerson: '',
-    remarks: '',
-    equipmentId: '',
+    categoryDescription: '',
     status: 'Active',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
-  const [equipmentdata, setEquipmentType] = useState<Array<EquipmentType>>([])
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [siteId, setSiteId] = useState<number>(0)
+  const [Tableloading, setTableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
-  const [Sitedata, setSitedata] = useState<Array<Site>>([])
-  const [siteIddata, setSiteIddata] = useState<number | null>(null)
-  console.log(siteIddata)
-  const [selectedRole, setSelectedRole] = useState(
-    Array.isArray(Sitedata) && Sitedata.length > 0 ? Sitedata[0].siteName : '',
-  )
-  console.log(selectedRole)
+  const [sectorTypes, setSectorTypes] = useState<
+    Array<{ sectorTypeId: number; sectorName: string }>
+  >([])
+  const [rawCategories, setRawCategories] = useState<Array<Row>>([])
 
-  useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId)
-    }
-  }, [Sitedata])
   const { isLoading, isError } = useQueriesFn([
-  {
-    queryKey: categoryQuery.GET_ALL_CATEGORY,
-    api: FetchAllCategories,
-    setState: (data: Array<Row>) => {
-      const modified = data.map((item: any) => ({
-        ...item,
-        status: item.status === 1 ? 'Active' : 'Inactive',
-      }));
-      setTableValue(modified);
+    {
+      queryKey: categoryQuery.GET_ALL_CATEGORY,
+      api: FetchAllCategories,
+      setState: (data: Array<Row>) => {
+        setRawCategories(data)
+      },
     },
-  },
-]);
+    {
+      queryKey: categoryQuery.GET_ALL_SECTOR_TYPE,
+      api: FetchAllSectorTypes,
+      setState: (data: Array<any>) => {
+        setSectorTypes(data || [])
+      },
+    },
+  ])
 
-//   const StateCallQuery = [
-//     {
-//       queryKey: dropdownQuery.GET_CATEGORY_BASE_CATEGORY,
-//       api: dropdownServices.FetchEquipmentcategory,
-//       setState: setequipmentcatrgory,
-//       id: siteId,
-//     },
-//   ]
-//   useQueriesFnWithId(StateCallQuery)
-
-//   const putMutation = useMutationFn(
-//     UpdateEquipmentdetailsById,
-//     EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-//   )
-//   const postMutation = useMutationFn(
-//     AddNewEquipmentdetails,
-//     EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS,
-//   )
-
-  function onSubmit(data: EquipmentdetailsDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
-    const categoryId = equipmentcatrgory.find(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const PrimaryEquipment = data?.isPrimaryEquipment === 'yes' ? '1' : '2'
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-
-    const payload: EquipmentdetailsDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      createdBy: 5,
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: data.status === 'Active' ? 1 : 0,
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+  // Update table data when both categories and sector types are loaded
+  useEffect(() => {
+    if (rawCategories.length > 0 && sectorTypes.length > 0) {
+      setTableloading(true)
+      const modified = rawCategories.map((item: any) => {
+        // Find the sector name for display
+        const sector = sectorTypes.find(
+          (s) => s.sectorTypeId === item.sectorTypeId,
+        )
+        return {
+          ...item,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+          sectorName: sector?.sectorName || 'Unknown Sector',
+        }
+      })
+      setTableValue(modified)
+      setTableloading(false)
     }
+  }, [rawCategories, sectorTypes])
 
-    console.log('Data before validation:', payload)
+  const putMutation = useMutationFn(
+    UpdateCategoryById,
+    categoryQuery.GET_ALL_CATEGORY,
+  )
+  const postMutation = useMutationFn(
+    AddNewCategory,
+    categoryQuery.GET_ALL_CATEGORY,
+  )
+
+  function onSubmit(data: categoryDTO): void {
+    const { status, sectorTypeId, ...rest } = data as any
+
+    // Find the sectorTypeId from the sector name
+    const selectedSector = sectorTypes.find(
+      (s) => s.sectorName === sectorTypeId,
+    )
+
+    const payload: categoryDTO = {
+      ...(rest as any),
+      status: status === 'Active' ? 1 : 0,
+      createdBy: String(UserId) || '',
+      sectorTypeId: selectedSector?.sectorTypeId || 0,
+      categoryCode: '', // Set default empty value
+      categoryGroup: '', // Set default empty value
+    }
 
     postMutation.mutate(
-      { equipmentDetails: payload },
+      { Category: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Details added successfully!')
+          toast.success('Category added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Product: ${error.message || error}`)
+         const data=error.response.status
+          if(data===406){
+             toast.error("Category name and sector type already exists")
+          }else{
+          toast.error(`Failed to add category: ${error.message || error}`)}
           setFormFields(defaultValues)
         },
       },
     )
   }
 
-  function onUpdate(data: EquipmentdetailsUpdateDTO): void {
-    const siteId = Sitedata.find((v) => v.siteName === data.siteName)
+  function onUpdate(
+    data: categoryUpdateDTO & { categoryId?: number | string },
+  ): void {
+    const { status, categoryId, sectorTypeId, ...rest } = data as any
 
-    
-    const equipmentTypee = equipmentdata.find(
-      (v) => v.equipmentType === data.equipmentType,
+    // Find the sectorTypeId from the sector name
+    const selectedSector = sectorTypes.find(
+      (s) => s.sectorName === sectorTypeId,
     )
-    console.log(data)
 
-    const PrimaryEquipment = data?.isPrimaryEquipment === 'yes' ? '1' : '2'
+    // Find the original category data to preserve existing values
+    const originalCategory = rawCategories.find(
+      (cat) => cat.categoryId === categoryId,
+    )
 
-    const { equipmentType, equipmentCategory, siteName, ...filteredData } = data
-    const payload: EquipmentdetailsUpdateDTO = {
-      ...filteredData,
-      equipmentTypeId: equipmentTypee?.equipmentTypeId || 0,
-      equipmentCategoryId: categoryId?.categoryId || 0,
-      siteId: siteId?.siteId || 2,
-      lastUpdatedBy: Number(sessionStorage.getItem('userId')),
-      equipmentadditionalfield: [],
-      deviceSn: '',
-      warrantyDate: new Date(data.warrantyDate).toISOString().split('T')[0],
-      installationDate: new Date(data.installationDate)
-        .toISOString()
-        .split('T')[0],
-      acCapacity: Number(data?.acCapacity),
-      dcCapacity: Number(data?.dcCapacity),
-      status: data.status === 'Active' ? 1 : 0,
-      isPrimaryEquipment: Number(PrimaryEquipment),
-      noOfComponents: Number(data.noOfComponents),
-      primaryMapEquip: Number(data.primaryMapEquip),
+    const payload: categoryUpdateDTO = {
+      ...(rest as any),
+      status: status === 'Active' ? 1 : 0,
+      lastUpdatedBy: String(UserId) || '',
+      sectorTypeId: selectedSector?.sectorTypeId || 0,
+      categoryCode: originalCategory?.categoryCode || '',
+      categoryGroup: originalCategory?.categoryGroup || '', 
     }
-    console.log(payload)
 
     putMutation.mutate(
-      {
-        EquipmentdetailsId: data.equipmentId?.toString() || '',
-        Equipmentdetails: payload,
-      },
+      { CategoryId: categoryId ?? '', Category: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Category updated successfully!')
+          toast.success('Category updated successfully!')
           setIsOpen(false)
-          setFormFields(defaultValues) // Reset form fields
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to update Product: ${error.message || error}`)
           setFormFields(defaultValues)
         },
+        onError: (error: any) => {
+          const data=error.response.status
+          if(data===406){
+             toast.error("Category name and sector type already exists")
+          }else{
+          toast.error(`Failed to add category: ${error.message || error}`)}
+          setFormFields(defaultValues)
+        },
+      
       },
     )
   }
+
   const fields: Array<Field> = [
     {
-      name: 'equipmentcategory',
+      name: 'equipmentCategory',
       label: 'Equipment Category',
       type: 'text',
-      placeholder: 'equipmentcategory',
-      onChange: (name: string, value: any) => {
-        const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
-        console.log(siteId)
-
-        if (!siteId) return
-        setSiteId(siteId)
-        setFormFields((prev:any) => ({ ...prev, [name]: value }))
-      },
-      styles: {
+      placeholder: 'Equipment Category',
+         required:true,
+       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-
     {
-      name: 'sectorname',
+      name: 'sectorTypeId',
       label: 'Sector Name',
-      type: 'text',
-      placeholder: 'Inv-02',
-      styles: {
+      type: 'select',
+      required: true,
+    styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -325,63 +242,46 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
       },
     },
     {
-      name: 'categorydescription',
+      name: 'categoryDescription',
       label: 'Category Description',
       type: 'text',
-      placeholder: 'categorydescription',
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    },
-   
-    {
-      name: 'Status',
-      label: 'Status',
-      type: 'text',
-      placeholder: 'state',
-      styles: {
+      placeholder: 'Category Description',
+  required: true,
+        styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-   
-    //      {
-    //   name: 'primaryMapEquip',
-    //   label: 'Primary Equipment Map',
-    //   type: 'text',
-    //   placeholder: 'address',
-    //   styles: {
-    //     wrapper: 'flex flex-col gap-1',
-    //     label: 'text-sm font-medium text-gray-500',
-    //     input:
-    //       'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //   },
-    // },
-   
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      placeholder: 'Status',
+     required: true,
+    styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
+    },
   ]
+
   const options = {
     status: ['Active', 'Inactive'],
-    isPrimaryEquipment: ['Yes', 'No'],
-    acUnits: ['kw'],
-    dcUnits: ['kwp'],
-    equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
-    siteName: Sitedata.map((site) => site.siteName),
-    equipmentCategory: equipmentcatrgory.map(
-      (state) => state.equipmentCategory || '',
-    ),
+     sectorTypeId: sectorTypes
+    .map((s) => s.sectorName)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b)), 
   }
-  console.log(options.siteName)
 
   const formStyles = {
-    label: 'text-sm font-bold text-black mb-1',
+    label: 'text-sm font-bold text-black dark:text-white mb-1',
     container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto',
-    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white max-h-[90vh] overflow-auto',
+      'flex items-center justify-center min-h-screen p-4 overflow-auto ',
+    form: 'w-[90%] md:w-[70%] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 max-h-[90vh] overflow-auto',
     submitButton:
       'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white',
     cancelButton:
@@ -397,16 +297,25 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
-    setShowDeleteConfirm(false)
   }
 
   function handleOptionClick(option: string, row: any) {
     if (option === 'Edit') {
-      setSiteId(row.siteId)
-      setFormFields((prev) => {
+      setFormFields((prev: any) => {
         const filteredValues: any = {}
         Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
+          if (key === 'sectorTypeId') {
+            // Map sectorTypeId to sectorName for the form
+            const sector = sectorTypes.find(
+              (s) => s.sectorTypeId === row.sectorTypeId,
+            )
+            filteredValues[key] =
+              sector?.sectorName ||
+              defaultValues[key as keyof typeof defaultValues]
+          } else {
+            filteredValues[key] =
+              row[key] ?? defaultValues[key as keyof typeof defaultValues]
+          }
         })
         return filteredValues
       })
@@ -419,66 +328,72 @@ export default function EquipmentCategory(props: Equipment): JSX.Element {
     addFn: handleOpen,
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
-  const handlechangeSite = (value) => {
-    setSelectedRole(value)
-    const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
-    setSiteIddata(SiteId?.siteId)
-  }
-  return (
-    <div className="m-2.5">
-      {isLoading ? (
+  const tabs: Array<Tab> = [
+    { label: 'Total Equipment', value: 'total' },
+    { label: 'Active Equipment', value: 'active' },
+    { label: 'Inactive Equipment', value: 'inactive' },
+  ]
+
+ return (
+  <div className="m-2.5">
+    {isLoading || Tableloading ? ( // 👈 Show loader until both API data are ready
+      <div className="flex justify-center items-center h-[80vh]">
         <Loader />
-      ) : isError ? (
-        toast.error('Failed to load products!')
-      ) : (
-        <CustomTable
-          headcells={headCells}
-          rows={tableValue}
-          pageName="Equipment Category"
-          functions={allFunctions}
-          access={{
-            hasCreateAccess: true,
-            hasUpdateAccess: true,
-          }}
-          labeldata="site:"
-          isdropdown={true}
-          tablabel="Equipment"
-          
-          customSelectOptions={{
-            options: Sitedata.map((site) => site.siteName), 
-            selectedValue: selectedRole,
-            onChange: (value) => handlechangeSite(value),
-          }}
-          hide={{
-            filter: false,
-            hidden: false,
-            download: false,
-          }}
-        />
-      )}
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <Modal open={isOpen} onClose={handleClose}>
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={
-                edit
-                  ? 'Update Equipment Details'
-                  : 'Create New Equipment Details'
-              }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </Modal>
-        </div>
-      )}
-    </div>
-  )
+      </div>
+    ) : isError ? (
+      toast.error('Failed to load data!')
+    ) : (
+      <CustomTable
+        headcells={headCells}
+        rows={tableValue}
+        pageName="Equipment Category"
+        functions={allFunctions}
+        access={{
+          hasCreateAccess: hasCreateAccess,
+          hasUpdateAccess: hasUpdateAccess,
+        }}
+        isdropdown={true}
+        tablabel="Equipment"
+        tabsData={tabs}
+        hide={{
+          add: !hasCreateAccess,
+          filter: false,
+          hidden: false,
+          Delete: true,
+          download: false,
+          uploadDownload: true,
+          downloadTemplate: true,
+        }}
+        details={[]}
+        labeldata=""
+      />
+    )}
+
+    {isOpen && (
+      <div className="fixed inset-0 flex items-center justify-center z-50">
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={(data) =>
+              edit ? onUpdate(data) : onSubmit(data)
+            }
+            onClose={handleClose}
+            fields={fields}
+            options={options}
+            styles={formStyles}
+            label={
+              edit
+                ? 'Update Equipment Category'
+                : 'Create New Equipment Category'
+            }
+            buttonLabel={edit ? 'Update' : 'Submit'}
+            ondropChange={() => {}}
+          />
+        </Modal>
+      </div>
+    )}
+  </div>
+)
+
 }

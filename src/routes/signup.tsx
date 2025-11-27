@@ -9,6 +9,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { toast } from "sonner";
+
 import {
   Select,
   SelectContent,
@@ -30,32 +32,48 @@ function SignupPage() {
     emailId: '',
     mobileNo: '',
     customerName: '',
-    userTypeId: '', // string for Select
     subscriptionId: '',
     agreed: false,
   });
 
-  const [userTypes, setUserTypes] = useState<{ id: number; userType: string }[]>(
-    []
-  );
-  const [subscriptions, setSubscriptions] = useState<
-    { id: number; subscriptionType: string }[]
-  >([]);
+  const [errors, setErrors] = useState<any>({});
 
   const handleChange = (key: string, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev: any) => ({ ...prev, [key]: '' })); // remove error while typing
   };
 
-  useEffect(() => {
-    fetchUserTypes().then(setUserTypes).catch(console.error);
-    fetchSubscriptionList().then(setSubscriptions).catch(console.error);
-  }, []);
+  const validateForm = () => {
+    const newErrors:any = {};
+
+    if (!form.firstName.trim()) newErrors.firstName = "First name is required";
+    if (!form.lastName.trim()) newErrors.lastName = "Last name is required";
+    if (!form.emailId.trim()) newErrors.emailId = "Email is required";
+
+    if (!form.mobileNo.trim()) newErrors.mobileNo = "Mobile number is required";
+
+    // ✅ Mobile validation (any country code allowed, last 10 digits rule)
+    const cleaned = form.mobileNo.replace(/[^\d]/g, "");
+    if (cleaned.length < 10) {
+      newErrors.mobileNo = "Mobile number must contain at least 10 digits";
+    } else if (cleaned.slice(-10).length !== 10) {
+      newErrors.mobileNo = "Mobile number must contain exactly 10 digits";
+    }
+
+    if (!form.customerName.trim())
+      newErrors.customerName = "Customer name is required";
+
+    if (!form.agreed) newErrors.agreed = "You must accept terms";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.agreed) {
-      alert('You must agree to the terms and conditions');
+    if (!validateForm()) {
+      toast.error("Please fix the highlighted errors");
       return;
     }
 
@@ -66,17 +84,29 @@ function SignupPage() {
         emailId: form.emailId,
         mobileNo: form.mobileNo,
         customerName: form.customerName,
-        domain: 'https://inspirece.com/saas/',
-        userTypeId: Number(form.userTypeId),
+        domain: 'https://inspirece.com/adeuniseira/',
+        userTypeId: 1,
         subscriptionId: Number(form.subscriptionId),
       };
 
-      await signupUser(payload);
-      alert('Signup successful!');
+     const data= await signupUser(payload);
+
+      toast.success("Signup successful!");
       navigate({ to: '/login' });
-    } catch (err: any) {
-      alert(err.message || 'Signup failed');
-    }
+
+ } catch (err: any) {
+  console.log("SignupPage Catch Error:", err);
+
+  const backendMessage = err.message || "Signup failed";
+
+  toast.error(backendMessage);
+
+  if (backendMessage.toLowerCase().includes("customer")) {
+    setErrors((prev: any) => ({ ...prev, customerName: backendMessage }));
+  }
+}
+
+
   };
 
   return (
@@ -86,84 +116,87 @@ function SignupPage() {
           Start your journey with us. Please Register!
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <Input
-            placeholder="First Name"
-            value={form.firstName}
-            onChange={(e) => handleChange('firstName', e.target.value)}
-            required
-          />
-          <Input
-            placeholder="Last Name"
-            value={form.lastName}
-            onChange={(e) => handleChange('lastName', e.target.value)}
-            required
-          />
-          <Input
-            placeholder="Email ID"
-            type="email"
-            value={form.emailId}
-            onChange={(e) => handleChange('emailId', e.target.value)}
-            required
-          />
-          <Input
-            placeholder="Mobile Number"
-            value={form.mobileNo}
-            onChange={(e) => handleChange('mobileNo', e.target.value)}
-            required
-          />
-          <div className="w-full">
-            <Select
-              value={form.userTypeId}
-              onValueChange={(val) => handleChange('userTypeId', val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select User Type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="1">OEM</SelectItem>
-                <SelectItem value="2">End User</SelectItem>
-                <SelectItem value="3">IPP</SelectItem>
-              </SelectContent>
-            </Select>
+        <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+
+          {/* First Name */}
+          <div>
+            <Input
+              placeholder="First Name"
+              value={form.firstName}
+              onChange={(e) => handleChange('firstName', e.target.value)}
+            />
+            {errors.firstName && (
+              <p className="text-red-600 text-xs mt-1">{errors.firstName}</p>
+            )}
           </div>
 
-          <div className="w-full">
-            <Select
-              value={form.subscriptionId}
-              onValueChange={(val) => handleChange('subscriptionId', val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select Department" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="1">Ticketing</SelectItem>
-                <SelectItem value="2">Monitoring</SelectItem>
-                <SelectItem value="3">Ticketing and Monitoring</SelectItem>
-              </SelectContent>
-            </Select>
+          {/* Last Name */}
+          <div>
+            <Input
+              placeholder="Last Name"
+              value={form.lastName}
+              onChange={(e) => handleChange('lastName', e.target.value)}
+            />
+            {errors.lastName && (
+              <p className="text-red-600 text-xs mt-1">{errors.lastName}</p>
+            )}
           </div>
 
-          <Input
-            placeholder="Customer Name"
-            value={form.customerName}
-            onChange={(e) => handleChange('customerName', e.target.value)}
-            required
-          />
+          {/* Email */}
+          <div>
+            <Input
+              placeholder="Email ID"
+              type="email"
+              value={form.emailId}
+              onChange={(e) => handleChange('emailId', e.target.value)}
+            />
+            {errors.emailId && (
+              <p className="text-red-600 text-xs mt-1">{errors.emailId}</p>
+            )}
+          </div>
 
+          {/* Mobile */}
+          <div>
+            <Input
+              placeholder="Mobile Number"
+              value={form.mobileNo}
+              onChange={(e) => handleChange('mobileNo', e.target.value)}
+            />
+            {errors.mobileNo && (
+              <p className="text-red-600 text-xs mt-1">{errors.mobileNo}</p>
+            )}
+          </div>
+
+          {/* Customer Name */}
+          <div>
+            <Input
+              placeholder="Customer Name"
+              value={form.customerName}
+              onChange={(e) => handleChange('customerName', e.target.value)}
+            />
+            {errors.customerName && (
+              <p className="text-red-600 text-xs mt-1">{errors.customerName}</p>
+            )}
+          </div>
+
+          {/* Terms */}
           <div className="flex items-center space-x-2 mt-2">
             <Checkbox
               id="terms"
               checked={form.agreed}
-              onCheckedChange={(val) => handleChange('agreed', !!val)}
+              onChange={(val) => handleChange('agreed', val)}
             />
             <label
               htmlFor="terms"
               className="text-sm text-gray-700 hover:underline cursor-pointer"
+              onClick={() => handleChange('agreed', !form.agreed)}
             >
               Terms and Conditions
             </label>
           </div>
+          {errors.agreed && (
+            <p className="text-red-600 text-xs">{errors.agreed}</p>
+          )}
 
           <div className="text-sm text-center">
             <button
@@ -185,13 +218,8 @@ function SignupPage() {
 
         <p className="text-center text-sm mt-4 text-gray-500">
           Copyright ©{' '}
-          <a
-            href="https://inspire-ce.com"
-            className="text-blue-700 hover:underline"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Inspire-ce.com
+          <a className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">
+            Webdyn
           </a>{' '}
           2025.
         </p>
