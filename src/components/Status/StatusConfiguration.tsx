@@ -215,6 +215,7 @@ const fields: Array<Field> = [
     name: 'status',
     label: 'Status',
     type: 'select',
+          disabled:!edit,
     placeholder: 'Unit Price',
    required: true,
  styles: {

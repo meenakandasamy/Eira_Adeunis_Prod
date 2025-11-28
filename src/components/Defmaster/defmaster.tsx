@@ -381,6 +381,7 @@ function onSubmitdatas(): void {
       label: 'Status',
       type: 'select',
       required: true,
+            disabled:!edit,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',

@@ -12,6 +12,7 @@ export enum EquipmentConfigQuery {
     GET_ALL_EQUIOPMENT_DETAILS= 'getAllEquipmentdetails',
      GET_DATALOGGER_LIST_BY_SITE_ID = 'getDataloggerListBySiteId',
   GET_STATUS_LIST_BY_COMPANY_ID = 'getStatusListByCompanyId',
+  GET_STATUS_LIST_BY_CUSTOMERID='getStatusListByCustomerId'
 
 }
 
@@ -23,7 +24,8 @@ const EquipmentConfigEndpoints = {
   updateEquipment: import.meta.env.VITE_EQUIPMENT_CONFIG_UPDATE,
     getAllEquipmentdetails : import.meta.env.VITE_GETALL_EQUIPMENT_DEATILS,
     getDataloggerListBySiteId: import.meta.env.VITE_GET_DATALOGGER_LIST_BY_SITEID,
-  getStatusListByCompanyId: import.meta.env.VITE_GET_STATUS_MASTER_BY_COMPANYID
+  getStatusListByCompanyId: import.meta.env.VITE_GET_STATUS_MASTER_BY_COMPANYID,
+    getStatusListByCustomerId: import.meta.env.VITE_GET_STATUS_MASTER_BY_CUSTOMERID
 };
 export const FetchAllEquipmentdetailss = async (SiteId:string|number) => {
   try {
@@ -58,6 +60,15 @@ export const FetchDataLoggerListBySiteId = async (siteId: string | number) => {
 export const FetchStatusListByCompanyId = async (Id:any) => {
   try {
     const response = await baseUrl.get(`${EquipmentConfigEndpoints.getStatusListByCompanyId}/${Id}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching status list by companyId:', error.message);
+    throw error;
+  }
+}
+export const FetchStatusListBycustomerId = async (Id:any) => {
+  try {
+    const response = await baseUrl.get(`${EquipmentConfigEndpoints.getStatusListByCustomerId}/${Id}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching status list by companyId:', error.message);
@@ -131,5 +142,6 @@ export const equipmentConfigService = {
   UpdateEquipmentConfig,
   FetchAllEquipmentdetailss,
   FetchDataLoggerListBySiteId,       // ✅ new
-  FetchStatusListByCompanyId 
+  FetchStatusListByCompanyId ,
+  FetchStatusListBycustomerId
 };

@@ -674,6 +674,7 @@ useEffect(() => {
       label: 'Status',
       type: 'select',
       placeholder: 'Status',
+            disabled:!edit,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

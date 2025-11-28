@@ -212,6 +212,7 @@ export default function RouteComponent(): JSX.Element {
       name: 'derivedStatusName',
       label: 'Derived Status',
       type: 'select',
+            disabled:!edit,
       placeholder: 'Derived Status',
       required: true,
     styles: {
@@ -252,6 +253,7 @@ export default function RouteComponent(): JSX.Element {
       label: 'Status',
       type: 'select',
       placeholder: 'Select Status',
+            disabled:!edit,
       required: true,
     styles: {
         wrapper: 'flex flex-col gap-1',

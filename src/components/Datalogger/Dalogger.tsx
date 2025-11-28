@@ -730,6 +730,7 @@ console.log(payload,"payload");
       label: 'Status',
       type: 'select',
       placeholder: 'Unit Price',
+            disabled:!edit,
       required: true,
      styles: {
         wrapper: 'flex flex-col gap-1',

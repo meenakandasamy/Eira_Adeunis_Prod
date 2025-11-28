@@ -25,6 +25,7 @@ import {
   FetchDataLoggerListBySiteId,
   FetchStatusListByCompanyId,
   FetchAllEquipmentsBySiteId,
+  FetchStatusListBycustomerId
 } from '@/integrations/Services/equipmentconfigService'
 import { commonQuery } from '@/integrations/Services/commonService'
 import { FetchSiteList } from '@/integrations/Services/commonService'
@@ -156,10 +157,10 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const Id = sessionStorage.getItem('userId')
   const { isLoading, isError } = useQueriesFnWithId([
         {
-      queryKey: EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
-      api: FetchStatusListByCompanyId,
+      queryKey: session.userTypeName!=="OEM"?EquipmentConfigQuery.GET_STATUS_LIST_BY_CUSTOMERID:EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
+      api: session.userTypeName!=="OEM"?FetchStatusListBycustomerId:FetchStatusListByCompanyId,
       setState: setStatusMasterList,
-      id:session.companyId
+      id:session.userTypeName!=="OEM"?session.customerId:session.companyId
     },
     {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,

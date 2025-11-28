@@ -553,6 +553,7 @@ approvedBy: String(session.userName),
       name: 'status',
       label: 'Status',
       type: 'select',
+            disabled:!edit,
       placeholder: 'Error Type',
      required: true,
      styles: {

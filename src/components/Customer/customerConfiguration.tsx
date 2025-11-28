@@ -555,6 +555,7 @@ file === null &&
       label: 'Status',
       type: 'select',
       placeholder: 'Select Status',
+      disabled:!edit,
          required:true,
    styles: {
         wrapper: 'flex flex-col gap-1',
@@ -592,7 +593,7 @@ file === null &&
     },
   ]
   const options = {
-    status: ['Active', 'In Active'],
+    status: ['Active', 'Inactive'],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
    country: countrytype
     .map((country) => country.countryName)
