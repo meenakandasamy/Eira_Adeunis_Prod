@@ -149,15 +149,16 @@ interface Standardparameter extends BaseProps {}
 
   function onSubmit(data: standardparameterDTO): void {
     const statusdata = status.find((v) => v.label === String(data.status))
-    const customerr = Customer.find((v) => v.customerName === data.customerName)?.customerId||session.customerId
-    console.log(customerr, statusdata)
+    const customerr =session.userTypeName==="OEM"? Customer.find((v) => v.customerName === data.customerName)?.customerId:session.customerId
 
     const payload: standardparameterDTO = {
       ...data,
-      status: statusdata?.value,
-      customerId:Number(Customer),
+      status:1,
+      customerId:Number(customerr),
       createdBy: Number(User),
     }
+    console.log(payload);
+    
     postMutation.mutate(
       { standard: [payload] },
       {
@@ -257,25 +258,25 @@ const fields: Array<Field> = [
           placeholder: 'Customer Name',
           required: true,
           // disabled: edit,
-          onChange: (name: string, value: any) => {
-            const customerId = customer.find(
-              (country) => country.customerName === value,
-            )?.customerId;
-            if (!customerId) return;
+          // onChange: (name: string, value: any) => {
+          //   const customerId = customer.find(
+          //     (country) => country.customerName === value,
+          //   )?.customerId;
+          //   if (!customerId) return;
 
-            setCustomerId(customerId);
-            setFormFields((prev: any) => ({
-              ...prev,
-              combinedSites: '',
-              [name]: value,
-            }));
-          },
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
+          //   setCustomerId(customerId);
+          //   setFormFields((prev: any) => ({
+          //     ...prev,
+          //     combinedSites: '',pdef
+          //     [name]: value,
+          //   }));
+          // },
+        styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+      },
         },
       ]
     : []),

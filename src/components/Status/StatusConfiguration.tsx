@@ -26,6 +26,7 @@ import {
  statusQuery,
   statusServices
 } from '@/integrations/Services/statusService';
+import type { Field } from '@/types/form'
 
 interface status extends BaseProps {}
 
@@ -58,6 +59,7 @@ label?: string;
     status:'Active',
     statusMasterId:"",
     customerId:0,
+    statusId:0
     
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
@@ -116,7 +118,7 @@ const {customerName,statusMasterId,...filter}=data
   const payload: statusDTO = {
     ...filter, // Assuming filter is defined
  customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
-    status: Number(data?.statusId),
+    status: Number(1),
     createdBy:String(userId),
   };
   console.log(payload,"payload");
@@ -224,7 +226,6 @@ const fields: Array<Field> = [
     type: 'select',
           disabled:!edit,
     placeholder: 'Unit Price',
-          disabled:!edit,
    required: true,
         onChange: (name: string, value: any,form:any) => {
         const statusId = status.find((c) => c.label === value)?.value

@@ -30,6 +30,7 @@ interface Errorcode extends BaseProps {}
 
   export const Errorcode = (props: Errorcode): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props;
+  const OEM=session.userTypeName === 'OEM'
   const router = useRouter()
   interface Equipment {
     equipmentTypeId: number
@@ -59,8 +60,14 @@ interface Errorcode extends BaseProps {}
     approvedBy: '',
     status: 'Active',
     errorId: '',
+    equipmentTypeId:0,
+    equipmentTypeName:"",
+   categoryId:0,
+    companyId:session.customerId
   }
+  
   const [formFields, setFormFields] = useState<any>(defaultValues)
+    console.log(formFields,"formFields");
   const [datalogger, setDataloggerFields] = useState<any>([])
   const [isOpen, setIsOpen] = useState(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
@@ -194,7 +201,7 @@ const EquipmentIdds = equipmentTypeIdd
               : 'High' 
         const datas = {
           priority: priorityLabel,
-          customerName: Array(row.customerName),
+          customerName: Array(row.customerName+"--"+row.customerId),
           ...filteredValues,
         }
 
@@ -214,21 +221,7 @@ const EquipmentIdds = equipmentTypeIdd
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
   function onSubmit(data: ErrorcodeDTO): void {
-    console.log(data)
-
-    const equipmentTypeId = equipmentTypeIdd?.filter(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const equipmentCategoryId = categoryList?.filter(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    
-    const customerIdList = errorCodes?.filter(
-      (v) => v.customerName === data.customerName,
-    )
-      const matchedcustomerId = errorCodes
-      .filter((site) => formFields.customerName.includes(site.customerName))
-      .map((site) => site.customerId)
+        const ids = data.customerName.map((v:any) => Number(v.split('--')[1]))
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -248,17 +241,14 @@ const EquipmentIdds = equipmentTypeIdd
 
     const payload: ErrorcodeDTO = {
       ...filteredData,
-      categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerIds:matchedcustomerId,
-      companyId: Number(customerIdList[0]?.companyId),
+      categoryId: Number(data?.categoryId),
+       customerId: OEM?Number(ids):[session.customerId],
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       approvedBy: String(session.userName),
       createdBy: String(User),
-      equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
-    }
 
-    console.log('Data before validation:', payload)
+    }
 
     postMutation.mutate(
       { error: payload },
@@ -266,7 +256,7 @@ const EquipmentIdds = equipmentTypeIdd
         onSuccess: () => {
           toast.success('Error added successfully!')
           setIsOpen(false)
-            setEqiuipmenttypename(equipmentTypeId[0]?.equipmentType)
+            setEqiuipmenttypename(String(formFields.equipmentTypeName))
           setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
         },
@@ -278,15 +268,7 @@ const EquipmentIdds = equipmentTypeIdd
     )
   }
   function onUpdate(data: ErrorcodeUpdateDTO): void {
-    const equipmentTypeId = equipmentTypeIdd?.filter(
-      (v) => v.equipmentType === data.equipmentType,
-    )
-    const equipmentCategoryId = categoryList?.filter(
-      (v) => v.equipmentCategory === data.equipmentCategory,
-    )
-    const matchedcustomerId = errorCodes
-      .filter((site) => formFields.customerName.includes(site.customerName))
-      .map((site) => site.customerId)
+         const ids = data.customerName.map((v:any) => Number(v.split('--')[1]))
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -307,15 +289,13 @@ const EquipmentIdds = equipmentTypeIdd
 
     const payload: ErrorcodeUpdateDTO = {
       ...filteredData,
-      categoryId: Number(equipmentCategoryId[0]?.categoryId),
-      customerId: Number(matchedcustomerId),
+      customerId: OEM?Number(ids):session.customerId,
       companyId:session.companyId,
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       lastUpdatedBy: String(User),
       errorCode: String(data?.errorCode),
 approvedBy: String(session.userName),
-      equipmentTypeId: Number(equipmentTypeId[0]?.equipmentTypeId),
     }
 
     console.log('Data before validation:', payload)
@@ -437,7 +417,8 @@ approvedBy: String(session.userName),
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
- 
+   ...(OEM
+      ? [
         {
           name: 'customerName',
           label: 'Customer Name',
@@ -445,7 +426,6 @@ approvedBy: String(session.userName),
           placeholder: 'Choose Customer',
         required: true,
           onChange: (_: any, value: string[]) => {
-    console.log("Selected siteName values:", value);
     setFormFields({ ...formFields, customerName: value });
   },
   disabled:edit,
@@ -456,13 +436,23 @@ approvedBy: String(session.userName),
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-        },
+        },    ]
+      : []),
    
     {
       name: 'equipmentCategory',
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
+            onChange: (name: string, value: any,form:any) => {
+        const categoryId = categoryList.find((c) => c.equipmentCategory === value)?.categoryId
+               form.setFieldValue('categoryId',categoryId)
+        setFormFields((prev: any) => ({
+          ...prev,
+          categoryId: categoryId,
+          [name]: value,
+        }))
+      },
     required: true,
     styles: {
         wrapper: 'flex flex-col gap-1',
@@ -477,6 +467,15 @@ approvedBy: String(session.userName),
       type: 'select',
       placeholder: 'Equipment Model',
       required: true,
+         onChange: (name: string, value: any,form:any) => {
+        const equipmentTypeId = equipmentTypeIdd.find((c) => c.equipmentType === value)?.equipmentTypeId
+               form.setFieldValue('equipmentTypeId',equipmentTypeId)
+        setFormFields((prev: any) => ({
+          ...prev,
+          equipmentTypeId: equipmentTypeIdd,
+          [name]: value,
+        }))
+      },
     styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -570,7 +569,7 @@ approvedBy: String(session.userName),
     
     priority: ['High', 'Medium', 'Low'],
   customerName: errorCodes
-  .map((c) => c.customerName || '')
+  .map((c) => c.customerName+ "--" +c.customerId|| '')
   .filter(Boolean)
   .sort((a, b) => a.localeCompare(b)),
 

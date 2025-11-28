@@ -247,10 +247,15 @@ useEffect(() => {
           toast.success('Equipment Type updated successfully!')
           handleClose()
         },
-        onError: (error: any) =>
-          toast.error(
-            `Failed to update Equipment Type: ${error.message || error}`,
-          ),
+        onError: (error: any) =>{
+            const status = error?.response?.status;
+           if (status === 406) {
+    toast.error("Equipment Type already exists");
+  } else {
+    toast.error(
+      `Failed to update Equipment Type: ${error?.message ?? "Unknown error"}`
+    );
+  }}
       },
     )
   }

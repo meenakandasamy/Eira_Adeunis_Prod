@@ -196,7 +196,9 @@ console.log(downloadableRows,"downloadableRows");
                     tabItems={tabsData}
                     selectedTab={selectedTab}
                     onTabChange={(val) => {
-                      if (val) onTabChange(val as unknown as any)
+                      setCurrentPage(1);
+                      if (val) onTabChange
+                      (val as unknown as any)
                     }}
                   />
                 </div>
@@ -267,6 +269,10 @@ console.log(downloadableRows,"downloadableRows");
                       form.setFieldValue('filePath', '')
                     } else if (name === 'equipmentMake') {
                       form.setFieldValue('filePath', '')
+                    }
+                     else if (name === 'defMasterName') {
+                      form.setFieldValue('filePath', '')
+                      
                     }
                     form.setFieldValue(name, value)
                   }}

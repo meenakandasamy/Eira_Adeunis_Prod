@@ -14,7 +14,7 @@ export const ErrorCodepaySchema = z.object({
   status: z.number(),    
   errorId:z.number() .optional()   ,     
  customerIds: z.array(z.number()).optional(),
-  customerName:z.string().optional()  ,  
+  customerName:z.any().optional()  ,  
    equipmentType:z.string().optional()  , 
     equipmentCategory:z.string().optional()  , 
 });
@@ -31,10 +31,9 @@ export const ErrorCodeUpdateSchema = z.object({
   priority: z.number(), 
   status: z.number(),    
   errorId:z.number() .optional()   ,     
-
+customerName:z.any().optional(),
  customerId:z.number().optional(),
   companyId: z.number()  ,
-  customerName:z.string().optional()  ,  
    equipmentType:z.string().optional()  , 
     equipmentCategory:z.string().optional()  , 
 });

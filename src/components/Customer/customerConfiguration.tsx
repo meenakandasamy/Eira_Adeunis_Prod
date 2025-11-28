@@ -28,6 +28,7 @@ import {
   FetchAllsSubscription,
   FetchCompanybyId
 } from '@/integrations/Services/customerService'
+import type { Field } from '@/types/form'
 //import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import { CustomerQuery } from '@/integrations/Services/customerService'
 import { SiteQuery, siteServices } from '@/integrations/Services/siteService'

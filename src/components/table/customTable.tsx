@@ -278,6 +278,7 @@ function optionPopup(row: Row) {
                     selectedTab={selectedTab}
                     onTabChange={(val) => {
                       setSelectedTab(val)
+                      setCurrentPage(1);
                       onTabChange(val)
                     }}
                   />
