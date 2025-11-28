@@ -592,7 +592,7 @@ file === null &&
     },
   ]
   const options = {
-    status: ['Active', 'In Active'],
+    status: ['Active', 'Inactive'],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
    country: countrytype
     .map((country) => country.countryName)
