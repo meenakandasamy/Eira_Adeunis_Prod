@@ -63,6 +63,7 @@ export const FetchAllRole = async (Id:number) => {
 
 
 export const AddNewUser = async (data: { user: UserDTO}) => {
+console.log(data,"klakld");
 
   try {
     const parsedData = Validator.parse(UserSaveSchema, data.user);
