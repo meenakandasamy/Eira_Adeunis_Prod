@@ -95,10 +95,10 @@ const sortedRows = React.useMemo(() => {
     const isEmpty = (v: any) =>
       v === null || v === undefined || v === "" || v === "-";
 
-    // Only prioritize "-" when sorting a column
+    // "-" or empty values should always go LAST
     if (sortConfig.direction) {
-      if (isEmpty(valA) && !isEmpty(valB)) return -1;
-      if (!isEmpty(valA) && isEmpty(valB)) return 1;
+      if (isEmpty(valA) && !isEmpty(valB)) return 1;
+      if (!isEmpty(valA) && isEmpty(valB)) return -1;
     }
 
     // Detect numeric
@@ -119,6 +119,7 @@ const sortedRows = React.useMemo(() => {
     return 0;
   });
 }, [rows, sortConfig]);
+
 
 
 
