@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BarChart2, LineChart, Loader, SendHorizonal } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { useIdleTimer } from 'react-idle-timer';
@@ -93,9 +93,6 @@ export const Analytics = () => {
         setTheme(darkMode ? 'dark' : 'default');
     }, [darkMode]);
 
-    // useRef to check if the component has mounted
-    const hasMounted = useRef(false);
-
     // useEffect to set the selected site
     useEffect(() => {
         if (!sites.length) return;
@@ -141,11 +138,6 @@ export const Analytics = () => {
 
     // useEffect to check if all conditions are met and call handleApplyChange
     useEffect(() => {
-        if (!hasMounted.current) {
-            hasMounted.current = true;
-            return;
-        }
-
         const allConditionsMet =
             selectedSite &&
             selectedMetric &&
