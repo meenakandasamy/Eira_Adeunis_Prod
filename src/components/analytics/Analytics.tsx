@@ -19,7 +19,7 @@ import { useEquipmentMaps } from '@/hooks/useEquipmentMaps';
 import { useFilteredEquipParamMap } from '@/hooks/useFilteredEquipParamMap';
 import { useAnalyticsStore } from '@/store/useAnalyticsStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
-import { saveSelectedSite } from '@/utils/siteStorage';
+import { getSelectedSiteId, getSelectedSiteName, saveSelectedSite } from '@/utils/siteStorage';
 
 // All available metrics
 const metrics = [
@@ -98,10 +98,28 @@ export const Analytics = () => {
 
     // useEffect to set the selected site
     useEffect(() => {
-        if (!selectedSite && sites.length > 0) {
-            setSelectedSite(sites[0].siteId.toString());
+        if (!sites.length) return;
+
+        const storedSiteId = getSelectedSiteId();
+        if (storedSiteId) {
+            const storedSite = sites.find((site) => site.siteId === storedSiteId);
+            if (storedSite) {
+                if (selectedSite !== storedSite.siteId.toString()) {
+                    setSelectedSite(storedSite.siteId.toString());
+                }
+                if (storedSite.siteName !== getSelectedSiteName()) {
+                    saveSelectedSite(storedSite.siteName, storedSite.siteId);
+                }
+                return;
+            }
         }
-    }, [sites, selectedSite, setSelectedSite])
+
+        if (!selectedSite) {
+            const fallback = sites[0];
+            setSelectedSite(fallback.siteId.toString());
+            saveSelectedSite(fallback.siteName, fallback.siteId);
+        }
+    }, [sites, selectedSite, setSelectedSite]);
 
     // useQuery to fetch site and equipment data from the backend 
     const { isLoading } = useQueryFn({
