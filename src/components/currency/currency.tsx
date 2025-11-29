@@ -10,9 +10,12 @@ import { FetchSiteList, commonQuery } from '@/integrations/Services/commonServic
 import { AddCurrencyData, UpdateCurrencyData, FetchCurrencyData } from '@/integrations/Services/currencyservice'
 import { DynamicCurrencyForm } from './DynamicCurrencyForm'
 import { currencyServices } from '@/integrations/Services/currencyservice'
-import { Edit, Trash2 } from 'lucide-react';
-
-
+import { Edit, Trash2 } from 'lucide-react'
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 
 interface Cost extends BaseProps {}
 
@@ -21,8 +24,10 @@ export default function CostScreen(props: Cost): JSX.Element {
   const userId = sessionStorage.getItem('userId') || ''
 
   const [siteList, setSiteList] = useState<Array<{ siteId: number; siteName: string }>>([])
-  const [selectedSite, setSelectedSite] = useState<string>('')
-  const [selectedSiteId, setSelectedSiteId] = useState<number | null>(null)
+  const [selectedSite, setSelectedSite] = useState<string>(getSelectedSiteName())
+  const [selectedSiteId, setSelectedSiteId] = useState<number | null>(
+    getSelectedSiteId(),
+  )
 
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState(false)
@@ -50,11 +55,28 @@ export default function CostScreen(props: Cost): JSX.Element {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: FetchSiteList,
       setState: (data: Array<{ siteId: number; siteName: string }>) => {
-        setSiteList(data || [])
+        const normalizedList = Array.isArray(data) ? data : []
+        setSiteList(normalizedList)
         setIsSiteLoading(false)
-        if (Array.isArray(data) && data.length > 0) {
-          setSelectedSite((prev) => prev || data[0].siteName)
-          setSelectedSiteId((prev) => prev || data[0].siteId)
+        if (normalizedList.length === 0) {
+          setSelectedSite('')
+          setSelectedSiteId(null)
+          return
+        }
+
+        const storedId = getSelectedSiteId()
+        const storedSite = storedId
+          ? normalizedList.find((site) => site.siteId === storedId)
+          : null
+
+        if (storedSite) {
+          setSelectedSite(storedSite.siteName)
+          setSelectedSiteId(storedSite.siteId)
+        } else {
+          const fallback = normalizedList[0]
+          setSelectedSite(fallback.siteName)
+          setSelectedSiteId(fallback.siteId)
+          saveSelectedSite(fallback.siteName, fallback.siteId)
         }
       },
       id: userId,
@@ -62,14 +84,17 @@ export default function CostScreen(props: Cost): JSX.Element {
   ])
 
   useEffect(() => {
-    console.log('📍 Selected site:', selectedSite)
-    console.log('📍 Site list:', siteList)
     if (!selectedSite || siteList.length === 0) {
       setSelectedSiteId(null)
       return
     }
     const s = siteList.find((x) => x.siteName === selectedSite)
-    setSelectedSiteId(s ? s.siteId : null)
+    if (s) {
+      setSelectedSiteId((prev) => (prev === s.siteId ? prev : s.siteId))
+      saveSelectedSite(s.siteName, s.siteId)
+    } else {
+      setSelectedSiteId(null)
+    }
   }, [selectedSite, siteList])
 
   useEffect(() => {

@@ -1141,8 +1141,13 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       .filter((name): name is string => Boolean(name))
       .sort((a, b) => a.localeCompare(b)),
     timezoneName: timezone
-      .map((tz) => `(${tz.utcoffset}) ${tz.timezoneName}`)
-      .filter((tz): tz is string => Boolean(tz)),
+      .map((tz) => ({
+        label: `(${tz.utcoffset}) ${tz.timezoneName}`,
+        sortKey: tz.timezoneName ?? '',
+      }))
+      .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
+      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+      .map((tz) => tz.label),
     country: countrytype
       .map((country) => country.countryName)
       .filter((name): name is string => Boolean(name))

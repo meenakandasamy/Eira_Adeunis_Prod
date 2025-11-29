@@ -704,7 +704,10 @@ const equipmentMapDisplay = equipmentMap.reduce(
   isPrimaryEquipment: ['Yes', 'No'],
   acUnits: ['kw'],
   dcUnits: ['kwp'],
-  equipmentType: equipmentdata.map((type) => type.equipmentType || ''),
+  equipmentType: equipmentdata
+    .map((type) => type.equipmentType)
+    .filter((name): name is string => Boolean(name?.trim()))
+    .sort((a, b) => a.localeCompare(b)),
   siteName: Sitedata.map((site) => site.siteName),
   equipmentCategory: equipmentcatrgory.map(
     (state) => state.equipmentCategory || ''

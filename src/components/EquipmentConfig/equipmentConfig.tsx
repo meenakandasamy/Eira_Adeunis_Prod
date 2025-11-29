@@ -285,7 +285,10 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
     prodFlag: ['1', '2'],
     energyCounter: ['Yes', 'No'],
     status: ['Active', 'Inactive'],
-    statusMasterName: statusMasterList.map((status) => status.statusMasterName),
+    statusMasterName: statusMasterList
+      .map((status) => status.statusMasterName)
+      .filter((name): name is string => Boolean(name?.trim()))
+      .sort((a, b) => a.localeCompare(b)),
     dataLoggerName: dataLoggerList.map((data) => data.dataLoggerName),
   }
 
