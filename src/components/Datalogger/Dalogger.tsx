@@ -878,6 +878,7 @@ stdParameterName: stdParameter.map((v) => v.stdUom),
       filepathbydirectory.map((v) => v),
 
   }
+console.log(stdParameter,"stdParameter");
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',

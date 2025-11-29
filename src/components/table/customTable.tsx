@@ -14,7 +14,7 @@ import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
 import { Siteoverview } from "../Site/siteoverview";
-
+import { CommonSelect } from '../ui/CommonSelect';
 import { Card, CardContent } from '@/components/ui/card'
 import {
   DropdownMenu,
@@ -290,21 +290,13 @@ function optionPopup(row: Row) {
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldata}
                 </Typography>
+{Array.isArray(customSelectOptions?.options) && (
+            <CommonSelect
+  value={customSelectOptions.selectedValue}
+  options={customSelectOptions.options}
+  onChange={customSelectOptions.onChange}
+/>)}
 
-                {/* First Dropdown */}
-                {Array.isArray(customSelectOptions?.options) && (
-                  <select
-                    value={customSelectOptions.selectedValue}
-                    onChange={(e) =>
-                      customSelectOptions.onChange(e.target.value)
-                    }
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
-                  >
-                    {customSelectOptions.options.map((option, index) => (
-                      <option>{option}</option>
-                    ))}
-                  </select>
-                )}
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldatas}
                 </Typography>

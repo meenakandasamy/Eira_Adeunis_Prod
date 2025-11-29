@@ -242,13 +242,14 @@ const EquipmentIdds = equipmentTypeIdd
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(data?.categoryId),
-       customerId: OEM?Number(ids):[session.customerId],
+       customerId: Number(ids),
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       approvedBy: String(session.userName),
       createdBy: String(User),
 
     }
+console.log(payload);
 
     postMutation.mutate(
       { error: payload },
