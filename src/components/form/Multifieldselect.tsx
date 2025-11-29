@@ -26,6 +26,7 @@ interface MultiSelectProps {
   onChange: (selected: Array<string | number>) => void;
   placeholder?: string;
   disabled?: boolean;
+  hidden?:boolean
   onBlur?: () => void;
   required?:boolean
 }
@@ -37,6 +38,7 @@ export const Multifieldselect: React.FC<MultiSelectProps> = ({
   selected = [],
   onChange,
   required,
+  hidden,
   onBlur, // <- here
   placeholder = 'Select options...',
   disabled,
@@ -63,7 +65,7 @@ export const Multifieldselect: React.FC<MultiSelectProps> = ({
       onChange([...selected, value]);
     }
   };
-
+  if (hidden) return null
   return (
     <div
       ref={wrapperRef}

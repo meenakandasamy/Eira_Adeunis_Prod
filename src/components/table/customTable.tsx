@@ -14,7 +14,7 @@ import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
 import { Siteoverview } from "../Site/siteoverview";
-
+import { CommonSelect } from '../ui/CommonSelect';
 import { Card, CardContent } from '@/components/ui/card'
 import {
   DropdownMenu,
@@ -83,23 +83,49 @@ export const CustomTable = ({
     direction: 'asc' | 'desc'
   } | null>(null)
 
-  const sortedRows = React.useMemo(() => {
-    if (!sortConfig) return rows
+const sortedRows = React.useMemo(() => {
+  if (!sortConfig?.key) return rows;
 
-    return [...rows].sort((a, b) => {
-      const aValue = a[sortConfig.key]
-      const bValue = b[sortConfig.key]
+  return [...rows].sort((a, b) => {
+    const key = sortConfig.key;
 
-      if (aValue == null || bValue == null) return 0 // covers both null and undefined
+    const valA = a[key];
+    const valB = b[key];
 
-      const aStr = String(aValue).toLowerCase()
-      const bStr = String(bValue).toLowerCase()
+    const isEmpty = (v: any) =>
+      v === null || v === undefined || v === "" || v === "-";
 
-      if (aStr < bStr) return sortConfig.direction === 'asc' ? -1 : 1
-      if (aStr > bStr) return sortConfig.direction === 'asc' ? 1 : -1
-      return 0
-    })
-  }, [rows, sortConfig])
+    // "-" or empty values should always go LAST
+    if (sortConfig.direction) {
+      if (isEmpty(valA) && !isEmpty(valB)) return 1;
+      if (!isEmpty(valA) && isEmpty(valB)) return -1;
+    }
+
+    // Detect numeric
+    const aNum = Number(valA);
+    const bNum = Number(valB);
+
+    if (!isNaN(aNum) && !isNaN(bNum)) {
+      return sortConfig.direction === "asc" ? aNum - bNum : bNum - aNum;
+    }
+
+    // String sort
+    const aStr = String(valA).toLowerCase();
+    const bStr = String(valB).toLowerCase();
+
+    if (aStr < bStr) return sortConfig.direction === "asc" ? -1 : 1;
+    if (aStr > bStr) return sortConfig.direction === "asc" ? 1 : -1;
+
+    return 0;
+  });
+}, [rows, sortConfig]);
+
+
+
+
+
+console.log(sortedRows);
+
 
   const filteredRows = React.useMemo(() => {
     let tempRows = sortedRows
@@ -252,6 +278,7 @@ function optionPopup(row: Row) {
                     selectedTab={selectedTab}
                     onTabChange={(val) => {
                       setSelectedTab(val)
+                      setCurrentPage(1);
                       onTabChange(val)
                     }}
                   />
@@ -263,21 +290,13 @@ function optionPopup(row: Row) {
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldata}
                 </Typography>
+{Array.isArray(customSelectOptions?.options) && (
+            <CommonSelect
+  value={customSelectOptions.selectedValue}
+  options={customSelectOptions.options}
+  onChange={customSelectOptions.onChange}
+/>)}
 
-                {/* First Dropdown */}
-                {Array.isArray(customSelectOptions?.options) && (
-                  <select
-                    value={customSelectOptions.selectedValue}
-                    onChange={(e) =>
-                      customSelectOptions.onChange(e.target.value)
-                    }
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
-                  >
-                    {customSelectOptions.options.map((option, index) => (
-                      <option>{option}</option>
-                    ))}
-                  </select>
-                )}
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldatas}
                 </Typography>

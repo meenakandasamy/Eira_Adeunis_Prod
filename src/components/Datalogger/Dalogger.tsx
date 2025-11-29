@@ -730,6 +730,7 @@ console.log(payload,"payload");
       label: 'Status',
       type: 'select',
       placeholder: 'Unit Price',
+            disabled:!edit,
       required: true,
      styles: {
         wrapper: 'flex flex-col gap-1',
@@ -877,6 +878,7 @@ stdParameterName: stdParameter.map((v) => v.stdUom),
       filepathbydirectory.map((v) => v),
 
   }
+console.log(stdParameter,"stdParameter");
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',

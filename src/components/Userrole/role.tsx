@@ -336,6 +336,7 @@ function onUpdate(data: RoleUpdateDTO): void {
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
+            disabled:!edit,
     required: true,
         onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))

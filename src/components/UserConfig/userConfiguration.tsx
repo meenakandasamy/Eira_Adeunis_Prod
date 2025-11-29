@@ -24,7 +24,7 @@ import {
   commonQuery,
   commonServices,
 } from '@/integrations/Services/commonService'
-
+import type { Field } from '@/types/form'
 interface UserProps extends BaseProps {}
 
 interface Country {
@@ -432,7 +432,7 @@ const options = {
 };
 
 
-  const fields = [
+  const fields : Array<Field> = [
     {
       name: 'firstName',
       label: 'First Name',

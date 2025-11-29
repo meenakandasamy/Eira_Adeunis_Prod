@@ -1041,6 +1041,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
+            disabled:!edit,
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',

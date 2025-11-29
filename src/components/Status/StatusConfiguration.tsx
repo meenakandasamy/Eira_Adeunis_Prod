@@ -26,6 +26,7 @@ import {
  statusQuery,
   statusServices
 } from '@/integrations/Services/statusService';
+import type { Field } from '@/types/form'
 
 interface status extends BaseProps {}
 
@@ -47,6 +48,7 @@ label?: string;
 
   const headCells: Array<HeadCell> = [
     { id: 'statusMasterName', label: 'Status Master Name ', defaultView: true, view: true, filterable: true },
+       { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];
@@ -56,6 +58,8 @@ label?: string;
     customerName:'',
     status:'Active',
     statusMasterId:"",
+    customerId:0,
+    statusId:0
     
   };
   const [formFields, setFormFields] = useState<any>(defaultValues);
@@ -109,15 +113,12 @@ label?: string;
 
 
 function onSubmit(data: statusDTO): void {
-  const customer = customerdata.find(v => v.customerName === data.customerName)?.customerId||session.customerId;
-     const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
+
 const {customerName,statusMasterId,...filter}=data
   const payload: statusDTO = {
     ...filter, // Assuming filter is defined
-    customerId:Number(customer) ,
-    status: Number(statusdata?.value),
+ customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
+    status: Number(1),
     createdBy:String(userId),
   };
   console.log(payload,"payload");
@@ -140,21 +141,16 @@ const {customerName,statusMasterId,...filter}=data
 
 
   function onUpdate(data: statusUpdateDTO): void {
-
- const customer = customerdata.find(v => v.customerName === data.customerName)?.customerId
-console.log(customer);
-
-  const statusdata = status.find(
-      (v) => v.label === String(data.status),
-    )
 const {customerName,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, 
-    customerId:Number(customer) ,
-   status: Number(statusdata?.value),
+   customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
+   status: Number(data?.statusId),
     lastUpdatedBy:String(userId)
     
   };
+  console.log(payload);
+  
     putMutation.mutate(
       { StatusId: data.statusMasterId || '', Status: payload },
       {
@@ -176,7 +172,7 @@ const {customerName,...filter}=data
     to: '/user/statusMaster',
     search: {
 
-      statusMasterId: row.statusMasterId // Pass only what's needed
+      statusMasterId:Number(row.statusMasterId) // Pass only what's needed
     },
   });
 };
@@ -202,6 +198,19 @@ const fields: Array<Field> = [
           type: 'select',
           placeholder: 'Customer Name',
         required: true,
+            onChange: (name: string, value: any,form:any) => {
+              const customerId = customerdata.find(
+                (count) => count.customerName === value,
+              )?.customerId
+              form.setFieldValue('customerId',customerId)
+              setFormFields((prev: any) => ({
+                ...prev,
+                coustomerId: customerId,
+                    siteName:"",
+                [name]: value,
+              }))
+            
+            },
      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -215,8 +224,18 @@ const fields: Array<Field> = [
     name: 'status',
     label: 'Status',
     type: 'select',
+          disabled:!edit,
     placeholder: 'Unit Price',
    required: true,
+        onChange: (name: string, value: any,form:any) => {
+        const statusId = status.find((c) => c.label === value)?.value
+               form.setFieldValue('statusId',statusId)
+        setFormFields((prev: any) => ({
+          ...prev,
+          statusId: statusId,
+          [name]: value,
+        }))
+      },
  styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -269,8 +288,10 @@ customerName: customerdata
     Object.keys(defaultValues).forEach((key) => {
       filteredValues[key] = row[key] ?? defaultValues[key]; 
     });
-
-      setFormFields(filteredValues);
+  const statusId = status.find(
+        (c) => c.label === row.status,
+      )?.value
+       setFormFields({...filteredValues,statusId:statusId})
       setIsOpen(true);
       setEdit(true);
     }
@@ -290,7 +311,7 @@ customerName: customerdata
     ]
   return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // Show loader when loading or table is empty
+    {isLoading ? ( // Show loader when loading or table is empty
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

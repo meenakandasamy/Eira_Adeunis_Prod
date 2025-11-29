@@ -11,6 +11,7 @@ export const MultiSelect = ({
   options = [],
   placeholder = "Select options...",
   disabled,
+  hidden,
   required,
   styles = {},
 }) => {
@@ -88,7 +89,7 @@ const getPortalStyle = (): React.CSSProperties => {
     zIndex: 9999,
   };
 };
-
+  if (hidden) return null
   return (
     <div className="w-full">
       <label className={cn("text-sm font-medium text-gray-700", styles?.label)}>

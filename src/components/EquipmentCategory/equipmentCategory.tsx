@@ -259,6 +259,7 @@ export default function EquipmentCategory(
       label: 'Status',
       type: 'select',
       placeholder: 'Status',
+            disabled:!edit,
      required: true,
     styles: {
         wrapper: 'flex flex-col gap-1',

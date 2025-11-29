@@ -152,7 +152,7 @@ export function CustomForm({
                         label={fieldItem.label}
                         values={options[fieldItem.name]}
                         placeholder={fieldItem.placeholder}
-                        // hidden={fieldItem.hidden}
+                        hidden={fieldItem.hidden}
                         isPlaceholder={fieldItem.isPlaceholder}
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
@@ -208,6 +208,7 @@ export function CustomForm({
                           placeholder={
                             fieldItem.placeholder || 'Select options'
                           }
+                            hidden={fieldItem.hidden}
                           disabled={fieldItem.disabled}
                         />
                         {fieldItem.name === 'products' && (
@@ -222,6 +223,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
+                          hidden={fieldItem.hidden}
                         selected={fieldItem.value! as Array<string>}
                         onChange={(value:any) => {
                           fieldItem.onChange?.(fieldItem.name, value, form)
@@ -240,7 +242,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
-                        
+                          hidden={fieldItem.hidden}
                         selected={fieldItem.value! as Array<string>}
                         onChange={(value) => {
                           fieldItem.onChange?.(fieldItem.name, value, form)

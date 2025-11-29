@@ -489,17 +489,7 @@ function onSubmit(data: subscriptionlistDTO): void {
     optionHandler: (option: any, row: any) => handleOptionClick(option, row),
   }
 
-  const handleSiteNameClick = (row: Row) => {
-    console.log(row.siteId, row?.siteName)
 
-    router.navigate({
-      to: '/user/siteoverview',
-      search: {
-        siteName: row.siteName,
-        siteId: row.siteId,
-      },
-    })
-  }
   console.log(tableValue)
   console.log(headCells)
 

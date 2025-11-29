@@ -152,7 +152,7 @@ export default function defmaster(): JSX.Element {
   const [Make, setMake] = useState<Array<number>>([])
   const [Isexcel, setIsexcel] = useState(false)
   const [datavalue, setDatavalue] = useState<Array<any>>([])
-  const [filepath, setfilepath] = useState<Array<filepath>>([])
+  const [filepath, setfilepath] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [filepathdata, setFilepathdata] = useState<string>('')
   const [defmasterId, setDefmasterId] = useState<number | null>(null)
@@ -161,8 +161,6 @@ export default function defmaster(): JSX.Element {
   const [mappeddata, setMappeddata] = useState<Array<Row>>([])
   const header = tabvalue === 'mappedlogger' ? mappedheadCells : headCells
   const rowdata = tabvalue === 'mappedlogger' ? mappeddata : tableValue 
-  console.log(mappinglist,"mappinglist");
-  
   const { isLoading, isError } = useQueriesFn([
     {
       queryKey: DefmasterQuery.GET_ALL_DEFMASTER_LIST,
@@ -208,7 +206,9 @@ export default function defmaster(): JSX.Element {
       {
       queryKey: DefmasterQuery.GET_FILE_PATH,
       api: DefmasterService.FetchAllgetfilapath,
-      setState: setfilepath,
+      setState: ((data:any)=>{
+        setfilepath(data.files);
+      }),
       id:Make,
     },
     
@@ -381,6 +381,7 @@ function onSubmitdatas(): void {
       label: 'Status',
       type: 'select',
       required: true,
+            disabled:!edit,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -390,6 +391,7 @@ function onSubmitdatas(): void {
       },
     },
   ]
+  
   const field: Array<Field> = [
     {
       name: 'defMasterName',
@@ -402,16 +404,18 @@ function onSubmitdatas(): void {
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-      onChange: (name: string, value: any) => {
+      onChange: (name: string, value: any,form:any) => {
+        handletabchange('mappedlogger')
         const DefId = masterlogger.find(
           (site) => site.defMasterName === value,
         )?.defMasterId
-       
         const dataloggermap = tableValue?.filter(
           (data) => data.defMasterName === value,
         )
+        console.log(dataloggermap);
+        
         setMake(dataloggermap[0]?.equipmentMakeName)
-     
+
         setMappeddata(dataloggermap)
         if (!DefId) return
         setDefmasterId(DefId)
@@ -429,8 +433,6 @@ function onSubmitdatas(): void {
           }
         }
         console.log(dataloggermap);
-        
-        setTabvalue(String('mappedlogger'))
         setFormFields((prev: any) => ({ ...prev, 
           filePath:"",[name]: value }))
       },
@@ -473,9 +475,11 @@ equipmentMakeName: equipmentMake
   .map((v) => v.equipmentMakeName || '')
   .filter(Boolean)
   .sort((a, b) => a.localeCompare(b)),
-
+filePath:filepath,
     defMasterName: masterlogger.map((v) => v.defMasterName),
   }
+
+console.log(options);
 
 
 
@@ -599,6 +603,8 @@ equipmentMakeName: equipmentMake
   ]
 
   const handletabchange = (value: any) => {
+    console.log(value);
+    
     setTabvalue(String(value))
   }
   const parameterNames = Object.keys(formFields)
