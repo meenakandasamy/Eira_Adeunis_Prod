@@ -96,20 +96,32 @@ function LoginPage() {
         // Fetch company logo by customerId (not companyId)
        try {
           const companyData = await FetchCompanybyId(userData.customerId);
-          console.log('Fetched customer data:', companyData);
-        
         } catch (error) {
           console.error('Error fetching company logo:', error);
         }
-
         navigate({ to: '/user/home' });
-
-        // reset inactivity timer immediately after login
         resetTimer();
       }
     } catch (error: any) {
-      toast.error(error.message);
-      console.error('Login error:', error);
+      console.log(error);
+
+      if(error.status==="404"){
+        toast.error('User not found');
+      }
+        if(error.status===406){
+        toast.error('Invalid email or password');
+      }else if(error.response.data==="User is inactive. Please contact admin."){
+ toast.error('User is inactive. Please contact admin.');
+      }else if(error.response.data==="Too many attempts, try again later."){
+ toast.error('Too many attempts, try again later.');
+      }
+      else if(error.response.data==="Invalid email or password"){
+ toast.error('Invalid email or password');
+      }else{
+         toast.error('Something went wrong');
+      }
+  const data=error.response
+      // toast.error(data);
     } finally {
       setLoading(false);
     }

@@ -8,16 +8,8 @@ export const loginUser = async (email: string, encryptedPassword: string) => {
     })
     return response.data
   } catch (error: any) {
-    const status = error.response?.status
-    const messages: Record<number, string> = {
-      404: 'User not found',
-      403: 'Too many login attempts',
-      406: 'Invalid credentials',
-      500: 'Something went wrong',
-    }
-    throw new Error(
-      messages[status] || error.response?.data?.message || 'Login failed',
-    )
+  
+    throw error
   }
 }
 

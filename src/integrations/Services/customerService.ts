@@ -44,7 +44,8 @@ export const FetchCompanybyId = async (Id:any) => {
     const response = await baseUrl.get(`${CustomerEndpoints.getAllCompany}/${Id}`);
     return response.data;
   } catch (error: any) {
-    console.error('Error fetching Customers:', error.message);
+console.log(error);
+
     throw error;
   }
 };

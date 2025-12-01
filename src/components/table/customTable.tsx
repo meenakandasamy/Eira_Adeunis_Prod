@@ -95,23 +95,21 @@ const sortedRows = React.useMemo(() => {
     const isEmpty = (v: any) =>
       v === null || v === undefined || v === "" || v === "-";
 
-    // "-" or empty values should always go LAST
-    if (sortConfig.direction) {
-      if (isEmpty(valA) && !isEmpty(valB)) return 1;
-      if (!isEmpty(valA) && isEmpty(valB)) return -1;
-    }
+    // Convert empty values to 0 for numeric comparison
+    const normalizeNum = (v: any) => (isEmpty(v) ? 0 : Number(v));
 
-    // Detect numeric
-    const aNum = Number(valA);
-    const bNum = Number(valB);
+    const aNum = normalizeNum(valA);
+    const bNum = normalizeNum(valB);
 
-    if (!isNaN(aNum) && !isNaN(bNum)) {
+    const bothNumeric = !isNaN(aNum) && !isNaN(bNum);
+
+    if (bothNumeric) {
       return sortConfig.direction === "asc" ? aNum - bNum : bNum - aNum;
     }
 
-    // String sort
-    const aStr = String(valA).toLowerCase();
-    const bStr = String(valB).toLowerCase();
+    // String sorting (empty is "")
+    const aStr = isEmpty(valA) ? "" : String(valA).toLowerCase();
+    const bStr = isEmpty(valB) ? "" : String(valB).toLowerCase();
 
     if (aStr < bStr) return sortConfig.direction === "asc" ? -1 : 1;
     if (aStr > bStr) return sortConfig.direction === "asc" ? 1 : -1;
@@ -119,6 +117,7 @@ const sortedRows = React.useMemo(() => {
     return 0;
   });
 }, [rows, sortConfig]);
+
 
 
 
@@ -292,31 +291,25 @@ function optionPopup(row: Row) {
                 </Typography>
 {Array.isArray(customSelectOptions?.options) && (
             <CommonSelect
+            labeldata={labeldata}
   value={customSelectOptions.selectedValue}
   options={customSelectOptions.options}
   onChange={customSelectOptions.onChange}
+  //  disabled={customSelectOptions.disabled}
 />)}
 
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldatas}
                 </Typography>
                 {Array.isArray(customSelectOptions?.optionsdata) && (
-                  <select
-                    value={customSelectOptions?.selectedValuedata ?? ''}
-                    onChange={(e) =>
-                      customSelectOptions?.onChangedata?.(e.target.value)
-                    }
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
-                  >
-                    {customSelectOptions.optionsdata.map(
-                      (optionsdata, index) => (
-                        <option key={index} value={optionsdata}>
-                          {optionsdata}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                )}
+            <CommonSelect
+            labeldata={labeldatas}
+  value={customSelectOptions.selectedValuedata}
+  options={customSelectOptions.optionsdata}
+  onChange={customSelectOptions.onChangedata}
+  disabled={customSelectOptions.disabled}
+/>)}
+              
               </div>
             </CardContent>
           </Card>

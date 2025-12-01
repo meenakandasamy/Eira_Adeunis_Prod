@@ -431,17 +431,20 @@ siteNames: user.sitemap
           hasCreateAccess: hasCreateAccess,
           hasUpdateAccess: hasUpdateAccess,
         }}
-        labeldata="User:"
-        labeldatas="Customer:"
+        labeldata="User"
+        labeldatas="Customer"
         customSelectOptions={{
           options: userList
             .map((x) => x.userName || '')
             .filter(Boolean)
             .sort((a, b) => a.localeCompare(b)),
+             selectedValue: selectedRole,
           selectedValuedata: selectedCustomer,
           onChange: handlechangeUser,
           onChangedata: handlechangeCustomer,
+            disabled:selectedRole.length>0?false:true,
           optionsdata: Customerlist
+        
             .map((x) => x.customerName || '')
             .filter(Boolean)
             .sort((a, b) => a.localeCompare(b)),

@@ -105,6 +105,7 @@ isTableLoading?:boolean;
     selectedValuedata?:string
     onChange: (value: string) => void;
     onChangedata?:(value:string)=>void
+    disabled?:boolean
    
   };
 };

@@ -2,19 +2,23 @@ import React, { useState, useEffect, useRef } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface CommonSelectProps {
+    label:string,
   value: string | number;
   options: Array<string | number>;
   onChange: (value: string) => void;
   className?: string;
   placeholder?: string;
+  disabled?:boolean
 }
 
 export const CommonSelect: React.FC<CommonSelectProps> = ({
   value,
   options,
   onChange,
+  labeldata,
   className = "",
-  placeholder = "Select...",
+  disabled=false,
+  placeholder = `Enter ${labeldata}`,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -57,6 +61,7 @@ export const CommonSelect: React.FC<CommonSelectProps> = ({
           className="w-full outline-none bg-transparent"
           value={isOpen ? searchTerm : value}
           placeholder={placeholder}
+          disabled={disabled}
           onChange={(e) => {
             setSearchTerm(e.target.value);
             setIsOpen(true);
