@@ -48,7 +48,7 @@ export default function StringTable({ row }: { row: any[] }) {
         <TableHeader>
           <TableRow className="dark:bg-gray-800">
             <TableHead className="w-[120px] dark:bg-gray-500 text-xs sm:text-sm break-words">
-              Display Name
+             Parameter Name
             </TableHead>
             {row.map((item, idx) => (
               <TableHead

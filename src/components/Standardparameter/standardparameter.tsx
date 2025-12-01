@@ -379,7 +379,7 @@ customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
         headcells={headCells}
         rows={tableValue}
         tabsData={tabs}
-        pageName="Parameters Definition"
+        pageName="Platform Parameter"
         tablabel="Site"
         functions={allFunctions}
         access={{
@@ -413,8 +413,8 @@ customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
             styles={formStyles}
             label={
               edit
-                ? 'Update Parameters Definition Details'
-                : 'Create New Parameters Definition'
+                ? 'Update Platform Parameter Details'
+                : 'Create New Platform Parameter'
             }
             buttonLabel={edit ? 'Update' : 'Submit'}
             options={options}

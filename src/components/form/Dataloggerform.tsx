@@ -94,7 +94,7 @@ export function Dataloggerform({
   <div className="grid grid-cols-4 gap-2 md:gap-2 w-full mb-7 font-semibold text-gray-700">
     <div className="text-center">S.No</div>
     <div className="mr-[34px]">Parameter Name</div>
-    <div>Parameters Definition</div>
+    <div>Platform Parameter</div>
     <div>Coefficient</div>
   </div>
 
