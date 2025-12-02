@@ -45,21 +45,13 @@ interface site extends BaseProps {}
   }
 
   const headCells: Array<HeadCell> = [
-   {
-  id: 'lastName',
-  label: 'Last Name',
-  defaultView: true,
-  view: true,
-  filterable: true,
-},
-{
-  id: 'firstName',
-  label: 'First Name',
-  defaultView: true,
-  view: true,
-  filterable: true,
-},
-
+    {
+      id: 'userName',
+      label: 'User Name ',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
     {
       id: 'siteNames',
       label: 'Site Name',
@@ -96,8 +88,7 @@ interface site extends BaseProps {}
   const result = tableValue.map((user) => ({
     //  ...tableValue,
     userId: user.userId,
-firstName: user.firstName,
-lastName: user.lastName,
+    userName: user.userName,
 siteNames: user.sitemap
   .map((site) => site.siteName)
   .sort((a, b) => a.localeCompare(b))
@@ -106,7 +97,7 @@ siteNames: user.sitemap
   console.log(userList,"userList");
   
   const userfiltermap = tableValue
-    .filter((user) => `${user.firstName} ${user.lastName}` === selectedRole)
+    .filter((user) => user.userName === selectedRole)
     .flatMap((user) =>
   user.sitemap
   .slice()                           // copy
@@ -117,8 +108,7 @@ siteNames: user.sitemap
     siteNames: site.siteName,
     customerName: site.customerName,
     userId: user.userId,
-    userName: `${user.firstName} ${user.lastName}`,
-
+    userName: user.userName,
   })),
 
     )
@@ -283,8 +273,7 @@ siteNames: user.sitemap
     status: status.map((state) => state.label),
     customerName: customerdata.map((type) => type.customerName),
     siteName: siteList.map((site) => site.siteName+"--"+site.siteId),
-   userName: userList
-  .map((u) => `${u.firstName} ${u.lastName}`).filter(Boolean).sort((a, b) => a.localeCompare(b)),
+    userName: userList.map((user) => user.userName).filter(Boolean).sort((a, b) => a.localeCompare(b)),
   }
 
   const formStyles = {
@@ -385,28 +374,25 @@ siteNames: user.sitemap
     { label: 'Active Status', value: 'active' },
     { label: 'Inactive Status', value: 'inactive' },
   ]
- function handleCheckboxChange(updatedRow: Row) {
-  setSelectedRows((prev) => {
-    if (updatedRow.check) {
-      // ADD the newly selected row
-      const exists = prev.some(row =>
-        selectedRole
-          ? row.siteId === updatedRow.siteId
-          : row.userId === updatedRow.userId
-      );
+function getRowKey(row) {
+  return row.siteId ? `${row.userId}-${row.siteId}` : `${row.userId}`;
+}
 
-      if (!exists) return [...prev, updatedRow];
-      return prev;
+function handleCheckboxChange(updatedRow) {
+  const key = getRowKey(updatedRow);
+
+  setSelectedRows(prev => {
+    if (updatedRow.check) {
+      const exists = prev.some(r => getRowKey(r) === key);
+      return exists ? prev : [...prev, updatedRow];
     } else {
-      // REMOVE only the row that was unchecked
-      return prev.filter(row =>
-        selectedRole
-          ? row.siteId !== updatedRow.siteId       // site-level delete
-          : row.userId !== updatedRow.userId       // user-level delete
-      );
+      return prev.filter(r => getRowKey(r) !== key);
     }
   });
 }
+
+
+
 
   const handlechangeUser = (value: string) => {
     setSelectedRole(value)
@@ -445,11 +431,10 @@ siteNames: user.sitemap
         labeldata="User"
         labeldatas="Customer"
         customSelectOptions={{
-         options: userList
-  .map((x) => `${x.firstName} ${x.lastName}`)
-  .filter(Boolean)
-  .sort((a, b) => a.localeCompare(b)),
-
+          options: userList
+            .map((x) => x.userName || '')
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b)),
              selectedValue: selectedRole,
           selectedValuedata: selectedCustomer,
           onChange: handlechangeUser,
