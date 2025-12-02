@@ -87,6 +87,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     equipmentCategory: '',
     manufacture: '',
     remarks: '',
+    categoryId:'',
     status: 'Active',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -221,10 +222,14 @@ useEffect(() => {
   // 📌 Update Handler
   // ---------------------------
   function onUpdate(data: EquipmentTypeUpdateDTO): void {
+    console.log(data);
+    
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
+    console.log(category);
+    
     const manufacturer = manufacturerList.find(
       (m) => m.equipmentMakeName === data.manufacturer,
     )
@@ -235,7 +240,7 @@ useEffect(() => {
       status: data.status === 'Active' ? 1 : 0,
       equipmentType: data.equipmentType,
       lastUpdatedBy: String(session?.userId),
-      categoryId: category ? Number(category.categoryId) : 0,
+      categoryId: Number(category?.categoryId),
       // Optionally include manufacturerId if API expects it
       // manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
     }
