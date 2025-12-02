@@ -42,6 +42,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   interface State {
     stateId: number
     stateName?: string
+    stateType?: string
   }
   const headCells: Array<HeadCell> = [
     {
@@ -342,7 +343,9 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
     status: ['Active', 'In Active'],
     subscriptionName: Subscription.map((vendor) => vendor.subscriptionName),
     country: countrytype.map((country) => country.countryName),
-    state: stateDropdown.map((state) => state.stateName || ''),
+    state: stateDropdown
+      .filter((state) => state.stateType === 'state')
+      .map((state) => state.stateName || ''),
   }
 
   const formStyles = {

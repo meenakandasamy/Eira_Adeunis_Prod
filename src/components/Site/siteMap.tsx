@@ -45,13 +45,21 @@ interface site extends BaseProps {}
   }
 
   const headCells: Array<HeadCell> = [
-    {
-      id: 'userName',
-      label: 'User Name ',
-      defaultView: true,
-      view: true,
-      filterable: true,
-    },
+   {
+  id: 'lastName',
+  label: 'Last Name',
+  defaultView: true,
+  view: true,
+  filterable: true,
+},
+{
+  id: 'firstName',
+  label: 'First Name',
+  defaultView: true,
+  view: true,
+  filterable: true,
+},
+
     {
       id: 'siteNames',
       label: 'Site Name',
@@ -88,7 +96,8 @@ interface site extends BaseProps {}
   const result = tableValue.map((user) => ({
     //  ...tableValue,
     userId: user.userId,
-    userName: user.userName,
+firstName: user.firstName,
+lastName: user.lastName,
 siteNames: user.sitemap
   .map((site) => site.siteName)
   .sort((a, b) => a.localeCompare(b))
@@ -97,7 +106,7 @@ siteNames: user.sitemap
   console.log(userList,"userList");
   
   const userfiltermap = tableValue
-    .filter((user) => user.userName === selectedRole)
+    .filter((user) => `${user.firstName} ${user.lastName}` === selectedRole)
     .flatMap((user) =>
   user.sitemap
   .slice()                           // copy
@@ -108,7 +117,8 @@ siteNames: user.sitemap
     siteNames: site.siteName,
     customerName: site.customerName,
     userId: user.userId,
-    userName: user.userName,
+    userName: `${user.firstName} ${user.lastName}`,
+
   })),
 
     )
@@ -273,7 +283,8 @@ siteNames: user.sitemap
     status: status.map((state) => state.label),
     customerName: customerdata.map((type) => type.customerName),
     siteName: siteList.map((site) => site.siteName+"--"+site.siteId),
-    userName: userList.map((user) => user.userName).filter(Boolean).sort((a, b) => a.localeCompare(b)),
+   userName: userList
+  .map((u) => `${u.firstName} ${u.lastName}`).filter(Boolean).sort((a, b) => a.localeCompare(b)),
   }
 
   const formStyles = {
@@ -434,10 +445,11 @@ siteNames: user.sitemap
         labeldata="User"
         labeldatas="Customer"
         customSelectOptions={{
-          options: userList
-            .map((x) => x.userName || '')
-            .filter(Boolean)
-            .sort((a, b) => a.localeCompare(b)),
+         options: userList
+  .map((x) => `${x.firstName} ${x.lastName}`)
+  .filter(Boolean)
+  .sort((a, b) => a.localeCompare(b)),
+
              selectedValue: selectedRole,
           selectedValuedata: selectedCustomer,
           onChange: handlechangeUser,

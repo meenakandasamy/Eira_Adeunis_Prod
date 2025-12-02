@@ -38,6 +38,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   interface State {
     stateId: number
     stateName?: string
+    stateType?: string
   }
   interface country {
     countryId: number
@@ -1119,6 +1120,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       .map((state) => state.label)
       .filter((label): label is string => Boolean(label)),
     state: stateDropdown
+      .filter((state) => state.stateType === 'state')
       .map((state) => state.stateName)
       .filter((name): name is string => Boolean(name))
       .sort((a, b) => a.localeCompare(b)),

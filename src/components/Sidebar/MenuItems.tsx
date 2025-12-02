@@ -77,7 +77,7 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Cable },
         { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: Layers  },
       { to: '/user/equipmentType', label: 'Equipment Model', id: 'equipmentTypeConfiguration', icon: Cog},
-       { to: '/user/standardParameter', label: 'Parameters Definition', id: 'standardParameter',icon: ListChecks },
+       { to: '/user/standardParameter', label: 'Platform Parameter', id: 'standardParameter',icon: ListChecks },
       { to: '/user/manufacture', label: 'Manufacturer', id: 'industryConfiguration', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status', id: 'statusConfiguration', icon: ToggleLeft },
        { to: '/user/currency', label: 'Currency', id: 'currencyConfiguration', icon: FileText },

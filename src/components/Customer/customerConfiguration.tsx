@@ -49,6 +49,7 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   interface State {
     stateId: number
     stateName?: string
+    stateType?: string
   }
   const headCells: Array<HeadCell> = [
     {
@@ -605,6 +606,7 @@ file === null &&
       return a.localeCompare(b);       // sort others alphabetically
     }),
   state: stateDropdown
+    .filter((state) => state.stateType === 'state')
     .map((state) => state.stateName || '')
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b)),

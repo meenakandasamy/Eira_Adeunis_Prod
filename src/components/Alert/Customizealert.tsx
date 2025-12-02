@@ -601,6 +601,22 @@ setEquipmentIds(equipmentId)
       type: 'time',
       required: true,
       placeholder: 'Equipment Name',
+      onChange: (name: string, value: any) => {
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        // If toTime is set and is before the new fromTime, reset toTime
+        const toTime = formFields.toTime
+        if (value && toTime) {
+          const [fromHour, fromMin] = value.split(':').map(Number)
+          const [toHour, toMin] = toTime.split(':').map(Number)
+          const fromMinutes = fromHour * 60 + fromMin
+          const toMinutes = toHour * 60 + toMin
+          
+          if (toMinutes < fromMinutes) {
+            toast.error(`To Time cannot be before From Time. Resetting To Time.`)
+            setFormFields((prev: any) => ({ ...prev, toTime: value }))
+          }
+        }
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -615,6 +631,21 @@ setEquipmentIds(equipmentId)
       type: 'time',
       required: true,
       placeholder: 'toTime',
+      onChange: (name: string, value: any) => {
+        const fromTime = formFields.fromTime || '00:00'
+        if (value && fromTime) {
+          const [fromHour, fromMin] = fromTime.split(':').map(Number)
+          const [toHour, toMin] = value.split(':').map(Number)
+          const fromMinutes = fromHour * 60 + fromMin
+          const toMinutes = toHour * 60 + toMin
+          
+          if (toMinutes < fromMinutes) {
+            toast.error(`To Time cannot be before From Time (${fromTime})`)
+            return
+          }
+        }
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

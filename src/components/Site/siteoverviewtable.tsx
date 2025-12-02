@@ -323,9 +323,21 @@ export default function SitOverview(): JSX.Element {
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
           ...item,
-          ambientTemperature: item.ambientTemperature?.toFixed(2),
-          moduleTemperature: item.moduleTemperature?.toFixed(2),
-          irradiation: item.irradiation?.toFixed(2),
+          ambientTemperature: item.ambientTemperature === 0 || item.ambientTemperature == null 
+            ? '-' 
+            : item.ambientTemperature?.toFixed(2),
+          moduleTemperature: item.moduleTemperature === 0 || item.moduleTemperature == null 
+            ? '-' 
+            : item.moduleTemperature?.toFixed(2),
+          irradiation: item.irradiation === 0 || item.irradiation == null 
+            ? '-' 
+            : item.irradiation?.toFixed(2),
+          windSpeed: item.windSpeed === 0 || item.windSpeed == null 
+            ? '-' 
+            : item.windSpeed,
+          windDirection: item.windDirection === 0 || item.windDirection == null 
+            ? '-' 
+            : item.windDirection,
           lastUpdated: formatDateTimeDDMMYYYY(item.lastUpdated),
         }))
         setSensorsdata(formattedData)
