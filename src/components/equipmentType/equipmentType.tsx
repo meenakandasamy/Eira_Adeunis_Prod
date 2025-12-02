@@ -268,7 +268,7 @@ useEffect(() => {
   // ---------------------------
   // Handlers for dependent dropdowns
   // ---------------------------
-  const handleSectorChange = (name: string, value: string) => {
+  const handleSectorChange = (name: string, value: string,form:any) => {
     const selectedSector = sectorList.find((s) => s.sectorName === value)
     setSectorId(selectedSector?.sectorTypeId || null)
     setFormFields((prev: any) => ({
@@ -277,6 +277,7 @@ useEffect(() => {
       equipmentCategory: '',
       manufacture: '',
     }))
+        form.setFieldValue('equipmentCategory', "")
     setCategoryId(null)
   }
 
