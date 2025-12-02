@@ -104,13 +104,11 @@ const EquipmentIdds = equipmentTypeIdd
     // Otherwise, compare alphabetically (case-insensitive)
     return aType.localeCompare(bType, undefined, { sensitivity: 'base' });
   });
-  useEffect(() => {
-    if (equipmentTypeIdd.length > 0) {
-      console.log(EquipmentIdds);
-      
-      setEqiuipmenttypeId(EquipmentIdds[0].equipmentTypeId)
-    }
-  }, [equipmentTypeIdd])
+useEffect(() => {
+  if (equipmentTypeIdd.length > 0 && equipmenttypeId === null) {
+    setEqiuipmenttypeId(EquipmentIdds[0]?.equipmentTypeId ?? null);
+  }
+}, [equipmentTypeIdd]);
   console.log(equipmenttypename);
   
   const putMutation = useMutationFn(
@@ -223,7 +221,10 @@ const EquipmentIdds = equipmentTypeIdd
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
   function onSubmit(data: ErrorcodeDTO): void {
-        const ids = data.customerName.map((v:any) => Number(v.split('--')[1]))
+  const ids = OEM
+  ? data?.customerName?.map((v: any) => Number(v?.split('--')?.[1])) || []
+  : [session?.customerId];
+
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -244,22 +245,19 @@ const EquipmentIdds = equipmentTypeIdd
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(data?.categoryId),
-       customerIds: ids,
+       customerIds:ids,
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       approvedBy: String(session.userName),
       createdBy: String(User),
 
     }
-
     postMutation.mutate(
       { error: payload },
       {
         onSuccess: () => {
           toast.success('Error added successfully!')
-          setIsOpen(false)
-     handleEquipmentTypeChange(String(formFields.equipmentTypeName))
-          
+          setIsOpen(false)          
              setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
@@ -310,10 +308,10 @@ approvedBy: String(session.userName),
         onSuccess: () => {
           toast.success('Error Updated  successfully!')
           setIsOpen(false)
-    handleEquipmentTypeChange(String(formFields.equipmentTypeName))
+    // handleEquipmentTypeChange(String(formFields.equipmentTypeName))
           
              setEqiuipmenttypename(String(formFields.equipmentType))
-          setEqiuipmenttypeId(payload.equipmentTypeId)
+          setEqiuipmenttypeId(formFields.equipmentTypeId)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
