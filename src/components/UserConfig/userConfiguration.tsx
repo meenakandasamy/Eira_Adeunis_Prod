@@ -43,6 +43,7 @@ interface Role {
 interface State {
   stateId: number
   stateName?: string
+  stateType?: string
 }
 
 interface userType {
@@ -411,6 +412,7 @@ const options = {
     .sort(sortAlphabetically),
 
   state: stateDropdown
+    .filter((s) => s?.stateType === 'state')
     .map((s) => s?.stateName)
     .filter(Boolean)
     .sort(sortAlphabetically),
