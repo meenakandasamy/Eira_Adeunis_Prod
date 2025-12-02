@@ -478,11 +478,6 @@ equipmentMakeName: equipmentMake
 filePath:filepath,
     defMasterName: masterlogger.map((v) => v.defMasterName),
   }
-
-console.log(options);
-
-
-
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
@@ -603,8 +598,6 @@ console.log(options);
   ]
 
   const handletabchange = (value: any) => {
-    console.log(value);
-    
     setTabvalue(String(value))
   }
   const parameterNames = Object.keys(formFields)
@@ -704,16 +697,31 @@ setIsdatalogger(true)}
     },
   ])
   const combinedFields = [...parameterFields]
+const dynamicOptions = paramslabel.reduce(
+  (acc, param) => {
+    // Step 1 : create display string
+    const list = stdParameter.map(v => {
+      const uom = v.stdUom && v.stdUom !== "NULL" ? ` (${v.stdUom})` : "";
+      return `${v.stdParameterName}${uom}`;
+    });
 
-  const dynamicOptions = paramslabel.reduce(
-    (acc, param) => {
-      acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
-        (v) => v.stdParameterName + `,(${v.stdUom})`,
-      )
-      return acc
-    },
-    {} as Record<string, Array<string>>,
-  )
+    // Step 2 : Custom sort
+    list.sort((a, b) => {
+      // case-insensitive comparison
+      const x = a.toLowerCase();
+      const y = b.toLowerCase();
+
+      return x.localeCompare(y);
+    });
+
+    acc[`stdParameter_${param.parameterName}`] = list;
+    return acc;
+  },
+  {} as Record<string, Array<string>>
+);
+
+  console.log(dynamicOptions);
+  
   const transformed = combinedFields
     .filter((field) => field.type === 'onlylabel')
     .map((field) => ({

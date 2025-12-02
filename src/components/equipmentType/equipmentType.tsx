@@ -244,13 +244,13 @@ useEffect(() => {
       { equipmentTypeId: data.equipmentTypeId!, equipmentType: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Type updated successfully!')
+          toast.success('Equipment Model updated successfully!')
           handleClose()
         },
         onError: (error: any) =>{
             const status = error?.response?.status;
            if (status === 406) {
-    toast.error("Equipment Type already exists");
+    toast.error("Equipment Model already exists");
   } else {
     toast.error(
       `Failed to update Equipment Type: ${error?.message ?? "Unknown error"}`

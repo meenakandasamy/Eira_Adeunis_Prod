@@ -111,6 +111,7 @@ const EquipmentIdds = equipmentTypeIdd
       setEqiuipmenttypeId(EquipmentIdds[0].equipmentTypeId)
     }
   }, [equipmentTypeIdd])
+  console.log(equipmenttypename);
   
   const putMutation = useMutationFn(
     UpdateErrorById,
@@ -137,6 +138,11 @@ const EquipmentIdds = equipmentTypeIdd
       queryKey: ErrorCodeQuery.GET_ALL_ERROR_STATUS_LIST,
       api: errorCodeServices.FetchAllErrorStatusList,
       setState: setStatusList,
+    },
+     {
+      queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES,
+      api: errorCodeServices.FetchCategoryListBy,
+      setState: setCategoryList,
     },
   ])
 
@@ -167,12 +173,7 @@ const EquipmentIdds = equipmentTypeIdd
       setState: setErrorCodes,
        id:session.companyId,
     },
-      {
-      queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES,
-      api: errorCodeServices.FetchCategoryListByCustomerId,
-      setState: setCategoryList,
-       id:session.customerId,
-    },
+     
   ]
   useQueriesFnWithId(StateCallQuery)
 
@@ -191,7 +192,7 @@ const EquipmentIdds = equipmentTypeIdd
       setFormFields((prev) => {
         const filteredValues: any = {}
         Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
+          filteredValues[key] = row[key] ?? defaultValues[key]
         })
         const priorityLabel =
           filteredValues.priority === 1
@@ -202,6 +203,7 @@ const EquipmentIdds = equipmentTypeIdd
         const datas = {
           priority: priorityLabel,
           customerName: Array(row.customerName+"--"+row.customerId),
+          equipmentTypeName:row.equipmentType,
           ...filteredValues,
         }
 
@@ -242,14 +244,13 @@ const EquipmentIdds = equipmentTypeIdd
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(data?.categoryId),
-       customerId: Number(ids),
+       customerIds: ids,
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       approvedBy: String(session.userName),
       createdBy: String(User),
 
     }
-console.log(payload);
 
     postMutation.mutate(
       { error: payload },
@@ -257,7 +258,9 @@ console.log(payload);
         onSuccess: () => {
           toast.success('Error added successfully!')
           setIsOpen(false)
-            setEqiuipmenttypename(String(formFields.equipmentTypeName))
+     handleEquipmentTypeChange(String(formFields.equipmentTypeName))
+          
+             setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
         },
@@ -298,9 +301,6 @@ console.log(payload);
       errorCode: String(data?.errorCode),
 approvedBy: String(session.userName),
     }
-
-    console.log('Data before validation:', payload)
-
     putMutation.mutate(
       {
         ErrorId: data.errorId,
@@ -310,6 +310,10 @@ approvedBy: String(session.userName),
         onSuccess: () => {
           toast.success('Error Updated  successfully!')
           setIsOpen(false)
+    handleEquipmentTypeChange(String(formFields.equipmentTypeName))
+          
+             setEqiuipmenttypename(String(formFields.equipmentType))
+          setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
@@ -470,10 +474,14 @@ approvedBy: String(session.userName),
       required: true,
          onChange: (name: string, value: any,form:any) => {
         const equipmentTypeId = equipmentTypeIdd.find((c) => c.equipmentType === value)?.equipmentTypeId
+        console.log(equipmentTypeId);
+        
                form.setFieldValue('equipmentTypeId',equipmentTypeId)
+                form.setFieldValue('equipmentType',value)
         setFormFields((prev: any) => ({
           ...prev,
-          equipmentTypeId: equipmentTypeIdd,
+          equipmentTypeId:equipmentTypeId,
+          equipmentTypeName:value,
           [name]: value,
         }))
       },

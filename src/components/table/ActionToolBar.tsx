@@ -97,7 +97,7 @@ export const ToolbarActions = ({
     )}
       {!hide?.downloadTemplate && (
       <CustomTooltip
-        content="downloadTemplate"
+        content="Download Template"
         children={
           <Download 
             className={`h-4 w-4 ${
