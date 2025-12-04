@@ -45,8 +45,8 @@ export const sidebarItems: Array<SidebarItem> = [
     icon: Eye,
     items: [
       { to: '/user/siteoverview', label: 'Site summary', id: 'siteList', icon: ServerCog },
-      { to: '/user/analytics', label: 'Site Analysis', id: 'analytics', icon: ChartBarBig  },
-      { to: '/user/alarm', label: 'Alarms', id: 'customizedAlert', icon: AlarmClock },
+      { to: '/user/analytics', label: 'Site Analysis', id: 'viewAnalytics', icon: ChartBarBig  },
+      { to: '/user/alarm', label: 'Alarms', id: 'alarms', icon: AlarmClock },
       { to: '/user/report', label: 'Report', id: 'report', icon: FileText  },
     ],
   },

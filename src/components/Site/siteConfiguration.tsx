@@ -457,6 +457,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setImagechange(false)
             setFormFields(defaultValues)
+                  setStateDropdown([])
           },
           onError: (error: any) => {
               setIsOpen(true)
@@ -519,6 +520,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             toast.success('Site added successfully!')
             setIsOpen(false)
             setImagechange(false)
+                  setCountryId(null)
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
@@ -622,6 +624,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             toast.success('Site updated successfully!')
             setIsOpen(false)
             setImagechange(false)
+               setStateDropdown([])
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
@@ -687,6 +690,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setFormFields(defaultValues)
             setImagechange(false)
+                   setStateDropdown([])
           },
           onError: (error: any) => {
             // setFormFields(defaultValues)
@@ -1186,6 +1190,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
+          setCountryId(null)
   }
 
   function handleOptionClick(option: string, row: any) {

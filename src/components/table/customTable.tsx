@@ -255,6 +255,7 @@ function optionPopup(row: Row) {
   }
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value)
+        setCurrentPage(1)
   }
 
   return (
@@ -289,59 +290,26 @@ function optionPopup(row: Row) {
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldata}
                 </Typography>
-{/* {Array.isArray(customSelectOptions?.options) && (
+{Array.isArray(customSelectOptions?.options) && (
             <CommonSelect
             labeldata={labeldata}
   value={customSelectOptions.selectedValue}
   options={customSelectOptions.options}
   onChange={customSelectOptions.onChange}
   //  disabled={customSelectOptions.disabled}
-/>)} */}   {Array.isArray(customSelectOptions?.options) && (
-                  <select
-                    value={customSelectOptions?.selectedValue ?? ''}
-                    onChange={(e) =>
-                      customSelectOptions?.onChange?.(e.target.value)
-                    }
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
-                  >
-                    {customSelectOptions.options.map(
-                      (options, index) => (
-                        <option key={index} value={options}>
-                          {options}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                )}
+/>)}
 
                 <Typography className="text-sm whitespace-nowrap">
                   {labeldatas}
                 </Typography>
-                {/* {Array.isArray(customSelectOptions?.optionsdata) && (
+                {Array.isArray(customSelectOptions?.optionsdata) && (
             <CommonSelect
             labeldata={labeldatas}
   value={customSelectOptions.selectedValuedata}
   options={customSelectOptions.optionsdata}
   onChange={customSelectOptions.onChangedata}
   disabled={customSelectOptions.disabled}
-/>
-)} */}   {Array.isArray(customSelectOptions?.optionsdata) && (
-                  <select
-                    value={customSelectOptions?.selectedValuedata ?? ''}
-                    onChange={(e) =>
-                      customSelectOptions?.onChangedata?.(e.target.value)
-                    }
-                    className="border rounded px-2 py-1 w-full sm:max-w-[200px] md:max-w-[250px] dark:bg-[var(--background)] lg:max-w-[300px]"
-                  >
-                    {customSelectOptions.optionsdata.map(
-                      (optionsdata, index) => (
-                        <option key={index} value={optionsdata}>
-                          {optionsdata}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                )}
+/>)}
               
               </div>
             </CardContent>

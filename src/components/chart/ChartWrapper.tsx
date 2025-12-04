@@ -363,6 +363,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
 
     // State to track table visibility
     const [showTable, setShowTable] = useState(false);
+console.log(showTable);
 
     /*
      * check if the chart type is line and the number of days is greater than 31
@@ -389,7 +390,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                     <div className="flex ml-auto gap-1">
                         {/* View Table Button */}
                         <button
-                            onClick={() => setShowTable(true)}
+                         onClick={() => setShowTable(true)}
                             className="flex flex-col items-center relative group"
                             title="Data View"
                         >

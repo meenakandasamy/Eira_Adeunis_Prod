@@ -101,7 +101,9 @@ console.log(field.state.meta.isTouched);
       zIndex: 9999,
     };
   };
-
+const displayedValue = values.includes(field.state.value)
+  ? field.state.value
+  : "";
   return (
     <div
       ref={dropdownRef}
@@ -124,7 +126,7 @@ console.log(field.state.meta.isTouched);
           value={
             isOpen
               ? searchTerm
-              : field.state.value ?? "" // show selected value when closed
+              : displayedValue ?? "" // show selected value when closed
           }
           placeholder={isPlaceholder?placeholder:`Enter ${label}`}
           onChange={(e) => {

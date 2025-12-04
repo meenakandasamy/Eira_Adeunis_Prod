@@ -116,7 +116,7 @@ export function CustomRole({
         >
           {/* Fields */}
           <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
               {fields.map((fieldItem: Field) => (
                 <div key={fieldItem.name}>
                   <form.AppField
