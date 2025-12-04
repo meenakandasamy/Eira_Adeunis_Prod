@@ -163,12 +163,12 @@ interface Standardparameter extends BaseProps {}
       { standard: [payload] },
       {
         onSuccess: () => {
-          toast.success('Parameters Definition  added successfully!')
+          toast.success('Platform Parameter  added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
-          toast.error(`Failed to add Parameters Definition : ${error.message || error}`)
+          toast.error(`Failed to add Platform Parameter : ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
@@ -195,13 +195,13 @@ interface Standardparameter extends BaseProps {}
       { standardId: data?.stdId, standard: payload },
       {
         onSuccess: () => {
-          toast.success('Parameters Definition  updated successfully!')
+          toast.success('Platform Parameter  updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
         },
         onError: (error: any) => {
           toast.error(
-            `Failed to update Parameters Definition : ${error.message || error}`,
+            `Failed to update Platform Parameter : ${error.message || error}`,
           )
           setFormFields(defaultValues)
         },
