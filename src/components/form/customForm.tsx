@@ -61,8 +61,9 @@ export function CustomForm({
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
     label: 'text-sm font-medium text-gray-500',
-    input:
-      'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
+  input:
+  'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 text-gray-400 select-none pointer-events-none opacity-60',
+
   }
   console.log(folderPath);
   
@@ -154,9 +155,10 @@ export function CustomForm({
                         placeholder={fieldItem.placeholder}
                         hidden={fieldItem.hidden}
                         isPlaceholder={fieldItem.isPlaceholder}
-                        styles={
-                          fieldItem.disabled ? disabledStyle : fieldItem.styles
-                        }
+                        styles={{
+    ...(fieldItem.disabled ? disabledStyle : fieldItem.styles),
+    wrapper: `${fieldItem.disabled ? "pointer-events-none" : ""}`
+  }}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value, form)
                           form.setFieldValue(name, value)
