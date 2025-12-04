@@ -97,9 +97,10 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     if (window.innerWidth < 1024) closeSidebar();
   }}
   className={`font-normal w-full flex items-center ${isOpen ? 'justify-start px-3 gap-1' : 'justify-center'} rounded-lg
-    ${isActive ? 'bg-[#05868E] text-white' : 'bg-[#05868E] text-white'} 
-    hover:bg-#05868E] hover:text-white 
-    py-2 text-sm lg:text-base transition`}
+    ${isActive ? 'bg-[rgb(73,169,169)] text-white' : 'bg-[rgb(5,134,142)] text-white'} 
+                  hover:bg-[rgb(73,169,169)] hover:text-white 
+                  px-2 py-2 text-sm lg:text-base`}
+
 >
   {item.icon && <item.icon size={16} />}
   {isOpen && <span className="truncate">{item.label}</span>}

@@ -87,6 +87,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
     equipmentCategory: '',
     manufacture: '',
     remarks: '',
+    categoryId:'',
     status: 'Active',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -221,10 +222,14 @@ useEffect(() => {
   // 📌 Update Handler
   // ---------------------------
   function onUpdate(data: EquipmentTypeUpdateDTO): void {
+    console.log(data);
+    
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
     )
+    console.log(category);
+    
     const manufacturer = manufacturerList.find(
       (m) => m.equipmentMakeName === data.manufacturer,
     )
@@ -235,7 +240,7 @@ useEffect(() => {
       status: data.status === 'Active' ? 1 : 0,
       equipmentType: data.equipmentType,
       lastUpdatedBy: String(session?.userId),
-      categoryId: category ? Number(category.categoryId) : 0,
+      categoryId: Number(category?.categoryId),
       // Optionally include manufacturerId if API expects it
       // manufacturerId: manufacturer ? Number(manufacturer.manufacturerId) : 0,
     }
@@ -244,13 +249,13 @@ useEffect(() => {
       { equipmentTypeId: data.equipmentTypeId!, equipmentType: payload },
       {
         onSuccess: () => {
-          toast.success('Equipment Type updated successfully!')
+          toast.success('Equipment Model updated successfully!')
           handleClose()
         },
         onError: (error: any) =>{
             const status = error?.response?.status;
            if (status === 406) {
-    toast.error("Equipment Type already exists");
+    toast.error("Equipment Model already exists");
   } else {
     toast.error(
       `Failed to update Equipment Type: ${error?.message ?? "Unknown error"}`
@@ -263,7 +268,7 @@ useEffect(() => {
   // ---------------------------
   // Handlers for dependent dropdowns
   // ---------------------------
-  const handleSectorChange = (name: string, value: string) => {
+  const handleSectorChange = (name: string, value: string,form:any) => {
     const selectedSector = sectorList.find((s) => s.sectorName === value)
     setSectorId(selectedSector?.sectorTypeId || null)
     setFormFields((prev: any) => ({
@@ -272,6 +277,7 @@ useEffect(() => {
       equipmentCategory: '',
       manufacture: '',
     }))
+        form.setFieldValue('equipmentCategory', "")
     setCategoryId(null)
   }
 

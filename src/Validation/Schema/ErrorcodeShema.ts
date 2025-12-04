@@ -32,7 +32,7 @@ export const ErrorCodeUpdateSchema = z.object({
   status: z.number(),    
   errorId:z.number() .optional()   ,     
 customerName:z.any().optional(),
- customerId:z.number().optional(),
+ customerId:z.any().optional(),
   companyId: z.number()  ,
    equipmentType:z.string().optional()  , 
     equipmentCategory:z.string().optional()  , 

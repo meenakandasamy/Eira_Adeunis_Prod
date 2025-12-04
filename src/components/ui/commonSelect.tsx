@@ -54,7 +54,7 @@ export const CommonSelect: React.FC<CommonSelectProps> = ({
     <div className={`relative ${className}`} ref={dropdownRef}>
       <div
         className="flex items-center border rounded px-2 py-1 bg-white dark:bg-[var(--background)] cursor-pointer"
-        onClick={() => setIsOpen(!isOpen)}
+        // onClick={() => setIsOpen(!isOpen)}
       >
         <input
           type="text"
@@ -70,12 +70,26 @@ export const CommonSelect: React.FC<CommonSelectProps> = ({
             setIsOpen(true);
           }}
         />
+{isOpen ? (
+  <ChevronUp
+    size={18}
+    className="text-gray-500 cursor-pointer"
+    onClick={(e) => {
+      e.stopPropagation(); // prevents input click
+      setIsOpen(false);
+    }}
+  />
+) : (
+  <ChevronDown
+    size={18}
+    className="text-gray-500 cursor-pointer"
+    onClick={(e) => {
+      e.stopPropagation(); // prevents input click
+      setIsOpen(true);
+    }}
+  />
+)}
 
-        {isOpen ? (
-          <ChevronUp size={18} className="text-gray-500" />
-        ) : (
-          <ChevronDown size={18} className="text-gray-500" />
-        )}
       </div>
 
       {isOpen && (

@@ -21,7 +21,7 @@ export enum ErrorCodeQuery {
 
 enum ErrorCodeEndpoints {
   getAllErrorCodesByCustomerId = import.meta.env.VITE_GET_ALL_CUSTOMERS_BY_COMPANY_ID,
-  getAllCategoryListByCustomerId = import.meta.env.VITE_GET_ALL_CATEGORY_BY_CUSTOMER_ID,
+  getAllCategoryList = import.meta.env.VITE_GET_ALL_CATEGORY,
   getAllEquipmentTypeList = import.meta.env.VITE_GET_ALL_EQUIPMENT_TYPE_LIST,
     getAllErrorStatusList = import.meta.env.VITE_GET_ALL_STATUS_LIST, 
       addErrorCode = import.meta.env.VITE_ADD_ERROR_CODE, // ✅ NEW
@@ -57,10 +57,10 @@ export const FetchErrorCodesByEquipmentType = async (equipmentTypeId: number) =>
 };
 
 
-export const FetchCategoryListByCustomerId = async (id:Number) => {
+export const FetchCategoryListBy = async () => {
   try {
     const response = await baseUrl.get(
-      `${ErrorCodeEndpoints.getAllCategoryListByCustomerId}/${id}`
+      `${ErrorCodeEndpoints.getAllCategoryList}`
     );
     return response.data;
   } catch (error: any) {
@@ -139,7 +139,7 @@ export const UpdateErrorById = async (data: {
 
 export const errorCodeServices = {
   FetchAllErrorCodes,
-  FetchCategoryListByCustomerId,
+  FetchCategoryListBy,
   FetchAllEquipmentTypeList,
   FetchAllErrorStatusList,
   AddErrorCode,

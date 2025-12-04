@@ -28,9 +28,9 @@ import { se } from 'date-fns/locale'
 
 interface Errorcode extends BaseProps {}
 
-  export const Errorcode = (props: Errorcode): JSX.Element => {
-  const { hasCreateAccess, hasUpdateAccess, session } = props;
-  const OEM=session.userTypeName === 'OEM'
+export const Errorcode = (props: Errorcode): JSX.Element => {
+  const { hasCreateAccess, hasUpdateAccess, session } = props
+  const OEM = session.userTypeName === 'OEM'
   const router = useRouter()
   interface Equipment {
     equipmentTypeId: number
@@ -60,58 +60,59 @@ interface Errorcode extends BaseProps {}
     approvedBy: '',
     status: 'Active',
     errorId: '',
-    equipmentTypeId:0,
-    equipmentTypeName:"",
-   categoryId:0,
-    companyId:session.customerId
+    equipmentTypeId: 0,
+    equipmentTypeName: '',
+    categoryId: 0,
+    companyId: session.customerId,
   }
-  
+
   const [formFields, setFormFields] = useState<any>(defaultValues)
-    console.log(formFields,"formFields");
+  console.log(formFields, 'formFields')
   const [datalogger, setDataloggerFields] = useState<any>([])
   const [isOpen, setIsOpen] = useState(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [equipmentTypeIdd, setEquipmentType] = useState<Array<Equipment>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [equipmenttypeId, setEqiuipmenttypeId] = useState<number | null>(null)
-    const [equipmenttypename, setEqiuipmenttypename] = useState<string | null>(null)
+  const [equipmenttypename, setEqiuipmenttypename] = useState<string | null>(
+    null,
+  )
   const [errorCodes, setErrorCodes] = useState<Customer[]>([])
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
-const EquipmentIdds = equipmentTypeIdd
-  .map(item => ({
-    ...item,
-    equipmentType: item.equipmentType.trim(), // remove leading/trailing spaces
-  }))
-  .sort((a, b) => {
-    const aType = a.equipmentType;
-    const bType = b.equipmentType;
+  const EquipmentIdds = equipmentTypeIdd
+    .map((item) => ({
+      ...item,
+      equipmentType: item.equipmentType.trim(), // remove leading/trailing spaces
+    }))
+    .sort((a, b) => {
+      const aType = a.equipmentType
+      const bType = b.equipmentType
 
-    const aIsNumber = /^\d/.test(aType);
-    const bIsNumber = /^\d/.test(bType);
+      const aIsNumber = /^\d/.test(aType)
+      const bIsNumber = /^\d/.test(bType)
 
-    // If one starts with a number and the other doesn't, numbers come first
-    if (aIsNumber && !bIsNumber) return -1;
-    if (!aIsNumber && bIsNumber) return 1;
+      // If one starts with a number and the other doesn't, numbers come first
+      if (aIsNumber && !bIsNumber) return -1
+      if (!aIsNumber && bIsNumber) return 1
 
-    // If both are numbers, compare numerically
-    if (aIsNumber && bIsNumber) {
-      return parseFloat(aType) - parseFloat(bType);
-    }
+      // If both are numbers, compare numerically
+      if (aIsNumber && bIsNumber) {
+        return parseFloat(aType) - parseFloat(bType)
+      }
 
-    // Otherwise, compare alphabetically (case-insensitive)
-    return aType.localeCompare(bType, undefined, { sensitivity: 'base' });
-  });
+      // Otherwise, compare alphabetically (case-insensitive)
+      return aType.localeCompare(bType, undefined, { sensitivity: 'base' })
+    })
   useEffect(() => {
-    if (equipmentTypeIdd.length > 0) {
-      console.log(EquipmentIdds);
-      
-      setEqiuipmenttypeId(EquipmentIdds[0].equipmentTypeId)
+    if (equipmentTypeIdd.length > 0 && equipmenttypeId === null) {
+      setEqiuipmenttypeId(EquipmentIdds[0]?.equipmentTypeId ?? null)
     }
   }, [equipmentTypeIdd])
-  
+  console.log(equipmenttypename)
+
   const putMutation = useMutationFn(
     UpdateErrorById,
     ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
@@ -126,8 +127,7 @@ const EquipmentIdds = equipmentTypeIdd
       api: FetchAllEquipmentTypeList,
       setState: setEquipmentType,
     },
-   
-  
+
     {
       queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
       api: errorCodeServices.FetchAllEquipmentTypeList,
@@ -137,6 +137,11 @@ const EquipmentIdds = equipmentTypeIdd
       queryKey: ErrorCodeQuery.GET_ALL_ERROR_STATUS_LIST,
       api: errorCodeServices.FetchAllErrorStatusList,
       setState: setStatusList,
+    },
+    {
+      queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES,
+      api: errorCodeServices.FetchCategoryListBy,
+      setState: setCategoryList,
     },
   ])
 
@@ -161,17 +166,11 @@ const EquipmentIdds = equipmentTypeIdd
       },
       id: equipmenttypeId ?? '',
     },
-     {
+    {
       queryKey: ErrorCodeQuery.GET_ALL_ERROR_CODES,
       api: errorCodeServices.FetchAllErrorCodes,
       setState: setErrorCodes,
-       id:session.companyId,
-    },
-      {
-      queryKey: ErrorCodeQuery.GET_ALL_CATEGORIES,
-      api: errorCodeServices.FetchCategoryListByCustomerId,
-      setState: setCategoryList,
-       id:session.customerId,
+      id: session.companyId,
     },
   ]
   useQueriesFnWithId(StateCallQuery)
@@ -183,31 +182,32 @@ const EquipmentIdds = equipmentTypeIdd
   }
 
   const handleOptionClick = (option: string, row: any) => {
-    console.log(row);
-    
+    console.log(row)
+
     if (option === 'Edit') {
       setEdit(true)
       setIsOpen(true)
       setFormFields((prev) => {
         const filteredValues: any = {}
         Object.keys(defaultValues).forEach((key) => {
-          filteredValues[key] = row[key] ?? defaultValues[key] // fallback to default
+          filteredValues[key] = row[key] ?? defaultValues[key]
         })
         const priorityLabel =
           filteredValues.priority === 1
             ? 'Low'
             : filteredValues.priority === 2
               ? 'Medium'
-              : 'High' 
+              : 'High'
         const datas = {
           priority: priorityLabel,
-          customerName: Array(row.customerName+"--"+row.customerId),
+          customerName: Array(row.customerName + '--' + row.customerId),
+          equipmentTypeName: row.equipmentType,
           ...filteredValues,
         }
 
         console.log('Formatted Data:', datas)
 
-        return datas 
+        return datas
       })
     }
   }
@@ -217,11 +217,14 @@ const EquipmentIdds = equipmentTypeIdd
       (data) => data.equipmentType === value,
     )
     console.log(equipment)
-  setEqiuipmenttypename(equipment[0]?.equipmentType)
+    setEqiuipmenttypename(equipment[0]?.equipmentType)
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
   function onSubmit(data: ErrorcodeDTO): void {
-        const ids = data.customerName.map((v:any) => Number(v.split('--')[1]))
+    const ids = OEM
+      ? data?.customerName?.map((v: any) => Number(v?.split('--')?.[1])) || []
+      : [session?.customerId]
+
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -242,22 +245,19 @@ const EquipmentIdds = equipmentTypeIdd
     const payload: ErrorcodeDTO = {
       ...filteredData,
       categoryId: Number(data?.categoryId),
-       customerId: Number(ids),
+      customerIds: ids,
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       approvedBy: String(session.userName),
       createdBy: String(User),
-
     }
-console.log(payload);
-
     postMutation.mutate(
       { error: payload },
       {
         onSuccess: () => {
           toast.success('Error added successfully!')
           setIsOpen(false)
-            setEqiuipmenttypename(String(formFields.equipmentTypeName))
+          setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
         },
@@ -269,7 +269,7 @@ console.log(payload);
     )
   }
   function onUpdate(data: ErrorcodeUpdateDTO): void {
-         const ids = data.customerName.map((v:any) => Number(v.split('--')[1]))
+    const ids = data.customerName.map((v: any) => Number(v.split('--')[1]))
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
       String(data.priority) === 'High'
@@ -277,7 +277,6 @@ console.log(payload);
         : String(data.priority) === 'Medium'
           ? 2
           : 1
-
 
     const {
       equipmentType,
@@ -290,17 +289,14 @@ console.log(payload);
 
     const payload: ErrorcodeUpdateDTO = {
       ...filteredData,
-      customerId: OEM?Number(ids):session.customerId,
-      companyId:session.companyId,
+      customerId: OEM ? Number(ids) : session.customerId,
+      companyId: session.companyId,
       status: Number(status[0]?.value),
       priority: Number(prioritys),
       lastUpdatedBy: String(User),
       errorCode: String(data?.errorCode),
-approvedBy: String(session.userName),
+      approvedBy: String(session.userName),
     }
-
-    console.log('Data before validation:', payload)
-
     putMutation.mutate(
       {
         ErrorId: data.errorId,
@@ -310,6 +306,8 @@ approvedBy: String(session.userName),
         onSuccess: () => {
           toast.success('Error Updated  successfully!')
           setIsOpen(false)
+          setEqiuipmenttypename(String(formFields.equipmentType))
+          setEqiuipmenttypeId(formFields.equipmentTypeId)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
@@ -377,13 +375,6 @@ approvedBy: String(session.userName),
       view: true,
       filterable: true,
     },
-    // {
-    //   id: 'approvedBy',
-    //   label: 'Approved By',
-    //   defaultView: true,
-    //   view: true,
-    //   filterable: true,
-    // },
     {
       id: 'status',
       label: 'Status',
@@ -410,52 +401,55 @@ approvedBy: String(session.userName),
       label: 'Error Codes',
       type: 'number',
       placeholder: 'Error Code',
-  required: true,
-     styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-    },
-   ...(OEM
-      ? [
-        {
-          name: 'customerName',
-          label: 'Customer Name',
-          type: 'multiSelect',
-          placeholder: 'Choose Customer',
-        required: true,
-          onChange: (_: any, value: string[]) => {
-    setFormFields({ ...formFields, customerName: value });
-  },
-  disabled:edit,
-  value: formFields.customerName || [],
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
-        },    ]
+    },
+    ...(OEM
+      ? [
+          {
+            name: 'customerName',
+            label: 'Customer Name',
+            type: 'multiSelect',
+            placeholder: 'Choose Customer',
+            required: true,
+            onChange: (_: any, value: string[]) => {
+              setFormFields({ ...formFields, customerName: value })
+            },
+            disabled: edit,
+            value: formFields.customerName || [],
+            styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
+          },
+        ]
       : []),
-   
+
     {
       name: 'equipmentCategory',
       label: 'Equipment Category',
       type: 'select',
       placeholder: 'Equipment Category',
-            onChange: (name: string, value: any,form:any) => {
-        const categoryId = categoryList.find((c) => c.equipmentCategory === value)?.categoryId
-               form.setFieldValue('categoryId',categoryId)
+      onChange: (name: string, value: any, form: any) => {
+        const categoryId = categoryList.find(
+          (c) => c.equipmentCategory === value,
+        )?.categoryId
+        form.setFieldValue('categoryId', categoryId)
         setFormFields((prev: any) => ({
           ...prev,
           categoryId: categoryId,
           [name]: value,
         }))
       },
-    required: true,
-    styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -468,16 +462,22 @@ approvedBy: String(session.userName),
       type: 'select',
       placeholder: 'Equipment Model',
       required: true,
-         onChange: (name: string, value: any,form:any) => {
-        const equipmentTypeId = equipmentTypeIdd.find((c) => c.equipmentType === value)?.equipmentTypeId
-               form.setFieldValue('equipmentTypeId',equipmentTypeId)
+      onChange: (name: string, value: any, form: any) => {
+        const equipmentTypeId = equipmentTypeIdd.find(
+          (c) => c.equipmentType === value,
+        )?.equipmentTypeId
+        console.log(equipmentTypeId)
+
+        form.setFieldValue('equipmentTypeId', equipmentTypeId)
+        form.setFieldValue('equipmentType', value)
         setFormFields((prev: any) => ({
           ...prev,
-          equipmentTypeId: equipmentTypeIdd,
+          equipmentTypeId: equipmentTypeId,
+          equipmentTypeName: value,
           [name]: value,
         }))
       },
-    styles: {
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -489,8 +489,8 @@ approvedBy: String(session.userName),
       label: 'Description',
       type: 'text',
       placeholder: 'Description',
-    required: true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -502,7 +502,7 @@ approvedBy: String(session.userName),
       label: 'Error Message',
       type: 'text',
       placeholder: 'Error Message',
-    required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -515,7 +515,7 @@ approvedBy: String(session.userName),
       label: 'Error Type',
       type: 'text',
       placeholder: 'Error Type',
-     required: true,
+      required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -528,8 +528,8 @@ approvedBy: String(session.userName),
       label: 'Priority',
       type: 'select',
       placeholder: 'High',
-     required: true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -553,10 +553,10 @@ approvedBy: String(session.userName),
       name: 'status',
       label: 'Status',
       type: 'select',
-            disabled:!edit,
+      disabled: !edit,
       placeholder: 'Error Type',
-     required: true,
-     styles: {
+      required: true,
+      styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -565,24 +565,21 @@ approvedBy: String(session.userName),
     },
   ]
 
-  
   const options = {
-    
     priority: ['High', 'Medium', 'Low'],
-  customerName: errorCodes
-  .map((c) => c.customerName+ "--" +c.customerId|| '')
-  .filter(Boolean)
-  .sort((a, b) => a.localeCompare(b)),
+    customerName: errorCodes
+      .map((c) => c.customerName + '--' + c.customerId || '')
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
-equipmentCategory: categoryList
-  .map((c) => c.equipmentCategory || '')
-  .filter(Boolean)
-  .sort((a, b) => a.localeCompare(b)),
+    equipmentCategory: categoryList
+      .map((c) => c.equipmentCategory || '')
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
-equipmentType: EquipmentIdds
-  .map((e) => e.equipmentType || '')
-  .filter(Boolean)
-  .sort((a, b) => a.localeCompare(b)),
+    equipmentType: EquipmentIdds.map((e) => e.equipmentType || '')
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
 
     status: statusList.map((s) => s.label),
   }
@@ -608,66 +605,67 @@ equipmentType: EquipmentIdds
     { label: 'Active Errors', value: 'active' },
     { label: 'Inactive Errors', value: 'inactive' },
   ]
- return (
-  <div className="m-4">
-    {isLoading || Tableloading ? (
-      // Show loader when loading or table is empty
-      <div className="flex justify-center items-center h-[80vh]">
-        <Loader />
-      </div>
-    ) : isError ? (
-      toast.error('Failed to load Error Codes!')
-    ) : (
-      <CustomTable
-        headcells={headCells}
-        rows={tableValue}
-        pageName="Error Codes"
-        functions={allFunctions}
-        access={{
-          hasCreateAccess: hasCreateAccess,
-          hasUpdateAccess: hasUpdateAccess,
-        }}
-        tabsData={tabs}
-        isdropdown={true}
-        labeldata="Equipment Model:"
-        customSelectOptions={{
-          options: options.equipmentType,
-          selectedValue: equipmenttypename || EquipmentIdds[0]?.equipmentType,
-          onChange: (value: any) => handleEquipmentTypeChange(value),
-        }}
-        hide={{
-          add: !hasCreateAccess,
-          filter: false,
-          hidden: false,
-          download: false,
-          uploadDownload: true,
-          downloadTemplate: true,
-          Delete: true,
-        }}
-      />
-    )}
+  return (
+    <div className="m-4">
+      {isLoading || Tableloading ? (
+        // Show loader when loading or table is empty
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
+      ) : isError ? (
+        toast.error('Failed to load Error Codes!')
+      ) : (
+        <CustomTable
+          headcells={headCells}
+          rows={tableValue}
+          pageName="Error Codes"
+          functions={allFunctions}
+          access={{
+            hasCreateAccess: hasCreateAccess,
+            hasUpdateAccess: hasUpdateAccess,
+          }}
+          tabsData={tabs}
+          isdropdown={true}
+          labeldata="Equipment Model:"
+          customSelectOptions={{
+            options: options.equipmentType,
+            selectedValue: equipmenttypename || EquipmentIdds[0]?.equipmentType,
+            onChange: (value: any) => handleEquipmentTypeChange(value),
+          }}
+          hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: false,
+            uploadDownload: true,
+            downloadTemplate: true,
+            Delete: true,
+          }}
+        />
+      )}
 
-    {isOpen && (
-      <div className="fixed inset-0 flex items-center justify-center z-50">
-        <Modal open={isOpen} onClose={() => setIsOpen(false)}>
-          <div className="max-h-[90vh] overflow-auto">
-            <CustomForm
-              initialValues={formFields}
-              submitFunction={(data) =>
-                edit ? onUpdate(data) : onSubmit(data)
-              }
-              onClose={handleClose}
-              fields={fields}
-              options={options}
-              styles={formStyles}
-              label={edit ? 'Update Error Code Details' : 'Create New Error Code'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
-          </div>
-        </Modal>
-      </div>
-    )}
-  </div>
-);
-
+      {isOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <Modal open={isOpen} onClose={() => setIsOpen(false)}>
+            <div className="max-h-[90vh] overflow-auto">
+              <CustomForm
+                initialValues={formFields}
+                submitFunction={(data) =>
+                  edit ? onUpdate(data) : onSubmit(data)
+                }
+                onClose={handleClose}
+                fields={fields}
+                options={options}
+                styles={formStyles}
+                label={
+                  edit ? 'Update Error Code Details' : 'Create New Error Code'
+                }
+                buttonLabel={edit ? 'Update' : 'Submit'}
+              />
+            </div>
+          </Modal>
+        </div>
+      )}
+    </div>
+  )
 }
