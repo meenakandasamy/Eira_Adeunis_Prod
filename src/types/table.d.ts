@@ -74,6 +74,7 @@ isTableLoading?:boolean;
       ondownloadreportdata?:Array<Row>
   tabsData:Array<Tab>;
   isdropdown?:boolean;
+  isapicall?:boolean;
   tablabel?:String
   functions?: allFns;
   access: { hasCreateAccess: boolean; hasUpdateAccess: boolean ;hasUploadAccess?: boolean,hasDownloadAccess?:boolean};

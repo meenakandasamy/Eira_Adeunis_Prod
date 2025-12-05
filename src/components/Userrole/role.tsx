@@ -129,7 +129,7 @@ const state=[     {
    
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
-      api:FetchCompanyId,
+      api:session.userTypeName==="OEM"?FetchCompanyId:FetchAllRoles,
  setState: (data: Array<Row>) => {
   const modified = data
     .map((item) => ({
@@ -159,8 +159,6 @@ const state=[     {
 function onSubmit(data: RoleDTO): void {
   const filteredData = { ...data };
   delete filteredData["Select All"];
-
-  // STEP 2: Validation – At least ONE screen must have at least ONE permission
   let hasAnyPermission = false;
 
   for (const activityInfo of filteredAndSorted) {
@@ -509,7 +507,7 @@ console.log(filteredAndSorted);
 
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Loader shows during fetch or empty transition
+    {isLoading ? ( // 👈 Loader shows during fetch or empty transition
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

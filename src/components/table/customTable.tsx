@@ -82,21 +82,31 @@ export const CustomTable = ({
     key: string
     direction: 'asc' | 'desc'
   } | null>(null)
-
+const priorityOrder = { Low: 1, Medium: 2, High: 3 };
 const sortedRows = React.useMemo(() => {
   if (!sortConfig?.key) return rows;
 
   return [...rows].sort((a, b) => {
     const key = sortConfig.key;
 
+    // ✅ Custom priority sorting
+    if (key === "priority") {
+      const aVal = priorityOrder[a.priority] ?? 0;
+      const bVal = priorityOrder[b.priority] ?? 0;
+
+      return sortConfig.direction === "asc"
+        ? aVal - bVal
+        : bVal - aVal;
+    }
+
+    // ------- EXISTING CODE BELOW ---------
     const valA = a[key];
     const valB = b[key];
 
-    const isEmpty = (v: any) =>
+    const isEmpty = (v) =>
       v === null || v === undefined || v === "" || v === "-";
 
-    // Convert empty values to 0 for numeric comparison
-    const normalizeNum = (v: any) => (isEmpty(v) ? 0 : Number(v));
+    const normalizeNum = (v) => (isEmpty(v) ? 0 : Number(v));
 
     const aNum = normalizeNum(valA);
     const bNum = normalizeNum(valB);
@@ -104,10 +114,10 @@ const sortedRows = React.useMemo(() => {
     const bothNumeric = !isNaN(aNum) && !isNaN(bNum);
 
     if (bothNumeric) {
-      return sortConfig.direction === "asc" ? aNum - bNum : bNum - aNum;
+      return sortConfig.direction === "asc" ?
+        aNum - bNum : bNum - aNum;
     }
 
-    // String sorting (empty is "")
     const aStr = isEmpty(valA) ? "" : String(valA).toLowerCase();
     const bStr = isEmpty(valB) ? "" : String(valB).toLowerCase();
 
@@ -117,14 +127,6 @@ const sortedRows = React.useMemo(() => {
     return 0;
   });
 }, [rows, sortConfig]);
-
-
-
-
-
-
-console.log(sortedRows);
-
 
   const filteredRows = React.useMemo(() => {
     let tempRows = sortedRows
@@ -152,6 +154,8 @@ console.log(sortedRows);
   }, [sortedRows, selectedTab, searchTerm, headcells])
 
   const handleSort = (columnId: string) => {
+    console.log(columnId);
+    
     setSortConfig((prev) => {
       if (prev?.key === columnId) {
         return {
@@ -241,8 +245,6 @@ function optionPopup(row: Row) {
     optionHandler?.('Edit',row)
   }
   function handleOnclick(row: Row) {
-    console.log(row);
-    
     onClick?.(row)
   }
  function handleChckbox(row: Row) {

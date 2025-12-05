@@ -148,6 +148,7 @@ const displayedValue = values.includes(field.state.value)
 
         <button
           type="button"
+            disabled={disabled}
         onClick={(e) => {
     e.stopPropagation();   // prevent input focus from triggering
     const next = !isOpen;
@@ -164,11 +165,11 @@ const displayedValue = values.includes(field.state.value)
   className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
 >
         
-          {isOpen ? (
-            <ChevronUp className="w-4 h-4" />
-          ) : (
-            <ChevronDown className="w-4 h-4" />
-          )}
+    {isOpen && !disabled ? (
+  <ChevronUp className="w-4 h-4" />
+) : (
+  <ChevronDown className="w-4 h-4" />
+)}
         </button>
 
         {/* 🔥 PORTAL DROPDOWN */}
