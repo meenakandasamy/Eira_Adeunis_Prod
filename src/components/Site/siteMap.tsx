@@ -259,6 +259,7 @@ siteNames: user.sitemap
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
+              disabled:!edit,
      required: true,
    styles: {
         wrapper: 'flex flex-col gap-1',
@@ -270,7 +271,7 @@ siteNames: user.sitemap
   ]
 
   const options = {
-    status: status.map((state) => state.label),
+   status: ['Active', 'Inactive'],
     customerName: customerdata.map((type) => type.customerName),
     siteName: siteList.map((site) => site.siteName+"--"+site.siteId),
     userName: userList.map((user) => user.userName).filter(Boolean).sort((a, b) => a.localeCompare(b)),
