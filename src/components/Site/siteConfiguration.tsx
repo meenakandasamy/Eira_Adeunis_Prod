@@ -1157,14 +1157,39 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     userName: Userlist.map((u) => u.userName + '--' + u.userId)
       .filter((name): name is string => Boolean(name))
       .sort((a, b) => a.localeCompare(b)),
-    timezoneName: timezone
-      .map((tz) => ({
-        label: `(${tz.utcoffset}) ${tz.timezoneName}`,
-        sortKey: tz.timezoneName ?? '',
-      }))
-      .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
-      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
-      .map((tz) => tz.label),
+   timezoneName: timezone
+  .map((tz) => {
+    const label = `(${tz.utcoffset}) ${tz.timezoneName}`;
+
+    // Extract UTC offset in minutes → used for numeric sorting
+    // Expected tz.utcoffset format: "UTC+05:30" or "UTC-04:00"
+    const match = tz.utcoffset?.match(/UTC([+-]\d{2}):(\d{2})/);
+    let offsetMinutes = 0;
+
+    if (match) {
+      const hours = parseInt(match[1]);
+      const minutes = parseInt(match[2]);
+      offsetMinutes = hours * 60 + minutes;
+    }
+
+    return {
+      label,
+      sortKey: tz.timezoneName ?? '',
+      offset: offsetMinutes,
+    };
+  })
+  .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
+  .sort((a, b) => {
+    // 1️⃣ First sort by UTC offset (like Windows)
+    if (a.offset !== b.offset) {
+      return a.offset - b.offset;
+    }
+
+    // 2️⃣ If offset same → alphabetical
+    return a.sortKey.localeCompare(b.sortKey);
+  })
+  .map((tz) => tz.label),
+
     country: countrytype
       .map((country) => country.countryName)
       .filter((name): name is string => Boolean(name))
