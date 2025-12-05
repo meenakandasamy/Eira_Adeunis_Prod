@@ -151,18 +151,42 @@ console.log(filteredData);
     },
   })
 
-  const SummaryBox = ({ label,datalabel,datavalue ,value }: { label: string;datalabel:string; value: string ,datavalue:string}) => (
+  const SummaryBox = ({
+  label,
+  datalabel,
+  value,
+  datavalue
+}: {
+  label: string;
+  datalabel: string;
+  value: any;
+  datavalue: any;
+}) => {
+  const formatValue = (v: any) => {
+  if (v === null || v === undefined) return "-";
+
+  const num = parseFloat(v);
+  if (!isNaN(num) && num === 0) return "-";
+
+  return v;
+};
+
+
+  return (
     <div className="text-center">
       <div className="text-xs text-gray-500 dark:text-white">{label}</div>
       <div className="text-base font-semibold text-gray-800 dark:text-white mb-7">
-        {value}
+        {formatValue(value)}
       </div>
-       <div className="text-xs text-gray-500 dark:text-white">{datalabel}</div>
+
+      <div className="text-xs text-gray-500 dark:text-white">{datalabel}</div>
       <div className="text-base font-semibold text-gray-800 dark:text-white">
-        {datavalue}
+        {formatValue(datavalue)}
       </div>
     </div>
-  )
+  );
+};
+
 
   useEffect(() => {
     setTheme(darkMode ? 'dark' : 'default')
