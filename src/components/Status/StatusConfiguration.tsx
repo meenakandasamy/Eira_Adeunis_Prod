@@ -66,6 +66,7 @@ label?: string;
   const [isOpen, setIsOpen] = useState(false);
    const [status, setStatus] = useState<Array<status>>([]);
   const [edit, setEdit] = useState<boolean>(false);
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
   const [customerdata,setCustomer]= useState<Array<customerdata>>([]);
 
@@ -113,6 +114,7 @@ label?: string;
 
 
 function onSubmit(data: statusDTO): void {
+    setisApicall(true)
 
 const {customerName,statusMasterId,...filter}=data
   const payload: statusDTO = {
@@ -130,8 +132,12 @@ const {customerName,statusMasterId,...filter}=data
         toast.success('Status Master added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
+                    setisApicall(false)
+
       },
       onError: (error: any) => {
+                    setisApicall(false)
+
         toast.error(`Failed to add Status Master: ${error.message || error}`);
         setFormFields(defaultValues);
       },
@@ -141,6 +147,8 @@ const {customerName,statusMasterId,...filter}=data
 
 
   function onUpdate(data: statusUpdateDTO): void {
+        setisApicall(true)
+
 const {customerName,...filter}=data
   const payload: statusUpdateDTO = {
     ...filter, 
@@ -158,8 +166,12 @@ const {customerName,...filter}=data
           toast.success('Status Master updated successfully!');
           setIsOpen(false);
           setFormFields(defaultValues); // Reset form fields
+                      setisApicall(false)
+
         },
         onError: (error: any) => {
+                      setisApicall(false)
+
           toast.error(`Failed to update Status Master: ${error.message || error}`);
           setFormFields(defaultValues);
         },
@@ -360,14 +372,18 @@ customerName: customerdata
             onClose={handleClose}
             fields={fields}
             options={options}
+                           isapicall={apicall}
             styles={formStyles}
             label={
               edit
                 ? 'Update Status Master Details'
                 : 'Create New Status Master'
             }
-            buttonLabel={edit ? 'Update' : 'Submit'}
-          />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}          />
         </Modal>
       </div>
     )}

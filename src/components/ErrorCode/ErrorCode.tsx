@@ -80,6 +80,7 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
   const [errorCodes, setErrorCodes] = useState<Customer[]>([])
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
   const EquipmentIdds = equipmentTypeIdd
@@ -221,6 +222,8 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
   function onSubmit(data: ErrorcodeDTO): void {
+        setisApicall(true)
+
     const ids = OEM
       ? data?.customerName?.map((v: any) => Number(v?.split('--')?.[1])) || []
       : [session?.customerId]
@@ -260,15 +263,19 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
           setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(payload.equipmentTypeId)
           setFormFields(defaultValues)
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to add error: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
-    )
+    ) 
   }
   function onUpdate(data: ErrorcodeUpdateDTO): void {
+    setisApicall(true)
+
     const ids = data.customerName.map((v: any) => Number(v.split('--')[1]))
     const status = statusList?.filter((v) => v.label === String(data.status))
     const prioritys =
@@ -309,8 +316,10 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
           setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(formFields.equipmentTypeId)
           setFormFields(defaultValues)
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to add error: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -656,12 +665,16 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
                 onClose={handleClose}
                 fields={fields}
                 options={options}
+                               isapicall={apicall}
                 styles={formStyles}
                 label={
                   edit ? 'Update Error Code Details' : 'Create New Error Code'
                 }
-                buttonLabel={edit ? 'Update' : 'Submit'}
-              />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}              />
             </div>
           </Modal>
         </div>

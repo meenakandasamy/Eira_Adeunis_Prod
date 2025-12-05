@@ -66,6 +66,7 @@ export default function RouteComponent(): JSX.Element {
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [status, setStatus] = useState<Array<StatusOption>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [Tableloading, setTableloading] = useState<boolean>(true)
@@ -117,6 +118,7 @@ export default function RouteComponent(): JSX.Element {
   const postMutation = useMutationFn(AddNewstatus, statusQuery.GET_ALL_STATUS)
 
   function onSubmit(data: statusmasterDTO): void {
+        setisApicall(true)
     const payload: statusmasterDTO = {
       derivedStatus: Number(data?.derivedStatusId),
       status: Number(1),
@@ -134,8 +136,10 @@ console.log(payload);
         onSuccess: () => {
           toast.success('Status  Configuration Of Master added successfully!')
           handleClose()
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to add Status Master: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -144,6 +148,7 @@ console.log(payload);
   }
 
   function onUpdate(data: statusmasterUpdateDTO): void {
+        setisApicall(true)
     const payload: statusmasterUpdateDTO = {
 
             statusCode: Number(data?.statusCode),
@@ -165,8 +170,10 @@ console.log(payload);
         onSuccess: () => {
           toast.success('Status  Configuration Of Master updated successfully!')
           handleClose()
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to update status: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -430,14 +437,18 @@ console.log(payload);
             onClose={handleClose}
             fields={fields}
             options={options}
+                           isapicall={apicall}
             styles={formStyles}
             label={
               edit
                 ? `Update Status Configuration Details of Master ${filteredMaster[0]?.statusMasterName}`
                 : `Create New Status Configuration of Master ${filteredMaster[0]?.statusMasterName}`
             }
-            buttonLabel={edit ? 'Update' : 'Submit'}
-          />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}          />
         </Modal>
       </div>
     )}

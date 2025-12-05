@@ -80,6 +80,7 @@ export default function EquipmentCategory(
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [sectorTypes, setSectorTypes] = useState<
@@ -171,8 +172,11 @@ export default function EquipmentCategory(
   }
 
   function onUpdate(
+    
     data: categoryUpdateDTO & { categoryId?: number | string },
   ): void {
+        setisApicall(true)
+
     const { status, categoryId, sectorTypeId, ...rest } = data as any
 
     // Find the sectorTypeId from the sector name
@@ -201,8 +205,10 @@ export default function EquipmentCategory(
           toast.success('Category updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           const data=error.response.status
           if(data===406){
              toast.error("Category name and sector type already exists")
@@ -382,14 +388,18 @@ export default function EquipmentCategory(
             onClose={handleClose}
             fields={fields}
             options={options}
+                           isapicall={apicall}
             styles={formStyles}
             label={
               edit
                 ? 'Update Equipment Category'
                 : 'Create New Equipment Category'
             }
-            buttonLabel={edit ? 'Update' : 'Submit'}
-            ondropChange={() => {}}
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            ondropChange={() => {}}
           />
         </Modal>
       </div>

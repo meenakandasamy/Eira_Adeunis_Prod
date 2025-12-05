@@ -104,6 +104,7 @@ interface Standardparameter extends BaseProps {}
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [status, setStatus] = useState<Array<status>>([])
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [Customer, setCustomer] = useState<customer[]>([])
 
   const User = sessionStorage.getItem('userId')
@@ -148,6 +149,7 @@ interface Standardparameter extends BaseProps {}
   )
 
   function onSubmit(data: standardparameterDTO): void {
+        setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const customerr =session.userTypeName==="OEM"? Customer.find((v) => v.customerName === data.customerName)?.customerId:session.customerId
 
@@ -166,8 +168,10 @@ interface Standardparameter extends BaseProps {}
           toast.success('Platform Parameter  added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to add Platform Parameter : ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -176,6 +180,7 @@ interface Standardparameter extends BaseProps {}
   }
 
   function onUpdate(data: standardparameterUpdateDTO): void {
+        setisApicall(true)
     console.log(data)
 
     const statusdata = status.find((v) => v.label === String(data.status))
@@ -198,8 +203,11 @@ interface Standardparameter extends BaseProps {}
           toast.success('Platform Parameter  updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
+                      setisApicall(false)
+
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(
             `Failed to update Platform Parameter : ${error.message || error}`,
           )
@@ -411,13 +419,18 @@ customerName: Customer.map((state) => state.customerName || '').sort((a, b) =>
             onClose={handleClose}
             fields={fields}
             styles={formStyles}
+                           isapicall={apicall}
+
             label={
               edit
                 ? 'Update Platform Parameter Details'
                 : 'Create New Platform Parameter'
             }
-            buttonLabel={edit ? 'Update' : 'Submit'}
-            options={options}
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            options={options}
           />
         </Modal>
       </div>

@@ -94,7 +94,7 @@ export const EquipmentType = (props: EquipmentType): JSX.Element => {
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState(false)
-
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [sectorList, setSectorList] = useState<Sector[]>([])
   const [equipmentList, setEquipmentList] = useState<Array<Row>>([])
   const [Tableloading, setTableloading] = useState<boolean>(true) 
@@ -186,6 +186,8 @@ useEffect(() => {
   // 📌 Submit Handler
   // ---------------------------
   function onSubmit(data: z.infer<typeof EquipmentTypeSaveSchema>): void {
+        setisApicall(true)
+
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
     const category = categoryList.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
@@ -209,11 +211,14 @@ useEffect(() => {
         onSuccess: () => {
           toast.success('Equipment Model added successfully!')
           handleClose()
+                      setisApicall(false)
         },
-        onError: (error: any) =>
-          toast.error(
-            `Failed to add Equipment Model: ${error.message || error}`,
-          ),
+        onError: (error: any) =>{
+                      setisApicall(false)
+
+         toast.error(`Failed to add Equipment Model: ${error.message || error}`)
+
+        } 
       },
     )
   }
@@ -222,6 +227,8 @@ useEffect(() => {
   // 📌 Update Handler
   // ---------------------------
   function onUpdate(data: EquipmentTypeUpdateDTO): void {
+        setisApicall(true)
+
     console.log(data);
     
     const sector = sectorList.find((v) => v.sectorName === data.sectorName)
@@ -251,8 +258,11 @@ useEffect(() => {
         onSuccess: () => {
           toast.success('Equipment Model updated successfully!')
           handleClose()
+                      setisApicall(false)
+
         },
         onError: (error: any) =>{
+                      setisApicall(false)
             const status = error?.response?.status;
            if (status === 406) {
     toast.error("Equipment Model already exists");
@@ -486,10 +496,14 @@ useEffect(() => {
               onClose={handleClose}
               fields={fields}
               options={options}
+                             isapicall={apicall}
               styles={formStyles}
               label={edit ? 'Update Equipment Model Details' : 'Create New Equipment Model'}
-              buttonLabel={edit ? 'Update' : 'Create'}
-            />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            />
           </Modal>
         </div>
       )}

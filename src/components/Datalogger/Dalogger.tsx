@@ -207,6 +207,7 @@ export default function Datalogger(): JSX.Element {
   const [equipmentmakedata, setEquipmentmakedata] = useState<Array<Row>>([])
   const [equipmentMake, setequipmentMake] = useState<Array<equipment>>([])
   const [filepath, setfilepath] = useState<Array<filepath>>([])
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [filepathbydirectory, setfilepathdirectory] = useState<Array<filepath>>([])
   const [directoryPath, setDirectoryPath] = useState<string | null>("")
   const [fileContent, setFileContent] = useState<any>()
@@ -420,6 +421,8 @@ if(eyeChanged||checkbox){
   ]
   useQueriesFnWithIdd(statueinverter)
   function onSubmit(data: DataloggerDTO): void {
+        setisApicall(true)
+
 
     
     try {
@@ -438,8 +441,12 @@ if(eyeChanged||checkbox){
             toast.success('Parameters Mapping added successfully!')
             setIsOpen(false)
             setFormFields(defaultValues)
+                        setisApicall(false)
+
           },
           onError: (error: Error) => {
+                        setisApicall(false)
+
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
@@ -665,6 +672,8 @@ console.log(payload,"payload");
 
 
   function onUpdate(data: DataloggerUpdateDTO): void {
+        setisApicall(true)
+
     const site = siteName.find((v) => v.siteName === String(data.siteName))
     const statusData = status.find((v) => v.label === String(data.status))
     const payload: DataloggerUpdateDTO = {
@@ -680,8 +689,11 @@ console.log(payload,"payload");
           toast.success('Status updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
+                      setisApicall(false)
+
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to update status: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -1261,14 +1273,18 @@ console.log(stdParameter,"stdParameter");
                 onClose={handleClose}
                 fields={fields}
                 options={options}
+                               isapicall={apicall}
                 styles={formStyles}
                 label={
                   edit
                     ? "Update Parameters Mapping Master Details"
                     : "Create New Parameters Mapping Master"
                 }
-                buttonLabel={edit ? "Update" : "Submit"}
-              />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}              />
             </div>
           )}
         </Modal>

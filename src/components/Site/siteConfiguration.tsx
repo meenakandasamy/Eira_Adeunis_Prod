@@ -268,6 +268,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
+    const [apicall, setisApicall] = useState<boolean>(false)
+
   const [imagechange, setImagechange] = useState<boolean>(false)
   const queryClient = useQueryClient()
   const [Istableloading, setIstableloading] = useState<boolean>(true)
@@ -371,6 +373,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   )
 
   function onSubmit(data: SiteDTO): void {
+        setisApicall(true)
+
     console.log(data);
     
     if (data.mobileNumber && data.countryCode) {
@@ -458,8 +462,12 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setImagechange(false)
             setFormFields(defaultValues)
                   setStateDropdown([])
+                              setisApicall(false)
+
           },
           onError: (error: any) => {
+                        setisApicall(false)
+
               setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
@@ -545,6 +553,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
+        setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const onlyTimezoneUpdate = String(data.timezoneName || '')
       .split(')')[1]
@@ -626,8 +635,10 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setImagechange(false)
                setStateDropdown([])
             setFormFields(defaultValues)
+                      setisApicall(false)
           },
           onError: (error: any) => {
+                        setisApicall(false)
             setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
@@ -1320,9 +1331,13 @@ const matchedSiteNames =
               fields={fields}
               options={options}
               styles={formStyles}
+                             isapicall={apicall}
               label={edit ? 'Update Site Details' : 'Create New Site'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-              //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}              //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>

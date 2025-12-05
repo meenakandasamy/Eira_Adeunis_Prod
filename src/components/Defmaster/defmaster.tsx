@@ -125,6 +125,8 @@ export default function defmaster(): JSX.Element {
   ]
 
   const [tabvalue, setTabvalue] = useState<String>('masterlogger')
+    const [apicall, setisApicall] = useState<boolean>(false)
+
   console.log(tabvalue, 'tabvalue')
 
   const defaultValues = {
@@ -275,6 +277,8 @@ const statueinverter = [
     
    }
   function onSubmit(data: DefmasterDTO): void {
+        setisApicall(true)
+
     try {
       const equipmet = equipmentMake.find(
         (v) => v.equipmentMakeName === String(data.equipmentMakeName),
@@ -294,8 +298,12 @@ const statueinverter = [
             toast.success('DefMaster added successfully')
             setIsOpen(false)
             setFormFields(defaultValues)
+                        setisApicall(false)
+
           },
           onError: (error: Error) => {
+                        setisApicall(false)
+
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to add report: ${errorMessage}`)
@@ -321,6 +329,8 @@ function onSubmitdatas(): void {
 
 
   function onUpdate(data: DefmasterUpdateDTO): void {
+        setisApicall(true)
+
     const equipmet = equipmentMake.find(
       (v) => v.equipmentMakeName === String(data.equipmentMakeName),
     )
@@ -338,8 +348,12 @@ function onSubmitdatas(): void {
           toast.success('Status updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues) // Reset form fields
+                      setisApicall(false)
+
         },
         onError: (error: any) => {
+                      setisApicall(false)
+
           toast.error(`Failed to update status: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -934,10 +948,15 @@ function onSubmitExceldata(data: any): void {
               onClose={handleClose}
               fields={fields}
               options={options}
+                             isapicall={apicall}
+
               styles={formStyles}
               label={edit ? 'Update New Master' : 'Create New Master'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            />
           )}
         </Modal>
       </div>

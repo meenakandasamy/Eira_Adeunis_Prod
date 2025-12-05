@@ -79,6 +79,7 @@ interface site extends BaseProps {}
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const [selectedRole, setSelectedRole] = useState('')
   const [selectedCustomer, setSelectedCustomer] = useState('')
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [status, setStatus] = useState<Array<status>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
@@ -177,6 +178,8 @@ siteNames: user.sitemap
 
 
   function onSubmit(data: SitemapDTO): void {
+        setisApicall(true)
+
 
    const ids = data.siteName.map(v => Number(v.split("--")[1]));
 
@@ -203,8 +206,12 @@ siteNames: user.sitemap
           toast.success('Site Mapped successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+                      setisApicall(false)
+
         },
         onError: (error: any) => {
+                      setisApicall(false)
+
           toast.error(`Failed to add Status: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -477,10 +484,15 @@ function handleCheckboxChange(updatedRow) {
             onClose={handleClose}
             fields={fields}
             options={options}
+                           isapicall={apicall}
+
             styles={formStyles}
             label={edit ? 'Update Site Map' : 'Create New Users / Sites mapping'}
-            buttonLabel={edit ? 'Update' : 'Submit'}
-          />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}          />
         </Modal>
       </div>
     )}

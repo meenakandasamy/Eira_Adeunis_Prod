@@ -156,6 +156,8 @@ export const CustomerConfiguration = (props: customer): JSX.Element => {
   const [CountryId, setCountryId] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Tableloading, setTableloading]= useState<boolean>(true)
+    const [apicall, setisApicall] = useState<boolean>(false)
+
   const trimPayloadStrings = (obj: any) => {
   const trimmed: any = {}
   Object.entries(obj).forEach(([key, value]) => {
@@ -222,6 +224,8 @@ const state=[  {
   )
 
 function onSubmit(data: CustomerDTO): void {
+      setisApicall(true)
+
   const file = data.image;
   const hasImage = file instanceof File;
 
@@ -252,8 +256,12 @@ function onSubmit(data: CustomerDTO): void {
           setIsOpen(false);
           setFormFields(defaultValues);
           setImagechange(false);
+              setisApicall(false)
+
         },
         onError: (error: any) => {
+              setisApicall(false)
+
                 const message = error?.response?.data?.statusDescription;
              if (message?.includes("unique_customername")) {
           toast.error("Role Name already exists");
@@ -311,6 +319,8 @@ function onSubmit(data: CustomerDTO): void {
 
 
 function onUpdate(data: CustomerUpdateDTO): void {
+      setisApicall(true)
+
   const file = data.image;
   const hasImage = file instanceof File
   const cleanData = trimPayloadStrings(data);
@@ -337,8 +347,11 @@ file === null &&
         setIsOpen(false);
         setImagechange(false);
         setFormFields(defaultValues);
+            setisApicall(false)
+
       },
       onError: (error: any) => {
+                    setisApicall(false)
         toast.error(`Failed to update Site: ${error.message || error}`);
         setFormFields(defaultValues);
       },
@@ -726,9 +739,13 @@ customerLogoPath:row.customerLogoPath
               fields={fields}
               options={options}
               styles={formStyles}
+              isapicall={apicall}
               label={edit ? 'Update Customer Details' : 'Create New Customer'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            />
           </Modal>
         </div>
       )}
