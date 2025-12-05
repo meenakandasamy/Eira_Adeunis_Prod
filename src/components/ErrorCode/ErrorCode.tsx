@@ -67,7 +67,6 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields, 'formFields')
   const [datalogger, setDataloggerFields] = useState<any>([])
   const [isOpen, setIsOpen] = useState(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
@@ -82,36 +81,13 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
   const [statusList, setStatusList] = useState<status[]>([])
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
-  const EquipmentIdds = equipmentTypeIdd
-    .map((item) => ({
-      ...item,
-      equipmentType: item.equipmentType.trim(), // remove leading/trailing spaces
-    }))
-    .sort((a, b) => {
-      const aType = a.equipmentType
-      const bType = b.equipmentType
 
-      const aIsNumber = /^\d/.test(aType)
-      const bIsNumber = /^\d/.test(bType)
-
-      // If one starts with a number and the other doesn't, numbers come first
-      if (aIsNumber && !bIsNumber) return -1
-      if (!aIsNumber && bIsNumber) return 1
-
-      // If both are numbers, compare numerically
-      if (aIsNumber && bIsNumber) {
-        return parseFloat(aType) - parseFloat(bType)
-      }
-
-      // Otherwise, compare alphabetically (case-insensitive)
-      return aType.localeCompare(bType, undefined, { sensitivity: 'base' })
-    })
+    
   useEffect(() => {
     if (equipmentTypeIdd.length > 0 && equipmenttypeId === null) {
-      setEqiuipmenttypeId(EquipmentIdds[0]?.equipmentTypeId ?? null)
+      setEqiuipmenttypeId(equipmentTypeIdd[0]?.equipmentTypeId ?? null)
     }
-  }, [equipmentTypeIdd])
-  console.log(equipmenttypename)
+  }, [equipmentTypeIdd,equipmenttypeId])
 
   const putMutation = useMutationFn(
     UpdateErrorById,
@@ -123,10 +99,17 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
   )
   const { isLoading, isError } = useQueriesFn([
     {
-      queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
-      api: FetchAllEquipmentTypeList,
-      setState: setEquipmentType,
-    },
+  queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
+  api: FetchAllEquipmentTypeList,
+  setState: (data) => {
+    const sorted = data
+      ?.filter(item => Boolean(item?.equipmentType))
+      ?.sort((a, b) => a.equipmentType.localeCompare(b.equipmentType));
+
+    setEquipmentType(sorted);
+  }
+}
+,
 
     {
       queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
@@ -258,7 +241,7 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
           toast.success('Error added successfully!')
           setIsOpen(false)
           setEqiuipmenttypename(String(formFields.equipmentType))
-          setEqiuipmenttypeId(payload.equipmentTypeId)
+          setEqiuipmenttypeId(formFields.equipmentTypeId)
           setFormFields(defaultValues)
         },
         onError: (error: any) => {
@@ -577,12 +560,13 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
       .filter(Boolean)
       .sort((a, b) => a.localeCompare(b)),
 
-    equipmentType: EquipmentIdds.map((e) => e.equipmentType || '')
+    equipmentType: equipmentTypeIdd.map((e) => e.equipmentType || '')
       .filter(Boolean)
       .sort((a, b) => a.localeCompare(b)),
 
     status: statusList.map((s) => s.label),
   }
+console.log(options.equipmentType[0]);
 
   const handleClose = () => {
     setIsOpen(false)
@@ -629,7 +613,7 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
           labeldata="Equipment Model:"
           customSelectOptions={{
             options: options.equipmentType,
-            selectedValue: equipmenttypename || EquipmentIdds[0]?.equipmentType,
+            selectedValue: equipmenttypename || equipmentTypeIdd[0]?.equipmentType,
             onChange: (value: any) => handleEquipmentTypeChange(value),
           }}
           hide={{

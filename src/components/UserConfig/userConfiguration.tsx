@@ -395,7 +395,6 @@ export const UserConfiguration = (props: User): JSX.Element => {
       {
         onSuccess: () => {
           toast.success('User updated successfully!')
-
           ;(setIsOpen(false), setFormFields(defaultValues))
           setisApicall(false)
         },
@@ -835,7 +834,6 @@ export const UserConfiguration = (props: User): JSX.Element => {
           pageName="User Configuration"
           tablabel="User"
           functions={allFunctions}
-         
           access={{
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: hasUpdateAccess,
@@ -863,19 +861,23 @@ export const UserConfiguration = (props: User): JSX.Element => {
               onClose={handleClose}
               fields={fields}
               styles={formStyles}
-               isapicall={apicall}
+              isapicall={apicall}
               label={edit ? 'Update User Details' : 'Create New User'}
-   buttonLabel={
-  edit
-    ? (apicall ? 'Updating...' : 'Update')
-    : (apicall ? 'Submitting...' : 'Submit')
-}
-              options={options}
-              footerNote={
-                session.userTypeName === 'End Customer'
-                  ? 'Note: The user has been given Admin access'
-                  : ''
+              buttonLabel={
+                edit
+                  ? apicall
+                    ? 'Updating...'
+                    : 'Update'
+                  : apicall
+                    ? 'Submitting...'
+                    : 'Submit'
               }
+              options={options}
+              // footerNote={
+              //   session.userTypeName === 'End Customer'
+              //     ? 'Note: The user has been given Admin access'
+              //     : ''
+              // }
             />
           </Modal>
         </div>

@@ -19,7 +19,7 @@ const RoleBase = z.object({
   createdBy: z.number(),
   lastUpdatedBy: z.number().optional(),
   companyId:z.number(),
-  customerId:z.number(),
+  customerId:z.number().optional(),
   userMap: z.array(PermissionSchema),
 });
 

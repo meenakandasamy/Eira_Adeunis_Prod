@@ -40,10 +40,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
       id: 'roleName', label: 'Role', defaultView: true,
       view: true,
     },
-     {
-      id: 'customerName', label: 'Customer Name', defaultView: true,
-      view: true,
-    },
+ 
     {
       id: 'description', label: 'Description', defaultView: true,
       view: true,
@@ -70,7 +67,6 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
-  const [customerName,setCustomerName]=useState<Array<Row>>([])
 
 const desiredOrder = [
   { activity: "Select All",activityLabel:"Select All" },
@@ -141,17 +137,9 @@ const state=[     {
   setTableValue(modified);
 },
 
-   id:session.companyId
+   id:session.userTypeName==="OEM"?session.companyId:session.customerId
     },
-          {
-      queryKey: commonQuery.GET_ALL_CUSTOMER,
-      api:commonServices.FetchAllCustomerr,
- setState: setCustomerName,
-    id:session.companyId
-},
-
-
- 
+  
    ])
 
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
@@ -197,7 +185,7 @@ function onSubmit(data: RoleDTO): void {
   // STEP 4: Build payload
   const payload = {
     roleName: filteredData.roleName,
-    companyId: Number(data.customerId),
+    companyId: Number(session.companyId),
     customerId: Number(Id),
     description: filteredData.description,
     status: 1,
@@ -205,7 +193,9 @@ function onSubmit(data: RoleDTO): void {
     userMap,
   };
 
-  // STEP 5: Submit API call
+  if (session.userTypeName === 'OEM') {
+      delete payload.customerId
+    }
   postMutation.mutate(
     { Role: payload },
     {
@@ -216,7 +206,10 @@ function onSubmit(data: RoleDTO): void {
       },
       onError: (error: any) => {
         const message = error?.response?.data?.statusDescription;
-        if (message?.includes("userrole_unique_role_customer")) {
+        if (message?.includes("already exists for this company.")) {
+          toast.error("Role Name already exists");
+        } 
+          else if (message?.includes("already exists for this customer.")) {
           toast.error("Role Name already exists");
         } else {
           toast.error(message || "Something went wrong");
@@ -288,7 +281,9 @@ function onUpdate(data: RoleUpdateDTO): void {
     userMap,
   };
 
-  // ⭐ STEP 4: Submit PUT API
+  if (session.userTypeName === 'OEM') {
+      delete payload.customerId
+    }
   putMutation.mutate(
     { RoleId: data.roleId?.toString() || '', Role: payload },
     {
@@ -299,11 +294,15 @@ function onUpdate(data: RoleUpdateDTO): void {
       },
       onError: (error: any) => {
         const message = error?.response?.data?.statusDescription;
-        if (message?.includes("userrole_unique_role_customer")) {
+        if (message?.includes(" already exists for this company.")) {
+          toast.error("Role Name already exists");
+        } 
+          else if (message?.includes("already exists for this customer.")) {
           toast.error("Role Name already exists");
         } else {
           toast.error(message || "Something went wrong");
         }
+        // setFormFields(defaultValues);
       },
     }
   );
@@ -330,33 +329,7 @@ function onUpdate(data: RoleUpdateDTO): void {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-      ...(OEM
-      ? [
-     {
-      name: 'customerName',
-      label: 'Customer Name',
-      type: 'select',
-      placeholder: 'Customer Name',
-        onChange: (name: string, value: any, form: any) => {
-        const customerId = customerName.find(
-          (c) => c.customerName === value,
-        )?.customerId
-        form.setFieldValue('customerId', customerId)
-        setFormFields((prev: any) => ({
-          ...prev,
-          customerId:customerId,
-          [name]: value,
-        }))
-      },
-     required:true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
-      },
-    }, ]
-      : []),
+  
     {
       name: 'description',
       label: 'Description',
@@ -410,8 +383,6 @@ function onUpdate(data: RoleUpdateDTO): void {
     };
   });
   const options = { 
-    customerName:customerName.map((data)=>data.customerName) .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b)),
     status: ['Active', 'Inactive'] };
 
    const formStyles = {
