@@ -164,9 +164,9 @@ siteNames: user.sitemap
     },
     {
       queryKey: SiteMapQuery.GET_ALL_USER_LIST,
-      api: siteMapService.FetchAllUserList,
+      api: session.userTypeName==='OEM'?siteMapService.FetchAllUserList: siteMapService.FetchuserlistCustomer,
       setState: setUserlist,
-      id: companyId,
+      id: session.userTypeName==='OEM'?companyId:session.customerId,
     },
     {
       queryKey: SiteMapQuery.GET_CUSTOMER_LIST,

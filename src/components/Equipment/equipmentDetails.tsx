@@ -876,3 +876,4 @@ const equipmentMapDisplay = equipmentMap.reduce(
     </div>
   )
 }
+

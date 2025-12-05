@@ -97,8 +97,8 @@ console.log(filteredSidebarItems);
     if (window.innerWidth < 1024) closeSidebar();
   }}
   className={`font-normal w-full flex items-center ${isOpen ? 'justify-start px-3 gap-1' : 'justify-center'} rounded-lg
-    ${isActive ? 'bg-[rgb(73,169,169)] text-white' : 'bg-[rgb(5,134,142)] text-white'} 
-                  hover:bg-[rgb(73,169,169)] hover:text-white 
+    ${isActive ? 'bg-[#77bebe] text-white' : 'bg-[#2d5475] text-white'} 
+                  hover:bg-[#77bebe] hover:text-white 
                   px-2 py-2 text-sm lg:text-base`}
 
 >
@@ -118,7 +118,8 @@ console.log(filteredSidebarItems);
   onClick={() => toggleSection(item.label)}
   className={`w-full flex flex-col items-center justify-center rounded-lg rounded-2xl
     ${isOpen ? 'flex-row justify-between px-3' : 'p-3'}
-    bg-[rgb(5,134,142)]  text-white
+    bg-[#2d5475]  text-white
+    hover:bg-[#77bebe] 
     py-2 text-sm lg:text-base transition`}
 >
   {item.icon && (
@@ -155,8 +156,8 @@ console.log(filteredSidebarItems);
                         className={`flex items-center gap-2 w-full text-left px-2 py-1 
                           rounded-md transition text-xs lg:text-sm 
                           ${isSubActive 
-  ? 'bg-[#77bebe] ' 
-  : 'hover:bg-[#77bebe]'
+  ? 'bg-[#77bebe] text-white ' 
+  : 'hover:bg-[#77bebe] hover:text-white '
 }
 `}
                       >
