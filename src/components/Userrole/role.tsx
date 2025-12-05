@@ -16,6 +16,7 @@ import {
   RoleQuery,
   FetchCompanyId
 } from '@/integrations/Services/roleService';
+import {commonServices,commonQuery} from '@/integrations/Services/commonService'
 import type { BaseProps } from '@/types/common';
 import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
 
@@ -24,6 +25,7 @@ import type { RoleDTO, RoleUpdateDTO } from '@/modal/roleDTO';
 interface RoleProps extends BaseProps { }
 export default function RolePage(props: RoleProps): JSX.Element {
     const { hasCreateAccess, hasUpdateAccess, session } = props;
+      const OEM = session.userTypeName === 'OEM'
     const Id = sessionStorage.getItem("customerId")
     const Idd=sessionStorage.getItem("companyId")
     const User=sessionStorage.getItem("userId")
@@ -36,6 +38,10 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const headCells: Array<HeadCell> = [
     {
       id: 'roleName', label: 'Role', defaultView: true,
+      view: true,
+    },
+     {
+      id: 'customerName', label: 'Customer Name', defaultView: true,
       view: true,
     },
     {
@@ -56,6 +62,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
     roleName: '',
     description: '',
     status: 'Active',
+    customerId:'',
   };
   const [formFields, setFormFields] = useState(defaultValues);
   
@@ -63,6 +70,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+  const [customerName,setCustomerName]=useState<Array<Row>>([])
 
 const desiredOrder = [
   { activity: "Select All",activityLabel:"Select All" },
@@ -121,7 +129,7 @@ const state=[     {
    
         {
       queryKey: RoleQuery.GET_ALL_ROLE,
-      api:FetchCompanyId,
+      api:session.userTypeName==="OEM"?FetchCompanyId:FetchAllRoles,
  setState: (data: Array<Row>) => {
   const modified = data
     .map((item) => ({
@@ -135,18 +143,22 @@ const state=[     {
 
    id:session.companyId
     },
+          {
+      queryKey: commonQuery.GET_ALL_CUSTOMER,
+      api:commonServices.FetchAllCustomerr,
+ setState: setCustomerName,
+    id:session.companyId
+},
+
+
+ 
    ])
 
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {
-  console.log(data, "data");
-
-  // STEP 1: Remove Select All
   const filteredData = { ...data };
   delete filteredData["Select All"];
-
-  // STEP 2: Validation – At least ONE screen must have at least ONE permission
   let hasAnyPermission = false;
 
   for (const activityInfo of filteredAndSorted) {
@@ -185,7 +197,7 @@ function onSubmit(data: RoleDTO): void {
   // STEP 4: Build payload
   const payload = {
     roleName: filteredData.roleName,
-    companyId: Number(Idd),
+    companyId: Number(data.customerId),
     customerId: Number(Id),
     description: filteredData.description,
     status: 1,
@@ -269,7 +281,7 @@ function onUpdate(data: RoleUpdateDTO): void {
   const payload = {
     roleName: filteredData.roleName,
     companyId: Number(Idd),
-    customerId: Number(Id),
+    customerId: Number(data.customerId),
     description: filteredData.description,
     status: formFields.status === "Active" ? 1 : 0,
     lastUpdatedBy: Number(User),
@@ -318,6 +330,33 @@ function onUpdate(data: RoleUpdateDTO): void {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
+      ...(OEM
+      ? [
+     {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'select',
+      placeholder: 'Customer Name',
+        onChange: (name: string, value: any, form: any) => {
+        const customerId = customerName.find(
+          (c) => c.customerName === value,
+        )?.customerId
+        form.setFieldValue('customerId', customerId)
+        setFormFields((prev: any) => ({
+          ...prev,
+          customerId:customerId,
+          [name]: value,
+        }))
+      },
+     required:true,
+      styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    }, ]
+      : []),
     {
       name: 'description',
       label: 'Description',
@@ -370,7 +409,10 @@ function onUpdate(data: RoleUpdateDTO): void {
       },
     };
   });
-  const options = { status: ['Active', 'Inactive'] };
+  const options = { 
+    customerName:customerName.map((data)=>data.customerName) .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
+    status: ['Active', 'Inactive'] };
 
    const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
@@ -465,7 +507,7 @@ console.log(filteredAndSorted);
 
  return (
   <div className="m-2.5">
-    {isLoading || tableValue.length === 0 ? ( // 👈 Loader shows during fetch or empty transition
+    {isLoading ? ( // 👈 Loader shows during fetch or empty transition
       <div className="flex justify-center items-center h-[80vh]">
         <Loader />
       </div>

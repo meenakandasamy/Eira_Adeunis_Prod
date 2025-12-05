@@ -50,8 +50,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     },
     {}
   );
-
   const filteredSidebarItems = filterSidebarItems(sidebarItems, accessMap);
+console.log(filteredSidebarItems);
 
   const toggleSection = (label: string) => {
     setOpenSections(prev => ({ ...prev, [label]: !prev[label] }));

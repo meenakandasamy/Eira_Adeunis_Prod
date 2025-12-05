@@ -101,7 +101,9 @@ console.log(field.state.meta.isTouched);
       zIndex: 9999,
     };
   };
-
+const displayedValue = values.includes(field.state.value)
+  ? field.state.value
+  : "";
   return (
     <div
       ref={dropdownRef}
@@ -124,7 +126,7 @@ console.log(field.state.meta.isTouched);
           value={
             isOpen
               ? searchTerm
-              : field.state.value ?? "" // show selected value when closed
+              : displayedValue ?? "" // show selected value when closed
           }
           placeholder={isPlaceholder?placeholder:`Enter ${label}`}
           onChange={(e) => {
@@ -146,6 +148,7 @@ console.log(field.state.meta.isTouched);
 
         <button
           type="button"
+            disabled={disabled}
         onClick={(e) => {
     e.stopPropagation();   // prevent input focus from triggering
     const next = !isOpen;
@@ -162,11 +165,11 @@ console.log(field.state.meta.isTouched);
   className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 focus:outline-none"
 >
         
-          {isOpen ? (
-            <ChevronUp className="w-4 h-4" />
-          ) : (
-            <ChevronDown className="w-4 h-4" />
-          )}
+    {isOpen && !disabled ? (
+  <ChevronUp className="w-4 h-4" />
+) : (
+  <ChevronDown className="w-4 h-4" />
+)}
         </button>
 
         {/* 🔥 PORTAL DROPDOWN */}

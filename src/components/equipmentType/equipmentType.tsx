@@ -281,11 +281,12 @@ useEffect(() => {
     setCategoryId(null)
   }
 
-  const handleCategoryChange = (name: string, value: string) => {
+  const handleCategoryChange = (name: string, value: string,form:any) => {
     const selectedCategory = categoryList.find(
       (c) => c.equipmentCategory === value,
     )
     setCategoryId(selectedCategory?.categoryId || null)
+     form.setFieldValue('manufacturer', "")
     setFormFields((prev: any) => ({ ...prev, [name]: value, manufacture: '' }))
   }
 

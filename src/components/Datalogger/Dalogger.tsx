@@ -1107,15 +1107,28 @@ console.log(stdParameter,"stdParameter");
     }))
 
 
-  const dynamicOptions = paramslabel.reduce(
-    (acc, param) => {
-      acc[`stdParameter_${param.parameterName}`] = stdParameter.map(
-        (v) => v.stdParameterName + `,(${v.stdUom})`,
-      )
-      return acc
-    },
-    {} as Record<string, Array<string>>,
-  )
+ const dynamicOptions = paramslabel.reduce(
+  (acc, param) => {
+    // Step 1 : create display string
+    const list = stdParameter.map(v => {
+      const uom = v.stdUom && v.stdUom !== "NULL" ? ` (${v.stdUom})` : "";
+      return `${v.stdParameterName}${uom}`;
+    });
+
+    // Step 2 : Custom sort
+    list.sort((a, b) => {
+      // case-insensitive comparison
+      const x = a.toLowerCase();
+      const y = b.toLowerCase();
+
+      return x.localeCompare(y);
+    });
+
+    acc[`stdParameter_${param.parameterName}`] = list;
+    return acc;
+  },
+  {} as Record<string, Array<string>>
+);
 
  function handleCheckboxChange(updatedRow: Row) {
   const updatedData = equipmentmakedata.map((row) => ({

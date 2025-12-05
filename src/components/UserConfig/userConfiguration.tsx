@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row ,Tab} from '@/types/table'
+import type { HeadCell, Row, Tab } from '@/types/table'
 import type { BaseProps } from '@/types/common'
 import {
   useMutationFn,
@@ -123,7 +123,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       view: true,
       filterable: true,
     },
-      {
+    {
       id: 'customerName',
       label: 'Customer',
       defaultView: true,
@@ -137,7 +137,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
       view: true,
       filterable: true,
     },
- 
+
     {
       id: 'roleName',
       label: 'Role',
@@ -178,14 +178,14 @@ export const UserConfiguration = (props: User): JSX.Element => {
     roleId: 0,
     userTypeId: 0,
     customerId: 0,
-    postalCode:"",
-    userId:0,
-    statusId:0
+    postalCode: '',
+    userId: 0,
+    statusId: 0,
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields);
-  
+  console.log(formFields?.userTypeName)
+
   useEffect(() => {
     setFormFields((prev: any) => ({
       ...prev,
@@ -201,12 +201,13 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const [role, setRole] = useState<Role[]>([])
   const [maplist, setMaplist] = useState<any[]>([])
   const [sitelist, setSitelist] = useState<any[]>([])
+  const [apicall, setisApicall] = useState<boolean>(false)
   const [countrytype, setCountrytype] = useState<Country[]>([])
   const [userTypes, setUserTypes] = useState<userType[]>([])
   const [customerList, setCustomerList] = useState<Customer[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
   const [CustomerId, setCustomerId] = useState<number>(0)
-const [Status,setStatus] = useState<status[]>([])
+  const [Status, setStatus] = useState<status[]>([])
   const [Istableloading, setIstableloading] = useState<boolean>(true)
   const state = [
     {
@@ -219,7 +220,7 @@ const [Status,setStatus] = useState<status[]>([])
       api: userServices.FetchAllUserType,
       setState: setUserTypes,
     },
-     {
+    {
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices.FetchStatusList,
       setState: setStatus,
@@ -236,11 +237,11 @@ const [Status,setStatus] = useState<status[]>([])
           : userServices.FetchAllUsers,
       setState: (data: Array<Row>) => {
         setIstableloading(true)
-const modified = data.map((item) => ({
-  ...item,
-  customerName: item.userTypeName === "OEM" ? "-" : item.customerName,
-  status: item.status === 1 ? "Active" : "Inactive",
-}));
+        const modified = data.map((item) => ({
+          ...item,
+          customerName: item.userTypeName === 'OEM' ? '-' : item.customerName,
+          status: item.status === 1 ? 'Active' : 'Inactive',
+        }))
         setTableValue(modified)
         setIstableloading(false)
       },
@@ -316,17 +317,29 @@ const modified = data.map((item) => ({
   )
 
   const onSubmit = (data: UserDTO) => {
-        const ids = data.siteName.map((v:any) => Number(v.split('--')[1]))
+    setisApicall(true)
+    const ids = data.siteName.map((v: any) => Number(v.split('--')[1]))
     const payload: UserDTO = {
       ...data,
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
-   siteIds: ids,
-      status:1,
-      customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
-        userTypeId:session.userTypeName==="End Customer"?session.userTypeId:data.userTypeId,
+      siteIds: ids,
+      status: 1,
+      customerId:
+        session.userTypeName === 'End Customer'
+          ? session.customerId
+          : formFields?.userTypeName === 'End Customer'
+            ? data.customerId
+            : null,
+      userTypeId:
+        session.userTypeName === 'End Customer'
+          ? session.userTypeId
+          : data.userTypeId,
       useradditionalfield: [],
+    }
+    if (formFields?.userTypeName === 'OEM') {
+      delete payload.customerId
     }
     postMutation.mutate(
       { user: payload },
@@ -335,8 +348,10 @@ const modified = data.map((item) => ({
           toast.success('User added successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+          setisApicall(false)
         },
         onError: (err: any) => {
+          setisApicall(false)
           if (err.response.data.statusCode === 406) {
             toast.error(`Email already exists`)
           } else {
@@ -348,28 +363,44 @@ const modified = data.map((item) => ({
   }
 
   const onUpdate = (data: UserUpdateDTO) => {
-    const ids = data.siteName.map((v:any) => Number(v.split('--')[1]))
-
+    setisApicall(true)
+    const ids = data.siteName.map((v: any) => Number(v.split('--')[1]))
     const payload: UserUpdateDTO = {
       ...data,
       createdBy: Number(User),
       lastUpdatedBy: Number(User),
       companyId: Number(companyId),
       siteIds: ids,
-      postalCode:String(data.postalCode),
-            customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
-        userTypeId:session.userTypeName==="End Customer"?session.userTypeId:data.userTypeId,
-       status:Number(data.statusId),
+      postalCode: String(data.postalCode),
+      customerId:
+        session.userTypeName === 'End Customer'
+          ? session.customerId
+          : formFields?.userTypeName === 'End Customer'
+            ? data.customerId
+            : null,
+      userTypeId:
+        session.userTypeName === 'End Customer'
+          ? session.userTypeId
+          : data.userTypeId,
+      status: Number(data.statusId),
       useradditionalfield: [],
     }
+    console.log(payload)
+    if (formFields?.userTypeName === 'OEM') {
+      delete payload.customerId
+    }
+
     putMutation.mutate(
       { userId: String(data.userId), user: payload },
       {
         onSuccess: () => {
           toast.success('User updated successfully!')
+
           ;(setIsOpen(false), setFormFields(defaultValues))
+          setisApicall(false)
         },
         onError: (err: any) => {
+          setisApicall(false)
           if (err.response.data.statusCode === 406) {
             toast.error(`Email already exists`)
           } else {
@@ -380,61 +411,58 @@ const modified = data.map((item) => ({
     )
   }
 
-const sortAlphabetically = (a?: string, b?: string) => {
-  if (!a) return 1;
-  if (!b) return -1;
-  return a.localeCompare(b);
-};
+  const sortAlphabetically = (a?: string, b?: string) => {
+    if (!a) return 1
+    if (!b) return -1
+    return a.localeCompare(b)
+  }
 
-const moveIndiaToTop = (a?: string, b?: string) => {
-  if (!a) return 1;
-  if (!b) return -1;
-  if (a === "India") return -1;
-  if (b === "India") return 1;
-  return a.localeCompare(b);
-};
-const safeStringSort = (a: any, b: any) =>
-  String(a).localeCompare(String(b));
-const options = {
-  country: countrytype
-    .map((c) => c?.countryName)
-    .filter(Boolean)
-    .sort(moveIndiaToTop),
+  const moveIndiaToTop = (a?: string, b?: string) => {
+    if (!a) return 1
+    if (!b) return -1
+    if (a === 'India') return -1
+    if (b === 'India') return 1
+    return a.localeCompare(b)
+  }
+  const safeStringSort = (a: any, b: any) => String(a).localeCompare(String(b))
+  const options = {
+    country: countrytype
+      .map((c) => c?.countryName)
+      .filter(Boolean)
+      .sort(moveIndiaToTop),
 
-  status: Status
-    .map((s) => s?.label)
-    .filter(Boolean)
-    .sort(sortAlphabetically),
+    status: Status.map((s) => s?.label)
+      .filter(Boolean)
+      .sort(sortAlphabetically),
 
-  siteName: sitelist
-    .map((site) => `${site?.siteName}--${site?.siteId}`)
-    .filter(Boolean)
-    .sort(sortAlphabetically),
+    siteName: sitelist
+      .map((site) => `${site?.siteName}--${site?.siteId}`)
+      .filter(Boolean)
+      .sort(sortAlphabetically),
 
-  state: stateDropdown
-    .filter((s) => s?.stateType === 'state')
-    .map((s) => s?.stateName)
-    .filter(Boolean)
-    .sort(sortAlphabetically),
+    state: stateDropdown
+      .filter((s) => s?.stateType === 'state')
+      .map((s) => s?.stateName)
+      .filter(Boolean)
+      .sort(sortAlphabetically),
 
-  roleName: role
-    .map((r) => r?.roleName)
-    .filter(Boolean)
-    .sort(safeStringSort),
+    roleName: role
+      .map((r) => r?.roleName)
+      .filter(Boolean)
+      .sort(safeStringSort),
 
-  userTypeName: userTypes
-    .map((u) => u?.userTypeName)
-    .filter(Boolean)
-    .sort(sortAlphabetically),
+    userTypeName: userTypes
+      .map((u) => u?.userTypeName)
+      .filter(Boolean)
+      .sort(sortAlphabetically),
 
-  customerName: customerList
-    .map((c) => c?.customerName)
-    .filter(Boolean)
-    .sort(sortAlphabetically),
-};
+    customerName: customerList
+      .map((c) => c?.customerName)
+      .filter(Boolean)
+      .sort(sortAlphabetically),
+  }
 
-
-  const fields : Array<Field> = [
+  const fields: Array<Field> = [
     {
       name: 'firstName',
       label: 'First Name',
@@ -467,7 +495,7 @@ const options = {
       type: 'text',
       placeholder: 'contact1@mail.com',
       required: true,
-      isPlaceholder:true,
+      isPlaceholder: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -481,7 +509,7 @@ const options = {
       type: 'text',
       placeholder: '+91 987654321, +33 123456789',
       required: true,
-        isPlaceholder:true,
+      isPlaceholder: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -503,7 +531,7 @@ const options = {
 
         if (!countryId) return
         setCountryId(countryId)
-        setFormFields((prev:any) => ({ ...prev, [name]: value }))
+        setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -562,15 +590,15 @@ const options = {
             type: 'select',
             placeholder: 'Select User Type',
             required: true,
-            onChange: (name: string, value: string,form:any) => { 
+            onChange: (name: string, value: string, form: any) => {
               const userTypeId = userTypes.find(
                 (count) => count.userTypeName === value,
               )?.userTypeId
-              if(value==="OEM"){
-                 form.setFieldValue('customerName',"")
-                  form.setFieldValue('customerId',session.customerId)
+              if (value === 'OEM') {
+                form.setFieldValue('customerName', '')
+                form.setFieldValue('customerId', session.customerId)
               }
- form.setFieldValue('userTypeId',userTypeId)
+              form.setFieldValue('userTypeId', userTypeId)
               setFormFields((prev: any) => ({
                 ...prev,
                 userTypeId: userTypeId,
@@ -599,16 +627,16 @@ const options = {
                 : formFields?.userTypeName === ''
                   ? true
                   : false,
-            onChange: (name: string, value: any,form:any) => {
+            onChange: (name: string, value: any, form: any) => {
               const customerId = customerList.find(
                 (count) => count.customerName === value,
               )?.customerId
-              form.setFieldValue('customerId',customerId)
-               form.setFieldValue('siteName',[])
+              form.setFieldValue('customerId', customerId)
+              form.setFieldValue('siteName', [])
               setFormFields((prev: any) => ({
                 ...prev,
                 coustomerId: customerId,
-                    siteName:"",
+                siteName: '',
                 [name]: value,
               }))
               if (!customerId) return
@@ -646,9 +674,9 @@ const options = {
       type: 'select',
       placeholder: 'Role Name',
       required: true,
-      onChange: (name: string, value: any,form:any) => {
+      onChange: (name: string, value: any, form: any) => {
         const roleIdId = role.find((count) => count.roleName === value)?.roleId
-               form.setFieldValue('roleId',roleIdId)
+        form.setFieldValue('roleId', roleIdId)
         setFormFields((prev: any) => ({
           ...prev,
           roleId: roleIdId,
@@ -696,9 +724,9 @@ const options = {
     {
       name: 'status',
       label: 'Status',
-       onChange: (name: string, value: any,form:any) => {
+      onChange: (name: string, value: any, form: any) => {
         const statusId = Status.find((c) => c.label === value)?.value
-               form.setFieldValue('statusId',statusId)
+        form.setFieldValue('statusId', statusId)
         setFormFields((prev: any) => ({
           ...prev,
           statusId: statusId,
@@ -706,7 +734,7 @@ const options = {
         }))
       },
       required: true,
-      disabled:!edit,
+      disabled: !edit,
       type: 'select',
       placeholder: 'Status',
       styles: {
@@ -747,9 +775,7 @@ const options = {
       const countryId = countrytype.find(
         (country) => country.countryName === row.country,
       )?.countryId
-       const statusId = Status.find(
-        (c) => c.label === row.status,
-      )?.value
+      const statusId = Status.find((c) => c.label === row.status)?.value
       const customerId = customerList.find(
         (country) => country.customerName === row.customerName,
       )?.customerId
@@ -773,11 +799,11 @@ const options = {
       )
       const data = {
         ...datas,
-        customerName:datas.userTypeName==="OEM"?"":datas.customerName,
+        customerName: datas.userTypeName === 'OEM' ? '' : datas.customerName,
         siteName: filteredSiteNames || '',
-        statusId:statusId
+        statusId: statusId,
       }
-      
+
       setFormFields(data)
       setEdit(true)
       setIsOpen(true)
@@ -809,6 +835,7 @@ const options = {
           pageName="User Configuration"
           tablabel="User"
           functions={allFunctions}
+         
           access={{
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: hasUpdateAccess,
@@ -836,8 +863,13 @@ const options = {
               onClose={handleClose}
               fields={fields}
               styles={formStyles}
+               isapicall={apicall}
               label={edit ? 'Update User Details' : 'Create New User'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
+   buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}
               options={options}
               footerNote={
                 session.userTypeName === 'End Customer'

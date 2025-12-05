@@ -47,8 +47,8 @@ label?: string;
   }
 
   const headCells: Array<HeadCell> = [
+     { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
     { id: 'statusMasterName', label: 'Status Master Name ', defaultView: true, view: true, filterable: true },
-       { id: 'customerName', label: 'Customer Name', defaultView: true, view: true, filterable: true },
       { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
   ];

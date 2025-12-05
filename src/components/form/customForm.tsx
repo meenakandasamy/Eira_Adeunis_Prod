@@ -14,7 +14,7 @@ interface CustomFormProps {
   submitFunction: (value: any) => void
   onClose: () => void
   onChange?: (name: string, value: any, form?: any) => void
-  fields: Array<Field>,
+  fields?: Array<Field>,
   fielddata:Array<Field>,
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
@@ -28,6 +28,7 @@ interface CustomFormProps {
   onSelectedChange?: (items: DraggableItem[]) => void
   ondropChange?: (newItems: DraggableItem[]) => void
   footerNote?: string
+  isapicall?:boolean
 }
 
 export function CustomForm({
@@ -47,6 +48,7 @@ export function CustomForm({
   onSelectedChange,
   ondropChange,
   footerNote,
+  isapicall,
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
@@ -375,7 +377,7 @@ export function CustomForm({
               <form.AppForm>
                 <form.ParameterButton
                   label={buttonLabel || 'Submit'}
-                  //  disabled={disabled}
+                   disabled={isapicall}
                   className={
                    
                     styles?.submitButton ||
