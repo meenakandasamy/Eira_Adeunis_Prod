@@ -158,7 +158,8 @@ export const GroupedEquipmentAccordion: React.FC<Props> = ({
             <RightDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} anchorRef={containerRef}>
                 <Accordion type="multiple" className="w-full h-[44dvh] overflow-y-auto bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700">
                     {orderedParamKeys.map((category, idx) => {
-                        const params = paramsMap[category];
+                        const params = [...new Set(paramsMap[category])];
+
                         const paramKeys = params.map((p) => `${category}|${p}`);
                         const selectedCount = paramKeys.filter((key) => selectedParams.includes(key)).length;
                         const allSelected = selectedCount === paramKeys.length;

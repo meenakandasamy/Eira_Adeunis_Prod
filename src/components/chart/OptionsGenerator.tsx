@@ -320,7 +320,7 @@ function generateOptions({
     toolbox: {
       feature: {
         restore: { show: true, title: 'Reset' },
-        dataZoom: { title: { zoom: 'Zoom by Time Range', back: 'Zoom Back' }, yAxisIndex: "none" },
+        dataZoom: { title: { zoom: 'Zoom by Time Range', back: 'Zoom Back' }, emphasis: { iconStyle: { borderColor: "blue" } }, yAxisIndex: "none" },
         dataView: {
           backgroundColor: mode ? "#100c2a" : "white",
           textColor: mode ? "white" : "black",
