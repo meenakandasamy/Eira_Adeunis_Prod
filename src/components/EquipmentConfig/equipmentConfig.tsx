@@ -117,6 +117,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [dataLoggerList, setDataLoggerList] = useState<Array<Datalogger>>([])
   const [statusMasterList, setStatusMasterList] = useState<Array<Statusmaster>>(
@@ -203,6 +204,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
 
 
   function onUpdate(data: EquipmentconfigUpdateDTO): void {
+      setisApicall(true)
     const daily = String(data.dailyGenBasedOn) === 'Today Energy' ? 1 : 2
     const Energy = data.energyCounter === 'Yes' ? '1' : '0'
     const status = String(data.status) === 'Active' ? 1 : 0
@@ -254,11 +256,13 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
           prodFlag: String(item.prodFlag),
         }))
         setTableValue(modified)
+              setisApicall(false)
       } catch (err) {
         console.error('Failed to refresh data:', err)
       }
     },
     onError: (error: any) => {
+          setisApicall(false)
       toast.error(
         `Failed to update Equipment Details: ${error.message || error}`,
       )
@@ -555,9 +559,14 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
               onClose={() => setIsOpen(false)}
               fields={fields}
               options={options}
+              isapicall={apicall}
               styles={formStyles}
               label="Update Equipment Configuration Details"
-              buttonLabel="Update"
+               buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}
             />
           </div>
         </Modal>

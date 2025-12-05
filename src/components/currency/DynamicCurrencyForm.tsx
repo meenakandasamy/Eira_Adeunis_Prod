@@ -427,7 +427,7 @@ export const DynamicCurrencyForm = ({
                 className="bg-blue-500 hover:bg-blue-600 text-white font-medium px-4 py-2 rounded transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <span className="flex items-center justify-center gap-2">
-                  {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {/* {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />} */}
                   <span>
                     {isSubmitting
                       ? editMode

@@ -156,6 +156,7 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [parameter, setParameter] = useState<any>([])
   const [siteId, setSiteId] = useState<number>(0)
   const [datalogger, setdatalogger] = useState<number>(0)
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [equipmentIds,setEquipmentIds] = useState<string>("")
@@ -322,6 +323,7 @@ setEquipmentIds(equipmentId)
   )
 
  function onSubmit(data: CustomizeAlertDTO): void {
+      setisApicall(true)
   console.log(data,"data");
   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
   const statusdata = status.find((v) => v.label === String(data.status));
@@ -381,8 +383,10 @@ setEquipmentIds(equipmentId)
         toast.success('Customize Alert added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
+                    setisApicall(false)
       },
       onError: (error: any) => {
+                    setisApicall(false)
         toast.error(`Failed to add Customize Alert: ${error.message || error}`);
       },
     }
@@ -391,6 +395,7 @@ setEquipmentIds(equipmentId)
 
 
   function onUpdate(data: CustomizeAlertUpdateDTO): void {
+      setisApicall(true)
   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
   const statusdata = status.find((v) => v.label === String(data.status));
     const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName));
@@ -466,8 +471,10 @@ setEquipmentIds(equipmentId)
           setIsOpen(false)
           // setSiteIddata(Number(siteId?.siteId ))
           setFormFields(defaultValues) // Reset form fields
+                    setisApicall(false)
         },
         onError: (error: any) => {
+                    setisApicall(false)
           toast.error(`Failed to update Customize Alert: ${error.message || error}`)
           // setFormFields(defaultValues)
         },
@@ -963,12 +970,16 @@ if (mappedOperators.length === 1) {
               onClose={handleClose}
               fields={allFields}
               options={options}
+                             isapicall={apicall}
               styles={formStyles}
               label={
                 edit ? 'Update Customized Alarm Details' : 'Create New Customized Alarm'
               }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            />
           </Modal>
         </div>
       )}

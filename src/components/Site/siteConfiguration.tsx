@@ -268,6 +268,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
+    const [apicall, setisApicall] = useState<boolean>(false)
+
   const [imagechange, setImagechange] = useState<boolean>(false)
   const queryClient = useQueryClient()
   const [Istableloading, setIstableloading] = useState<boolean>(true)
@@ -371,6 +373,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   )
 
   function onSubmit(data: SiteDTO): void {
+        setisApicall(true)
+
     console.log(data);
     
     if (data.mobileNumber && data.countryCode) {
@@ -458,8 +462,12 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setImagechange(false)
             setFormFields(defaultValues)
                   setStateDropdown([])
+                              setisApicall(false)
+
           },
           onError: (error: any) => {
+                        setisApicall(false)
+
               setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
@@ -545,6 +553,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
+        setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const onlyTimezoneUpdate = String(data.timezoneName || '')
       .split(')')[1]
@@ -626,8 +635,10 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setImagechange(false)
                setStateDropdown([])
             setFormFields(defaultValues)
+                      setisApicall(false)
           },
           onError: (error: any) => {
+                        setisApicall(false)
             setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
@@ -1146,14 +1157,39 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     userName: Userlist.map((u) => u.userName + '--' + u.userId)
       .filter((name): name is string => Boolean(name))
       .sort((a, b) => a.localeCompare(b)),
-    timezoneName: timezone
-      .map((tz) => ({
-        label: `(${tz.utcoffset}) ${tz.timezoneName}`,
-        sortKey: tz.timezoneName ?? '',
-      }))
-      .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
-      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
-      .map((tz) => tz.label),
+   timezoneName: timezone
+  .map((tz) => {
+    const label = `(${tz.utcoffset}) ${tz.timezoneName}`;
+
+    // Extract UTC offset in minutes → used for numeric sorting
+    // Expected tz.utcoffset format: "UTC+05:30" or "UTC-04:00"
+    const match = tz.utcoffset?.match(/UTC([+-]\d{2}):(\d{2})/);
+    let offsetMinutes = 0;
+
+    if (match) {
+      const hours = parseInt(match[1]);
+      const minutes = parseInt(match[2]);
+      offsetMinutes = hours * 60 + minutes;
+    }
+
+    return {
+      label,
+      sortKey: tz.timezoneName ?? '',
+      offset: offsetMinutes,
+    };
+  })
+  .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
+  .sort((a, b) => {
+    // 1️⃣ First sort by UTC offset (like Windows)
+    if (a.offset !== b.offset) {
+      return a.offset - b.offset;
+    }
+
+    // 2️⃣ If offset same → alphabetical
+    return a.sortKey.localeCompare(b.sortKey);
+  })
+  .map((tz) => tz.label),
+
     country: countrytype
       .map((country) => country.countryName)
       .filter((name): name is string => Boolean(name))
@@ -1320,9 +1356,13 @@ const matchedSiteNames =
               fields={fields}
               options={options}
               styles={formStyles}
+                             isapicall={apicall}
               label={edit ? 'Update Site Details' : 'Create New Site'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
-              //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}              //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
             />
           </Modal>
         </div>

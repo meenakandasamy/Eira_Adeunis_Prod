@@ -209,6 +209,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [siteId, setSiteId] = useState<number>(0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [apicall, setisApicall] = useState<boolean>(false)
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [acUnits, setAcUnits] = useState<
     Array<{ unitId: number; unitName: string }>
@@ -338,6 +339,8 @@ useEffect(() => {
   }
 
   function onSubmit(data: EquipmentdetailsDTO): void {
+        setisApicall(true)
+
     const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName)
     const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
@@ -402,12 +405,15 @@ useEffect(() => {
   setSiteIddata(siteId)
   setSelectedRole(siteName)
   setFormFields(defaultValues)
+              setisApicall(false)
+
   await queryClient.invalidateQueries({
     queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
   })
 },
 
         onError: (error: any) => {
+                      setisApicall(false)
           console.log(error, 'error')
 
           toast.error(
@@ -419,6 +425,7 @@ useEffect(() => {
     )
   }
   function onUpdate(data: EquipmentdetailsUpdateDTO): void {
+        setisApicall(true)
     const siteIdObj = Sitedata.find((v) => v.siteName === data.siteName)
     const categoryIdObj = equipmentcatrgory.find(
       (v) => v.equipmentCategory === data.equipmentCategory,
@@ -470,12 +477,15 @@ useEffect(() => {
           toast.success('Site Equipment updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+                      setisApicall(false)
+
            queryClient.invalidateQueries({
         queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
       })
           
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -849,13 +859,17 @@ const equipmentMapDisplay = equipmentMap.reduce(
               fields={fields}
               options={options}
               styles={formStyles}
+              isapicall={apicall}
               label={
                 edit
                   ? 'Update Site Equipment Details'
                   : 'Create New Site Equipment'
               }
-              buttonLabel={edit ? 'Update' : 'Submit'}
-            />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}            />
           </Modal>
         </div>
       )}

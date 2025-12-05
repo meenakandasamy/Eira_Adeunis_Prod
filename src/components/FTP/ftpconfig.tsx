@@ -151,6 +151,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const [mode, setMode] = useState<Array<Mode>>([])
   const [fileType, setfileType] = useState<Array<fileType>>([])
   const [edit, setEdit] = useState<boolean>(false)
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteTable, setSiteTable] = useState<Array<Row>>([])
   const [siteIds, setSiteIds] = useState<Array<Number>>([])
@@ -236,6 +237,7 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   }
 
   function onUpdate(data: FtpUpdateDTO): void {
+        setisApicall(true)
     const folder = `Webdyn\\${formFields.ftpFolder}`
     const payload: FtpUpdateDTO = {
       fileType: data.fileType,
@@ -264,8 +266,10 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
           toast.success('FTP Updated successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+                      setisApicall(false)
         },
         onError: (error: any) => {
+                      setisApicall(false)
           toast.error(`Failed to Update FTP: ${error.message || error}`)
           // setFormFields(defaultValues)
         },
@@ -547,6 +551,7 @@ useEffect(() => {
               onClose={handleClose}
               fields={fields}
               options={options}
+                             isapicall={apicall}
               folderPath={formFields?.folderPath}
               styles={formStyles}
               label={
@@ -554,7 +559,11 @@ useEffect(() => {
                   ? 'Update FTP Configuration Details'
                   : 'Create New FTP Configuration'
               }
-              buttonLabel={edit ? 'Update' : 'Submit'}
+               buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}
             />
           </div>
         </Modal>

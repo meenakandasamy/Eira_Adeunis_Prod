@@ -66,6 +66,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [activity, setAllActivity] = useState<Array<Activitydata>>([]);
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
 
 const desiredOrder = [
@@ -145,6 +146,8 @@ const state=[     {
   const putMutation = useMutationFn(UpdateRoleById, RoleQuery.GET_ALL_ROLE);
   const postMutation = useMutationFn(AddNewRole, RoleQuery.GET_ALL_ROLE);
 function onSubmit(data: RoleDTO): void {
+      setisApicall(true)
+
   const filteredData = { ...data };
   delete filteredData["Select All"];
   let hasAnyPermission = false;
@@ -203,8 +206,12 @@ function onSubmit(data: RoleDTO): void {
         toast.success("Role added successfully!");
         setIsOpen(false);
         setFormFields(defaultValues);
+                    setisApicall(false)
+
       },
       onError: (error: any) => {
+                    setisApicall(false)
+
         const message = error?.response?.data?.statusDescription;
         if (message?.includes("already exists for this company.")) {
           toast.error("Role Name already exists");
@@ -223,6 +230,7 @@ function onSubmit(data: RoleDTO): void {
 
 
 function onUpdate(data: RoleUpdateDTO): void {
+      setisApicall(true)
   const filteredData = { ...data };
 
   // ⭐ STEP 1: VALIDATION — At least ONE permission must be selected
@@ -291,8 +299,10 @@ function onUpdate(data: RoleUpdateDTO): void {
         toast.success("Role updated successfully!");
         setIsOpen(false);
         setFormFields(defaultValues);
+                    setisApicall(false)
       },
       onError: (error: any) => {
+                    setisApicall(false)
         const message = error?.response?.data?.statusDescription;
         if (message?.includes(" already exists for this company.")) {
           toast.error("Role Name already exists");

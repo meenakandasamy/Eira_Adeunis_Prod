@@ -31,6 +31,7 @@ interface Manufacture extends BaseProps {}
   const [edit, setEdit] = useState<boolean>(false);
   const [equipmentMakes, setEquipmentMakes] = useState<Array<any>>([]);
   const [Tableloading, setTableloading] = useState<boolean>(true);
+    const [apicall, setisApicall] = useState<boolean>(false)
   const [categories, setCategories] = useState<Array<any>>([]);
   const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
 
@@ -85,6 +86,7 @@ const mappedTable = equipmentMakes
 
   // ------------------ Form Submit ------------------
   function onSubmit(data: any): void {
+        setisApicall(true)
     const selectedCategory = categories.find((cat) => cat.equipmentCategory === data.categoryName);
     const payload = {
       equipmentMakeName: data.manufactureName,
@@ -96,14 +98,17 @@ const mappedTable = equipmentMakes
         toast.success('Manufacture added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
+                    setisApicall(false)
       },
       onError: (error: any) => {
+                    setisApicall(false)
         toast.error(`Failed to add Manufacture: ${error.message || error}`);
       },
     });
   }
 
   function onUpdate(data: any): void {
+        setisApicall(true)
     const selectedCategory = categories.find((cat) => cat.equipmentCategory === data.categoryName);
     const payload = {
       equipmentMakeId: data.equipmentMakeId,
@@ -116,8 +121,10 @@ const mappedTable = equipmentMakes
         toast.success('Manufacture updated successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
+                    setisApicall(false)
       },
       onError: (error: any) => {
+                    setisApicall(false)
         toast.error(`Failed to update Manufacture: ${error.message || error}`);
       },
     });
@@ -248,10 +255,14 @@ const mappedTable = equipmentMakes
             onClose={handleClose}
             fields={fields}
             options={options}
+            isapicall={apicall}
             styles={formStyles}
             label={edit ? 'Update Manufacturer Details' : 'Create New Manufacturer'}
-            buttonLabel={edit ? 'Update' : 'Submit'}
-          />
+  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}          />
         </Modal>
       </div>
     )}
