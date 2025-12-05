@@ -54,9 +54,10 @@ export function CheckboxField({
             id={field.name}
             checked={checked ?? false}
             onChange={handleChange}
-            className={`${styles.input} dark:[&_svg]:text-white!`}
+            // className={styles.input}
             indeterminate={isSelectAll && checked === undefined}
             disabled={disabled}
+            className="dark:[&_svg]:!text-white"
           />
         }
         label={label}
