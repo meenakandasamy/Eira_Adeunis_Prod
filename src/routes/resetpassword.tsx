@@ -77,36 +77,54 @@ function changePasswordPage() {
     UpdateChangepassword,
    AlarmQuery.GET_CHNAGE_PASSWORD,
   )
-   function onSubmit(data: any): void {
-       setTobackend(true)
-    console.log(data,"data");
-    const encrypted = PassEncrypt(data.encryptedPassword);
-      if (data.newPassword !== data.encryptedPasswordnew) {
-    toast.error('New Password and Confirm Password do not match!');
-    setTobackend(false);
-    return; // stop further execution
-  }
-    const datas={
-encryptedPassword:encrypted,
-    }
-    
-        postMutation.mutate(
-      { changepassword: datas ,changepasswordId:sessionStorage.getItem("userId")},
-      {
-        onSuccess: () => {
+ function onSubmit(data: any): void {
+  setTobackend(true);
 
-          toast.success('Password Changed successfully!')
-          setFormFields(defaultValues)
-          navigate({ to: '/login' });
-          setTobackend(false)
-        },
-        onError: (error: any) => {
-          toast.error(`Failed to add error: ${error.message || error}`)
-          setFormFields(defaultValues)
-        },
+  console.log(data, "data");
+
+  // 1️⃣ New Password matches Confirm Password
+  if (data.encryptedPasswordnew !== data.encryptedPassword) {
+    toast.error("New Password and Confirm Password do not match!");
+    setTobackend(false);
+    return;
+  }
+
+  // 2️⃣ New Password is NOT same as Old Password
+  if (data.newPassword === data.encryptedPasswordnew) {
+    toast.error("Old Password and New Password cannot be the same!");
+    setTobackend(false);
+    return;
+  }
+
+  // 3️⃣ Encrypt ONLY the new password (confirm field)
+  const encrypted = PassEncrypt(data.encryptedPassword);
+
+  // 4️⃣ Send ONLY the field backend expects
+  const datas = {
+    encryptedPassword: encrypted
+  };
+
+  postMutation.mutate(
+    {
+      changepassword: datas,
+      changepasswordId: sessionStorage.getItem("userId"),
+    },
+    {
+      onSuccess: () => {
+        toast.success("Password Changed successfully!");
+        setFormFields(defaultValues);
+        navigate({ to: "/login" });
+        setTobackend(false);
       },
-    )
-   }
+      onError: (error: any) => {
+        toast.error(error?.message || "Failed to update password");
+        setTobackend(false);
+      },
+    }
+  );
+}
+
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
      <Authform

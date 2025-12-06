@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { validationSchema } from './validations'
 import MultiSelectWithContainer from './MultiSelectContainer'
 import { ProductsViewer } from './productsViewer'
+import { useNavigate } from '@tanstack/react-router'
 import type { Field } from '@/types/form'
 import { useAppForm } from '@/hooks/app.form'
 import DraggableList from './../ui/draggableList'
@@ -42,6 +43,8 @@ export function Authform({
     },
   })
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
+  const navigate = useNavigate()
+
   console.log(formData)
 
   useEffect(() => {
@@ -287,6 +290,7 @@ export function Authform({
             <div className="flex flex-col sm:flex-row justify-center gap-3 px-4">
             
              <button
+             type="button"
             onClick={() => navigate({ to: '/login' })}
             className="text-blue-700 text-sm underline"
           >
