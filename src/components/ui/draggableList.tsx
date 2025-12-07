@@ -14,7 +14,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-
+import { restrictToParentElement } from "@dnd-kit/modifiers";
 export interface DraggableItem {
   id: string;
   content: React.ReactNode;
@@ -78,6 +78,8 @@ const DraggableList: React.FC<DraggableListProps> = ({
     const activeContainer = active.data.current?.sortable?.containerId;
     const overContainer = over.data.current?.sortable?.containerId;
 
+
+
     if (
       (activeContainer === "available-list" && overContainer === "selected-list")
     ) {
@@ -87,6 +89,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
         ondropChange(items.filter((item) => item.id !== active.id));
       }
     } else if (
+      (activeContainer === "selected-list" && overContainer === "selected-list") ||
       (activeContainer === "selected-list" && overContainer === "available-list")
     ) {
       const itemToMove = selectedItems.find((item) => item.id === active.id);
@@ -112,6 +115,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
           collisionDetection={closestCenter}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
+            modifiers={[restrictToParentElement]}
         >
           {/* Available list */}
           <div
