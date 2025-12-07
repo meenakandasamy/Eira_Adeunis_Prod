@@ -79,7 +79,6 @@ const DraggableList: React.FC<DraggableListProps> = ({
     const overContainer = over.data.current?.sortable?.containerId;
 
     if (
-      (activeContainer === "available-list" && overContainer === "available-list") ||
       (activeContainer === "available-list" && overContainer === "selected-list")
     ) {
       const itemToMove = items.find((item) => item.id === active.id);
@@ -88,7 +87,6 @@ const DraggableList: React.FC<DraggableListProps> = ({
         ondropChange(items.filter((item) => item.id !== active.id));
       }
     } else if (
-      (activeContainer === "selected-list" && overContainer === "selected-list") ||
       (activeContainer === "selected-list" && overContainer === "available-list")
     ) {
       const itemToMove = selectedItems.find((item) => item.id === active.id);

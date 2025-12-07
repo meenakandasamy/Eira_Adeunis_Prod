@@ -394,8 +394,12 @@ datavalue={`${secondValue}`}
                   data={energyPerformanceData}
                   bottomPad={180}
                   theme={theme}
+  //                   height={300}
+  // width={600}
+                    showLegends={false}
                   chartType={CHART_TYPE.BAR}
                   rangeType={rangeType}
+
                 />
               </Card>
             </div>

@@ -52,7 +52,7 @@ export type TableProps = {
   headcells: Array<HeadCell>;
   options?: Record<string, Array<string | number>>
   details?:Array<Row>
-
+isTableLoading?:boolean;
     buttonLabel?: string;
    disabled?:boolean;
      downloadlabel?: string;
