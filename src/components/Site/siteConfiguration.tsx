@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
@@ -724,6 +724,16 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     reader.readAsDataURL(file)
   }
 
+  // Helper function to get India timezone label
+  const getIndiaTimezoneLabel = () => {
+    if (!timezone || timezone.length === 0) return ''
+    const indiaTimezone = timezone.find((tz) => 
+      tz.timezoneName?.toLowerCase().includes('india') || 
+      tz.timezoneName?.toLowerCase() === 'india'
+    )
+    return indiaTimezone ? `(${indiaTimezone.utcoffset}) ${indiaTimezone.timezoneName}` : ''
+  }
+
   const fields: Array<Field> = [
     {
       name: 'siteName',
@@ -872,6 +882,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       type: 'select',
       placeholder: '(UTC+05:30)India',
       required: true,
+      scrollToValue: getIndiaTimezoneLabel(),
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -1157,12 +1168,11 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     userName: Userlist.map((u) => u.userName + '--' + u.userId)
       .filter((name): name is string => Boolean(name))
       .sort((a, b) => a.localeCompare(b)),
-   timezoneName: timezone
+  timezoneName: timezone
   .map((tz) => {
     const label = `(${tz.utcoffset}) ${tz.timezoneName}`;
 
     // Extract UTC offset in minutes → used for numeric sorting
-    // Expected tz.utcoffset format: "UTC+05:30" or "UTC-04:00"
     const match = tz.utcoffset?.match(/UTC([+-]\d{2}):(\d{2})/);
     let offsetMinutes = 0;
 
@@ -1176,19 +1186,28 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       label,
       sortKey: tz.timezoneName ?? '',
       offset: offsetMinutes,
+      // Only true if offset is +330 mins AND name is exactly "India"
+      isIndia:
+        offsetMinutes === 330 &&
+        tz.timezoneName?.trim().toLowerCase() === 'india',
     };
   })
   .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
   .sort((a, b) => {
-    // 1️⃣ First sort by UTC offset (like Windows)
+    // 1️⃣ Only push (UTC+05:30) India to the top
+    if (a.isIndia && !b.isIndia) return -1;
+    if (!a.isIndia && b.isIndia) return 1;
+
+    // 2️⃣ Sort by UTC offset
     if (a.offset !== b.offset) {
       return a.offset - b.offset;
     }
 
-    // 2️⃣ If offset same → alphabetical
+    // 3️⃣ Same offset → alphabetical
     return a.sortKey.localeCompare(b.sortKey);
   })
   .map((tz) => tz.label),
+
 
     country: countrytype
       .map((country) => country.countryName)

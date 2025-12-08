@@ -280,6 +280,13 @@ console.log(filteredData);
     const isSingle = filteredData?.length === 1; // ✅ condition
 console.log(isSingle);
 
+const formatValue = (val, unit) => {
+  if (val === 0 || val === "0" || val === null || val === undefined) {
+    return "-";
+  }
+  return `${Number(val).toFixed(2)}${unit ? ` ${unit}` : ""}`;
+};
+
     return (
       <div
         key={index}
@@ -316,19 +323,19 @@ console.log(isSingle);
           // datalabel="Irradiance"
           // datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
         />
-        <SummaryBox
-          label="Isolation"
-          value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}
-            datalabel="Irradiation"
-          datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
-         
-        />
-        <SummaryBox
-          label="Module Temp"
-          value={`${combined.moduleTemperature} °C`}
-          datalabel="Ambient Temp"
-          datavalue={`${combined.ambientTemperature} °C`}
-        />
+       <SummaryBox
+  label="Insolation"
+  value={formatValue(combined.irradiation, "kWh/m²")}
+  datalabel="Irradiation"
+  datavalue={formatValue(combined.irradiance, "W/m²")}
+/>
+
+<SummaryBox
+  label="Module Temp"
+  value={formatValue(combined.moduleTemperature, "°C")}
+  datalabel="Ambient Temp"
+  datavalue={formatValue(combined.ambientTemperature, "°C")}
+/>
 
         {!isSingle &&(
            <SummaryBox
@@ -349,9 +356,10 @@ console.log(isSingle);
             return (
               <SummaryBox
                label={firstKey.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
-value={`${firstValue}`}
+value={firstValue === 0 ? "-" : `${firstValue}`}
 datalabel={secondKey.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
-datavalue={`${secondValue}`}
+datavalue={secondValue === 0 ? "-" : `${secondValue}`}
+
 
               />
             );
@@ -409,6 +417,5 @@ datavalue={`${secondValue}`}
     </div>
   )
 }
-
 
 

@@ -395,7 +395,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       name: 'controller',
       label: 'Controller',
       type: 'text',
-      placeholder: 'Controller',
+      placeholder: 'Enter controller MAC ID',
+      isPlaceholder:true,
        required:formFields?.multipleController===true? true:false,
        styles: {
         wrapper: 'flex flex-col gap-1',
