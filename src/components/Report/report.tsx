@@ -127,11 +127,14 @@ export const Report = (props: Report): JSX.Element => {
   const [status, setStatus] = useState<Array<status>>([])
   const [reportId, setReportId] = useState<Number>(0)
   const [siteName, setSiteName] = useState<Array<siteName>>([])
+
+  const [apicall, setisApicall] = useState<boolean>(false)
   const [reportdata, setReportdata] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [Parameter, setParameter] = useState<Array<Parameter>>([])
   const [customerdata, setCustomer] = useState<Array<customerdata>>([])
+
   const [availableParameters, setAvailableParameters] = useState<
     DraggableItem[]
   >([])
@@ -334,6 +337,7 @@ if (isOpen) return;
   ]
   useQueriesFnWithId(StateCallQuery)
   function onSubmit(data: ReportDTO): void {
+            setisApicall(true)
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
@@ -372,8 +376,10 @@ if (isOpen) return;
             setIsOpen(false)
             setFormFields(defaultValues)
             setSelectedParameters([])
+                                          setisApicall(false)
           },
           onError: (error: Error) => {
+                                          setisApicall(false)
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to add report: ${errorMessage}`)
@@ -390,6 +396,7 @@ if (isOpen) return;
   }
 
   function onUpdate(data: ReportUpdateDTO & { reportId?: string }): void {
+            setisApicall(true)
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
@@ -431,8 +438,10 @@ if (isOpen) return;
             setIsOpen(false)
             setFormFields(defaultValues)
             setSelectedParameters([])
+                                          setisApicall(false)
           },
           onError: (error: any) => {
+                                          setisApicall(false)
             toast.error(`Failed to update report: ${error.message || error}`)
             setFormFields(defaultValues)
           },
@@ -695,6 +704,7 @@ if (isOpen) return;
               fields={fields}
               options={options}
               styles={formStyles}
+                             isapicall={apicall}
               availableItems={Availabledata}
               selectedItems={selectedParameters}
               onSelectedChange={(newSelectedItems) => {
@@ -705,7 +715,11 @@ if (isOpen) return;
                 setAvailableParameters(newAvailableItems)
               }}
               label={edit ? 'Update Report Details' : 'Create New Report'}
-              buttonLabel={edit ? 'Update' : 'Submit'}
+              buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}  
             />
           </Modal>
         </div>

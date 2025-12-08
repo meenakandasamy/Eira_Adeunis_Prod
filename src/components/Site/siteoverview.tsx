@@ -151,42 +151,18 @@ console.log(filteredData);
     },
   })
 
-  const SummaryBox = ({
-  label,
-  datalabel,
-  value,
-  datavalue
-}: {
-  label: string;
-  datalabel: string;
-  value: any;
-  datavalue: any;
-}) => {
-  const formatValue = (v: any) => {
-  if (v === null || v === undefined) return "-";
-
-  const num = parseFloat(v);
-  if (!isNaN(num) && num === 0) return "-";
-
-  return v;
-};
-
-
-  return (
+  const SummaryBox = ({ label,datalabel,datavalue ,value }: { label: string;datalabel:string; value: string ,datavalue:string}) => (
     <div className="text-center">
       <div className="text-xs text-gray-500 dark:text-white">{label}</div>
       <div className="text-base font-semibold text-gray-800 dark:text-white mb-7">
-        {formatValue(value)}
+        {value}
       </div>
-
-      <div className="text-xs text-gray-500 dark:text-white">{datalabel}</div>
+       <div className="text-xs text-gray-500 dark:text-white">{datalabel}</div>
       <div className="text-base font-semibold text-gray-800 dark:text-white">
-        {formatValue(datavalue)}
+        {datavalue}
       </div>
     </div>
-  );
-};
-
+  )
 
   useEffect(() => {
     setTheme(darkMode ? 'dark' : 'default')
@@ -304,6 +280,13 @@ console.log(filteredData);
     const isSingle = filteredData?.length === 1; // ✅ condition
 console.log(isSingle);
 
+const formatValue = (val, unit) => {
+  if (val === 0 || val === "0" || val === null || val === undefined) {
+    return "-";
+  }
+  return `${Number(val).toFixed(2)}${unit ? ` ${unit}` : ""}`;
+};
+
     return (
       <div
         key={index}
@@ -340,19 +323,19 @@ console.log(isSingle);
           // datalabel="Irradiance"
           // datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
         />
-        <SummaryBox
-          label="Isolation"
-          value={`${Number(combined.irradiation).toFixed(2)} kWh/m²`}
-            datalabel="Irradiation"
-          datavalue={`${Number(combined.irradiance).toFixed(2)} W/m²`}
-         
-        />
-        <SummaryBox
-          label="Module Temp"
-          value={`${combined.moduleTemperature} °C`}
-          datalabel="Ambient Temp"
-          datavalue={`${combined.ambientTemperature} °C`}
-        />
+       <SummaryBox
+  label="Insolation"
+  value={formatValue(combined.irradiation, "kWh/m²")}
+  datalabel="Irradiation"
+  datavalue={formatValue(combined.irradiance, "W/m²")}
+/>
+
+<SummaryBox
+  label="Module Temp"
+  value={formatValue(combined.moduleTemperature, "°C")}
+  datalabel="Ambient Temp"
+  datavalue={formatValue(combined.ambientTemperature, "°C")}
+/>
 
         {!isSingle &&(
            <SummaryBox
@@ -373,9 +356,10 @@ console.log(isSingle);
             return (
               <SummaryBox
                label={firstKey.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
-value={`${firstValue}`}
+value={firstValue === 0 ? "-" : `${firstValue}`}
 datalabel={secondKey.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}
-datavalue={`${secondValue}`}
+datavalue={secondValue === 0 ? "-" : `${secondValue}`}
+
 
               />
             );
@@ -418,8 +402,12 @@ datavalue={`${secondValue}`}
                   data={energyPerformanceData}
                   bottomPad={180}
                   theme={theme}
+  //                   height={300}
+  // width={600}
+                    showLegends={false}
                   chartType={CHART_TYPE.BAR}
                   rangeType={rangeType}
+
                 />
               </Card>
             </div>
@@ -429,6 +417,5 @@ datavalue={`${secondValue}`}
     </div>
   )
 }
-
 
 
