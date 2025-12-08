@@ -540,6 +540,7 @@ if (isOpen) return;
       name: 'status',
       label: 'Status',
       type: 'select',
+      disabled:!edit,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',

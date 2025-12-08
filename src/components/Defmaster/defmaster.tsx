@@ -145,6 +145,7 @@ export default function defmaster(): JSX.Element {
   console.log(formFields,"formFields");
   
   const [isOpen, setIsOpen] = useState(false)
+  const [isform, setIsform] = useState(true)
   const [status, setStatus] = useState<Array<status>>([])
   const [excelFileName, setExcelFileName] = useState<any>('')
   const [masterlogger, setMasterlogger] = useState<Array<masterlogger>>([])
@@ -222,7 +223,7 @@ const statueinverter = [
   {
     queryKey: DefmasterQuery.GET_FILE_DIRECTORY,
     api: DefmasterService.FetchAllgetfiledirectory,
-    setState: (response) => {
+    setState: (response:any) => {
       // Ensure consistent array structure
       const formattedResponse = Array.isArray(response) ? response : [response];
 
@@ -230,7 +231,7 @@ const statueinverter = [
       const transformed = formattedResponse.map((item) => ({
         fileName: item.fileName,
         data: Object.entries(item.data || {}).map(([key, value]) => ({
-          parameterName:`${key},(${value || ''})`, // ✅ format: "ParameterName, (unit)"
+          parameterName:`${key},(${value || ''})`,
         })),
       }));
 
@@ -429,7 +430,7 @@ function onSubmitdatas(): void {
         console.log(dataloggermap);
         
         setMake(dataloggermap[0]?.equipmentMakeName)
-
+setfilepath([])
         setMappeddata(dataloggermap)
         if (!DefId) return
         setDefmasterId(DefId)
@@ -530,11 +531,6 @@ filePath:filepath,
     }
          if (option === 'Edit' && tabvalue === 'mappedlogger') {
       setDefmasterId(row?.defMasterId)
- 
-
-//  setIsdatalogger(true)
-// //       // setFormFields(formValues)
-//       setIsOpen(true)
       setEdit(true)
     }
  
@@ -752,10 +748,6 @@ const dynamicOptions = paramslabel.reduce(
         
       ]
 function onSubmitExceldata(data: any): void {
-  console.log(data, 'data');
-  console.log(masterlogger, 'masterlogger');
-  console.log(formFields, 'masterlogger');
-
   const payload = Object.keys(data)
     .filter((key) => key.startsWith('stdParameter_'))
     .map((key, index) => {
@@ -799,6 +791,7 @@ function onSubmitExceldata(data: any): void {
         setIsOpen(false);
         setFormFields(defaultValues);
         setMappinglist([]);
+     setIsform(true)
       },
       onError: (error: Error) => {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -930,6 +923,7 @@ function onSubmitExceldata(data: any): void {
               submitFunctionvalue={(data) =>
                 edit ? onUpdateExceldata(data) : onSubmitExceldata(data)
               }
+              isform={isform}
               onClose={handleClose}
               fields={combinedFields}
               options={{ ...options, ...dynamicOptions }}
@@ -948,6 +942,7 @@ function onSubmitExceldata(data: any): void {
               onClose={handleClose}
               fields={fields}
               options={options}
+
                              isapicall={apicall}
 
               styles={formStyles}

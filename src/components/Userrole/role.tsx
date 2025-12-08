@@ -93,7 +93,8 @@ const desiredOrder = [
   { activity: "errorConfiguration",activityLabel:"Error Codes" },
   { activity: "dataLoggerConfiguration",activityLabel:"Parameters Mapping" },
   { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
-  { activity: "userSiteMap",activityLabel:"Users / Sites mapping" }
+  { activity: "userSiteMap",activityLabel:"Users / Sites mapping" },
+    { activity: "dashboardUrl",activityLabel:"Public Dashboad Url" }
 ];
 const orderMap = new Map();
 desiredOrder.forEach((item, index) => orderMap.set(item.activity, { index, label: item.activityLabel }));

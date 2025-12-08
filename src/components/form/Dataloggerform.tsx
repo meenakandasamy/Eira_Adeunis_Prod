@@ -17,6 +17,7 @@ interface CustomFormProps {
   label?: string;
   buttonLabel?: string;
   disabled?:boolean
+  isform?:boolean
   validators?: Record<string, any>;
   availableItems?: DraggableItem[];
   selectedItems?: DraggableItem[];
@@ -38,6 +39,7 @@ export function Dataloggerform({
   selectedItems = [],
   onSelectedChange,
   ondropChange,
+  isform
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
@@ -52,6 +54,12 @@ export function Dataloggerform({
   useEffect(() => {
     setFormData(initialValues);
   }, [initialValues]);
+  useEffect(() => {
+  if (isform) {
+    form.reset(initialValues); 
+    setFormData(initialValues);
+  }
+}, [isform, initialValues]);
 
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
