@@ -81,6 +81,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
 
 
     if (
+        (activeContainer === "available-list" && overContainer === "available-list") ||
       (activeContainer === "available-list" && overContainer === "selected-list")
     ) {
       const itemToMove = items.find((item) => item.id === active.id);
