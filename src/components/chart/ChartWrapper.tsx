@@ -363,7 +363,6 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
 
     // State to track table visibility
     const [showTable, setShowTable] = useState(false);
-console.log(showTable);
 
     /*
      * check if the chart type is line and the number of days is greater than 31
@@ -390,7 +389,7 @@ console.log(showTable);
                     <div className="flex ml-auto gap-1">
                         {/* View Table Button */}
                         <button
-                         onClick={() => setShowTable(true)}
+                            onClick={() => setShowTable(true)}
                             className="flex flex-col items-center relative group"
                             title="Data View"
                         >
@@ -408,7 +407,7 @@ console.log(showTable);
                                     d="M7 2a1 1 0 00-1 1v18a1 1 0 001 1h10a1 1 0 001-1V8.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 2H7zM13 3.5L18.5 9H13V3.5zM8 13h8m-8 4h8"
                                 />
                             </svg>
-                            <span className="absolute bottom-[-1rem] text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
+                            <span className="absolute -bottom-4 text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
                                 Data View
                             </span>
                         </button>
@@ -436,7 +435,7 @@ console.log(showTable);
                             >
                                 <path d="M10 1v2h4V1h2v2h4V1h2v6H8V1h2zm-1 8h18v13H9V9zm2 2v9h14v-9H11z" />
                             </svg>
-                            <span className="absolute bottom-[-1rem] text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
+                            <span className="absolute -bottom-4 text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
                                 Export to Excel
                             </span>
                         </button>

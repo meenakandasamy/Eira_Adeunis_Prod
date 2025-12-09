@@ -493,74 +493,86 @@ function generateChartConfigFromEquipParamMap(
 ): ChartConfig {
   const paramSet = new Set<string>()
 
-  // Collect all unique parameters
-  Object.values(equipParamMap).forEach((params) => {
-    params.forEach((param) => paramSet.add(param))
-  })
+  // Collect unique params
+  Object.values(equipParamMap).forEach((params) =>
+    params.forEach((param) => paramSet.add(param)),
+  )
 
   const uniqueParams = Array.from(paramSet)
 
-  // Define physical quantity categories
-  const CATEGORY_AXIS_MAP: { [key: string]: string } = {
-    current: 'Current (A)',
-    power: 'Power (W)',
-    voltage: 'Voltage (V)',
-    volt: 'Voltage (V)',
-    frequency: 'Frequency (Hz)',
-    energy: 'Energy Generation (kWh)',
-    kwh: 'Energy Generation (kWh)',
-  }
+  // Parse "Name (Unit)"
+  const parseParam = (param: string) => {
+    const match = param.match(/^(.+?)\s*\((.+?)\)$/)
+    let base = param.trim()
+    let unit = null
 
-  // Normalize function to match category
-  const getCategoryAxisName = (param: string): string | null => {
-    const lower = param.toLowerCase()
-    for (const keyword in CATEGORY_AXIS_MAP) {
-      if (lower.includes(keyword)) {
-        return CATEGORY_AXIS_MAP[keyword]
-      }
+    if (match) {
+      base = match[1].trim()
+      unit = match[2].trim()
     }
-    return null
+
+    // Remove numeric suffix: xxx_1 → xxx
+    base = base.replace(/_\d+$/, '')
+
+    return { base, unit, full: param }
   }
 
-  // Helper to extract base name if no known category is matched
-  const extractBaseName = (param: string): string => {
-    const match = param.match(/^(.+?)(?:_\d+)?(\s*\(.*\))?$/)
-    if (!match) return param
-    const [, base, unit] = match
-    return (base + (unit || '')).trim()
+  // Convert "InputVoltage" => "Input Voltage"
+  const readableName = (str: string) => {
+    return str.replace(/([a-z])([A-Z])/g, '$1 $2').trim()
   }
 
-  // Map: axis label -> set of full param names
-  const axisGroups = new Map<string, Array<string>>()
+  // Group by baseName -> unit -> params[]
+  const baseGroups = new Map<string, Map<string | null, Array<string>>>()
 
   uniqueParams.forEach((param) => {
-    const axisName = getCategoryAxisName(param) || extractBaseName(param)
-    if (!axisGroups.has(axisName)) {
-      axisGroups.set(axisName, [])
+    const { base, unit } = parseParam(param)
+
+    if (!baseGroups.has(base)) {
+      baseGroups.set(base, new Map())
     }
-    axisGroups.get(axisName)!.push(param)
+
+    const unitMap = baseGroups.get(base)!
+
+    const unitKey = unit // different unit → different axis
+    if (!unitMap.has(unitKey)) {
+      unitMap.set(unitKey, [])
+    }
+
+    unitMap.get(unitKey)!.push(param)
   })
 
-  // Build yAxis config and assign index
+  // Build yAxis
   const yAxis: Array<YAxisConfigItem> = []
   const yAxisIndexMap = new Map<string, number>()
   let yAxisCounter = 0
 
-  for (const [axisName, params] of axisGroups) {
-    yAxis.push({
-      name: axisName,
-      index: yAxisCounter,
-    })
-    params.forEach((param) => {
-      yAxisIndexMap.set(param, yAxisCounter)
-    })
-    yAxisCounter++
+  for (const [base, unitMap] of baseGroups) {
+    for (const [unit, params] of unitMap) {
+      const baseLabel = readableName(base)
+      const axisName = unit ? `${baseLabel} (${unit})` : baseLabel
+
+      yAxis.push({ name: axisName, index: yAxisCounter })
+
+      params.forEach((p) => {
+        yAxisIndexMap.set(p, yAxisCounter)
+      })
+
+      yAxisCounter++
+    }
   }
 
-  // Build series config
+  // Strip unit for key generation
+  const stripUnit = (name: string) => {
+    const match = name.match(/^(.+?)\s*\(/)
+    return match ? match[1].trim() : name
+  }
+
+  // Build series
   const seriesConfig: Array<SeriesConfigItem> = uniqueParams.map((param) => {
-    const nameWithoutUnit = stripUnit(param)
-    const key = nameWithoutUnit
+    const base = stripUnit(param)
+
+    const key = base
       .replace(/[^a-z0-9]+/gi, '_')
       .replace(/_+/g, '_')
       .replace(/^_|_$/g, '')
@@ -573,10 +585,7 @@ function generateChartConfigFromEquipParamMap(
     }
   })
 
-  return {
-    seriesConfig,
-    yAxis,
-  }
+  return { seriesConfig, yAxis }
 }
 
 /**
