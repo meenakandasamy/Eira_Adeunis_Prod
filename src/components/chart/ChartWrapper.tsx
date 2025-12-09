@@ -236,6 +236,9 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
     // Generate the final configuration
     const config = chartBuilder({ chartType, rangeType, axisMap, data, numberOfDays });
 
+    // State to track data view
+    const [isDataViewOpen, setIsDataViewOpen] = useState(false);
+
     // Generate the final options using the final configuration
     renderOptions = generateFinalOptions({
         metric: chartName as METRIC_TYPE,
@@ -251,6 +254,29 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
     const [visibleSeries, setVisibleSeries] = useState<Record<string, boolean>>({});
     const [isChartReady, setIsChartReady] = useState(false);
     const [chartInstance, setChartInstance] = useState<EChartsInstance | null>(null);
+
+    useEffect(() => {
+        if (!chartInstance) return;
+
+        const container = chartInstance.getDom();
+
+        const observer = new MutationObserver(() => {
+            const dataViewHeader = container.querySelector<HTMLHeadingElement>('h4');
+            if (dataViewHeader && dataViewHeader.textContent.includes('Data View')) {
+                setIsDataViewOpen(true);
+            } else {
+                setIsDataViewOpen(false);
+            }
+        });
+
+        observer.observe(container, {
+            childList: true,
+            subtree: true,
+        });
+
+        return () => observer.disconnect();
+    }, [chartInstance]);
+
 
     // Extract series names from renderOptions (or from `config` if available)
     const seriesList = (renderOptions.series || []) as Array<any>;
@@ -496,7 +522,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                 onChartReady={(_instance) => { setIsChartReady(true); setChartInstance(_instance); }}
             />
 
-            {seriesList.length > 0 && (
+            {seriesList.length > 0 && !isDataViewOpen && (
                 <div className="mt-4 max-h-[15vh] w-full px-2 flex flex-col justify-center items-center overflow-hidden">
                     {!isChartReady || !chartInstance ? (
                         <div className="flex items-center justify-center w-full h-full">
