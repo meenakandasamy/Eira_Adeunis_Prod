@@ -1191,6 +1191,57 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       },
     },
   ]
+const subscriptionHeadCells: Array<HeadCell> = [
+  {
+    id: "siteId",
+    label: "Site Name",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "poNumber",
+    label: "PO Number",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "startDate",
+    label: "Start Date",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "endDate",
+    label: "End Date",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "amount",
+    label: "Amount",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "frequency",
+    label: "Billing Frequency",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "status",
+    label: "Status",
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+];
 
   const options: Record<string, (string | number)[]> = {
     // ✅ Customer sorted
@@ -1466,9 +1517,10 @@ if (option === "FindReplace") {
         fields={subscriptionFields}   // create fields for replace form
         options={[]}
         styles={formStyles}
-        label="Find & Replace"
+        label="Add New Subscription"
         buttonLabel="Apply"
       />
+      
     </Modal>
   </div>
 )}

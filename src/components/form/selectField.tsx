@@ -101,9 +101,11 @@ console.log(field.state.meta.isTouched);
       zIndex: 9999,
     };
   };
-const displayedValue = values.includes(field.state.value)
-  ? field.state.value
-  : "";
+const displayedValue =
+  Array.isArray(values) && values.includes(field.state.value)
+    ? field.state.value
+    : "";
+
   return (
     <div
       ref={dropdownRef}
