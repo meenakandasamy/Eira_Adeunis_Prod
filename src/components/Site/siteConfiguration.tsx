@@ -251,6 +251,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  const [isReplaceOpen, setIsReplaceOpen] = useState(false);
+const [replaceRowData, setReplaceRowData] = useState(null);
+
   console.log(formFields);
   
   const [isOpen, setIsOpen] = useState(false)
@@ -371,6 +374,63 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     SiteQuery.GET_ALL_SITE,
     SiteQuery.GET_ALL_SITEMAP,
   )
+
+  const subscriptionFields = [
+  {
+    name: "siteId",
+    label: "Site Name",
+    type: "select",
+    placeholder: "Select Site",
+    required: true,
+    optionsKey: "siteOptions", // comes from API options
+  },
+  {
+    name: "plan",
+    label: "Plan",
+    type: "select",
+    required: true,
+    options: [
+      { label: "1 Year", value: 1 },
+      { label: "2 Years", value: 2 },
+      { label: "5 Years", value: 5 },
+    ],
+  },
+  {
+    name: "poNumber",
+    label: "PO Number",
+    type: "text",
+    placeholder: "Enter PO Number",
+    required: true,
+  },
+  {
+    name: "fromDate",
+    label: "From Date",
+    type: "date",
+    required: true,
+  },
+  {
+    name: "toDate",
+    label: "To Date",
+    type: "date",
+    required: true,
+  },
+  {
+    name: "status",
+    label: "Status",
+    type: "select",
+    required: true,
+    options: [
+      { label: "Active", value: "Active" },
+      { label: "Inactive", value: "Inactive" },
+    ],
+  },
+];
+
+
+const handleFindReplace = (row) => {
+  setReplaceRowData(row);   // store row data
+  setIsReplaceOpen(true);   // open modal
+};
 
   function onSubmit(data: SiteDTO): void {
         setisApicall(true)
@@ -1263,7 +1323,11 @@ const matchedSiteNames =
       row.listCombinedDataloggerSites.includes(site.siteId)
     )
     .map((site) => `${site.siteName}--${site.siteId}`) || [];
-
+if (option === "FindReplace") {
+    setReplaceRowData(row);     // pass row values to replace modal
+    setIsReplaceOpen(true);     // open modal
+    return;                     // prevent running Edit logic
+  }
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -1386,6 +1450,29 @@ const matchedSiteNames =
           </Modal>
         </div>
       )}
+      {isReplaceOpen && (
+  <div className="fixed inset-0 flex items-center justify-center z-50">
+    <Modal
+      open={isReplaceOpen}
+      onClose={() => setIsReplaceOpen(false)}
+    >
+      <CustomForm
+        initialValues={replaceRowData}
+        submitFunction={(data) => {
+          console.log("Replace Form Submitted:", data);
+          setIsReplaceOpen(false);
+        }}
+        onClose={() => setIsReplaceOpen(false)}
+        fields={subscriptionFields}   // create fields for replace form
+        options={[]}
+        styles={formStyles}
+        label="Find & Replace"
+        buttonLabel="Apply"
+      />
+    </Modal>
+  </div>
+)}
+
     </div>
   )
 }

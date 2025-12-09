@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
 import { Siteoverview } from "../Site/siteoverview";
 import { CommonSelect } from '../ui/CommonSelect';
+import {  Replace } from "lucide-react";
 import { Card, CardContent } from '@/components/ui/card'
 import {
   DropdownMenu,
@@ -218,17 +219,35 @@ const downloadableRows = filteredRows.map(row => {
 
 function optionPopup(row: Row) {
   return (
-    <Button
-      variant="ghost"
-      disabled={!access.hasUpdateAccess}
-      size="icon"
-      className="cursor-pointer"
-      onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
-    >
-      <Edit className="w-4 h-4" />
-    </Button>
+    <div className="flex items-center gap-2">
+
+      {/* Edit Button — always shown */}
+      <Button
+        variant="ghost"
+        disabled={!access.hasUpdateAccess}
+        size="icon"
+        className="cursor-pointer"
+        onClick={() => optionHandler("Edit", row)}
+      >
+        <Edit className="w-4 h-4" />
+      </Button>
+
+      {/* Show Find & Replace button ONLY for Site Configuration */}
+      {pageName === "Site Configuration" && (
+        <Button
+          variant="ghost"
+          disabled={!access.hasUpdateAccess}
+          size="icon"
+          className="cursor-pointer"
+          onClick={() => optionHandler("FindReplace", row)}
+        >
+<Replace className="w-4 h-4" />
+        </Button>
+      )}
+    </div>
   );
 }
+
 
   function handleAcknowledgeChange(row: Row) {
     onAcknowledgeChange?.(row)
