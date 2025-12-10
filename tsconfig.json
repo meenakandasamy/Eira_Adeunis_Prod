@@ -4,8 +4,9 @@
     "**/*.tsx",
     "eslint.config.js",
     "prettier.config.js",
-    "vite.config.js"
-, "src/components/equipmentType"  ],
+    "vite.config.js",
+    "src/components/equipmentType"
+  ],
 
   "compilerOptions": {
     "target": "ES2022",
@@ -22,12 +23,11 @@
 
     /* Linting */
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
     "noUncheckedSideEffectImports": false,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

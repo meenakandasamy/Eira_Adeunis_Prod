@@ -17,7 +17,7 @@ const SitePayloadSchema = z.object({
   timezoneId: z.number(),
   energyCounter: z.string(),
   status: z.number(),
-  customerId: z.number(),
+  customerId: z.number().optional(),
   countryCode:z.string().optional(),
   createdBy: z.string().optional(),
   lastUpdatedBy: z.string().optional(),

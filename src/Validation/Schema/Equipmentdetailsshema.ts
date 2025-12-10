@@ -19,7 +19,8 @@ const BaseEquipmentdetailsSchema = z.object({
   siteName: z.string().optional(),
   equipmentCategoryId: z.number().optional(),
   equipmentTypeId: z.number().optional(),
-  lastUpdatedBy: z.number().optional(),   
+  lastUpdatedBy: z.number().optional(),
+  isPrimaryEquipment: z.number().optional(),
 
 });
 

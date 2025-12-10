@@ -22,6 +22,7 @@ const siteMapEndpoints = {
   getAllsiteMap: import.meta.env.VITE_SITE_MAP_LIST_COMPANYID,
   getAllsiteList: import.meta.env.VITE_SITE_LIST_COMPANYID,
   getAlluserList:import.meta.env.VITE_USER_LIST_COMPANYID,
+    getcustomeruserlist:import.meta.env.VITE_USER_LIST_BY_CUSTOMERID,
   getCustomerlist:import.meta.env.VITE_CUSTOMER_LIST_BASE_COMPANYID,
   createSitemap: import.meta.env.VITE_SITE_MAP_POST,
   updateEquipmentMake: import.meta.env.VITE_UPDATE_EQUIPMENT_MAKE,
@@ -40,6 +41,15 @@ export const FetchAllSitemap = async (companyId:number) => {
 export const FetchAllUserList = async (companyId:number) => {
   try {
     const response = await baseUrl.get(`${siteMapEndpoints.getAlluserList}/${companyId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching User List:', error.message);
+    throw error;
+  }
+};
+export const FetchuserlistCustomer = async (customerId:number) => {
+  try {
+    const response = await baseUrl.get(`${siteMapEndpoints.getcustomeruserlist}/${customerId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching User List:', error.message);
@@ -124,5 +134,6 @@ export const siteMapService = {
   AddNewSiteMap,
   UpdateEquipmentMake,
   FetchAllUserList,
-  FetchAllcustomerList
+  FetchAllcustomerList,
+  FetchuserlistCustomer
 };

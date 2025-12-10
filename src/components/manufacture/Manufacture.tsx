@@ -79,6 +79,9 @@ const mappedTable = equipmentMakes
   // 🔥 SORT TABLE ROWS ALPHABETICALLY BY CATEGORY NAME
   .sort((a, b) => a.categoryName.localeCompare(b.categoryName));
 
+const sortedTable = mappedTable.sort((a, b) =>
+  a.manufactureName.localeCompare(b.manufactureName)
+);
 
   // ------------------ Mutations ------------------
   const postMutation = useMutationFn(equipmentMakeService.AddNewEquipmentMake, EquipmentMakeQuery.GET_ALL_EQUIPMENT_MAKE);
@@ -218,7 +221,7 @@ const mappedTable = equipmentMakes
     ) : (
       <CustomTable
         headcells={headCells}
-        rows={mappedTable}
+        rows={sortedTable}
         pageName="Manufacturer"
         functions={allFunctions}
         access={{

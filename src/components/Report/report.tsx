@@ -529,10 +529,11 @@ if (isOpen) return;
 
     {
       name: 'range',
-      label: 'Frequency',
+      label: 'Schedule Frequency',
       required: true,
+      isPlaceholder: true,
       type: 'select',
-      placeholder: 'Site Name',
+      placeholder: 'Enter Frequency',
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -548,6 +549,7 @@ if (isOpen) return;
       name: 'status',
       label: 'Status',
       type: 'select',
+      disabled:!edit,
       placeholder: 'Unit Price',
       styles: {
         wrapper: 'flex flex-col gap-1',

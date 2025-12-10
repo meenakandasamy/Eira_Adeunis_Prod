@@ -164,9 +164,9 @@ siteNames: user.sitemap
     },
     {
       queryKey: SiteMapQuery.GET_ALL_USER_LIST,
-      api: siteMapService.FetchAllUserList,
+      api: session.userTypeName==='OEM'?siteMapService.FetchAllUserList: siteMapService.FetchuserlistCustomer,
       setState: setUserlist,
-      id: companyId,
+      id: session.userTypeName==='OEM'?companyId:session.customerId,
     },
     {
       queryKey: SiteMapQuery.GET_CUSTOMER_LIST,
@@ -437,7 +437,7 @@ function handleCheckboxChange(updatedRow) {
           hasUpdateAccess: hasUpdateAccess,
         }}
         labeldata="User"
-        labeldatas="Customer"
+        // labeldatas="Customer"
         customSelectOptions={{
           options: userList
             .map((x) => x.userName || '')
@@ -446,13 +446,13 @@ function handleCheckboxChange(updatedRow) {
              selectedValue: selectedRole,
           selectedValuedata: selectedCustomer,
           onChange: handlechangeUser,
-          onChangedata: handlechangeCustomer,
-            disabled:selectedRole.length>0?false:true,
-          optionsdata: Customerlist
+          // onChangedata: handlechangeCustomer,
+          //   disabled:selectedRole.length>0?false:true,
+          // optionsdata: Customerlist
         
-            .map((x) => x.customerName || '')
-            .filter(Boolean)
-            .sort((a, b) => a.localeCompare(b)),
+          //   .map((x) => x.customerName || '')
+          //   .filter(Boolean)
+          //   .sort((a, b) => a.localeCompare(b)),
         }}
         onCheckeddataChange={handleCheckboxChange}
         tabsData={[]}

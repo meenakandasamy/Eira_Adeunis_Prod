@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Typography } from '@mui/material'
+import Loader from '@/utils/common/components/loader'
 
 export const CustomTable = ({
   headcells,
@@ -54,6 +55,7 @@ export const CustomTable = ({
   editOptions = [pageName === 'FTP Configuartion' ? 'Config' : 'Edit'],
   onClick,
   clickableColumn,
+  isTableLoading,
 }: TableProps) => {
    const form = useAppForm({
       defaultValues: initialValues,
@@ -391,6 +393,9 @@ function optionPopup(row: Row) {
     
         <Card className=" bg-white dark:bg-gray-900 dark:text-gray-100">
           <CardContent className="flex flex-col justify-between  w-full">
+            {isTableLoading ? ( <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>):(
             <div
               className={
                 filteredRows.length > 10
@@ -436,7 +441,7 @@ function optionPopup(row: Row) {
                 rowsPerPage={rowsPerPage}
                 onRowsPerPageChange={handlePageSizeChange}
               />
-            </div>
+            </div>)}
           </CardContent>
         </Card>
      

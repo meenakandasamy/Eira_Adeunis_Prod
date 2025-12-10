@@ -290,7 +290,6 @@ function onSubmit(data: CustomerDTO): void {
       logoName: file.name,
       customerLogoPath: null,
     };
-
     postMutation.mutate(
       { customer: payloadWithImage },
       {

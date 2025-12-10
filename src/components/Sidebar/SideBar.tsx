@@ -8,8 +8,6 @@ interface SidebarProps {
   isOpen: boolean;
   setIsOpen: (value: boolean | ((prev: boolean) => boolean)) => void;
 }
-
-// 🔑 Utility: Recursively filter sidebar items based on accessMap
 function filterSidebarItems(
   items: typeof sidebarItems,
   accessMap: Record<string, boolean>
