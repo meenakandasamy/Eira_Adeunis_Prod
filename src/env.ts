@@ -31,6 +31,7 @@ export const env = createEnv({
     VITE_CUSTOMER_LIST_BASE_COMPANYID: z.string(),
 
     VITE_GETALL_SITE_CONFIGURATION: z.string(),
+    VITE_SUBSCRIPTION_FIND_DETAILS_BY_SITEID: z.string(),
     VITE_GETALL_SITE_TYPE: z.string(),
     VITE_GETALL_SITE_SECTOR_TYPE: z.string(),
     VITE_GETALL_SITE_TIME_ZONE: z.string(),

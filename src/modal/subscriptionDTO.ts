@@ -1,9 +1,7 @@
 import type {
-  subscriptionDTOType,
- subscriptionUpdateDTOType,
- subscriptionlistDTOType
-} from '@/Validation/Schema/subscriptionSchema';
+  SubscriptionDTOType,
+  SubscriptionUpdateDTOType,
+} from "@/Validation/Schema/subscriptionSchema";
 
-export interface subscriptionDTO extends subscriptionDTOType {}
-export interface subscriptionUpdateDTO extends subscriptionUpdateDTOType {}
-export interface subscriptionlistDTO extends subscriptionlistDTOType {}
+export interface SubscriptionDTO extends SubscriptionDTOType {}
+export interface SubscriptionUpdateDTO extends SubscriptionUpdateDTOType {}

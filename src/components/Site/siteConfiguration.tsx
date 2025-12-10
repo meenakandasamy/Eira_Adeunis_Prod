@@ -3,6 +3,7 @@ import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
 import type { HeadCell, Row, Tab } from '@/types/table'
 import type { SiteUpdateDTO, SiteDTO } from '@/modal/siteDTO'
+import { SubscriptionTable } from '../table/SubscriptionTable'
 import { useQueryClient } from '@tanstack/react-query'
 import type { JSX } from 'react/jsx-runtime'
 import {
@@ -10,6 +11,7 @@ import {
   useQueriesFn,
   useQueriesFnWithId,
 } from '@/utils/common/queryUtils'
+import {SubscriptionQuery,subscription } from '@/integrations/Services/subscription'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -18,6 +20,7 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
+import {FetchAllSubscriptions} from '@/integrations/Services/subscription'
 import {
   FetchAllSites,
   AddNewSite,
@@ -252,7 +255,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isReplaceOpen, setIsReplaceOpen] = useState(false);
-const [replaceRowData, setReplaceRowData] = useState(null);
+  const [replaceRowData, setReplaceRowData] = useState<any>(null);
+ 
 
   console.log(formFields);
   
@@ -287,6 +291,11 @@ const [replaceRowData, setReplaceRowData] = useState(null);
       queryKey: commonQuery.GET_ALL_STATUS,
       api: commonServices.FetchStatusList,
       setState: setStatus,
+    },
+    {
+      queryKey: SubscriptionQuery.GET_SUBSCRIPTION_LIST, 
+      api: subscription.FetchAllSubscriptions,
+      setState: setCustomer,
     },
 
     {
@@ -375,62 +384,133 @@ const [replaceRowData, setReplaceRowData] = useState(null);
     SiteQuery.GET_ALL_SITEMAP,
   )
 
+  // Fields for the subscription replace form
   const subscriptionFields = [
+    {
+      name: 'siteName',
+      label: 'Site Name',
+      type: 'text',
+      placeholder: 'Site Name',
+      required: true,
+      disabled: true,
+    },
+    {
+      name: 'plan',
+      label: 'Plan',
+      type: 'select',
+      required: true,
+    },
+    {
+      name: 'poNumber',
+      label: 'PO Number',
+      type: 'text',
+      placeholder: 'Enter PO Number',
+      required: true,
+    },
+    {
+      name: 'fromDate',
+      label: 'From Date',
+      type: 'date',
+      required: true,
+    },
+    {
+      name: 'toDate',
+      label: 'To Date',
+      type: 'date',
+      required: true,
+    },
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      required: true,
+    },
+  ]
+  const subscriptionRows = [
   {
-    name: "siteId",
-    label: "Site Name",
-    type: "select",
-    placeholder: "Select Site",
-    required: true,
-    optionsKey: "siteOptions", // comes from API options
+    plan: "Gold",
+    poNumber: "PO12345",
+    fromDate: "2025-01-01",
+    toDate: "2025-12-31",
+    status: "Active",
   },
+  // ...more rows
+];
+const replaceTableHeadCells: HeadCell[] = [
   {
-    name: "plan",
+    id: "plan",
     label: "Plan",
-    type: "select",
-    required: true,
-    options: [
-      { label: "1 Year", value: 1 },
-      { label: "2 Years", value: 2 },
-      { label: "5 Years", value: 5 },
-    ],
+    defaultView: true,
+    view: true,
+    filterable: true,
   },
   {
-    name: "poNumber",
+    id: "poNumber",
     label: "PO Number",
-    type: "text",
-    placeholder: "Enter PO Number",
-    required: true,
+    defaultView: true,
+    view: true,
+    filterable: true,
   },
   {
-    name: "fromDate",
+    id: "fromDate",
     label: "From Date",
-    type: "date",
-    required: true,
+    defaultView: true,
+    view: true,
+    filterable: true,
   },
   {
-    name: "toDate",
+    id: "toDate",
     label: "To Date",
-    type: "date",
-    required: true,
+    defaultView: true,
+    view: true,
+    filterable: true,
   },
   {
-    name: "status",
+    id: "status",
     label: "Status",
-    type: "select",
-    required: true,
-    options: [
-      { label: "Active", value: "Active" },
-      { label: "Inactive", value: "Inactive" },
-    ],
+    defaultView: true,
+    view: true,
+    filterable: true,
+  },
+  {
+    id: "action",
+    label: "Action",
+    defaultView: true,
+    view: true,
+    filterable: false,
   },
 ];
+const replaceTableData: any[] = [];
 
-
-const handleFindReplace = (row) => {
-  setReplaceRowData(row);   // store row data
-  setIsReplaceOpen(true);   // open modal
+  const replaceDefaultValues = {
+    siteName: '',
+    plan: '',
+    poNumber: '',
+    fromDate: '',
+    toDate: '',
+    status: 'Active',
+  }
+ const [replaceFormValues, setReplaceFormValues] =
+    useState<Record<string, any>>(replaceDefaultValues)
+const replaceFormOptions = {
+  plan: [1, 2, 5],
+  status: ["Active", "Inactive"],
 };
+
+
+
+
+
+
+  // const handleFindReplace = (row: any) => {
+  //   setReplaceRowData(row)
+  //   setReplaceFormValues({
+  //     ...replaceDefaultValues,
+  //     siteName: row?.siteName || '',
+  //     status: row?.status || 'Active',
+  //   })
+  //   setIsReplaceOpen(true)
+  // }
 
   function onSubmit(data: SiteDTO): void {
         setisApicall(true)
@@ -1192,13 +1272,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     },
   ]
 const subscriptionHeadCells: Array<HeadCell> = [
-  {
-    id: "siteId",
-    label: "Site Name",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
+ 
   {
     id: "poNumber",
     label: "PO Number",
@@ -1374,11 +1448,16 @@ const matchedSiteNames =
       row.listCombinedDataloggerSites.includes(site.siteId)
     )
     .map((site) => `${site.siteName}--${site.siteId}`) || [];
-if (option === "FindReplace") {
-    setReplaceRowData(row);     // pass row values to replace modal
-    setIsReplaceOpen(true);     // open modal
-    return;                     // prevent running Edit logic
-  }
+    if (option === 'FindReplace') {
+      setReplaceRowData(row)
+      setReplaceFormValues({
+        ...replaceDefaultValues,
+        siteName: row?.siteName || '',
+        status: row?.status || 'Active',
+      })
+      setIsReplaceOpen(true)
+      return // prevent running Edit logic
+    }
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -1501,29 +1580,62 @@ if (option === "FindReplace") {
           </Modal>
         </div>
       )}
-      {isReplaceOpen && (
+   {isReplaceOpen && (
   <div className="fixed inset-0 flex items-center justify-center z-50">
-    <Modal
-      open={isReplaceOpen}
-      onClose={() => setIsReplaceOpen(false)}
-    >
-      <CustomForm
-        initialValues={replaceRowData}
-        submitFunction={(data) => {
-          console.log("Replace Form Submitted:", data);
-          setIsReplaceOpen(false);
-        }}
-        onClose={() => setIsReplaceOpen(false)}
-        fields={subscriptionFields}   // create fields for replace form
-        options={[]}
-        styles={formStyles}
-        label="Add New Subscription"
-        buttonLabel="Apply"
-      />
+    <Modal open={isReplaceOpen} onClose={() => setIsReplaceOpen(false)}>
       
+      {/* MODAL CONTAINER */}
+      <div className="
+        absolute left-1/2 top-1/2 
+        w-[95%] max-w-6xl max-h-[90vh]
+        -translate-x-1/2 -translate-y-1/2
+        bg-white dark:bg-gray-900
+        rounded-xl p-8 overflow-y-auto
+      ">
+
+        {/* FULL WIDTH FORM WRAPPER */}
+        <div className="w-full">
+          <CustomForm
+            initialValues={replaceFormValues}
+            submitFunction={(data) => {
+              console.log("Replace Form Submitted:", data);
+              setIsReplaceOpen(false);
+            }}
+            onClose={() => setIsReplaceOpen(false)}
+            fields={subscriptionFields}
+            options={replaceFormOptions}
+            styles={{
+              ...formStyles,
+
+              // 🔥 THE IMPORTANT FIXES
+              container: "w-full max-w-full !mx-0",
+              formWrapper: "w-full max-w-full !mx-0",
+              form: "w-full",
+            }}
+            label="Add New Subscription"
+            buttonLabel="submit"
+          />
+        </div>
+
+    <SubscriptionTable
+  headcells={[
+    { id: "plan", label: "Plan", view: true },
+    { id: "poNumber", label: "PO Number", view: true },
+    { id: "fromDate", label: "From Date", view: true },
+    { id: "toDate", label: "To Date", view: true },
+    { id: "status", label: "Status", view: true },
+    { id: "action", label: "Action", view: true },
+  ]}
+  rows={subscriptionRows}
+  onEdit={(row) => console.log("Editing:", row)}
+/>
+
+      </div>
     </Modal>
   </div>
 )}
+
+
 
     </div>
   )
