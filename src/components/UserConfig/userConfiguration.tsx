@@ -313,7 +313,7 @@ export const UserConfiguration = (props: User): JSX.Element => {
   const putMutation = useMutationFn(
     userServices.UpdateUserById,
     UserQuery.GET_USERS_BY_CUSTOMER_ID,
-    UserQuery.GET_ALL_SITEMAP,
+      UserQuery.GET_ALL_SITEMAP,
   )
 
   const onSubmit = (data: UserDTO) => {

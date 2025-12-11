@@ -29,10 +29,12 @@ enum ReportsEndpoints {
 
   
 }
-const id = sessionStorage.getItem("userId");
-export const FetchAllReportss = async () => {
+
+export const FetchAllReportss = async (Id:number) => {
+  console.log(Id);
+  
   try {
-    const response = await reportUrl.get(`${ReportsEndpoints.getAllReports}/${id}`)
+    const response = await reportUrl.get(`${ReportsEndpoints.getAllReports}/${Id}`)
     return response.data
   } catch (error: any) {
     console.error('Error fetching Reportss:', error.message)

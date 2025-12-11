@@ -86,7 +86,7 @@ const desiredOrder = [
   { activity: "equipmentConfiguration",activityLabel:"Equipment Configuration" },
   { activity: "equipmentCategory",activityLabel:"Equipment Category" },
   { activity: "equipmentTypeConfiguration",activityLabel:"Equipment Model" },
-  { activity: "standardParameter" ,activityLabel:"Parameters Definition"},
+  { activity: "standardParameter" ,activityLabel:"Platform Parameter"},
   { activity: "industryConfiguration",activityLabel:"Manufacturer" },
   { activity: "statusConfiguration",activityLabel:"Status" },
    { activity: "currencyConfiguration",activityLabel:"Currency" },
@@ -294,7 +294,7 @@ function onUpdate(data: RoleUpdateDTO): void {
       delete payload.customerId
     }
   putMutation.mutate(
-    { RoleId: data.roleId?.toString() || '', Role: payload },
+    { RoleId: data.roleId?.toString(), Role: payload },
     {
       onSuccess: () => {
         toast.success("Role updated successfully!");
