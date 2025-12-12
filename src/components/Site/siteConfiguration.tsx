@@ -33,6 +33,7 @@ import {
 } from '@/integrations/Services/commonService'
 import { SiteQuery, siteServices } from '@/integrations/Services/siteService'
 import type { Field } from '@/types/form'
+import { useNavigate } from '@tanstack/react-router'
 interface siteConfiguration extends BaseProps {}
 export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
@@ -221,6 +222,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   ]
 
   const User = sessionStorage.getItem('userId')
+  const navigate = useNavigate()
   const CutomerId = sessionStorage.getItem('customerId')
   const defaultValues = {
     address: '',
@@ -1526,18 +1528,13 @@ const matchedSiteNames =
       row.listCombinedDataloggerSites.includes(site.siteId)
     )
     .map((site) => `${site.siteName}--${site.siteId}`) || [];
-    if (option === 'FindReplace') {
-      fetchSubscriptionsForSite(row?.siteId)
-      setReplaceRowData(row)
-      resetSubscriptionForm()
-      setReplaceFormValues({
-        ...replaceDefaultValues,
-        siteName: row?.siteName || '',
-        status: row?.status || 'Active',
-      })
-      setIsReplaceOpen(true)
-      return // prevent running Edit logic
-    }
+  if (option === 'FindReplace') {
+  navigate({ to: '/user/subscriptionpo' })
+  return
+}
+
+
+
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 

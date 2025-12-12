@@ -2,12 +2,11 @@ import { z } from "zod";
 
 export const SubscriptionPayloadSchema = z.object({
   siteId: z.number(),
-  emailId: z.string().email(),
-  subscriptionId: z.number(),
+    emailId: z.string().email().optional(),
   poNumber: z.string(),
-  PoFromDate: z.string(), // Use z.coerce.date() if API expects Date
-  PoToDate: z.string(),
-  subscriptionPlan: z.string(),
+ PoFromDate: z.coerce.date(),
+  PoToDate: z.coerce.date(),
+  ssubscriptionPlan: z.string().optional(),
   createdBy: z.string(),
   status: z.number()
 });
