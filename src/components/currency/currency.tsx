@@ -355,7 +355,6 @@ const getActionButtons = (r: any) => (
     const payload = {
       id: item.id,
       createdBy: Number(userId) || 1,
-status: item.status === "Active" ? 1 : 0,
       siteId: site.siteId,
       gridCost,
       dgCost,
@@ -382,6 +381,8 @@ status: item.status === "Active" ? 1 : 0,
     effectiveFromDate: item.effectiveFrom,
     effectiveToDate: item.effectiveTo,
     currencyUnits: item.currency,
+    status: item.status === "Active" ? 1 : 0,
+    createdBy: Number(userId) || 1,
   }))
   await AddCurrencyData(payloads)
   toast.success('Currency added successfully!')
