@@ -407,6 +407,20 @@ export const DynamicCurrencyForm = ({
                       <option value="GBP">GBP</option>
                     </select>
                   </div>
+                  <div>
+  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+    Status <span className="text-red-500">*</span>
+  </label>
+  <select
+    value={field.status}
+    onChange={(e) => updateField(field.id, 'status', e.target.value)}
+    className="w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300"
+  >
+    <option value="Active">Active</option>
+    <option value="Inactive">Inactive</option>
+  </select>
+</div>
+
                 </div>
               </div>
             ))}

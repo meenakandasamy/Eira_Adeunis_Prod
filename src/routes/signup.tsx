@@ -33,10 +33,26 @@ function SignupPage() {
     mobileNo: '',
     customerName: '',
     subscriptionId: '',
+      userTypeId: '',        
     agreed: false,
   });
 
   const [errors, setErrors] = useState<any>({});
+  const [userTypes, setUserTypes] = useState<any[]>([]);
+
+useEffect(() => {
+  const loadUserTypes = async () => {
+    try {
+      const data = await fetchUserTypes();
+      setUserTypes(data || []);
+    } catch (err) {
+      console.log("UserType Fetch Error:", err);
+      toast.error("Failed to load user types");
+    }
+  };
+
+  loadUserTypes();
+}, []);
 
   const handleChange = (key: string, value: string | boolean) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -49,6 +65,8 @@ function SignupPage() {
     if (!form.firstName.trim()) newErrors.firstName = "First name is required";
     if (!form.lastName.trim()) newErrors.lastName = "Last name is required";
     if (!form.emailId.trim()) newErrors.emailId = "Email is required";
+    if (!form.userTypeId) newErrors.userTypeId = "User type is required";
+
 
     if (!form.mobileNo.trim()) newErrors.mobileNo = "Mobile number is required";
 
@@ -85,8 +103,8 @@ function SignupPage() {
         mobileNo: form.mobileNo,
         customerName: form.customerName,
         domain: 'https://inspirece.com/adeuniseira/',
-        userTypeId: 1,
-        subscriptionId: Number(form.subscriptionId),
+userTypeId: Number(form.userTypeId), 
+ subscriptionId: Number(form.subscriptionId),
       };
 
      const data= await signupUser(payload);
@@ -166,6 +184,35 @@ function SignupPage() {
               <p className="text-red-600 text-xs mt-1">{errors.mobileNo}</p>
             )}
           </div>
+
+           {/* User Type Dropdown */}
+<div>
+  <Select
+    onValueChange={(value) => handleChange("userTypeId", value)}
+  >
+    <SelectTrigger className="w-full">
+      <SelectValue placeholder="Select User Type" />
+    </SelectTrigger>
+
+    <SelectContent>
+      {userTypes.length > 0 ? (
+        userTypes.map((type: any) => (
+          <SelectItem key={type.userTypeId} value={String(type.userTypeId)}>
+            {type.userTypeName}
+          </SelectItem>
+        ))
+      ) : (
+        <p className="text-center text-gray-500 text-sm py-2">No user types found</p>
+      )}
+    </SelectContent>
+  </Select>
+
+  {errors.userTypeId && (
+    <p className="text-red-600 text-xs mt-1">{errors.userTypeId}</p>
+  )}
+</div>
+
+
 
           {/* Customer Name */}
           <div>

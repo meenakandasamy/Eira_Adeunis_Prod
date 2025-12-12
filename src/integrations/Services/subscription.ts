@@ -14,11 +14,15 @@ import { Validator } from "@/Validation/Schema/ValidatorData";
 
 export enum SubscriptionQuery {
   GET_SUBSCRIPTION_LIST = "getSubscriptionList",
+  SAVE_SUBSCRIPTION_DETAILS = "saveSubscriptionDetails",
+  UPDATE_SUBSCRIPTION_DETAILS = "updateSubscriptionDetails",
  
 }
 
 enum SubscriptionEndpoints {
   getAllSubscription = import.meta.env.VITE_SUBSCRIPTION_FIND_DETAILS_BY_SITEID,
+  saveSubscriptionDetails = import.meta.env.VITE_SUBSCRIPTION_SAVE_DETAILS,
+    updateSubscriptionDetails = import.meta.env.VITE_SUBSCRIPTION_UPDATE_DETAILS,
   
 }
 export const FetchAllSubscriptions = async (siteId: number) => {
@@ -35,6 +39,50 @@ export const FetchAllSubscriptions = async (siteId: number) => {
     throw error;
   }
 };
+export const SaveSubscription = async (data: { Subscription: SubscriptionDTOType }) => {
+  try {
+    // ✅ Validate request body using Zod
+    const parsedData = SubscriptionPayloadSchema.parse(data.Subscription);
+
+    // ✅ API call
+    const response = await baseUrl.post(
+      `${SubscriptionEndpoints.saveSubscriptionDetails}`,
+      parsedData
+    );
+
+    return response.data;
+
+  } catch (error: any) {
+    console.error("Error saving subscription:", error.message);
+    throw error;
+  }
+};
+
+export const UpdateSubscription = async (data: { 
+  subscriptionId: number; 
+  Subscription: SubscriptionUpdateDTOType;
+}) => {
+  try {
+    // Validate update DTO
+    const parsedData = SubscriptionUpdateSchema.parse(data.Subscription);
+
+    // API call with ID
+    const response = await baseUrl.put(
+      `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subscriptionId}`,
+      parsedData
+    );
+
+    return response.data;
+
+  } catch (error: any) {
+    console.error("Error updating subscription:", error.message);
+    throw error;
+  }
+};
+
+
 export const subscription = {
-  FetchAllSubscriptions
+  FetchAllSubscriptions,
+  SaveSubscription,
+  UpdateSubscription
 }

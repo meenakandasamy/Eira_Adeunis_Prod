@@ -7,11 +7,11 @@ import { SubscriptionTable } from '../table/SubscriptionTable'
 import { useQueryClient } from '@tanstack/react-query'
 import type { JSX } from 'react/jsx-runtime'
 import {
-  useMutationFn,
-  useQueriesFn,
-  useQueriesFnWithId,
+useMutationFn,
+useQueriesFn,
+useQueriesFnWithId,
 } from '@/utils/common/queryUtils'
-import {SubscriptionQuery,subscription } from '@/integrations/Services/subscription'
+import { subscription } from '@/integrations/Services/subscription'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -20,7 +20,6 @@ import {
   dropdownServices,
   dropdownQuery,
 } from '@/integrations/Services/dropdownService'
-import {FetchAllSubscriptions} from '@/integrations/Services/subscription'
 import {
   FetchAllSites,
   AddNewSite,
@@ -254,8 +253,13 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  const [isReplaceOpen, setIsReplaceOpen] = useState(false);
-  const [replaceRowData, setReplaceRowData] = useState<any>(null);
+  const [isReplaceOpen, setIsReplaceOpen] = useState(false)
+  const [replaceRowData, setReplaceRowData] = useState<any>(null)
+  const [subscriptionRows, setSubscriptionRows] = useState<Row[]>([])
+  const [isSubscriptionLoading, setIsSubscriptionLoading] = useState(false)
+  const [isSubscriptionSaving, setIsSubscriptionSaving] = useState(false)
+  const [isSubscriptionEdit, setIsSubscriptionEdit] = useState(false)
+  const [editingSubscriptionId, setEditingSubscriptionId] = useState<number | null>(null)
  
 
   console.log(formFields);
@@ -292,12 +296,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       api: commonServices.FetchStatusList,
       setState: setStatus,
     },
-    {
-      queryKey: SubscriptionQuery.GET_SUBSCRIPTION_LIST, 
-      api: subscription.FetchAllSubscriptions,
-      setState: setCustomer,
-    },
-
     {
       queryKey: SiteQuery.GET_ALL_TIME_ZONE,
       api: siteServices.FetchAllTimeZone,
@@ -426,16 +424,16 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
       required: true,
     },
   ]
-  const subscriptionRows = [
-  {
-    plan: "Gold",
-    poNumber: "PO12345",
-    fromDate: "2025-01-01",
-    toDate: "2025-12-31",
-    status: "Active",
-  },
-  // ...more rows
-];
+//   const subscriptionRows = [
+//   {
+//     plan: "Gold",
+//     poNumber: "PO12345",
+//     fromDate: "2025-01-01",
+//     toDate: "2025-12-31",
+//     status: "Active",
+//   },
+//   // ...more rows
+// ];
 const replaceTableHeadCells: HeadCell[] = [
   {
     id: "plan",
@@ -496,6 +494,86 @@ const replaceFormOptions = {
   plan: [1, 2, 5],
   status: ["Active", "Inactive"],
 };
+
+  const resetSubscriptionForm = () => {
+    setReplaceFormValues(replaceDefaultValues)
+    setIsSubscriptionEdit(false)
+    setEditingSubscriptionId(null)
+  }
+
+  const fetchSubscriptionsForSite = async (siteId?: number) => {
+    if (!siteId) {
+      toast.error('Site Id not found for this site')
+      setSubscriptionRows([])
+      return
+    }
+
+    setIsSubscriptionLoading(true)
+    try {
+      const response = await subscription.FetchAllSubscriptions(Number(siteId))
+
+      const mappedRows = response.map((item: any) => ({
+        plan: item.subscriptionPlan,
+        poNumber: item.poNumber,
+        fromDate: item.PoFromDate,
+        toDate: item.PoToDate,
+        status: item.status === 1 ? 'Active' : 'Inactive',
+        subscriptionId: item.subscriptionId,
+      }))
+
+      setSubscriptionRows(mappedRows)
+    } catch (error) {
+      console.error('Failed to load subscriptions', error)
+      toast.error('Failed to load subscriptions for this site')
+      setSubscriptionRows([])
+    } finally {
+      setIsSubscriptionLoading(false)
+    }
+  }
+
+  const handleSubscriptionSubmit = async (formData: any) => {
+    const siteId = replaceRowData?.siteId
+    if (!siteId) {
+      toast.error('Site Id not found for this site')
+      return
+    }
+
+    const payload = {
+      Subscription: {
+        siteId: Number(siteId),
+        emailId: replaceRowData?.subsEmailId || '',
+        subscriptionId: isSubscriptionEdit && editingSubscriptionId ? editingSubscriptionId : 0,
+        poNumber: formData.poNumber,
+        PoFromDate: formData.fromDate,
+        PoToDate: formData.toDate,
+        subscriptionPlan: String(formData.plan),
+        createdBy: String(User),
+        status: formData.status === 'Active' ? 1 : 0,
+      },
+    }
+
+    setIsSubscriptionSaving(true)
+    try {
+      if (isSubscriptionEdit && editingSubscriptionId) {
+        await subscription.UpdateSubscription({
+          subscriptionId: editingSubscriptionId,
+          Subscription: payload.Subscription,
+        })
+        toast.success('Subscription updated successfully')
+      } else {
+        await subscription.SaveSubscription(payload)
+        toast.success('Subscription added successfully')
+      }
+
+      await fetchSubscriptionsForSite(siteId)
+      resetSubscriptionForm()
+    } catch (error) {
+      toast.error('Failed to save subscription')
+      console.error('Subscription save error', error)
+    } finally {
+      setIsSubscriptionSaving(false)
+    }
+  }
 
 
 
@@ -1449,7 +1527,9 @@ const matchedSiteNames =
     )
     .map((site) => `${site.siteName}--${site.siteId}`) || [];
     if (option === 'FindReplace') {
+      fetchSubscriptionsForSite(row?.siteId)
       setReplaceRowData(row)
+      resetSubscriptionForm()
       setReplaceFormValues({
         ...replaceDefaultValues,
         siteName: row?.siteName || '',
@@ -1597,38 +1677,63 @@ const matchedSiteNames =
         <div className="w-full">
           <CustomForm
             initialValues={replaceFormValues}
-            submitFunction={(data) => {
-              console.log("Replace Form Submitted:", data);
-              setIsReplaceOpen(false);
+            submitFunction={(data) => handleSubscriptionSubmit(data)}
+            onClose={() => {
+              resetSubscriptionForm()
+              setIsReplaceOpen(false)
             }}
-            onClose={() => setIsReplaceOpen(false)}
             fields={subscriptionFields}
             options={replaceFormOptions}
             styles={{
               ...formStyles,
 
-              // 🔥 THE IMPORTANT FIXES
               container: "w-full max-w-full !mx-0",
               formWrapper: "w-full max-w-full !mx-0",
               form: "w-full",
             }}
-            label="Add New Subscription"
-            buttonLabel="submit"
+            label={isSubscriptionEdit ? "Update Subscription" : "Add New Subscription"}
+            buttonLabel={
+              isSubscriptionSaving
+                ? isSubscriptionEdit
+                  ? "Updating..."
+                  : "Submitting..."
+                : isSubscriptionEdit
+                ? "Update"
+                : "Submit"
+            }
           />
         </div>
 
-    <SubscriptionTable
-  headcells={[
-    { id: "plan", label: "Plan", view: true },
-    { id: "poNumber", label: "PO Number", view: true },
-    { id: "fromDate", label: "From Date", view: true },
-    { id: "toDate", label: "To Date", view: true },
-    { id: "status", label: "Status", view: true },
-    { id: "action", label: "Action", view: true },
-  ]}
-  rows={subscriptionRows}
-  onEdit={(row) => console.log("Editing:", row)}
-/>
+    {isSubscriptionLoading ? (
+      <div className="flex items-center justify-center py-6">
+        <Loader />
+      </div>
+    ) : (
+      <SubscriptionTable
+        headcells={[
+          { id: "plan", label: "Plan", view: true },
+          { id: "poNumber", label: "PO Number", view: true },
+          { id: "fromDate", label: "From Date", view: true },
+          { id: "toDate", label: "To Date", view: true },
+          { id: "status", label: "Status", view: true },
+          { id: "action", label: "Action", view: true },
+        ]}
+        rows={subscriptionRows}
+        onEdit={(row) => {
+          setIsSubscriptionEdit(true)
+          setEditingSubscriptionId(row.subscriptionId as number)
+          setReplaceFormValues({
+            ...replaceDefaultValues,
+            siteName: replaceRowData?.siteName || '',
+            plan: row.plan,
+            poNumber: row.poNumber,
+            fromDate: row.fromDate,
+            toDate: row.toDate,
+            status: row.status,
+          })
+        }}
+      />
+    )}
 
       </div>
     </Modal>

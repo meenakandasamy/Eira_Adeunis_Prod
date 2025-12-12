@@ -44,6 +44,7 @@ export default function CostScreen(props: Cost): JSX.Element {
     { id: 'effectiveFrom', label: 'Effective From', defaultView: true, view: true, filterable: true },
     { id: 'effectiveTo', label: 'Effective To', defaultView: true, view: true, filterable: true },
     { id: 'currency', label: 'Currency', defaultView: true, view: true, filterable: true },
+    { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: false },
    // { id: 'delete', label: 'Delete', defaultView: true, view: true, filterable: false },
   ]
@@ -131,6 +132,7 @@ gridEmissionFactor:
             r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
           effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
           currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
+          status: r.status === 1 ? "Active" : "Inactive",
     action: (
   <div className="flex gap-2">
     {/* Edit Icon */}
@@ -143,13 +145,13 @@ gridEmissionFactor:
     </button>
 
     {/* Delete Icon */}
-    <button
+    {/* <button
       onClick={() => handleDelete(r.id ?? r.currencyId)}
       className="text-red-500 hover:text-red-700 p-1 rounded"
       title="Delete"
     >
       <Trash2 className="w-5 h-5" />
-    </button>
+    </button> */}
   </div>
 ),
 
@@ -189,29 +191,29 @@ gridEmissionFactor:
     setFormFields([])
   }
 
-const handleDelete = async (id: string | number) => {
-  if (!hasUpdateAccess) {
-    toast.error('You do not have permission to delete cost records.')
-    return
-  }
+// const handleDelete = async (id: string | number) => {
+//   if (!hasUpdateAccess) {
+//     toast.error('You do not have permission to delete cost records.')
+//     return
+//   }
 
-  if (!id) {
-    toast.error('Invalid record ID for deletion.')
-    return
-  }
+//   if (!id) {
+//     toast.error('Invalid record ID for deletion.')
+//     return
+//   }
 
-  try {
-    // Call the delete service
-    await currencyServices.DeleteCurrencyData(id)
-    toast.success('Currency record deleted successfully!')
+//   try {
+//     // Call the delete service
+//     await currencyServices.DeleteCurrencyData(id)
+//     toast.success('Currency record deleted successfully!')
 
-    // Update table locally to remove deleted record
-    setTableValue(prev => prev.filter(row => row.id !== id))
-  } catch (err: any) {
-    console.error('Error deleting currency:', err)
-    toast.error(err?.message || 'Failed to delete currency record')
-  }
-}
+//     // Update table locally to remove deleted record
+//     setTableValue(prev => prev.filter(row => row.id !== id))
+//   } catch (err: any) {
+//     console.error('Error deleting currency:', err)
+//     toast.error(err?.message || 'Failed to delete currency record')
+//   }
+// }
 
 const handleOptionClick = async (option: string, row: any) => {
   if (option === 'Edit') {
@@ -250,6 +252,7 @@ const editData = [{
   effectiveFrom: normalizeDate(row.effectiveFromDate ?? row.effectiveFrom ?? row.fromDate),
   effectiveTo: normalizeDate(row.effectiveToDate ?? row.effectiveTo ?? row.toDate),
   currency: row.currencyUnits ?? row.currency ?? 'USD',
+  status: row.status === 1 ? "Active" : "Inactive",
 }]
 
 
@@ -276,13 +279,13 @@ const getActionButtons = (r: any) => (
     >
       <Edit className="w-5 h-5" />
     </button>
-    <button
+    {/* <button
       onClick={() => handleDelete(r.id ?? r.currencyId)}
       className="text-red-500 hover:text-red-700 p-1 rounded"
       title="Delete"
     >
       <Trash2 className="w-5 h-5" />
-    </button>
+    </button> */}
   </div>
 );
 
@@ -352,7 +355,7 @@ const getActionButtons = (r: any) => (
     const payload = {
       id: item.id,
       createdBy: Number(userId) || 1,
-      status: 1,
+status: item.status === "Active" ? 1 : 0,
       siteId: site.siteId,
       gridCost,
       dgCost,
@@ -361,6 +364,8 @@ const getActionButtons = (r: any) => (
       effectiveToDate: item.effectiveTo,
       gridEmissionFactor: item.gridEmissionFactor === '-' ? 0 : Number(item.gridEmissionFactor),
       currencyUnits: item.currency,
+      status: item.status === "Active" ? 1 : 0,
+
     }
     return UpdateCurrencyData(payload)
   })
@@ -405,6 +410,7 @@ gridEmissionFactor: formatValue(r.gridEmissionFactor),
             effectiveFrom: r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
             effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
             currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
+            status: r.status === 1 ? "Active" : "Inactive",
             action: getActionButtons(r),
             __raw: r,
           }))
