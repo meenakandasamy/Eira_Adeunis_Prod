@@ -17,6 +17,8 @@ interface CurrencyField {
   effectiveFrom: string
   effectiveTo: string
   currency: string
+    status: string      
+
 }
 
 interface DynamicCurrencyFormProps {
@@ -62,6 +64,7 @@ export const DynamicCurrencyForm = ({
         effectiveFrom: '',
         effectiveTo: '',
         currency: 'USD',
+         status: 'Active', 
       }
       setFields([newField])
       setDateRanges([])
@@ -407,7 +410,7 @@ export const DynamicCurrencyForm = ({
                       <option value="GBP">GBP</option>
                     </select>
                   </div>
-                  <div>
+                 <div>
   <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
     Status <span className="text-red-500">*</span>
   </label>
