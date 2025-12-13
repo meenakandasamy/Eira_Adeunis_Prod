@@ -1529,7 +1529,14 @@ const matchedSiteNames =
     )
     .map((site) => `${site.siteName}--${site.siteId}`) || [];
   if (option === 'FindReplace') {
-  navigate({ to: '/user/subscriptionpo' })
+  const siteName = sitelist.find((site) => site.siteId === row.siteId)?.siteName || row.siteName || ''
+  navigate({ 
+    to: '/user/subscriptionpo',
+    search: {
+      siteId: row.siteId,
+      siteName: siteName
+    }
+  })
   return
 }
 

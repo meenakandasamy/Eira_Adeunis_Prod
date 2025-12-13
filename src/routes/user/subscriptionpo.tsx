@@ -3,11 +3,16 @@ import {
   redirect,
   useRouteContext,
 } from '@tanstack/react-router';
+import { z } from 'zod';
 
 import { Subcriptionpo } from '@/components/subscriptionPO/subscriptionpo';
 import { getAccessPermissions } from '@/utils/common/permissions';
 
 export const Route = createFileRoute('/user/subscriptionpo')({
+  validateSearch: z.object({
+    siteId: z.number().optional(),
+    siteName: z.string().optional(),
+  }),
   beforeLoad(ctx) {
     const {
       context: { session },

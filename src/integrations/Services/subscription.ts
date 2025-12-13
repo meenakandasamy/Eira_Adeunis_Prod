@@ -28,7 +28,7 @@ enum SubscriptionEndpoints {
 export const FetchAllSubscriptions = async (siteId: number) => {
   try {
     const response = await baseUrl.get(
-      `${SubscriptionEndpoints.getAllSubscription}?siteId=${siteId}`
+      `${SubscriptionEndpoints.getAllSubscription}/${siteId}`
     );
 
     const validated = SubscriptionPayloadSchema.array().parse(response.data);
@@ -42,12 +42,15 @@ export const FetchAllSubscriptions = async (siteId: number) => {
 export const SaveSubscription = async (data: { Subscription: SubscriptionDTOType }) => {
   try {
     // ✅ Validate request body using Zod
-    const parsedData = SubscriptionPayloadSchema.parse(data.Subscription);
+    const parsedData = Validator.parse(SubscriptionPayloadSchema, data.Subscription);
+    if (!parsedData.success) {
+      throw new Error(parsedData.error);
+    }
 
     // ✅ API call
     const response = await baseUrl.post(
       `${SubscriptionEndpoints.saveSubscriptionDetails}`,
-      parsedData
+      parsedData.data
     );
 
     return response.data;
@@ -58,18 +61,21 @@ export const SaveSubscription = async (data: { Subscription: SubscriptionDTOType
   }
 };
 
-export const UpdateSubscription = async (data: { 
-  subscriptionId: number; 
+export const UpdateSubscription = async (data: {
+  subscriptionId: number;
   Subscription: SubscriptionUpdateDTOType;
 }) => {
   try {
     // Validate update DTO
-    const parsedData = SubscriptionUpdateSchema.parse(data.Subscription);
+    const parsedData = Validator.parse(SubscriptionUpdateSchema, data.Subscription);
+    if (!parsedData.success) {
+      throw new Error(parsedData.error);
+    }
 
     // API call with ID
     const response = await baseUrl.put(
       `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subscriptionId}`,
-      parsedData
+      parsedData.data
     );
 
     return response.data;
