@@ -196,7 +196,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
         setTableValue(modified)
         setTableloading(false)
       },
-      id: siteIddata ?? '',
+      id: siteIddata,
     },
   ])
 
@@ -383,6 +383,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'text',
       placeholder: 'Enter controller MAC ID',
       isPlaceholder:true,
+      disabled:formFields?.multipleController===true? false:true,
        required:formFields?.multipleController===true? true:false,
        styles: {
         wrapper: 'flex flex-col gap-1',

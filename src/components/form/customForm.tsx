@@ -313,7 +313,7 @@ export function CustomForm({
             ))}
           </div>
 
-{label==="Update FTP Configuration Details"&&formData?.modeOfTransfer==="FTP"&&(
+{/* {label==="Update FTP Configuration Details"&&(
               <div className="mt-6">
           <div className="grid grid-cols-2 gap-1 items-center">
             <div className="dark:bg-[var(--background)]">CONFIG</div>
@@ -325,7 +325,7 @@ export function CustomForm({
             <div className="dark:bg-[var(--background)]">DATA</div>
             <div>Webdyn\\{formData?.ftpFolder}\DATA</div>
           </div>
-        </div>)}
+        </div>)} */}
           {folderPath==="Report" && (
             <div>
               {' '}

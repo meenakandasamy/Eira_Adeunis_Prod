@@ -199,6 +199,35 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields?.equipmentCategory);
+ const IsAccapacity = [
+  "Central Inverter",
+  "String Inverter",
+  "LT Panel",
+  "HT Panel",
+  "Power Transformer",
+  "Grid Meter",
+  "DG Meter",
+  "UPS",
+  "Auxiliary Transformer",
+  "RMU",
+  "Inv Duty Transformer",
+  "ABT Meter",
+  "Check Meter",
+].includes(formFields?.equipmentCategory);
+const IsDccapacity = [
+  "String Combiner",
+  "String Inverter",
+  "Central Inverter",
+  "String Monitoring Box",
+  "PV Modules",
+  "RMU",
+  "Battery Charger",
+  "Check Meter"
+
+].includes(formFields?.equipmentCategory);
+console.log(IsAccapacity);
+
   const [equipmentcatrgory, setequipmentcatrgory] = useState<category[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
@@ -247,13 +276,13 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
         ? Sitedata[0].siteName
         : ''),
   )
-  useEffect(() => {
-    if (Sitedata.length > 0 && !siteIddata) {
-      setSiteIddata(Sitedata[0].siteId)
-      setSelectedRole(Sitedata[0].siteName)
-      saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId)
-    }
-  }, [Sitedata, siteIddata])
+  // useEffect(() => {
+  //   if (Sitedata.length > 0 && !siteIddata) {
+  //     setSiteIddata(Sitedata[0].siteId)
+  //     setSelectedRole(Sitedata[0].siteName)
+  //     saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId)
+  //   }
+  // }, [Sitedata, siteIddata])
 
   useQueriesFn([
     {
@@ -376,14 +405,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       installationDate: data.installationDate
         ? new Date(data.installationDate).toISOString().split('T')[0]
         : '',
-      acCapacity:
-        data.acCapacity !== null && data.acCapacity !== ''
-          ? Number(data.acCapacity)
-          : null,
-      dcCapacity:
-        data.dcCapacity !== null && data.dcCapacity !== ''
-          ? Number(data.dcCapacity)
-          : null,
+     acCapacity: Number(data.acCapacity),
+      dcCapacity: Number(data.dcCapacity),
       status: Number(statusdata?.value),
       isPrimaryEquipment: 1,
     }
@@ -404,9 +427,9 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
           setFormFields(defaultValues)
           setisApicall(false)
 
-          await queryClient.invalidateQueries({
-            queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
-          })
+          // await queryClient.invalidateQueries({
+          //   queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
+          // })
         },
 
         onError: (error: any) => {
@@ -559,7 +582,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       label: 'AC Capacity (kW)',
       type: 'number',
       placeholder: 'AC Capacity',
-      required: true,
+      required: IsAccapacity,
+      disabled: !IsAccapacity,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -571,7 +595,8 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
       name: 'dcCapacity',
       label: 'DC Capacity (kWp)',
       type: 'number',
-      required: true,
+      required: IsDccapacity,
+         disabled:!IsDccapacity,
       placeholder: 'DC Capacity',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -606,45 +631,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-    //      {
-    //       name: 'isPrimaryEquipment',
-    //       label: 'Primary Equipment',
-    //       type: 'select',
-    //       required: true,
-    //       styles: {
-    //         wrapper: 'flex flex-col gap-1',
-    //         label: 'text-sm font-medium text-gray-500',
-    //         input:
-    //           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //       },
-    //       onChange: (name: string, value: any) => {
-    //         // When changing isPrimaryEquipment, update the form fields
-    //         setFormFields((prev: any) => ({
-    //           ...prev,
-    //           [name]: value,
-    //           // Clear primaryEquipmentMap when Yes is selected
-    //           primaryEquipmentMap: value === 'Yes' ? '' : prev.primaryEquipmentMap,
-    //         }))
-    //       },
-    //     },
-    //     // Only show Primary Equipment Map field when isPrimaryEquipment is 'No'
-    //     ...(formFields.isPrimaryEquipment === 'No'
-    //       ? [
-    //           {
-    //   name: 'primaryEquipmentMap',
-    //   label: 'Primary Equipment Map',
-    //   type: 'select',
-    //   required: true,
-    //      styles: {
-    //         wrapper: 'flex flex-col gap-1',
-    //         label: 'text-sm font-medium text-gray-500',
-    //         input:
-    //           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-    //       },
-    // }
-
-    //         ]
-    //       : []),
+   
     {
       name: 'serialNo',
       label: 'Serial Number',
@@ -688,9 +675,7 @@ export default function EquipmentDetails(props: Equipment): JSX.Element {
   ]
 
   console.log(status)
-  useEffect(() => {
-    console.log('Fetched Equipment Map:', equipmentMap)
-  }, [equipmentMap])
+
 
   const equipmentMapDisplay = equipmentMap.reduce(
     (acc, item) => {

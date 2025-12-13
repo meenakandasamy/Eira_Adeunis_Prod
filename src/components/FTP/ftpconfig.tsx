@@ -147,6 +147,8 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
+  console.log(formFields?.ftpFolder);
+  
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState<Array<Mode>>([])
   const [fileType, setfileType] = useState<Array<fileType>>([])
@@ -154,9 +156,10 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
     const [apicall, setisApicall] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteTable, setSiteTable] = useState<Array<Row>>([])
-  const [siteIds, setSiteIds] = useState<Array<Number>>([])
+const [siteIds, setSiteIds] = useState<string>("")
     const [Tableloading, setTableloading]= useState<boolean>(true)
   const ftpMode = mode.filter((item) => item.fileMode === 'FTP')
+console.log(apicall);
 
   const { isLoading, isError } = useQueriesFn([
     {
@@ -172,7 +175,9 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
           ftphosturl: 'http://3.109.2.47',
           modeOfTransfer: 'FTP',
         }))
-        const filter = modified.map((item) => item.siteId).join(',')
+        const filter = modified.map((item:any) => item.siteId).join(',')
+        console.log(filter);
+        
         setSiteIds(filter)
 
         setTableValue(modified)
@@ -202,9 +207,10 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
   const { hasCreateAccess, hasUpdateAccess, session } = props
   const putMutation = useMutationFn(UpdateFtpById, FtpQuery.GET_ALL_FTP,FtpQuery.GET_ALL_FTP_ALL_SITE)
   const postMutation = useMutationFn(AddNewFtp, FtpQuery.GET_ALL_FTP)
-  function onSubmit(data: FtpUpdateDTO): void {
+  function onSubmit(data: FtpDTO): void {
+    setisApicall(true)
     const folder = `Webdyn\\${formFields.ftpFolder}`
-    const payload: FtpUpdateDTO = {
+    const payload: FtpDTO = {
       fileType: data.fileType,
       fileFrequency: Number(data.fileFrequency),
       createdBy: Number(User),
@@ -221,15 +227,17 @@ export default function FtpConfiguration(props: ftpProps): JSX.Element {
           toast.success('FTP Created successfully!')
           setIsOpen(false)
           setFormFields(defaultValues)
+          setisApicall(false)
         },
        onError: (error: any) => {
   const message = error?.response?.data;
 
   if (message?.includes("folder already exists")) {
     toast.error("Ftp Folder Name already exists");
-    
+      setisApicall(false)
   }else{
-  toast.error(`Failed to Update FTP: ${message || error}`);}
+  toast.error(`Failed to Update FTP: ${message || error}`);
+  setisApicall(false)}
 },
 
       },
@@ -552,17 +560,16 @@ useEffect(() => {
               fields={fields}
               options={options}
                              isapicall={apicall}
-              folderPath={formFields?.folderPath}
+              folderPath={formFields?.ftpFolder}
               styles={formStyles}
               label={
-                edit
-                  ? 'Update FTP Configuration Details'
-                  : 'Create New FTP Configuration'
+
+ 'Update FTP Configuration Details'
+
               }
                buttonLabel={
-  edit
-    ? (apicall ? 'Updating...' : 'Update')
-    : (apicall ? 'Submitting...' : 'Submit')
+apicall ? 'Updating...' : 'Update'
+   
 }
             />
           </div>

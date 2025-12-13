@@ -134,7 +134,7 @@ const state=[     {
       ...item,
       status: item.status === 1 ? "Active" : "Inactive",
     }))
-    .sort((a, b) => a.roleName.localeCompare(b.roleName));
+    .sort((a:any, b:any) => a.roleName.localeCompare(b.roleName));
 
   setTableValue(modified);
 },

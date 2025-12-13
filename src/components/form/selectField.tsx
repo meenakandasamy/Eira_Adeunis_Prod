@@ -30,8 +30,6 @@ export function SelectField({
 }) {
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
-console.log(field.state.meta.isTouched);
-
   const dropdownRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLUListElement>(null);
 
@@ -104,6 +102,8 @@ console.log(field.state.meta.isTouched);
 const displayedValue = values.includes(field.state.value)
   ? field.state.value
   : "";
+  console.log(displayedValue);
+  
   return (
     <div
       ref={dropdownRef}
@@ -204,7 +204,9 @@ const displayedValue = values.includes(field.state.value)
           )}
       </div>
 
-      {field.state.meta.isTouched && <ErrorMessages errors={errors} />}
+     {field.state.meta.isTouched && String(displayedValue).trim() === "" && (
+  <ErrorMessages errors={errors} />
+)}
     </div>
   );
 }

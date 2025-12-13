@@ -248,7 +248,7 @@ const useMutationFn = (api: any, refetch: any,fetch?: any) => {
  
     onSuccess: () => {
       refetchQuery(refetch);
-      // refetchQuery(fetch);
+      refetchQuery(fetch);
     },
     onError: (error: any) => {
       console.error(error);

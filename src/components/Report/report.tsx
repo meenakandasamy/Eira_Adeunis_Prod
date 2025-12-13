@@ -296,12 +296,12 @@ useQueriesFn([
       setState: setSiteName,
       id: Id,
     },
-    {
-      queryKey: ReportsQuery.GET_ALL_PARAMETER,
-      api: Reportsservices.FetchReportDownload,
-      setState: setReportdata,
-      id: reportId,
-    },
+    // {
+    //   queryKey: ReportsQuery.GET_ALL_PARAMETER,
+    //   api: Reportsservices.FetchReportDownload,
+    //   setState: setReportdata,
+    //   id: reportId,
+    // },
      {
       queryKey: ReportsQuery.GET_ALL_REPORTS,
       api: Reportsservices.FetchAllReportss,
@@ -410,8 +410,6 @@ useQueriesFn([
           .map((email) => email.trim())
           .filter(Boolean)
       }
-
-      // Get selected parameter IDs - require parameters for all ranges except DGR
       const parameterIds = selectedParameters.map((param) => Number(param.id))
 
       if (data.range !== 'Predefined daily report' && parameterIds.length === 0) {

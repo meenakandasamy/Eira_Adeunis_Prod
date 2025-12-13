@@ -346,11 +346,10 @@ file === null &&
         setIsOpen(false);
         setImagechange(false);
         setFormFields(defaultValues);
-            setisApicall(false)
+          
 
       },
       onError: (error: any) => {
-                    setisApicall(false)
         toast.error(`Failed to update Site: ${error.message || error}`);
         setFormFields(defaultValues);
       },
@@ -378,6 +377,7 @@ file === null &&
         { CustomerId: data.customerId, Customer: payloadWithImage },
         {
           onSuccess: () => {
+              setisApicall(false)
             toast.success("Customer updated successfully!");
             setIsOpen(false);
             setFormFields(defaultValues);
@@ -386,7 +386,7 @@ file === null &&
           onError: (error: any) => {
                 const message = error?.response?.data?.statusDescription;
                   console.log(message);
-                
+                   setisApicall(false)
               if (message?.includes("unique_customername")) {
           toast.error("Customer Name already exists");
         } else {
@@ -413,13 +413,13 @@ file === null &&
       onSuccess: () => {
         toast.success("Customer updated successfully!");
         setIsOpen(false);
+          setisApicall(false)
         setFormFields(defaultValues);
         setImagechange(false);
       },
       onError: (error: any) => {
             const message = error?.response?.data?.statusDescription;
-                  console.log(message);
-                
+  setisApicall(false)
               if (message?.includes("unique_customername")) {
           toast.error("Customer Name already exists");
         } else {
