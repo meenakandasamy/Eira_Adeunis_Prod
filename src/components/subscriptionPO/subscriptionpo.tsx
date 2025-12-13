@@ -40,15 +40,16 @@ label?: string;
 ];
 
 
-  const defaultValues = {
-    statusMasterName:'',
-    customerName:'',
-    status:'Active',
-    statusMasterId:"",
-    customerId:0,
-    statusId:0
-    
-  };
+ const defaultValues = {
+  siteName: '',
+  plan: '',
+  poNumber: '',
+  fromDate: '',
+  toDate: '',
+  status: 'Active',
+  document: null,
+};
+
   const [formFields, setFormFields] = useState<any>(defaultValues);
   const [isOpen, setIsOpen] = useState(false);
    const [status, setStatus] = useState<Array<status>>([]);
@@ -100,71 +101,72 @@ label?: string;
 //   );
 
 
-function onSubmit(data: statusDTO): void {
-    setisApicall(true)
+function onSubmit(data: any): void {
+  setisApicall(true);
 
-const {customerName,statusMasterId,...filter}=data
-  const payload: statusDTO = {
-    ...filter, // Assuming filter is defined
- customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
-    status: Number(1),
-    createdBy:String(userId),
+  const payload = {
+    ...data,
+    status: data.status === 'Active' ? 1 : 0,
+    plan:
+      data.plan === '1 Year'
+        ? '1'
+        : data.plan === '2 Years'
+        ? '2'
+        : '5',
+    createdBy: String(userId),
   };
-  console.log(payload,"payload");
-  
+
   postMutation.mutate(
     { Status: payload },
     {
       onSuccess: () => {
-        toast.success('Status Master added successfully!');
+        toast.success('Subscription PO added successfully!');
         setIsOpen(false);
         setFormFields(defaultValues);
-                    setisApicall(false)
-
+        setisApicall(false);
       },
-      onError: (error: any) => {
-                    setisApicall(false)
-
-        toast.error(`Failed to add Status Master: ${error.message || error}`);
-        setFormFields(defaultValues);
+      onError: () => {
+        setisApicall(false);
+        toast.error('Failed to add Subscription PO');
       },
     }
   );
 }
 
 
-  function onUpdate(data: statusUpdateDTO): void {
-        setisApicall(true)
 
-const {customerName,...filter}=data
-  const payload: statusUpdateDTO = {
-    ...filter, 
-   customerId:session.userTypeName==="End Customer"?session.customerId:data.customerId,
-   status: Number(data?.statusId),
-    lastUpdatedBy:String(userId)
-    
+ function onUpdate(data: any): void {
+  setisApicall(true);
+
+  const payload = {
+    ...data,
+    status: data.status === 'Active' ? 1 : 0,
+    plan:
+      data.plan === '1 Year'
+        ? '1'
+        : data.plan === '2 Years'
+        ? '2'
+        : '5',
+    lastUpdatedBy: String(userId),
   };
-  console.log(payload);
-  
-    putMutation.mutate(
-      { StatusId: data.statusMasterId || '', Status: payload },
-      {
-        onSuccess: () => {
-          toast.success('Status Master updated successfully!');
-          setIsOpen(false);
-          setFormFields(defaultValues); // Reset form fields
-                      setisApicall(false)
 
-        },
-        onError: (error: any) => {
-                      setisApicall(false)
-
-          toast.error(`Failed to update Status Master: ${error.message || error}`);
-          setFormFields(defaultValues);
-        },
+  putMutation.mutate(
+    { StatusId: data.statusMasterId, Status: payload },
+    {
+      onSuccess: () => {
+        toast.success('Subscription PO updated successfully!');
+        setIsOpen(false);
+        setFormFields(defaultValues);
+        setisApicall(false);
       },
-    );
-  }
+      onError: () => {
+        setisApicall(false);
+        toast.error('Failed to update Subscription PO');
+      },
+    }
+  );
+}
+
     const handleSiteNameClick = (row: Row) => {
   
   router.navigate({
@@ -195,7 +197,6 @@ const fields: Array<Field> = [
     label: 'Plan',
     type: 'select',
     required: true,
-    options: ['1 year', '2 years', '5 years'],
     placeholder: 'Select Plan',
     styles: {
       wrapper: 'flex flex-col gap-1',
@@ -249,7 +250,7 @@ const fields: Array<Field> = [
     name: 'status',
     label: 'Status',
     type: 'select',
-    options: ['Active', 'Inactive'],
+   // options: ['Active', 'Inactive'],
     required: true,
     styles: {
       wrapper: 'flex flex-col gap-1',
@@ -274,15 +275,11 @@ const fields: Array<Field> = [
   },
 ];
 
-  const options = {
-   status: status.map((state) => state.label ),
-customerName: customerdata
-  .map((type) => type.customerName || '')
-  .filter(Boolean)
-  .sort((a, b) => a.localeCompare(b)),
+const options = {
+  status: ['Active', 'Inactive'],
+  plan: ['1 Year', '2 Years', '5 Years'],
+};
 
-
-  };
 
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
