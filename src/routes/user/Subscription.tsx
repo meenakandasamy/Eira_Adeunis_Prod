@@ -3,7 +3,7 @@ import {
   redirect,
   useRouteContext,
 } from '@tanstack/react-router';
- import {Subscription} from '../../components/Subscription/Subscription'
+ import {Subscription} from '../../components/subscriptionPO/subscriptionpo';
 import { getAccessPermissions } from '@/utils/common/permissions';
 
 export const Route = createFileRoute('/user/Subscription')({
