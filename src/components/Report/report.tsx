@@ -253,40 +253,8 @@ if (isOpen) return;
   }, [Parameter, tableValue.length,isOpen])
 
   const Id = sessionStorage.getItem('userId')
-  const { isLoading, isError } = useQueriesFn([
-    {
-      queryKey: ReportsQuery.GET_ALL_REPORTS,
-      api: Reportsservices.FetchAllReportss,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => {
-          let parameterName = item.parameterName || ''
-          if (
-            item.parameterIds &&
-            Array.isArray(item.parameterIds) &&
-            Parameter.length > 0
-          ) {
-            const parameterNames = item.parameterIds
-              .map((paramId) => {
-                const param = Parameter.find((p) => p.parameterId === paramId)
-                return param ? param.parameterName : ''
-              })
-              .filter((name) => name !== '')
-              .join(', ')
-
-            if (parameterNames) {
-              parameterName = parameterNames
-            }
-          }
-
-          return {
-            ...item,
-            status: item.status === 1 ? 'Active' : 'Inactive',
-            parameterName: parameterName,
-          }
-        })
-        setTableValue(modified)
-      },
-    },
+useQueriesFn([
+   
     {
       queryKey: ReportsQuery.GET_ALL_PARAMETER,
       api: Reportsservices.FetchAllParameter,
@@ -328,14 +296,48 @@ if (isOpen) return;
       setState: setSiteName,
       id: Id,
     },
-    {
-      queryKey: ReportsQuery.GET_ALL_PARAMETER,
-      api: Reportsservices.FetchReportDownload,
-      setState: setReportdata,
-      id: reportId,
+    // {
+    //   queryKey: ReportsQuery.GET_ALL_PARAMETER,
+    //   api: Reportsservices.FetchReportDownload,
+    //   setState: setReportdata,
+    //   id: reportId,
+    // },
+     {
+      queryKey: ReportsQuery.GET_ALL_REPORTS,
+      api: Reportsservices.FetchAllReportss,
+      setState: (data: Array<Row>) => {
+        const modified = data.map((item) => {
+          let parameterName = item.parameterName || ''
+          if (
+            item.parameterIds &&
+            Array.isArray(item.parameterIds) &&
+            Parameter.length > 0
+          ) {
+            const parameterNames = item.parameterIds
+              .map((paramId) => {
+                const param = Parameter.find((p) => p.parameterId === paramId)
+                return param ? param.parameterName : ''
+              })
+              .filter((name) => name !== '')
+              .join(', ')
+
+            if (parameterNames) {
+              parameterName = parameterNames
+            }
+          }
+
+          return {
+            ...item,
+            status: item.status === 1 ? 'Active' : 'Inactive',
+            parameterName: parameterName,
+          }
+        })
+        setTableValue(modified)
+      },
+      id:Id
     },
   ]
-  useQueriesFnWithId(StateCallQuery)
+    const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   function onSubmit(data: ReportDTO): void {
             setisApicall(true)
     try {
@@ -408,8 +410,6 @@ if (isOpen) return;
           .map((email) => email.trim())
           .filter(Boolean)
       }
-
-      // Get selected parameter IDs - require parameters for all ranges except DGR
       const parameterIds = selectedParameters.map((param) => Number(param.id))
 
       if (data.range !== 'Predefined daily report' && parameterIds.length === 0) {

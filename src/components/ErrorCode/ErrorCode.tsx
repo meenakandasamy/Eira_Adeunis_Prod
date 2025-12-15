@@ -25,12 +25,13 @@ import {
 } from '@/integrations/Services/errorcodeService'
 import type { JSX } from 'react/jsx-runtime'
 import { se } from 'date-fns/locale'
-
+import { useQueryClient } from '@tanstack/react-query'
 interface Errorcode extends BaseProps {}
 
 export const Errorcode = (props: Errorcode): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
   const OEM = session.userTypeName === 'OEM'
+  const queryClient = useQueryClient()
   const router = useRouter()
   interface Equipment {
     equipmentTypeId: number
@@ -79,38 +80,30 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
   const [errorCodes, setErrorCodes] = useState<Customer[]>([])
   const [categoryList, setCategoryList] = useState<category[]>([])
   const [statusList, setStatusList] = useState<status[]>([])
-    const [apicall, setisApicall] = useState<boolean>(false)
+  const [apicall, setisApicall] = useState<boolean>(false)
   const [Tableloading, setTableloading] = useState<boolean>(true)
   const [equipmentTypeList, setEquipmentTypeList] = useState<Equipment[]>([])
 
-    
   useEffect(() => {
     if (equipmentTypeIdd.length > 0 && equipmenttypeId === null) {
       setEqiuipmenttypeId(equipmentTypeIdd[0]?.equipmentTypeId ?? null)
     }
-  }, [equipmentTypeIdd,equipmenttypeId])
+  }, [equipmentTypeIdd, equipmenttypeId])
 
-  const putMutation = useMutationFn(
-    UpdateErrorById,
-    ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
-  )
-  const postMutation = useMutationFn(
-    AddErrorCode,
-    ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE,
-  )
+  const putMutation = useMutationFn(UpdateErrorById, null)
+  const postMutation = useMutationFn(AddErrorCode, null)
   const { isLoading, isError } = useQueriesFn([
     {
-  queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
-  api: FetchAllEquipmentTypeList,
-  setState: (data) => {
-    const sorted = data
-      ?.filter(item => Boolean(item?.equipmentType))
-      ?.sort((a, b) => a.equipmentType.localeCompare(b.equipmentType));
+      queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
+      api: FetchAllEquipmentTypeList,
+      setState: (data) => {
+        const sorted = data
+          ?.filter((item) => Boolean(item?.equipmentType))
+          ?.sort((a, b) => a.equipmentType.localeCompare(b.equipmentType))
 
-    setEquipmentType(sorted);
-  }
-}
-,
+        setEquipmentType(sorted)
+      },
+    },
 
     {
       queryKey: ErrorCodeQuery.GET_ALL_EQUIPMENT_TYPES,
@@ -205,7 +198,7 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
     setEqiuipmenttypeId(Number(equipment[0]?.equipmentTypeId))
   }
   function onSubmit(data: ErrorcodeDTO): void {
-        setisApicall(true)
+    setisApicall(true)
 
     const ids = OEM
       ? data?.customerName?.map((v: any) => Number(v?.split('--')?.[1])) || []
@@ -246,15 +239,18 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
           setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(formFields.equipmentTypeId)
           setFormFields(defaultValues)
-                      setisApicall(false)
+          setisApicall(false)
+          queryClient.invalidateQueries({
+            queryKey: [ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE],
+          })
         },
         onError: (error: any) => {
-                      setisApicall(false)
+          setisApicall(false)
           toast.error(`Failed to add error: ${error.message || error}`)
           setFormFields(defaultValues)
         },
       },
-    ) 
+    )
   }
   function onUpdate(data: ErrorcodeUpdateDTO): void {
     setisApicall(true)
@@ -299,10 +295,13 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
           setEqiuipmenttypename(String(formFields.equipmentType))
           setEqiuipmenttypeId(formFields.equipmentTypeId)
           setFormFields(defaultValues)
-                      setisApicall(false)
+          setisApicall(false)
+          queryClient.invalidateQueries({
+            queryKey: [ErrorCodeQuery.GET_ERROR_CODES_BY_EQUIP_TYPE],
+          })
         },
         onError: (error: any) => {
-                      setisApicall(false)
+          setisApicall(false)
           toast.error(`Failed to add error: ${error.message || error}`)
           setFormFields(defaultValues)
         },
@@ -569,13 +568,14 @@ export const Errorcode = (props: Errorcode): JSX.Element => {
       .filter(Boolean)
       .sort((a, b) => a.localeCompare(b)),
 
-    equipmentType: equipmentTypeIdd.map((e) => e.equipmentType || '')
+    equipmentType: equipmentTypeIdd
+      .map((e) => e.equipmentType || '')
       .filter(Boolean)
       .sort((a, b) => a.localeCompare(b)),
 
     status: statusList.map((s) => s.label),
   }
-console.log(options.equipmentType[0]);
+  console.log(options.equipmentType[0])
 
   const handleClose = () => {
     setIsOpen(false)
@@ -622,7 +622,8 @@ console.log(options.equipmentType[0]);
           labeldata="Equipment Model:"
           customSelectOptions={{
             options: options.equipmentType,
-            selectedValue: equipmenttypename || equipmentTypeIdd[0]?.equipmentType,
+            selectedValue:
+              equipmenttypename || equipmentTypeIdd[0]?.equipmentType,
             onChange: (value: any) => handleEquipmentTypeChange(value),
           }}
           hide={{
@@ -649,16 +650,21 @@ console.log(options.equipmentType[0]);
                 onClose={handleClose}
                 fields={fields}
                 options={options}
-                               isapicall={apicall}
+                isapicall={apicall}
                 styles={formStyles}
                 label={
                   edit ? 'Update Error Code Details' : 'Create New Error Code'
                 }
-  buttonLabel={
-  edit
-    ? (apicall ? 'Updating...' : 'Update')
-    : (apicall ? 'Submitting...' : 'Submit')
-}              />
+                buttonLabel={
+                  edit
+                    ? apicall
+                      ? 'Updating...'
+                      : 'Update'
+                    : apicall
+                      ? 'Submitting...'
+                      : 'Submit'
+                }
+              />
             </div>
           </Modal>
         </div>

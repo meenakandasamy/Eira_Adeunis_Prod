@@ -19,6 +19,7 @@ export const FtpupdatePayloadSchema = z.object({
   config_Dir: z.string(),
   def_Directory: z.string(),
  modeOfDataTransfer: z.enum(["FTP"]), 
+ modeOfTransfer: z.enum(["FTP"]).optional(),
   lastUpdatedBy: z.number(),
   fileFrequency: z.number(), 
   alarm_Dir: z.string(),

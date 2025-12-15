@@ -32,11 +32,12 @@ import { FetchSiteList } from '@/integrations/Services/commonService'
 import { EquipmentdetailsQuery } from '@/integrations/Services/equipmentdetailsService'
 import { string } from 'zod'
 import type { JSX } from 'react/jsx-runtime'
-
+import { useQueryClient } from '@tanstack/react-query'
 interface Equipment extends BaseProps {}
 
 export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
+    const queryClient = useQueryClient()
   interface Site {
     siteId: number
     siteName?: string
@@ -126,7 +127,6 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
 
   useEffect(() => {
     if (Sitedata.length > 0) {
-      // If there's a saved site in localStorage that exists in Sitedata, use it
       const savedSiteName = getSelectedSiteName()
       const savedSite = savedSiteName
         ? Sitedata.find((site) => site.siteName === savedSiteName)
@@ -136,10 +136,8 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
         setSiteIddata(savedSite.siteId)
         setSelectedRole(savedSite.siteName || '')
       } else {
-        // Otherwise use the first site as default
         setSiteIddata(Sitedata[0].siteId)
         setSelectedRole(Sitedata[0].siteName || '')
-        // Save the default site to localStorage
         if (Sitedata[0].siteName) {
           saveSelectedSite(Sitedata[0].siteName, Sitedata[0].siteId)
         }
@@ -148,7 +146,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   }, [Sitedata])
   const putMutation = useMutationFn(
     UpdateEquipmentConfig,
-    EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
+  null
   )
 
  useQueriesFn([
@@ -198,7 +196,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
         setTableValue(modified)
         setTableloading(false)
       },
-      id: siteIddata ?? '',
+      id: siteIddata,
     },
   ])
 
@@ -242,24 +240,12 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   {
     onSuccess: async () => {
       toast.success('EquipmentConfig updated successfully!')
-      setIsOpen(false)
-
-      // 🔁 Fetch updated table data
-      try {
-        const updatedData = await FetchAllEquipmentdetailss(siteIddata ?? '')
-        const modified = updatedData.map((item: any) => ({
-          ...item,
-          status: item.status === 1 ? 'Active' : 'Inactive',
-          dailyGenBasedOn:
-            item.dailyGenBasedOn === 1 ? 'Today Energy' : 'Total Energy',
-          energyCounter: item.energyCounter === '1' ? 'Yes' : 'No',
-          prodFlag: String(item.prodFlag),
-        }))
-        setTableValue(modified)
-              setisApicall(false)
-      } catch (err) {
-        console.error('Failed to refresh data:', err)
-      }
+    setIsOpen(false)
+          setFormFields(defaultValues)
+          setisApicall(false)
+ queryClient.invalidateQueries({
+            queryKey: [EquipmentdetailsQuery.GET_ALL_EQUIOPMENT_DETAILS],
+          })
     },
     onError: (error: any) => {
           setisApicall(false)
@@ -397,6 +383,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
       type: 'text',
       placeholder: 'Enter controller MAC ID',
       isPlaceholder:true,
+      disabled:formFields?.multipleController===true? false:true,
        required:formFields?.multipleController===true? true:false,
        styles: {
         wrapper: 'flex flex-col gap-1',

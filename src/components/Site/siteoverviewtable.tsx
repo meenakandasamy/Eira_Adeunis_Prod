@@ -13,14 +13,10 @@ import {
 import { CustomTable } from '@/components/table/customTable'
 
 import Loader from '@/utils/common/components/loader'
-import {
-  dropdownServices,
-  dropdownQuery,
-} from '@/integrations/Services/dropdownService'
+import { useQueryClient } from '@tanstack/react-query'
 import { formatDateTimeDDMMYYYY,DateTimeformat,formatDate } from "@/utils/Dateformat";
 import { useSearch } from '@tanstack/react-router'
 import { commonQuery } from '@/integrations/Services/commonService'
-//import { ConfirmationModal } from '@/utils/common/components/ConfirmationModal';
 import {
   SiteoverviewQuery,
   SiteOverviewService,
@@ -28,23 +24,22 @@ import {
 import { FetchSiteList } from '@/integrations/Services/commonService'
 import { id } from 'date-fns/locale'
 import { useAnalyticsStore } from '@/store/useAnalyticsStore'
-
+import {
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 export default function SitOverview(): JSX.Element {
+  const queryClient = useQueryClient()
   const Id = sessionStorage.getItem('userId')
   const { siteName, siteId } = useSearch({ from: '/user/siteoverview' })
-  console.log(siteName,);
-  console.log(siteId);
-
   const [siteDetails, setSiteDetails] = useState<Array<Row>>([])
   const [Sensorsdata, setSensorsdata] = useState<Array<Row>>([])
-  console.log(Sensorsdata)
-
-  // Initialize with values from localStorage if available, otherwise use values from URL
   const storedSiteId = localStorage.getItem('selectedSiteId');
   const storedSiteName = localStorage.getItem('selectedSiteName');
   const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
 
-  const [siteIddata, setSiteIddata] = useState<number>(storedSiteId ? Number(storedSiteId) : undefined)
+   const [siteIddata, setSiteIddata] = useState<number | null>(
+     getSelectedSiteId(),
+   )
   const [selectedRole, setSelectedRole] = useState<string>(storedSiteName || siteName || '')
   const [tabvalue, setTabvalue] = useState<String>('overview')
   const [headCelldata, setHeadCelldata] = useState<HeadCell[]>([])
@@ -59,38 +54,32 @@ export default function SitOverview(): JSX.Element {
   const [equipmentIds, setEquipmentIds] = useState('')
   const [allequipment, setAllEquipment] = useState<Array<Row>>([])
   const [inverter, setInverter] = useState<Array<Row>>([])
+ const keys = [
+  SiteoverviewQuery.GET_ALL_METER,
+  SiteoverviewQuery.GET_ALL_SENSORS,
+  SiteoverviewQuery.GET_ALL_SITE_DETAILS,
+  commonQuery.GET_USER_BASE_SITE,
+  SiteoverviewQuery.GET_ALL_EQUIPMENT,
+  SiteoverviewQuery.GET_ALL_STRING,
+  SiteoverviewQuery.GET_ALL_INVERTER,
+];
 
-  // ✅ added refresh key
-  const [refreshKey, setRefreshKey] = useState(0)
+useEffect(() => {
+  const interval = setInterval(() => {
+    keys.forEach(key =>
+      queryClient.invalidateQueries({ queryKey: [key] })
+    );
+  }, 300000);
 
-  useEffect(() => {
-    const storedSiteId = localStorage.getItem("selectedSiteId");
-    const storedSiteName = localStorage.getItem("selectedSiteName");
-    if (storedSiteId) {
-      setSiteIddata(Number(storedSiteId));
-    }
-    if (storedSiteName) {
-      setSelectedRole(storedSiteName);
-    }
-  }, []);
-  
-  // Add event listener to detect localStorage changes from other pages
-  useEffect(() => {
-    const handleStorageChange = (e) => {
-      if (e.key === "selectedSiteId") {
-        setSiteIddata(Number(e.newValue));
-        setRefreshKey(prev => prev + 1); // Trigger data refresh
+  return () => clearInterval(interval);
+}, [queryClient]);
+    useEffect(() => {
+      if (Sitedata.length > 0 && !siteIddata) {
+        setSiteIddata(Sitedata[0].siteId)
+        setSelectedRole(Sitedata[0].siteName)
       }
-      if (e.key === "selectedSiteName") {
-        setSelectedRole(e.newValue);
-      }
-    };
-    
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
+    }, [Sitedata, siteIddata])
+
   const inverterHeadCells: HeadCell[] = [
     {
       id: 'displayName',
@@ -264,8 +253,6 @@ export default function SitOverview(): JSX.Element {
 
     setCelldata(defaultHeadCells)
   }, [tabvalue])
-
-  // Handle search parameters when they are provided
   useEffect(() => {
     if (siteName && siteId) {
       setSelectedRole(siteName)
@@ -278,7 +265,6 @@ export default function SitOverview(): JSX.Element {
       : tabvalue === 'sensors'
         ? sensorsHeadCell
         : defaultHeadCells
-  console.log(table, 'table')
 
   const tabledata =
     tabvalue === 'inverter'
@@ -299,7 +285,7 @@ export default function SitOverview(): JSX.Element {
 
   const StateCallQuery = [
     {
-      queryKey: [commonQuery.GET_USER_BASE_SITE, refreshKey],
+      queryKey:commonQuery.GET_USER_BASE_SITE,
       api: FetchSiteList,
       setState: (data: any) => {
         setSitedata(data)
@@ -312,13 +298,13 @@ export default function SitOverview(): JSX.Element {
       id: Id,
     },
     {
-      queryKey: [SiteoverviewQuery.GET_ALL_SITE_DETAILS, refreshKey],
+      queryKey: SiteoverviewQuery.GET_ALL_SITE_DETAILS,
       api: SiteOverviewService.FetchAllSiteDetails,
       setState: setSiteDetails,
       id: siteIddata,
     },
     {
-      queryKey: [SiteoverviewQuery.GET_ALL_SENSORS, refreshKey],
+      queryKey: SiteoverviewQuery.GET_ALL_SENSORS,
       api: SiteOverviewService.FetchAllSensors,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
@@ -346,7 +332,7 @@ export default function SitOverview(): JSX.Element {
       id: siteIddata,
     },
     {
-      queryKey: [SiteoverviewQuery.GET_ALL_METER, refreshKey],
+      queryKey: SiteoverviewQuery.GET_ALL_METER,
       api: SiteOverviewService.FetchAllMeter,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
@@ -365,7 +351,7 @@ export default function SitOverview(): JSX.Element {
     },
 
     {
-      queryKey: [SiteoverviewQuery.GET_ALL_EQUIPMENT, refreshKey],
+      queryKey: SiteoverviewQuery.GET_ALL_EQUIPMENT,
       api: SiteOverviewService.FetchAllEquipement,
       setState: (data: any) => {
         setAllEquipment(data)
@@ -378,7 +364,7 @@ export default function SitOverview(): JSX.Element {
       id: siteIddata,
     },
     {
-      queryKey: [SiteoverviewQuery.GET_ALL_STRING, refreshKey],
+      queryKey: SiteoverviewQuery.GET_ALL_STRING,
       api: SiteOverviewService.FetchAllString,
       setState: (data: any) => {
         const enrichedData = data.map((item: any) => {
@@ -390,7 +376,6 @@ export default function SitOverview(): JSX.Element {
             displayName: matchingEquip?.displayName || '',
           }
         })
-        console.log(enrichedData)
 
         setAllstring(enrichedData)
       },
@@ -401,7 +386,7 @@ export default function SitOverview(): JSX.Element {
   const { isLoading, isError } = useQueriesFnWithId(StateCallQuery)
   const statueinverter = [
     {
-      queryKey: [SiteoverviewQuery.GET_ALL_INVERTER, refreshKey],
+      queryKey: SiteoverviewQuery.GET_ALL_INVERTER,
       api: SiteOverviewService.FetchAllInverter,
       setState: (data: any) => {
         const formattedData = data.map((item: any) => ({
@@ -426,29 +411,17 @@ export default function SitOverview(): JSX.Element {
     },
   ]
 
-  useQueriesFnWithIdd(siteIddata > 0 ? statueinverter : [])
+  useQueriesFnWithIdd( statueinverter)
 
-  // ✅ Auto refresh effect
-  useEffect(() => {
-    const interval = setInterval(() => {
-      console.log("♻️ Full page refresh at", new Date().toLocaleTimeString())
-      setRefreshKey((prev) => prev + 1)
-     }, 300000) // 5 mins
 
-    return () => clearInterval(interval)
-  }, [])
 
   const handlechangeSite = (value: string) => {   
     setSelectedRole(value)
     const SiteId = Sitedata?.find((da) => da?.siteName === value)
-    console.log(SiteId)
-
     const siteIdValue = Number(SiteId?.siteId)
     setSiteIddata(siteIdValue)
     setSelectedSite(siteIdValue.toString())
-    localStorage.setItem("selectedSiteId", siteIdValue.toString())
-    localStorage.setItem("selectedSiteName", value)
-    setRefreshKey(prev => prev + 1)
+
   }
 
   const handletabchange = (value: any) => {

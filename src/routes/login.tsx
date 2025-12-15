@@ -127,20 +127,16 @@ function LoginPage() {
     }
   };
 
-  useEffect(() => {
-    if (Sitedata !== null) {
-      console.log(Sitedata);
-
-      localStorage.setItem('selectedSiteId', Sitedata[0]?.siteId?.toString());
-      localStorage.setItem('selectedSiteName', Sitedata[0]?.siteName?.toString());
-    }
-  }, [Sitedata]);
 
   const StateCallQuery = [
     {
       queryKey: commonQuery.GET_USER_BASE_SITE,
       api: commonServices.FetchSiteList,
-      setState: setSitedata,
+      setState: (data:any)=>{
+          localStorage.setItem('selectedSiteId', data[0]?.siteId?.toString());
+      localStorage.setItem('selectedSiteName', data[0]?.siteName?.toString());
+        setSitedata(data);
+      },
       id: sessionStorage.getItem('userId'),
     },
   ];
