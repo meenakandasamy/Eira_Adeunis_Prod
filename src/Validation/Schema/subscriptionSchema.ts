@@ -4,10 +4,10 @@ export const SubscriptionPayloadSchema = z.object({
   siteId: z.number(),
     emailId: z.string().email().optional(),
   poNumber: z.string(),
- PoFromDate: z.coerce.date(),
-  PoToDate: z.coerce.date(),
-  ssubscriptionPlan: z.string().optional(),
-  createdBy: z.string(),
+poFromDate: z.number().nullable().optional(),
+  poToDate: z.number().nullable().optional(),
+  subscriptionPlan: z.string().optional(),
+  createdBy: z.number().optional(),
   status: z.number()
 });
 

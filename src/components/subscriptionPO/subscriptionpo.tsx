@@ -11,6 +11,8 @@ import { CustomForm } from '@/components/form/customForm';
 import Loader from '@/utils/common/components/loader';
 import type { Field } from '@/types/form';
 import { subscription, SubscriptionQuery } from '@/integrations/Services/subscription';
+import dayjs from 'dayjs';
+
 
 interface status extends BaseProps {}
 
@@ -62,29 +64,37 @@ export const Subcriptionpo = (props: status): JSX.Element => {
         {
           queryKey: SubscriptionQuery.GET_SUBSCRIPTION_LIST,
           api: subscription.FetchAllSubscriptions,
-          setState: (data: Array<Row>) => {
-            const modified = data.map((item: any) => ({
-              ...item,
-              status: item.status === 1 ? 'Active' : 'Inactive',
-              siteName: selectedSiteName || item.siteName || '',
-              plan:
-                item.ssubscriptionPlan === '1'
-                  ? '1 Year'
-                  : item.ssubscriptionPlan === '2'
-                    ? '2 Years'
-                    : item.ssubscriptionPlan === '5'
-                      ? '5 Years'
-                      : item.ssubscriptionPlan || '',
-              fromDate: item.PoFromDate
-                ? new Date(item.PoFromDate).toISOString().split('T')[0]
-                : '',
-              toDate: item.PoToDate
-                ? new Date(item.PoToDate).toISOString().split('T')[0]
-                : '',
-              subscriptionId: item.subscriptionId || item.id,
-            }));
-            setTableValue(modified);
-          },
+        setState: (response: any) => {
+  // ✅ Ensure array always
+  const list = Array.isArray(response) ? response : [response];
+const getFormattedDate = (value: any) => {
+  if (!value) return '-';
+
+  const num = Number(value); // handles string epoch
+  const date = dayjs(num);
+
+  return date.isValid()
+    ? date.format('YYYY-MM-DD HH:mm')
+    : '-';
+};
+
+ const modified = list.map((item: any) => ({
+  siteName: item.siteName || '-',
+  poNumber: item.poNumber || '',
+  plan: item.subscriptionPlan || '',
+
+  fromDate: getFormattedDate(item.poFromDate ?? item.PoFromDate),
+  toDate: getFormattedDate(item.poToDate ?? item.PoToDate),
+
+  status: item.status === 1 ? 'Active' : 'Inactive',
+  subscriptionId: item.subDetailsId || item.subscriptionId,
+}));
+
+
+
+  setTableValue(modified);
+},
+
           id: selectedSiteId,
         },
       ]
@@ -130,33 +140,36 @@ export const Subcriptionpo = (props: status): JSX.Element => {
     return to.toISOString().split('T')[0];
   };
 
-  function onSubmit(data: any): void {
-    if (!selectedSiteId) {
-      toast.error('Site ID is required');
-      return;
-    }
+  
+function onSubmit(data: any): void {
+  
+  if (!selectedSiteId) {
+    toast.error('Site ID is required');
+    return;
+  }
 
-    setisApicall(true);
+  setisApicall(true);
 
-    const payload = {
-      siteId: selectedSiteId,
-      poNumber: data.poNumber,
-      PoFromDate: new Date(data.fromDate),
-      PoToDate: new Date(data.toDate),
-      ssubscriptionPlan:
-        data.plan === '1 Year'
-          ? '1'
-          : data.plan === '2 Years'
-            ? '2'
-            : data.plan === '5 Years'
-              ? '5'
-              : '',
-      status: data.status === 'Active' ? 1 : 0,
-      createdBy: String(userId),
-      emailId: data.emailId || undefined,
-    };
+ const payload = {
+  siteId: selectedSiteId,
+  poNumber: data.poNumber,
 
-    postMutation.mutate({ Subscription: payload }, {
+  poFromDate: toEpoch(data.fromDate), // ✅ number
+  poToDate: toEpoch(data.toDate),     // ✅ number
+
+  subscriptionPlan: data.plan, // 🔥 SEND AS STRING: "Monthly"
+  status: data.status === 'Active' ? 1 : 0,
+  createdBy: userId,
+
+  ...(data.emailId ? { emailId: data.emailId } : {}),
+};
+
+
+  console.log('SAVE SUBSCRIPTION PAYLOAD 👉', payload);
+
+  postMutation.mutate(
+    { Subscription: payload },
+    {
       onSuccess: () => {
         toast.success('Subscription PO added successfully!');
         setIsOpen(false);
@@ -168,61 +181,66 @@ export const Subcriptionpo = (props: status): JSX.Element => {
         setisApicall(false);
       },
       onError: (error: any) => {
+        console.error('SAVE ERROR 👉', error);
         setisApicall(false);
-        toast.error(
-          `Failed to add Subscription PO: ${error.message || error}`
-        );
+        toast.error('Validation failed');
       },
-    });
-  }
-
-  function onUpdate(data: any): void {
-    if (!data.subscriptionId) {
-      toast.error('Subscription ID is required for update');
-      return;
     }
+  );
+}
 
-    setisApicall(true);
-
-    const payload = {
-      poNumber: data.poNumber,
-      PoFromDate: new Date(data.fromDate),
-      PoToDate: new Date(data.toDate),
-      ssubscriptionPlan:
-        data.plan === '1 Year'
-          ? '1'
-          : data.plan === '2 Years'
-            ? '2'
-            : data.plan === '5 Years'
-              ? '5'
-              : '',
-      status: data.status === 'Active' ? 1 : 0,
-      lastUpdatedBy: String(userId),
-      emailId: data.emailId || undefined,
-    };
-
-    putMutation.mutate(
-      { subscriptionId: data.subscriptionId, Subscription: payload },
-      {
-        onSuccess: () => {
-          toast.success('Subscription PO updated successfully!');
-          setIsOpen(false);
-          setFormFields({
-            ...defaultValues,
-            siteName: selectedSiteName,
-            siteId: selectedSiteId,
-          });
-          setisApicall(false);
-        },
-        onError: (error: any) => {
-          setisApicall(false);
-          toast.error(
-            `Failed to update Subscription PO: ${error.message || error}`
-          );
-        },
-      }
-    );
+ function onUpdate(data: any): void {
+  if (!data.subscriptionId) {
+    toast.error('Subscription ID is required for update');
+    return;
   }
+
+  setisApicall(true);
+
+  const payload = {
+    poNumber: data.poNumber,
+   poFromDate: toEpoch(data.fromDate), // ✅ number
+  poToDate: toEpoch(data.toDate),     // ✅ number
+
+    subscriptionPlan:
+      data.plan === '1 Year'
+        ? '1'
+        : data.plan === '2 Years'
+        ? '2'
+        : data.plan === '5 Years'
+        ? '5'
+        : undefined,
+    status: data.status === 'Active' ? 1 : 0,
+    lastUpdatedBy: userId, // ✅ number
+    emailId:
+      data.emailId && data.emailId.trim() !== ''
+        ? data.emailId
+        : undefined,
+  };
+
+  console.log('UPDATE SUBSCRIPTION PAYLOAD 👉', payload);
+
+  putMutation.mutate(
+    { subscriptionId: data.subscriptionId, Subscription: payload },
+    {
+      onSuccess: () => {
+        toast.success('Subscription PO updated successfully!');
+        setIsOpen(false);
+        setFormFields({
+          ...defaultValues,
+          siteName: selectedSiteName,
+          siteId: selectedSiteId,
+        });
+        setisApicall(false);
+      },
+      onError: (error: any) => {
+        console.error('UPDATE ERROR 👉', error);
+        setisApicall(false);
+        toast.error('Validation failed');
+      },
+    }
+  );
+}
 
   const fields: Array<Field> = [
     {
@@ -366,6 +384,13 @@ export const Subcriptionpo = (props: status): JSX.Element => {
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   };
 
+const toEpoch = (date: any) => {
+  if (!date) return undefined;
+  return dayjs(date).startOf('day').valueOf(); // ✅ number
+};
+
+
+
   const handleOpen = () => {
     setFormFields({
       ...defaultValues,
@@ -496,3 +521,5 @@ export const Subcriptionpo = (props: status): JSX.Element => {
     </div>
   );
 };
+
+
