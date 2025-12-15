@@ -510,143 +510,135 @@ const handleSave = () => {
 
   
   function handleSubmit(data: ParameterMappingDTO): void {
-    try {
-      
-      const payload = params.map((param) => {
-        const key = `stdParameter_${param.parameterName}`;
-        const coeffKey = `Coefficient_${param.parameterName}`;
+  try {
+    const payload = params.map((param) => {
+      const key = `stdParameter_${param.parameterName}`;
+      const coeffKey = `Coefficient_${param.parameterName}`;
 
-        // check if data contains this key
-        if (data[key]) {
-          const [stdParameterRaw, uomRaw] = data[key]
-            .split(',')
-            .map((v: string) => v.trim());
+      const rawValue = String(data[key] ?? "");
+      const [stdParameterRaw, uomRaw] = rawValue
+        .split(",")
+        .map((v) => v.trim());
 
-          const coEfficient = Number(data[coeffKey]) || 1;
+      const coEfficient = Number(data[coeffKey]) || 1;
 
-          const stdparameter = stdParameter.find(
-            (v) => v.stdParameterName === String(stdParameterRaw)
-          );
+      const stdparameter = stdParameter.find(
+        (v) => v.stdParameterName === stdParameterRaw
+      );
 
-          return {
-            parameterName: param.parameterName,
-            stdParamsId: stdparameter?.stdId ?? 181,
-            uom: String(uomRaw.replace(/[()]/g, '')),
-            coEfficient,
-            filePath: !isDatalogger
-              ? String(formFields?.filePath)
-              : String(excelFileName),
-            createdBy: Number(userId),
-            sequence: param.sequence,
-            siteId: Number(siteIddata),
-            dataLoggerId: Number(dataLoggerId),
-            status: 1,
-          };
-        } else {
-          return {
-            parameterName: param.parameterName,
-            stdParamsId: 181,
-            uom: "N/A",
-            coEfficient: 1,
-            filePath: !isDatalogger
-              ? String(formFields?.filePath)
-              : String(excelFileName),
-            createdBy: Number(userId),
-            sequence: param.sequence,
-            siteId: Number(siteIddata),
-            dataLoggerId: Number(dataLoggerId),
-            status: 1,
-          };
-        }
+      const safeUom =
+        uomRaw && typeof uomRaw === "string"
+          ? uomRaw.replace(/[()]/g, "")
+          : "N/A";
+
+      return {
+        parameterName: param.parameterName,
+        stdParamsId: stdparameter?.stdId ?? 181,
+        uom: safeUom,
+        coEfficient,
+        filePath: !isDatalogger
+          ? String(formFields?.filePath ?? "")
+          : String(excelFileName ?? ""),
+        createdBy: Number(userId),
+        sequence: param.sequence,
+        siteId: Number(siteIddata),
+        dataLoggerId: Number(dataLoggerId),
+        status: 1,
+      };
+    });
+
+    console.log(payload, "payload");
+
+    postParameterMutation.mutate(
+      { datalogger: payload },
+      {
+        onSuccess: () => {
+          toast.success("Parameters Mapping added successfully!");
+          handleClose();
+        },
+        onError: (error: Error) => {
+          toast.error(`Failed to add Parameters Mapping: ${error.message}`);
+          setFormFields(defaultValues);
+        },
+      }
+    );
+  } catch (error) {
+    toast.error(
+      `Error preparing Parameters Mapping: ${
+        error instanceof Error ? error.message : "Submission error"
+      }`
+    );
+  }
+}
+
+ function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
+  try {
+    const payload = Object.keys(data)
+      .filter((key) => key.startsWith("stdParameter_"))
+      .map((key, index) => {
+        const parameter = key.replace("stdParameter_", "").trim();
+
+        const rawValue = String(data[key] ?? "");
+        const [stdParameterRaw, uomRaw] = rawValue
+          .split(",")
+          .map((v) => v.trim());
+
+        const coeffKey = key.replace("stdParameter", "Coefficient");
+        const coEfficient = Number(data[coeffKey]) || 1;
+
+        const mappingKey = key.replace("stdParameter", "mapingId");
+        const mapingId = Number(data[mappingKey]) || null;
+
+        const stdparameter = stdParameter.find(
+          (v) => v.stdParameterName === stdParameterRaw
+        );
+
+        const safeUom =
+          uomRaw && typeof uomRaw === "string"
+            ? uomRaw.replace(/[()]/g, "")
+            : "N/A";
+
+        return {
+          parameterName: parameter,
+          stdParamsId: stdparameter?.stdId ?? 181,
+          uom: safeUom,
+          coEfficient,
+          filePath: String(excelFileName ?? ""),
+          lastUpdatedBy: Number(userId),
+          sequence: index + 1,
+          mapingId,
+          siteId: Number(siteIddata),
+          dataLoggerId: Number(dataLoggerId),
+          status: 1,
+        };
       });
 
-console.log(payload,"payload");
+    console.log(payload, "payload");
 
-      postParameterMutation.mutate(
-        { datalogger: payload },
-        {
-          onSuccess: () => {
-            toast.success('Parameters Mapping added successfully!')
-            handleClose()
-          },
-          onError: (error: Error) => {
-            const errorMessage =
-              error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
-            setFormFields(defaultValues)
-          },
+    putParameterMutation.mutate(
+      { dataLogger: payload },
+      {
+        onSuccess: () => {
+          toast.success("Parameters Mapping updated successfully!");
+          setIsOpen(false);
+          setFormFields(defaultValues);
+          setEyeChanged(false);
         },
-      )
-    } 
-    catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
-    }
-  }
-  function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
-    
-    try {
-      const payload = Object.keys(data)
-        .filter((key) => key.startsWith('stdParameter_'))
-        .map((key, index) => {
-          const parameter = key.replace('stdParameter_', '').trim()
-          const [stdParameterRaw, uomRaw] = data[key]
-            .split(',')
-            .map((v: string) => v.trim())
-
-          // coefficient
-          const coeffKey = key.replace('stdParameter', 'Coefficient')
-          const coEfficient = Number(data[coeffKey]) || 1
-
-          // mapingId
-          const mappingKey = key.replace('stdParameter', 'mapingId')
-          const mapingId = Number(data[mappingKey]) || null
-          const stdparameter = stdParameter.find(
-            (v) => v.stdParameterName === String(stdParameterRaw),
-          )
-          console.log(defmapping,"dfghj");
-
-          return {
-            parameterName: parameter,
-            stdParamsId: stdparameter?.stdId,
-            uom: String(uomRaw.replace(/[()]/g, '')),
-            coEfficient,
-            filePath: String(excelFileName),
-            lastUpdatedBy: Number(userId),
-            sequence: index + 1,
-            mapingId,
-            siteId: Number(siteIddata),
-            dataLoggerId: Number(dataLoggerId),
-            status: 1,
-          }
-        })
-console.log(payload,"payload");
-
-      putParameterMutation.mutate(
-        { dataLogger: payload },
-        {
-          onSuccess: () => {
-            toast.success('Parameters Mapping updated successfully!')
-            setIsOpen(false)
-            setFormFields(defaultValues)
-              setEyeChanged(false)
-          },
-          onError: (error: Error) => {
-            const errorMessage =
-              error instanceof Error ? error.message : 'Unknown error'
-            toast.error(`Failed to update : ${errorMessage}`)
-            // setFormFields(defaultValues)
-              setEyeChanged(true)
-          },
+        onError: (error: Error) => {
+          toast.error(`Failed to update: ${error.message}`);
+          setEyeChanged(true);
         },
-      )
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Submission error'
-      toast.error(`Error preparing Parameters Mapping: ${errorMessage}`)
-    }
+      }
+    );
+  } catch (error) {
+    toast.error(
+      `Error preparing Parameters Mapping: ${
+        error instanceof Error ? error.message : "Submission error"
+      }`
+    );
   }
+}
+
 
   async function readFileContent(directory: string) {
 

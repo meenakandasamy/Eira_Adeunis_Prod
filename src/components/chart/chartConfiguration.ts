@@ -265,21 +265,21 @@ const chartConfigurations: Partial<
         key: 'todayEnergy',
         name:
           chartType === CHART_TYPE.LINE
-            ? 'Active Power (kW)'
+            ? 'Generation (kWh)'
             : 'Today Generation (kWh)',
       },
       {
         key: 'deemedGeneration',
         name:
           chartType === CHART_TYPE.LINE
-            ? 'Instant Deemed Generation (kW)'
+            ? 'Instant Deemed Generation (kWh)'
             : 'Deemed Generation (kWh)',
       },
       {
         key: 'potentialGeneration',
         name:
           chartType === CHART_TYPE.LINE
-            ? 'Instant Potential Generation (kW)'
+            ? 'Instant Potential Generation (kWh)'
             : 'Potential Generation (kWh)',
       },
       { key: 'setPoint', name: 'Set Point (%)', yAxisIndex: 1 },

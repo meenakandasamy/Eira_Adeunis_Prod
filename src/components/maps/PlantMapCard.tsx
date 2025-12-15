@@ -18,10 +18,10 @@ const statusColors: Record<string, string> = {
   default: '#2196F3',
 };
 
-// SVG Marker
+// SVG Marker with enhanced visibility for dark mode
 const getPinSVG = (color: string) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="48" viewBox="0 0 24 24">
-    <path fill="${color}" d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/>
+    <path fill="${color}" stroke="#1a1a1a" stroke-width="0.5" d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/>
     <circle cx="12" cy="9" r="3" fill="white"/>
   </svg>
 `;
@@ -33,6 +33,8 @@ interface PlantMapCardPageProps {
 
 const DEFAULT_CENTER: [number, number] = [20, 0]; // Center of world
 const DEFAULT_ZOOM = 2; // World view
+const isDarkMode = document.documentElement.classList.contains('dark');
+
 
 
 export function PlantMapCardPage({
@@ -40,8 +42,8 @@ export function PlantMapCardPage({
   resetKey = 0,
 }: PlantMapCardPageProps) {
   return (
-    <div className="p-4 h-full">
-      <Card className="rounded-lg shadow h-full flex flex-col">
+    <div className="p-4 h-full ">
+      <Card className="rounded-lg shadow-xl h-full flex flex-col bg-gray-900 border-gray-800">
         <CardContent className="p-0 h-full flex flex-col">
           <div className="w-full h-full flex-1">
             <PlantMap selectedStatus={selectedStatus} resetKey={resetKey} />
@@ -70,7 +72,7 @@ function PlantMap({
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
-  // Initialize Map
+  // Initialize Map with dark mode tiles
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
@@ -85,8 +87,9 @@ function PlantMap({
       zoomSnap: 0.25,
     }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
 
+    // Dark mode map tiles
     L.tileLayer(
-      `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
+      `https://api.maptiler.com/maps/streets-v2-dark/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
       {
         attribution: '&copy; MapTiler',
         noWrap: true,
@@ -151,8 +154,8 @@ function PlantMap({
               align-items: center;
               justify-content: center;
               font-weight: bold;
-              border: 2px solid white;
-              box-shadow: 0 0 4px rgba(0,0,0,0.3);
+              border: 2px solid #1a1a1a;
+              box-shadow: 0 0 8px rgba(0,0,0,0.6);
             ">
               ${cluster.getChildCount()}
             </div>
@@ -185,6 +188,7 @@ function PlantMap({
         permanent: false,
         direction: 'top',
         offset: [0, -40],
+        className: 'dark-mode-tooltip',
       });
 
       marker.on('click', () => {
@@ -202,31 +206,68 @@ function PlantMap({
 
     map.addLayer(markers);
 
-  // Auto-fit all markers (whether filtered or total)
-if (markers.getLayers().length > 0) {
-  map.fitBounds(markers.getBounds(), { padding: [50, 50] });
-}
+    // Auto-fit all markers (whether filtered or total)
+    if (markers.getLayers().length > 0) {
+      map.fitBounds(markers.getBounds(), { padding: [50, 50] });
+    }
 
   }, [blockSiteData, selectedStatus, router]);
 
   // Reset zoom when user toggles Total Sites
   useEffect(() => {
     if (!leafletMapRef.current) return;
-  if (clusterRef.current && clusterRef.current.getLayers().length > 0) {
-  leafletMapRef.current.fitBounds(
-    clusterRef.current.getBounds(),
-    { padding: [50, 50] }
-  );
-}
-
+    if (clusterRef.current && clusterRef.current.getLayers().length > 0) {
+      leafletMapRef.current.fitBounds(
+        clusterRef.current.getBounds(),
+        { padding: [50, 50] }
+      );
+    }
   }, [resetKey, selectedStatus]);
 
   return (
-    <div
-      ref={mapRef}
-      className="w-full h-full flex-1 rounded-lg shadow border"
-      style={{ minHeight: '900px' }}
-    />
+    <>
+      <style>{`
+        .dark-mode-tooltip {
+          background-color: #1f2937 !important;
+          color: #f9fafb !important;
+          border: 1px solid #374151 !important;
+          border-radius: 6px !important;
+          font-weight: 500 !important;
+          padding: 6px 12px !important;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4) !important;
+        }
+        .dark-mode-tooltip::before {
+          border-top-color: #1f2937 !important;
+        }
+        .leaflet-container {
+          background-color: #0a0a0a !important;
+        }
+        .leaflet-control-zoom a {
+          background-color: #1f2937 !important;
+          color: #f9fafb !important;
+          border: 1px solid #374151 !important;
+        }
+        .leaflet-control-zoom a:hover {
+          background-color: #374151 !important;
+        }
+        .leaflet-bar {
+          border: 1px solid #374151 !important;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4) !important;
+        }
+        .leaflet-control-attribution {
+          background-color: rgba(31, 41, 55, 0.8) !important;
+          color: #9ca3af !important;
+        }
+        .leaflet-control-attribution a {
+          color: #60a5fa !important;
+        }
+      `}</style>
+      <div
+        ref={mapRef}
+        className="w-full h-full flex-1 rounded-lg shadow-xl border border-gray-800"
+        style={{ minHeight: '900px' }}
+      />
+    </>
   );
 }
 
