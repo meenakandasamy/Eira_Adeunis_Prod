@@ -62,26 +62,36 @@ export const SaveSubscription = async (data: { Subscription: SubscriptionDTOType
 };
 
 export const UpdateSubscription = async (data: {
-  subscriptionId: number;
+  subDetailsId: number;
   Subscription: SubscriptionUpdateDTOType;
 }) => {
   try {
-    // Validate update DTO
-    const parsedData = Validator.parse(SubscriptionUpdateSchema, data.Subscription);
+    if (!data.subDetailsId) {
+      throw new Error('subDetailsId is required for update');
+    }
+
+    const parsedData = Validator.parse(
+      SubscriptionUpdateSchema,
+      data.Subscription
+    );
+
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
 
-    // API call with ID
+    console.log(
+      'UPDATE URL 👉',
+      `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subDetailsId}`
+    );
+
     const response = await baseUrl.put(
-      `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subscriptionId}`,
+      `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subDetailsId}`,
       parsedData.data
     );
 
     return response.data;
-
   } catch (error: any) {
-    console.error("Error updating subscription:", error.message);
+    console.error('Error updating subscription:', error);
     throw error;
   }
 };

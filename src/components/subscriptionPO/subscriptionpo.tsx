@@ -38,6 +38,7 @@ export const Subcriptionpo = (props: status): JSX.Element => {
   const defaultValues = {
     siteName: '',
     siteId: null as number | null,
+    subDetailsId: null as number | null,
     plan: '',
     poNumber: '',
     fromDate: '',
@@ -78,17 +79,23 @@ const getFormattedDate = (value: any) => {
     : '-';
 };
 
- const modified = list.map((item: any) => ({
-  siteName: item.siteName || '-',
-  poNumber: item.poNumber || '',
-  plan: item.subscriptionPlan || '',
+ const modified = list.map((item: any, index: number) => {
+  console.log(`🟡 ITEM ${index}:`, item);
 
-  fromDate: getFormattedDate(item.poFromDate ?? item.PoFromDate),
-  toDate: getFormattedDate(item.poToDate ?? item.PoToDate),
+  return {
+    siteName: item.siteName,
+    poNumber: item.poNumber,
+    plan: item.subscriptionPlan,
+    fromDate: getFormattedDate(item.poFromDate),
+    toDate: getFormattedDate(item.poToDate),
+    status: item.status === 1 ? 'Active' : 'Inactive',
 
-  status: item.status === 1 ? 'Active' : 'Inactive',
-  subscriptionId: item.subDetailsId || item.subscriptionId,
-}));
+    // TEMP: LOG EVERY POSSIBILITY
+   subDetailsId:
+    item.sub_detailsId ?? item.poDetails?.[0]?.subDetailsId,
+  };
+});
+
 
 
 
@@ -188,8 +195,11 @@ function onSubmit(data: any): void {
     }
   );
 }
+console.log('EDIT FORM FIELDS 👉', formFields);
 
  function onUpdate(data: any): void {
+
+    console.log ('UPDATE DATA 👉', data)    ;
   if (!selectedSiteId) {
     toast.error('Site ID is required for update');
     return;
@@ -197,21 +207,23 @@ function onSubmit(data: any): void {
 
   setisApicall(true);
 
-  const payload = {
-    siteId: selectedSiteId, // use current selected site
-    poNumber: data.poNumber,
-    poFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm') : undefined,
-    poToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm') : undefined,
-    subscriptionPlan: data.plan, // as string like onSubmit
-    status: data.status === 'Active' ? 1 : 0,
-    lastUpdatedBy: userId,
-    ...(data.emailId ? { emailId: data.emailId } : {}),
-  };
+ const payload = {
+  siteId: selectedSiteId, // use current selected site
+  subDetailsId: data.subDetailsId, // <-- correct field name
+  poNumber: data.poNumber,
+  poFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm') : undefined,
+  poToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm') : undefined,
+  subscriptionPlan: data.plan, // as string like onSubmit
+  status: data.status === 'Active' ? 1 : 0,
+  lastUpdatedBy: userId,
+  ...(data.emailId ? { emailId: data.emailId } : {}),
+};
+
 
   console.log('UPDATE SUBSCRIPTION PAYLOAD 👉', payload);
 
   putMutation.mutate(
-    { Subscription: payload }, // ❌ no subscriptionId here
+    { subDetailsId:data.subDetailsId,Subscription: payload }, // ❌ no subscriptionId here
     {
       onSuccess: () => {
         toast.success('Subscription PO updated successfully!');
@@ -382,7 +394,7 @@ const toEpoch = (date: any) => {
         toDate: row.toDate || '',
         status: row.status || 'Active',
         emailId: row.emailId || '',
-        subscriptionId: row.subscriptionId,
+      subDetailsId: row.subDetailsId,  
       };
 
       setFormFields(filteredValues);
