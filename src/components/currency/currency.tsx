@@ -138,10 +138,10 @@ gridEmissionFactor:
     {/* Edit Icon */}
     <button
       onClick={() => handleOptionClick('Edit', r)}
-      className="text-blue-500 hover:text-blue-700 p-1 rounded"
+      className="style={{ color: '#464647' }} p-1 rounded"
       title="Edit"
     >
-      <Edit className="w-5 h-5" />
+      <Edit className="w-4 h-4" />
     </button>
 
     {/* Delete Icon */}
