@@ -10,6 +10,7 @@ import { useAppForm } from '@/hooks/app.form'
 import { Pagination } from './Pagination';
 import type { Field } from '@/types/form'
 import { CustomTabs } from './CustomTab';
+import { Switch } from '@/components/ui/switch'
 import type { HeadCell, Row, TableProps } from '@/types/table';
 import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
@@ -231,6 +232,31 @@ function optionPopup(row: Row) {
     </Button>
   );
 }
+console.log(access.hasUpdateAccess);
+
+function optionackPopup(row: Row) {
+  return (
+    <Button
+      variant="ghost"
+         disabled={!access.hasUpdateAccess}
+      size="icon"
+      className="cursor-pointer"
+      
+    >
+      <Switch
+                checked={!!row.ackflag} // force boolean
+                onCheckedChange={(checked: boolean) => {
+                  onAcknowledgeChange?.({ ...row, ackflag: checked })
+                }}
+                style={{
+                  backgroundColor: row.ackflag ? '#4caf50' : '#f44336',
+                  color: 'white',
+                  borderRadius: '12px',
+                }}
+              />
+    </Button>
+  );
+}
 
   function handleAcknowledgeChange(row: Row) {
     onAcknowledgeChange?.(row)
@@ -397,7 +423,7 @@ function optionPopup(row: Row) {
                     <TableRowComponent
                       key={idx}
                       row={row}
-                      onAcknowledgeChange={handleAcknowledgeChange}
+                      optionackPopup={optionackPopup}
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={handleOnclick}

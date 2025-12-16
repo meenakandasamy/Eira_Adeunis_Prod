@@ -11,6 +11,7 @@ export const TableRowComponent = ({
   headcells,
   optionPopup,
   optioneyePopup,
+  optionackPopup,
   ondownloadreport,
   onClick,
   clickableColumn,
@@ -26,6 +27,7 @@ export const TableRowComponent = ({
   selectedRowId: string
   headcells: Array<HeadCell>
   optionPopup: (data: Row) => React.ReactNode
+  optionackPopup: (data: Row) => React.ReactNode
   optioneyePopup: (data: Row) => void
   ondownloadreport: (data: Row) => void
   handlestatus: (data: Row) => void
@@ -114,18 +116,26 @@ export const TableRowComponent = ({
                 </button>
               </div>
             ) : headcell.id === 'ackflag' ? (
-              <Switch
-                checked={!!row.ackflag} // force boolean
-                onCheckedChange={(checked: boolean) => {
-                  onAcknowledgeChange?.({ ...row, ackflag: checked })
-                }}
-                style={{
-                  backgroundColor: row.ackflag ? '#4caf50' : '#f44336',
-                  color: 'white',
-                  borderRadius: '12px',
-                }}
-              />
-            ) : headcell.id === 'check' ? (
+              React.isValidElement(row.ackflag) ? (
+                row.ackflag
+              ) : (
+                (optionackPopup?.(row) ?? '-')
+              )
+            )
+            // (
+            //   <Switch
+            //     checked={!!row.ackflag} // force boolean
+            //     onCheckedChange={(checked: boolean) => {
+            //       onAcknowledgeChange?.({ ...row, ackflag: checked })
+            //     }}
+            //     style={{
+            //       backgroundColor: row.ackflag ? '#4caf50' : '#f44336',
+            //       color: 'white',
+            //       borderRadius: '12px',
+            //     }}
+            //   />
+            // )
+             : headcell.id === 'check' ? (
               <Checkbox
                 checked={row.check}
                 onChange={(e) => {
