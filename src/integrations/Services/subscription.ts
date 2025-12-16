@@ -33,7 +33,7 @@ export const FetchAllSubscriptions = async (siteId: number) => {
 
     const validated = SubscriptionPayloadSchema.array().parse(response.data);
 
-    return validated;
+    return response.data;
   } catch (error: any) {
     console.error("Error fetching subscriptions:", error.message);
     throw error;
@@ -66,9 +66,8 @@ export const UpdateSubscription = async (data: {
   Subscription: SubscriptionUpdateDTOType;
 }) => {
   try {
-    if (!data.subDetailsId) {
-      throw new Error('subDetailsId is required for update');
-    }
+console.log(data.subDetailsId);
+
 
     const parsedData = Validator.parse(
       SubscriptionUpdateSchema,
@@ -78,12 +77,6 @@ export const UpdateSubscription = async (data: {
     if (!parsedData.success) {
       throw new Error(parsedData.error);
     }
-
-    console.log(
-      'UPDATE URL 👉',
-      `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subDetailsId}`
-    );
-
     const response = await baseUrl.put(
       `${SubscriptionEndpoints.updateSubscriptionDetails}/${data.subDetailsId}`,
       parsedData.data
