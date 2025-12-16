@@ -4,11 +4,12 @@ export const SubscriptionPayloadSchema = z.object({
   siteId: z.number(),
     emailId: z.string().email().optional(),
   poNumber: z.string(),
-  PoFromDate: z.union([z.number(), z.null(), z.string()]).optional(), // ✅ Flexible
-  PoToDate: z.union([z.number(), z.null(), z.string()]).optional(),   // ✅ Flexible
+  poFromDate: z.union([z.number(), z.null(), z.string()]).optional(),
+  poToDate: z.union([z.number(), z.null(), z.string()]).optional(),   
   subscriptionPlan: z.string().optional(),
   createdBy: z.number().optional(),
   status: z.number()
+  
 });
 
 export const SubscriptionUpdateSchema = SubscriptionPayloadSchema.partial();

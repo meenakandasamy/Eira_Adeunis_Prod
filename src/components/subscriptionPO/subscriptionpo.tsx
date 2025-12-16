@@ -38,7 +38,7 @@ export const Subcriptionpo = (props: status): JSX.Element => {
   const defaultValues = {
     siteName: '',
     siteId: null as number | null,
-    subDetailsId: null as number | null,
+    sub_detailsId:'',
     plan: '',
     poNumber: '',
     fromDate: '',
@@ -66,7 +66,8 @@ export const Subcriptionpo = (props: status): JSX.Element => {
           queryKey: SubscriptionQuery.GET_SUBSCRIPTION_LIST,
           api: subscription.FetchAllSubscriptions,
         setState: (response: any) => {
-  // ✅ Ensure array always
+ console.log(response);
+ 
   const list = Array.isArray(response) ? response : [response];
 const getFormattedDate = (value: any) => {
   if (!value) return '-';
@@ -78,11 +79,13 @@ const getFormattedDate = (value: any) => {
     ? date.format('YYYY-MM-DD HH:mm:ss')
     : '-';
 };
+console.log(list);
 
  const modified = list.map((item: any, index: number) => {
   console.log(`🟡 ITEM ${index}:`, item);
 
   return {
+    ...item,
     siteName: item.siteName,
     poNumber: item.poNumber,
     plan: item.subscriptionPlan,
@@ -93,8 +96,8 @@ const getFormattedDate = (value: any) => {
 
     status: item.status === 1 ? 'Active' : 'Inactive',
 
-    subDetailsId:
-      item.sub_detailsId ?? item.poDetails?.[0]?.subDetailsId,
+
+
   };
 });
 
@@ -197,7 +200,6 @@ function onSubmit(data: any): void {
     }
   );
 }
-console.log('EDIT FORM FIELDS 👉', formFields);
 
  function onUpdate(data: any): void {
 
@@ -211,21 +213,18 @@ console.log('EDIT FORM FIELDS 👉', formFields);
 
  const payload = {
   siteId: selectedSiteId, // use current selected site
-  subDetailsId: data.subDetailsId, // <-- correct field name
+  // subDetailsId: data.subDetailsId, // <-- correct field name
   poNumber: data.poNumber,
   PoFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
   PoToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
   subscriptionPlan: data.plan, // as string like onSubmit
   status: data.status === 'Active' ? 1 : 0,
   lastUpdatedBy: userId,
+  createdBy: userId, // include createdBy if required by backend
   ...(data.emailId ? { emailId: data.emailId } : {}),
 };
-
-
-  console.log('UPDATE SUBSCRIPTION PAYLOAD 👉', payload);
-
   putMutation.mutate(
-    { subDetailsId:data.subDetailsId,Subscription: payload }, // ❌ no subscriptionId here
+    { subDetailsId:data.sub_detailsId,Subscription: payload }, 
     {
       onSuccess: () => {
         toast.success('Subscription PO updated successfully!');
@@ -386,6 +385,8 @@ const toEpoch = (date: any) => {
   };
 
   function handleOptionClick(option: string, row: any) {
+    console.log(row);
+    
     if (option === 'Edit') {
       const filteredValues: any = {
         siteName: row.siteName || selectedSiteName,
@@ -396,7 +397,7 @@ const toEpoch = (date: any) => {
         toDate: row.toDate || '',
         status: row.status || 'Active',
         emailId: row.emailId || '',
-      subDetailsId: row.subDetailsId,  
+      sub_detailsId: row.sub_detailsId,  
       };
 
       setFormFields(filteredValues);
