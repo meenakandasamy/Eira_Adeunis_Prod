@@ -44,17 +44,17 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
     { id: 'priority', label: 'Priority', view: true, filterable: true },
        { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
-    { id: 'ackFlag', label: 'Acknowledge', view: true, filterable: true },
+    { id: 'ackflag', label: 'Acknowledge', view: true, filterable: true },
   ];
     const history: HeadCell[] = [
     { id: 'siteName', label: 'Site Name', view: true, filterable: true },
-    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
+    { id: 'equipmentName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
-    { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
+    { id: 'eventTime', label: 'Event Time', view: true, filterable: true },
+    { id: 'endTime', label: 'End Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
-       { id: 'ackDate', label: 'Ack Date', view: true, filterable: true },
+    { id: 'ackFlag', label: 'Alert Status', view: true, filterable: true },
   ]
   const [tableValue, setTableValue] = useState<Row[]>([]);
   const [activeData, setActiveAlarms] = useState<Row[]>([]);
@@ -121,38 +121,7 @@ function convertToUTC(timestamp: number | string) {
 //     },
 
 
-{
-queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
-  api: AlarmService.FetchErrorListBySiteId,
-  setState: (data: any) => {
-    if (!Array.isArray(data)) return;
 
-    const formattedData = data
-      .map((item: any) => {
-        const lastOccurenceValue =
-          item.alertFlag === "ERROR_ALERT"
-            ? formatDateTimeDDMMYYYY(item.lastOccurence)
-            : convertToUTC(item.lastOccurence);
-
-        return {
-          ...item,
-          _rawDate: new Date(item.lastOccurence),
-          priority:
-            item.priority === 1
-              ? "Low"
-              : item.priority === 2
-              ? "Medium"
-              : "High",
-          lastOccurence: lastOccurenceValue,
-        };
-      })
-      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
-
-  setTableValue(formattedData);
-  },
-
-id: siteIdData,
-}
 
  
   ];
@@ -218,6 +187,39 @@ const statueinverter = [
   },
 
   args: [fromDate, toDate, siteId],
+},
+{
+queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
+  api: AlarmService.FetchErrorListBySiteId,
+  setState: (data: any) => {
+    if (!Array.isArray(data)) return;
+
+    const formattedData = data
+      .map((item: any) => {
+        const lastOccurenceValue =
+          item.alertFlag === "ERROR_ALERT"
+            ? formatDateTimeDDMMYYYY(item.lastOccurence)
+            : convertToUTC(item.lastOccurence);
+
+        return {
+          ...item,
+          _rawDate: new Date(item.lastOccurence),
+           ackFlag:item.ackFlag===null?"released":item.ackFlag===false?"released":"acknowledged",
+          priority:
+            item.priority === 1
+              ? "Low"
+              : item.priority === 2
+              ? "Medium"
+              : "High",
+          lastOccurence: lastOccurenceValue,
+        };
+      })
+      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+
+  setTableValue(formattedData);
+  },
+
+ args: [fromDate, toDate, siteId],
 }
 
 ];

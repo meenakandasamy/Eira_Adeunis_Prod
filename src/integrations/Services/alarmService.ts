@@ -43,9 +43,9 @@ export const UpdateAcknowledge  = async (payload:any) => {
     throw error;
   }
 };
-export const FetchErrorListBySiteId = async (siteId: string | number) => {
+export const FetchErrorListBySiteId = async (fromdate:any,todate:any,siteId:any ) => {
   try {
-    const response = await baseUrl.get(`${SiteDetailsEndpoints.getAllSiteErrorList}/${siteId}`);
+    const response = await baseUrl.get(`${SiteDetailsEndpoints.getAllSiteErrorList}=${fromdate}&toDate=${todate}&siteId=${siteId}`);
     return response.data;
   } catch (error: any) {
     console.error('Error fetching Error List by SiteId:', error.message);
