@@ -220,10 +220,6 @@ function onSubmit(data: any): void {
   createdBy: userId, // include createdBy if required by backend
   ...(data.emailId ? { emailId: data.emailId } : {}),
 };
-
-
-  console.log('UPDATE SUBSCRIPTION PAYLOAD 👉', payload);
-
   putMutation.mutate(
     { subDetailsId:data.sub_detailsId,Subscription: payload }, 
     {
