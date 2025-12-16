@@ -113,14 +113,14 @@ export const TableRowComponent = ({
                   {row.isDirectoryCreated === 0 ? 'Config' : 'Edit'}
                 </button>
               </div>
-            ) : headcell.id === 'ackFlag' ? (
+            ) : headcell.id === 'ackflag' ? (
               <Switch
-                checked={!!row.ackFlag} // force boolean
+                checked={!!row.ackflag} // force boolean
                 onCheckedChange={(checked: boolean) => {
-                  onAcknowledgeChange?.({ ...row, ackFlag: checked })
+                  onAcknowledgeChange?.({ ...row, ackflag: checked })
                 }}
                 style={{
-                  backgroundColor: row.ackFlag ? '#4caf50' : '#f44336',
+                  backgroundColor: row.ackflag ? '#4caf50' : '#f44336',
                   color: 'white',
                   borderRadius: '12px',
                 }}

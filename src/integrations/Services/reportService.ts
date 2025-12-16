@@ -44,8 +44,8 @@ export const FetchAllReportss = async (Id:number) => {
 export const FetchReportDownload = async (Id: number) => {
   try {
     const url = `${ReportsEndpoints.basestart}${ReportsEndpoints.getBlockReportdownload}/${Id}`;
+console.log(url);
 
-    // Open file in new tab
     const newWindow = window.open(url);
 
     if (!newWindow) {

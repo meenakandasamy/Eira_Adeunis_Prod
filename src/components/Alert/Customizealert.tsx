@@ -14,7 +14,12 @@ import {
   useQueriesFn,
   useQueriesFnWithId,
 } from '@/utils/common/queryUtils'
-
+import { useQueryClient } from '@tanstack/react-query'
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
@@ -35,6 +40,7 @@ interface Equipment extends BaseProps {}
 
 export const Customizealert = (props: Equipment): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
+    const queryClient = useQueryClient()
   interface Site {
     siteId: number
     siteName: string
@@ -161,15 +167,24 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [equipmentIds,setEquipmentIds] = useState<string>("")
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
-  const [siteIddata, setSiteIddata] = useState<number | null>(null)
   const [status, setStatus] = useState<Array<status>>([])
   console.log(formFields);
-  
-  useEffect(() => {
-    if (Sitedata.length > 0) {
-      setSiteIddata(Sitedata[0].siteId)
-    }
-  }, [Sitedata])
+   const [siteIddata, setSiteIddata] = useState<number | null>(
+    getSelectedSiteId(),
+  )
+console.log(siteIddata);
+
+  const [selectedRole, setSelectedRole] = useState(
+    getSelectedSiteName() ||
+      (Array.isArray(Sitedata) && Sitedata.length > 0
+        ? Sitedata[0].siteName
+        : ''),
+  )
+  // useEffect(() => {
+  //   if (Sitedata.length > 0) {
+  //     setSiteIddata(Sitedata[0].siteId)
+  //   }
+  // }, [Sitedata])
 useEffect(() => {
   if (allequipmentlist.length > 0 && edit) {
     const equipment = allequipmentlist.find(
@@ -197,7 +212,7 @@ useEffect(() => {
 }, [allequipmentlist, edit, formFields?.equipmentId])
 
   useEffect(() => {
-    if (rawAlerts.length > 0 && Sitedata.length > 0 && status.length > 0) {
+    if ( Sitedata.length > 0 && status.length > 0) {
       const modified = rawAlerts.map((item) => {
         const conditionMatch = item.conditions.match(
           /(AND\s*\(&&\)|OR\s*\(\|\|\))/i,
@@ -275,10 +290,10 @@ useEffect(() => {
     .filter(id => id !== null) 
     .join(","); 
 setEquipmentIds(equipmentId)
-  console.log("Equipment IDs:", equipmentIds); 
+
         setRawAlerts(data)
       },
-      id:session.userId
+          id: siteIddata,
     },
 
     {
@@ -311,11 +326,11 @@ setEquipmentIds(equipmentId)
 
   const putMutation = useMutationFn(
     UpdateCustomizeAlertById,
-    CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+  null
   )
   const postMutation = useMutationFn(
     AddNewCustomizeAlert,
-    CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
+    null
   )
   const postdataloggerMutation = useMutationFn(
     getParams,
@@ -382,8 +397,16 @@ setEquipmentIds(equipmentId)
       onSuccess: () => {
         toast.success('Customize Alert added successfully!');
         setIsOpen(false);
+         const siteIdd = Number(siteId?.siteId)
+          const siteName = String(siteId?.siteName)
+          saveSelectedSite(siteName, siteIdd)
+          setSiteIddata(siteIdd)
+          setSelectedRole(siteName)
         setFormFields(defaultValues);
                     setisApicall(false)
+          //              queryClient.invalidateQueries({
+          //   queryKey: [  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,],
+          // })
       },
       onError: (error: any) => {
                     setisApicall(false)
@@ -469,9 +492,12 @@ setEquipmentIds(equipmentId)
         onSuccess: () => {
           toast.success('Customize Alert updated successfully!')
           setIsOpen(false)
-          // setSiteIddata(Number(siteId?.siteId ))
+          setSiteIddata(Number(siteId?.siteId ))
           setFormFields(defaultValues) // Reset form fields
                     setisApicall(false)
+                                  queryClient.invalidateQueries({
+            queryKey: [  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,],
+          })
         },
         onError: (error: any) => {
                     setisApicall(false)
@@ -917,7 +943,17 @@ if (mappedOperators.length === 1) {
   }
 }
 
+  const handlechangeSite = (value: any) => {
+    setSelectedRole(value)
+    const SiteId = Sitedata?.find((da) => da?.siteName === value)
 
+    if (SiteId) {
+      const siteIdValue = Number(SiteId.siteId)
+      setSiteIddata(siteIdValue)
+      // Save selected site to localStorage for persistence across pages
+      saveSelectedSite(value, siteIdValue)
+    }
+  }
 
 
   const allFunctions = {
@@ -941,12 +977,18 @@ if (mappedOperators.length === 1) {
         <CustomTable
           headcells={headCells}
           rows={tableValue}
+          labeldata="Site:"
           pageName="Customized Alarms Configuration"
           functions={allFunctions}
           tabsData={tabs}
           access={{
             hasCreateAccess: hasCreateAccess,
             hasUpdateAccess: hasUpdateAccess,
+          }}
+            customSelectOptions={{
+            options: Sitedata.map((site) => site.siteName),
+            selectedValue: selectedRole,
+            onChange: (value) => handlechangeSite(value),
           }}
           hide={{
             add: !hasCreateAccess,
