@@ -42,7 +42,7 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
     { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
-       { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
+      //  { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
     { id: 'ackflag', label: 'Acknowledge', view: true, filterable: true },
   ];
@@ -204,7 +204,7 @@ queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
         return {
           ...item,
           _rawDate: new Date(item.lastOccurence),
-           ackFlag:item.ackFlag===null?"released":item.ackFlag===false?"released":"acknowledged",
+           ackFlag:item.ackFlag===null?"Released":item.ackFlag===false?"released":"Acknowledged",
           priority:
             item.priority === 1
               ? "Low"
