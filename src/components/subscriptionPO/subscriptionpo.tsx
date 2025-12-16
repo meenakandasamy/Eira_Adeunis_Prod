@@ -75,7 +75,7 @@ const getFormattedDate = (value: any) => {
   const date = dayjs(num);
 
   return date.isValid()
-    ? date.format('YYYY-MM-DD HH:mm')
+    ? date.format('YYYY-MM-DD HH:mm:ss')
     : '-';
 };
 
@@ -86,13 +86,15 @@ const getFormattedDate = (value: any) => {
     siteName: item.siteName,
     poNumber: item.poNumber,
     plan: item.subscriptionPlan,
-    fromDate: getFormattedDate(item.poFromDate),
-    toDate: getFormattedDate(item.poToDate),
+
+    // ✅ USE DIRECTLY — ALREADY FORMATTED BY BACKEND
+    fromDate: item.formattedPoFromDate ?? '-',
+    toDate: item.formattedPoToDate ?? '-',
+
     status: item.status === 1 ? 'Active' : 'Inactive',
 
-    // TEMP: LOG EVERY POSSIBILITY
-   subDetailsId:
-    item.sub_detailsId ?? item.poDetails?.[0]?.subDetailsId,
+    subDetailsId:
+      item.sub_detailsId ?? item.poDetails?.[0]?.subDetailsId,
   };
 });
 
@@ -161,8 +163,8 @@ function onSubmit(data: any): void {
   siteId: selectedSiteId,
   poNumber: data.poNumber,
 
-  poFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm') : undefined,
-  poToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm') : undefined,
+  PoFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
+  PoToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
 
   subscriptionPlan: data.plan, // 🔥 SEND AS STRING: "Monthly"
   status: data.status === 'Active' ? 1 : 0,
@@ -211,8 +213,8 @@ console.log('EDIT FORM FIELDS 👉', formFields);
   siteId: selectedSiteId, // use current selected site
   subDetailsId: data.subDetailsId, // <-- correct field name
   poNumber: data.poNumber,
-  poFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm') : undefined,
-  poToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm') : undefined,
+  PoFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
+  PoToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
   subscriptionPlan: data.plan, // as string like onSubmit
   status: data.status === 'Active' ? 1 : 0,
   lastUpdatedBy: userId,
@@ -328,7 +330,7 @@ console.log('EDIT FORM FIELDS 👉', formFields);
      {
     name: 'document',
     label: 'Upload Document',
-    type: 'file',
+    type: 'document',
     required: false,
     placeholder: 'Upload PDF / Image',
     styles: {

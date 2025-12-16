@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { validationSchema } from './validations'
 import MultiSelectWithContainer from './MultiSelectContainer'
 import {FileUpload} from '../form/fileUpload'
+import DocumentUpload from './documentUpload'
 import { ProductsViewer } from './productsViewer'
 import type { Field } from '@/types/form'
 import { CheckboxField } from '../form/Checkbox'
@@ -304,7 +305,19 @@ export function CustomForm({
                           required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
-                    ) : null
+                    ) : fieldItem.type === 'document' ? (
+  <DocumentUpload
+    label={fieldItem.label}
+    name={fieldItem.name}
+    styles={fieldItem.disabled ? disabledStyle : fieldItem.styles}
+    required={fieldItem.required}
+    disabled={fieldItem.disabled}
+    onChange={(name, value) => {
+      fieldItem.onChange?.(name, value, form)
+      form.setFieldValue(name, value)
+    }}
+  />
+) : null
 
 
                   }
