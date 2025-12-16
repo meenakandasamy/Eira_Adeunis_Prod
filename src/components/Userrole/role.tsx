@@ -40,7 +40,10 @@ export default function RolePage(props: RoleProps): JSX.Element {
       id: 'roleName', label: 'Role', defaultView: true,
       view: true,
     },
- 
+    {
+      id: 'customerName', label: 'Customer Name', defaultView: true,
+      view: true,
+    },
     {
       id: 'description', label: 'Description', defaultView: true,
       view: true,

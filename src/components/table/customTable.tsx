@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import TableCard from "@/components/table/stringTable";
 import { Siteoverview } from "../Site/siteoverview";
 import { CommonSelect } from '../ui/CommonSelect';
+import { Switch } from '@/components/ui/switch'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   DropdownMenu,
@@ -225,16 +226,32 @@ function optionPopup(row: Row) {
       disabled={!access.hasUpdateAccess}
       size="icon"
       className="cursor-pointer"
-      onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
+      onClick={() => optionHandler("Edit", row)}
     >
       <Edit className="w-4 h-4" />
     </Button>
   );
 }
+function optionackPopup(row: Row) {
+  console.log(row);
+  
+  return (
+  
+        <Switch
+                checked={!!row.ackFlag}
+                onCheckedChange={(checked: boolean) => {
+                  onAcknowledgeChange?.({ ...row, ackFlag: checked })
+                }}
+                style={{
+                  backgroundColor: row.ackFlag ? '#4caf50' : '#f44336',
+                  color: 'white',
+                  borderRadius: '12px',
+                }}
+              />
+  );
+}
 
-  function handleAcknowledgeChange(row: Row) {
-    onAcknowledgeChange?.(row)
-  }
+
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
   }
@@ -397,7 +414,7 @@ function optionPopup(row: Row) {
                     <TableRowComponent
                       key={idx}
                       row={row}
-                      onAcknowledgeChange={handleAcknowledgeChange}
+                      onAcknowledgeChange={optionackPopup}
                       headcells={handledHeadCells}
                       optionPopup={optionPopup}
                       onClick={handleOnclick}

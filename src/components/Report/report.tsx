@@ -24,7 +24,7 @@ import {
 } from '@/integrations/Services/commonService'
 import {
   UpdateReportsById,
-  AddNewReports,
+  AddNewReports,FetchReportDownload
 } from '@/integrations/Services/reportService'
 import {
   ReportsQuery,
@@ -127,6 +127,7 @@ export const Report = (props: Report): JSX.Element => {
   const [status, setStatus] = useState<Array<status>>([])
   const [reportId, setReportId] = useState<Number>(0)
   const [siteName, setSiteName] = useState<Array<siteName>>([])
+console.log(reportId);
 
   const [apicall, setisApicall] = useState<boolean>(false)
   const [reportdata, setReportdata] = useState<Array<any>>([])
@@ -285,6 +286,11 @@ useQueriesFn([
     UpdateReportsById,
     ReportsQuery.GET_ALL_REPORTS,
   )
+  const downloadReportMutation = useMutationFn(
+      FetchReportDownload,
+    ReportsQuery.GET_ALL_REPORTS,
+)
+
   const postMutation = useMutationFn(
     AddNewReports,
     ReportsQuery.GET_ALL_REPORTS,
@@ -297,7 +303,7 @@ useQueriesFn([
       id: Id,
     },
     // {
-    //   queryKey: ReportsQuery.GET_ALL_PARAMETER,
+    //   queryKey:ReportsQuery.GET_ALL_REPORTS,
     //   api: Reportsservices.FetchReportDownload,
     //   setState: setReportdata,
     //   id: reportId,
@@ -329,6 +335,7 @@ useQueriesFn([
           return {
             ...item,
             status: item.status === 1 ? 'Active' : 'Inactive',
+            range: item.range === 'DGR' ? 'Predefined daily report' : item.range,
             parameterName: parameterName,
           }
         })
@@ -359,7 +366,7 @@ useQueriesFn([
 
       const payload: ReportDTO = {
         userId: Number(userId),
-        range: data.range,
+        range: data.range==='Predefined daily report'?'DGR':data.range,
         reportName: data.reportName,
         status: Number(statusData.value),
         emailId: processEmailArray(data.emailId as string),
@@ -419,7 +426,7 @@ useQueriesFn([
 
       const payload: ReportUpdateDTO = {
         userId: Number(userId),
-        range: data.range,
+        range: data.range==='Predefined daily report'?'DGR':data.range,
         reportName: data.reportName,
         status: Number(statusData.value),
         emailId: processEmailArray(data.emailId as string),
@@ -645,9 +652,9 @@ useQueriesFn([
     setTabvalue(String(value))
   }
 
-  const handleDownload = (value: any) => {
-    setReportId(Number(value.reportId))
-  }
+const handleDownload = (row: any) => {
+  downloadReportMutation.mutate(row.reportId)
+}
   const Availabledata =
     formFields?.range !== 'Predefined daily report'
       ? availableParameters

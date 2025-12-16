@@ -204,9 +204,9 @@ const displayedValue = values.includes(field.state.value)
           )}
       </div>
 
-     {field.state.meta.isTouched && String(displayedValue).trim() === "" && (
-  <ErrorMessages errors={errors} />
+{field.state.meta.isTouched && !displayedValue &&required&& (
+  <ErrorMessages errors={[` ${label} is required`]} />
 )}
     </div>
-  );
+  )
 }

@@ -11,6 +11,7 @@ export const TableRowComponent = ({
   headcells,
   optionPopup,
   optioneyePopup,
+  optionackPopup,
   ondownloadreport,
   onClick,
   clickableColumn,
@@ -26,6 +27,7 @@ export const TableRowComponent = ({
   selectedRowId: string
   headcells: Array<HeadCell>
   optionPopup: (data: Row) => React.ReactNode
+  optionackPopup: (data: Row) => React.ReactNode
   optioneyePopup: (data: Row) => void
   ondownloadreport: (data: Row) => void
   handlestatus: (data: Row) => void
@@ -74,7 +76,8 @@ export const TableRowComponent = ({
               ) : (
                 (optionPopup?.(row) ?? '-')
               )
-            ) : cellRenderers?.[headcell.id] ? (
+            ) :
+             cellRenderers?.[headcell.id] ? (
               cellRenderers[headcell.id]({
                 row,
                 value: row[headcell.id],
@@ -113,19 +116,30 @@ export const TableRowComponent = ({
                   {row.isDirectoryCreated === 0 ? 'Config' : 'Edit'}
                 </button>
               </div>
-            ) : headcell.id === 'ackFlag' ? (
-              <Switch
-                checked={!!row.ackFlag} // force boolean
-                onCheckedChange={(checked: boolean) => {
-                  onAcknowledgeChange?.({ ...row, ackFlag: checked })
-                }}
-                style={{
-                  backgroundColor: row.ackFlag ? '#4caf50' : '#f44336',
-                  color: 'white',
-                  borderRadius: '12px',
-                }}
-              />
-            ) : headcell.id === 'check' ? (
+            ) : headcell.id === 'ackFlag' ? 
+            // (
+              
+            //   <Switch
+            //     checked={!!row.ackFlag} // force boolean
+            //     onCheckedChange={(checked: boolean) => {
+            //       onAcknowledgeChange?.({ ...row, ackFlag: checked })
+            //     }}
+            //     style={{
+            //       backgroundColor: row.ackFlag ? '#4caf50' : '#f44336',
+            //       color: 'white',
+            //       borderRadius: '12px',
+            //     }}
+            //   />
+            // ) 
+            (
+              React.isValidElement(row.ackFlag) ? (
+                
+                row.ackFlag
+              ) : (
+                (optionackPopup?.(row) ?? '-')
+              )
+            )
+            : headcell.id === 'check' ? (
               <Checkbox
                 checked={row.check}
                 onChange={(e) => {
