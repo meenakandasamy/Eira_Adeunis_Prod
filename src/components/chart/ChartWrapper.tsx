@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Loader } from 'lucide-react';
+import { FileSpreadsheetIcon, Loader } from 'lucide-react';
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { format } from 'date-fns'
@@ -16,6 +16,7 @@ import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { DateRange } from 'react-day-picker';
 import { calculateTotalSelected, groupCategories } from '@/utils/common/analyticsHelper';
+import { toast } from 'sonner';
 
 interface ChartWrapperProps {
     chartName: string | null
@@ -296,6 +297,16 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
     const toggleSeries = (seriesName: string) => {
         if (!chartInstance) return;
 
+        // Count how many series are currently visible
+        const visibleCount = Object.values(visibleSeries).filter(Boolean).length;
+
+        // If the series being toggled is currently visible and it's the last one, prevent toggling
+        if (visibleSeries[seriesName] && visibleCount === 1) {
+            toast.warning('You cannot hide the last visible series.');
+            return;
+        }
+
+        // Proceed to toggle visibility
         chartInstance.dispatchAction({
             type: 'legendToggleSelect',
             name: seriesName
@@ -306,6 +317,59 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
             [seriesName]: !prev[seriesName]
         }));
     };
+
+
+
+    /**
+ * Filters the yAxis in an ECharts option based on visibleAxis flags
+ * @param {object} option - The full ECharts option object
+ * @param {object} visibleAxis - Object with axis names as keys and boolean as values
+ * @returns {object} - New ECharts option with filtered yAxis
+ */
+    function filterEChartsYAxis(option: EChartsOption, visibleAxis: Record<string, boolean>): EChartsOption {
+        if (!visibleAxis || Object.keys(visibleAxis).length === 0) return option;
+
+        console.log({
+            visibleAxis,
+            yaxis: option.yAxis
+        });
+
+        // Normalize visibleAxis keys by trimming spaces
+        const normalizedVisibleAxis: Record<string, boolean> = {};
+        for (const key in visibleAxis) {
+            normalizedVisibleAxis[key.trim()] = visibleAxis[key];
+        }
+
+        // Clone the option to avoid mutating the original
+        const newOption: EChartsOption = { ...option };
+
+        if (Array.isArray(newOption.yAxis)) {
+            // Check if any axis matches first
+            const hasMatch = newOption.yAxis.some(axis => {
+                const axisName = axis.name?.trim() || '';
+                return normalizedVisibleAxis[axisName] === true;
+            });
+
+            if (hasMatch) {
+                // Do your font/filter logic here if needed
+                // For now, we just return early
+                return newOption;
+            }
+
+            // If no match, set show: true for all axes
+            newOption.yAxis = newOption.yAxis.map(axis => ({
+                ...axis,
+                show: true
+            }));
+        }
+
+        return newOption;
+    }
+
+
+
+    renderOptions = useMemo(() => filterEChartsYAxis(renderOptions, visibleSeries) as EChartsOption, [visibleSeries]);
+
     /**
      * Handles exporting the chart data to an Excel file.
      * 
@@ -390,6 +454,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
     // State to track table visibility
     const [showTable, setShowTable] = useState(false);
 
+    //export label config
+    const locale = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+    const filename = `${METRIC_TYPE_LABELS[chartName as METRIC_TYPE]} (${siteName})-${locale}.xlsx`;
+
     /*
      * check if the chart type is line and the number of days is greater than 31
      * and the chart name is active power or string current
@@ -419,20 +491,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                             className="flex flex-col items-center relative group"
                             title="Data View"
                         >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="w-6 h-6 text-gray-600 group-hover:text-blue-500 scale-[1.15] transition-colors"
-                                fill="none"
-                                viewBox="0 0 24 32"
-                                stroke="currentColor"
-                                strokeWidth={1.0}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M7 2a1 1 0 00-1 1v18a1 1 0 001 1h10a1 1 0 001-1V8.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 2H7zM13 3.5L18.5 9H13V3.5zM8 13h8m-8 4h8"
-                                />
-                            </svg>
+                            <FileSpreadsheetIcon size={"18px"} className='text-blue-400  hover:text-blue-600' />
                             <span className="absolute -bottom-4 text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
                                 Data View
                             </span>
@@ -442,7 +501,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                         <button
                             onClick={() => handleExportDownload({
                                 option: renderOptions,
-                                exportName: METRIC_TYPE_LABELS[chartName as METRIC_TYPE],
+                                exportName: filename,
                                 isTimeSeries: config.isTimeSeries,
                                 enableConvertToFullDateTimes: true
                             })}
@@ -452,7 +511,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 32 32"
-                                className="w-6 h-6 text-gray-600 group-hover:text-blue-500 transition-colors"
+                                className="w-6 h-6 text-blue-400  hover:text-blue-600 transition-colors"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth={1.5}
@@ -497,7 +556,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
         return (
             <DataViewTable
                 option={renderOptions}
-                height="55dvh"
+                height="45dvh"
                 enableConvertToFullDateTimes
                 exportName={chartName}
                 closeDrawer={() => setShowTable(false)}
@@ -506,7 +565,6 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
             />
         );
     }
-
 
     // Render the chart
     return (
