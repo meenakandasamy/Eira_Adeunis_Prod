@@ -244,8 +244,6 @@ setState: (data: Array<Row>) => {
 
   const modified = data.map((item) => {
     let parameterName = item.parameterName
-
-    // ✅ normalize parameter names
     if (Array.isArray(parameterName)) {
       parameterName = parameterName
         .map((p) => parameterLabelMap[p] ?? p)
