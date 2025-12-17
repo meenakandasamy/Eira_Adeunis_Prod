@@ -219,6 +219,18 @@ const downloadableRows = filteredRows.map(row => {
     setRowsPerPage(Number(value))
     setCurrentPage(1)
   }
+  const  data= sessionStorage.getItem('userMapDetails');
+
+if (!data) return;
+  const userMapDetails = JSON.parse(data); // convert string → array
+
+  const customerConfig = userMapDetails.find(
+    (item: any) => item.activityName === 'alarms'
+  );
+
+const ackflag=customerConfig?.edit===1?true:false;
+
+
 
 function optionPopup(row: Row) {
   return (
@@ -256,7 +268,7 @@ function optionackPopup(row: Row) {
   return (
     <Button
       variant="ghost"
-         disabled={!access.hasUpdateAccess}
+         disabled={!ackflag}
       size="icon"
       className="cursor-pointer"
       

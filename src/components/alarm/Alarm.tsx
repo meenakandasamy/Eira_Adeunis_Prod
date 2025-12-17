@@ -204,7 +204,7 @@ queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
         return {
           ...item,
           _rawDate: new Date(item.lastOccurence),
-           ackFlag:item.ackFlag===null?"Released":item.ackFlag===false?"released":"Acknowledged",
+           ackFlag:item.ackFlag===true?"Acknowledged":"Released",
           priority:
             item.priority === 1
               ? "Low"
