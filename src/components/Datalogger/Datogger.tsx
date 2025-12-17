@@ -103,7 +103,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'dataLoggerName',
-      label: 'Parameters Mapping',
+      label: 'Parameters Mapping Name',
       defaultView: true,
       view: true,
       filterable: true,

@@ -213,7 +213,7 @@ console.log(payload);
       name: 'derivedStatusName',
       label: 'Derived Status',
       type: 'select',
-            disabled:!edit,
+            // disabled:!edit,
       placeholder: 'Derived Status',
         onChange: (name: string, value: any,form:any) => {
     const derived = derivedstatus.find(

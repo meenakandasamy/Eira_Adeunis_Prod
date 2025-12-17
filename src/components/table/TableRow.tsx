@@ -4,7 +4,7 @@ import type { HeadCell, Row, CellRenderer } from '@/types/table'
 import { formatDate } from '@/utils/common/DateUtil'
 import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Eye, Download } from 'lucide-react'
+import { Eye, Download,Delete } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 export const TableRowComponent = ({
   row,
@@ -14,6 +14,7 @@ export const TableRowComponent = ({
   optionackPopup,
   ondownloadreport,
   onClick,
+  onDelete,
   clickableColumn,
   handlestatus,
   ftpbutton,
@@ -26,19 +27,20 @@ export const TableRowComponent = ({
   row: Row
   selectedRowId: string
   headcells: Array<HeadCell>
-  optionPopup: (data: Row) => React.ReactNode
-  optionackPopup: (data: Row) => React.ReactNode
-  optioneyePopup: (data: Row) => void
-  ondownloadreport: (data: Row) => void
-  handlestatus: (data: Row) => void
+  optionPopup?: (data: Row) => React.ReactNode
+  optionackPopup?: (data: Row) => React.ReactNode
+  optioneyePopup?: (data: Row) => void
+  ondownloadreport?: (data: Row) => void
+  handlestatus?: (data: Row) => void
   downloaddata?: (data: any) => void
-  ftpbutton: (data: Row) => void
+  ftpbutton?: (data: Row) => void
   onClick?: (row: Row) => void
+  onDelete?:(row: Row) => void
   clickableColumn?: string
   onAcknowledgeChange?: (row: Row) => void
   downloadExcel?: (row: Row) => void
   onDownloaddata?: (row: Row) => void
-  onCheckeddataChange: (row: Row) => void
+  onCheckeddataChange?: (row: Row) => void
   onCheckedChange?: (row: Row) => void
   onCheckboxChanges?: (row: Row) => void
 
@@ -167,7 +169,18 @@ export const TableRowComponent = ({
                   onClick={() => ondownloadreport(row)}
                 />
               </div>
-            ) : !row[headcell.id] && row[headcell.id] !== 0 ? (
+            )  : headcell.id === 'documentaction' ? (
+              <div className="flex items-center gap-2">
+                <Delete
+                  className="w-4 h-4 cursor-pointer text-gray-900 hover:text-blue-500"
+                  onClick={() => onDelete(row)}
+                />
+                <Download
+                  className="w-4 h-4 cursor-pointer text-gray-900 hover:text-blue-500"
+                  onClick={() => ondownloadreport(row)}
+                />
+              </div>
+            ): !row[headcell.id] && row[headcell.id] !== 0 ? (
               '-'
             ) : headcell.id.includes('Date') && row[headcell.id] ? (
               formatDate(row[headcell.id], 'yyyy-mm-dd')

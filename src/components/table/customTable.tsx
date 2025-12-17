@@ -262,8 +262,6 @@ function optionPopup(row: Row) {
     </div>
   );
 }
-console.log(access.hasUpdateAccess);
-
 function optionackPopup(row: Row) {
   return (
     <Button
@@ -288,10 +286,6 @@ function optionackPopup(row: Row) {
   );
 }
 
-
-  function handleAcknowledgeChange(row: Row) {
-    onAcknowledgeChange?.(row)
-  }
   function handleDownload(row: Row) {
     onDownloaddata?.(row)
   }

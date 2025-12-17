@@ -127,8 +127,6 @@ export const Report = (props: Report): JSX.Element => {
   const [status, setStatus] = useState<Array<status>>([])
   const [reportId, setReportId] = useState<Number>(0)
   const [siteName, setSiteName] = useState<Array<siteName>>([])
-console.log(reportId);
-
   const [apicall, setisApicall] = useState<boolean>(false)
   const [reportdata, setReportdata] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -145,37 +143,13 @@ console.log(reportId);
 
 
   const [currentReportId, setCurrentReportId] = useState<string>('')
-
-
-// useEffect(() => {
-//   if (!Array.isArray(Parameter) || !Array.isArray(tableValue)) return;
-//   console.log(Parameter);
-  
-
-//   const parameterMap = new Map<number, string>();
-//   Parameter.forEach((p) => {
-//     parameterMap.set(p.parameterId, p.parameterName);
-//   });
-
-//   const updated = tableValue.map((row) => ({
-//     ...row,
-//     parameterName: row.parameterId
-//       .map((id: number) => parameterMap.get(id))
-//       .filter(Boolean)
-//       .join(","),
-//   }));
-
-//   setTableValue(updated);
-// }, [Parameter]);
-
-
   const Id = sessionStorage.getItem('userId')
 useQueriesFn([
    
     {
       queryKey: ReportsQuery.GET_ALL_PARAMETER,
       api: Reportsservices.FetchAllParameter,
-     setState: (data: Array<Row>) => {
+     setState: (data: Array<any>) => {
   const updated = data.map((item) => {
     if (item.parameterName === "Sitedetails") {
       return { ...item, parameterName: "Site Details" };
@@ -192,7 +166,6 @@ useQueriesFn([
     return item;
   });
 
-  console.log(updated, "updated data");
   setParameter(updated);
 }
 
@@ -262,8 +235,6 @@ setState: (data: Array<Row>) => {
       parameterName,
     }
   })
-
-  console.log(modified)
   setTableValue(modified)
 }
 ,
@@ -327,7 +298,6 @@ setState: (data: Array<Row>) => {
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
 
@@ -385,7 +355,6 @@ setState: (data: Array<Row>) => {
       const errorMessage =
         error instanceof Error ? error.message : 'Update error'
       toast.error(`Error preparing report update: ${errorMessage}`)
-      console.error('Update error:', error)
     }
   }
 
