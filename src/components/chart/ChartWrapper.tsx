@@ -514,7 +514,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
             <ReactECharts
                 option={renderOptions}
                 theme={theme}
-                style={{ height: '80%', width: '100%' }}
+                style={{ height: isDataViewOpen ? '100%' : '80%', width: '100%' }}
                 opts={{ renderer: 'canvas' }}
                 notMerge={false}
                 lazyUpdate={true}
@@ -536,52 +536,50 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                                 alignContent: 'flex-start',
                             }}
                         >
-                           {seriesList.map(series => {
-    const option = chartInstance.getOption();
+                            {seriesList.map(series => {
+                                const option = chartInstance.getOption();
 
-    // ⛔ Prevent crash when option is null
-    if (!option || !option.series) {
-        return null;
-    }
+                                if (!option || !option.series) {
+                                    return null;
+                                }
 
-    const chartSeries = option.series as Array<SeriesOption>;
-    const customColor =
-        series.itemStyle?.color ||
-        series.lineStyle?.color ||
-        series.areaStyle?.color ||
-        series.color;
+                                const chartSeries = option.series as Array<SeriesOption>;
+                                const customColor =
+                                    series.itemStyle?.color ||
+                                    series.lineStyle?.color ||
+                                    series.areaStyle?.color ||
+                                    series.color;
 
-    const chartIndex = chartSeries.findIndex(s => s.name === series.name);
-    const colorPalette = (option.color || ['#000']) as Array<string>;
-    const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
-    const backgroundColor = customColor || colorPalette[wrappedIndex] || '#000';
-    const currentSeries = chartSeries.find(s => s.name === series.name);
+                                const chartIndex = chartSeries.findIndex(s => s.name === series.name);
+                                const colorPalette = (option.color || ['#000']) as Array<string>;
+                                const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
+                                const backgroundColor = customColor || colorPalette[wrappedIndex] || '#000';
+                                const currentSeries = chartSeries.find(s => s.name === series.name);
 
-    return (
-        <div
-            key={series.name}
-            onClick={() => toggleSeries(series.name)}
-            className={`flex items-center cursor-pointer px-3 py-1 rounded-md whitespace-nowrap transition-colors duration-200 text-sm ${
-                visibleSeries[series.name]
-                    ? 'bg-gray-100 dark:bg-gray-800'
-                    : 'bg-gray-50 dark:bg-gray-900 opacity-50'
-            }`}
-        >
-            {currentSeries?.type === 'line' ? (
-                <div
-                    className="w-4 h-0.5 mr-2"
-                    style={{ backgroundColor }}
-                />
-            ) : (
-                <div
-                    className="w-3 h-3 rounded-full mr-2"
-                    style={{ backgroundColor }}
-                />
-            )}
-            <span className="truncate">{series.name}</span>
-        </div>
-    );
-})}
+                                return (
+                                    <div
+                                        key={series.name}
+                                        onClick={() => toggleSeries(series.name)}
+                                        className={`flex items-center cursor-pointer px-3 py-1 rounded-md whitespace-nowrap transition-colors duration-200 text-sm ${visibleSeries[series.name]
+                                            ? 'bg-gray-100 dark:bg-gray-800'
+                                            : 'bg-gray-50 dark:bg-gray-900 opacity-50'
+                                            }`}
+                                    >
+                                        {currentSeries?.type === 'line' ? (
+                                            <div
+                                                className="w-4 h-0.5 mr-2"
+                                                style={{ backgroundColor }}
+                                            />
+                                        ) : (
+                                            <div
+                                                className="w-3 h-3 rounded-full mr-2"
+                                                style={{ backgroundColor }}
+                                            />
+                                        )}
+                                        <span className="truncate">{series.name}</span>
+                                    </div>
+                                );
+                            })}
 
                         </div>
                     )}
