@@ -1,5 +1,8 @@
 import { z } from "zod";
-
+const PODetailSchema = z.object({
+  file: z.string(),      // base64
+  fileName: z.string(),
+});
 export const SubscriptionPayloadSchema = z.object({
   siteId: z.number(),
     emailId: z.string().email().optional(),
@@ -8,7 +11,8 @@ export const SubscriptionPayloadSchema = z.object({
   PoToDate: z.union([z.number(), z.null(), z.string()]).optional(),   
   subscriptionPlan: z.string().optional(),
   createdBy: z.number().optional(),
-  status: z.number()
+  status: z.number(),
+    podetails: z.array(PODetailSchema).optional(),
   
 });
 

@@ -34,6 +34,11 @@ export const Subcriptionpo = (props: status): JSX.Element => {
     { id: 'status', label: 'Status', defaultView: true, view: true, filterable: true },
     { id: 'action', label: 'Action', defaultView: true, view: true, filterable: false },
   ];
+    const headCell: Array<HeadCell> = [
+    { id:'documentName', label: 'Document Name', defaultView: true, view: true, filterable: true },
+
+    { id:'documentaction', label: 'Action', defaultView: true, view: true, filterable: false },
+  ];
 
   const defaultValues = {
     siteName: '',
@@ -52,6 +57,7 @@ export const Subcriptionpo = (props: status): JSX.Element => {
   const [edit, setEdit] = useState<boolean>(false);
   const [apicall, setisApicall] = useState<boolean>(false);
   const [tableValue, setTableValue] = useState<Array<Row>>([]);
+  const [povalue,setPovalue]= useState<Array<Row>>([]);
   const [selectedSiteId, setSelectedSiteId] = useState<number | null>(
     searchSiteId || null
   );
@@ -69,16 +75,7 @@ export const Subcriptionpo = (props: status): JSX.Element => {
  console.log(response);
  
   const list = Array.isArray(response) ? response : [response];
-const getFormattedDate = (value: any) => {
-  if (!value) return '-';
 
-  const num = Number(value); // handles string epoch
-  const date = dayjs(num);
-
-  return date.isValid()
-    ? date.format('YYYY-MM-DD HH:mm:ss')
-    : '-';
-};
 console.log(list);
 
  const modified = list.map((item: any, index: number) => {
@@ -102,6 +99,7 @@ console.log(list);
 });
 
 
+console.log(modified);
 
 
   setTableValue(modified);
@@ -153,52 +151,57 @@ console.log(list);
     subscription.UpdateSubscription,
     SubscriptionQuery.GET_SUBSCRIPTION_LIST
   );
+   const DeleteMutation = useMutationFn(
+    subscription.Deleteubscription,
+    SubscriptionQuery.GET_SUBSCRIPTION_LIST
+  );
 
-  // Calculate `toDate` based on selected plan and `fromDate`
-  // Returns a formatted string so it can be shown instantly in the form field
- const calculateToDate = (fromDate: string | Date, plan: string): string => {
-  if (!fromDate || !plan) return '';
-
-  const from = dayjs(fromDate);
-  if (!from.isValid()) return '';
-
-  const years =
-    plan === '1 Year' ? 1 : plan === '2 Years' ? 2 : plan === '5 Years' ? 5 : 0;
-
-  if (!years) return '';
-
-  // ✅ Match From Date display format
-  return from.add(years, 'year').format('MMMM DD, YYYY');
+ 
+const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(',')[1];
+      resolve(base64);
+    };
+    reader.onerror = reject;
+  });
 };
 
-
-  
-function onSubmit(data: any): void {
-  
+async function onSubmit(data: any): Promise<void> {
   if (!selectedSiteId) {
     toast.error('Site ID is required');
     return;
   }
+  let podetails
+: { fileName: string; file: string }[] | undefined;
 
+  // ✅ WAIT for base64 before building payload
+  if (data?.document instanceof File) {
+    const base64File: string = await fileToBase64(data.document);
+
+    podetails
+ = [
+      {
+        fileName: data.document.name,
+        file: base64File, // ✅ STRING, not Promise
+      },
+    ];
+  }
   setisApicall(true);
-
  const payload = {
   siteId: selectedSiteId,
   poNumber: data.poNumber,
-
   PoFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
   PoToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
-
-  subscriptionPlan: data.plan, // 🔥 SEND AS STRING: "Monthly"
+  subscriptionPlan: data.plan,
   status: data.status === 'Active' ? 1 : 0,
   createdBy: userId,
-
-  ...(data.emailId ? { emailId: data.emailId } : {}),
+    ...(podetails
+ ? { podetails
+ } : {}),
 };
-
-
-  console.log('SAVE SUBSCRIPTION PAYLOAD 👉', payload);
-
   postMutation.mutate(
     { Subscription: payload },
     {
@@ -221,9 +224,7 @@ function onSubmit(data: any): void {
   );
 }
 
- function onUpdate(data: any): void {
-
-    console.log ('UPDATE DATA 👉', data)    ;
+async function onUpdate(data: any): Promise<void> {
   if (!selectedSiteId) {
     toast.error('Site ID is required for update');
     return;
@@ -231,33 +232,46 @@ function onSubmit(data: any): void {
 
   setisApicall(true);
 
- const payload = {
-  siteId: selectedSiteId, // use current selected site
-  // subDetailsId: data.subDetailsId, // <-- correct field name
-  poNumber: data.poNumber,
-  PoFromDate: data.fromDate ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
-  PoToDate: data.toDate ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm:ss') : undefined,
-  subscriptionPlan: data.plan, // as string like onSubmit
-  status: data.status === 'Active' ? 1 : 0,
-  lastUpdatedBy: userId,
-  createdBy: userId, // include createdBy if required by backend
-  ...(data.emailId ? { emailId: data.emailId } : {}),
-};
+  let podetails
+: { fileName: string; file: string }[] | undefined;
+  if (data?.document instanceof File) {
+    const base64File: string = await fileToBase64(data.document);
+
+    podetails
+ = [
+      {
+        fileName: data.document.name,
+        file: base64File, // ✅ STRING, not Promise
+      },
+    ];
+  }
+
+  const payload = {
+    siteId: selectedSiteId,
+    poNumber: data.poNumber,
+    PoFromDate: data.fromDate
+      ? dayjs(data.fromDate).format('YYYY-MM-DD HH:mm:ss')
+      : undefined,
+    PoToDate: data.toDate
+      ? dayjs(data.toDate).format('YYYY-MM-DD HH:mm:ss')
+      : undefined,
+    subscriptionPlan: data.plan,
+    status: data.status === 'Active' ? 1 : 0,
+    lastUpdatedBy: userId,
+    createdBy: userId,
+    ...(podetails
+ ? { podetails
+ } : {}),
+  };
   putMutation.mutate(
-    { subDetailsId:data.sub_detailsId,Subscription: payload }, 
+    { subDetailsId: data.sub_detailsId, Subscription: payload },
     {
       onSuccess: () => {
         toast.success('Subscription PO updated successfully!');
         setIsOpen(false);
-        setFormFields({
-          ...defaultValues,
-          siteName: selectedSiteName,
-          siteId: selectedSiteId,
-        });
         setisApicall(false);
       },
-      onError: (error: any) => {
-        console.error('UPDATE ERROR 👉', error);
+      onError: () => {
         setisApicall(false);
         toast.error('Validation failed');
       },
@@ -265,8 +279,22 @@ function onSubmit(data: any): void {
   );
 }
 
+const calculateToDate = (fromDate: string | Date, plan: string): string => {
+  if (!fromDate || !plan) return '';
 
-  const fields: Array<Field> = [
+  const from = dayjs(fromDate);
+  if (!from.isValid()) return '';
+
+  const years =
+    plan === '1 Year' ? 1 : plan === '2 Years' ? 2 : plan === '5 Years' ? 5 : 0;
+
+  if (!years) return '';
+
+  // ✅ Match From Date display format
+  return from.add(years, 'year').format('MMMM DD, YYYY');
+};
+
+const fields: Array<Field> = [
     {
       name: 'siteName',
       label: 'Site Name',
@@ -350,7 +378,7 @@ function onSubmit(data: any): void {
     {
       name: 'toDate',
       label: 'To Date',
-      type: 'date',
+      type: 'text',
       required: true,
       disabled: true, // make it read-only, auto-calculated
       styles: {
@@ -403,10 +431,7 @@ function onSubmit(data: any): void {
       'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white',
   };
 
-const toEpoch = (date: any) => {
-  if (!date) return undefined;
-  return dayjs(date).startOf('day').valueOf(); // ✅ number
-};
+
 
 
 
@@ -429,9 +454,48 @@ const toEpoch = (date: any) => {
       siteId: selectedSiteId,
     });
   };
-
-  function handleOptionClick(option: string, row: any) {
+  const handleDelete=(row:any)=>{
     console.log(row);
+    
+      DeleteMutation.mutate(
+    { subDetailsId: row.poId },
+    {
+      onSuccess: () => {
+        toast.success('Document Deleted successfully!');
+        setIsOpen(false);
+        setisApicall(false);
+      },
+      onError: () => {
+        setisApicall(false);
+        toast.error('Validation failed');
+      },
+    }
+  );
+    
+
+  }
+  const handleDownload=(row:any)=>{
+    console.log(row);
+     const url = row?.fileUrl;
+
+
+    const newWindow = window.open(url);
+    console.log(newWindow);
+    
+  }
+function getDocumentName(fileUrl?: string) {
+  if (!fileUrl) return '';
+
+  const encodedName = fileUrl.split('.com/')[1]?.split('/')[0];
+  return encodedName ? decodeURIComponent(encodedName) : '';
+}
+  function handleOptionClick(option: string, row: any) {
+    const poDetailsWithDocName = row?.poDetails?.map((item: any) => ({
+  ...item,
+  documentName: getDocumentName(item.fileUrl),
+}));
+setPovalue(poDetailsWithDocName);
+    console.log(row?.poDetails);
     
     if (option === 'Edit') {
       const filteredValues: any = {
@@ -520,9 +584,14 @@ const toEpoch = (date: any) => {
               submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
               onClose={handleClose}
               fields={fields}
+             headcelldata={headCell}
+             rowdata={povalue}
               options={options}
+              onDelete={handleDelete}
+              onDownload={handleDownload}
               isapicall={apicall}
               styles={formStyles}
+              folderPath="Subscription PO"
               label={
                 edit ? 'Update Subscription PO' : 'Create New Subscription PO'
               }

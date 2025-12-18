@@ -748,6 +748,7 @@ const dynamicOptions = paramslabel.reduce(
         
       ]
 function onSubmitExceldata(data: any): void {
+setisApicall(true)
   const payload = Object.keys(data)
     .filter((key) => key.startsWith('stdParameter_'))
     .map((key, index) => {
@@ -792,8 +793,10 @@ function onSubmitExceldata(data: any): void {
         setFormFields(defaultValues);
         setMappinglist([]);
      setIsform(true)
+     setisApicall(false)
       },
       onError: (error: Error) => {
+        setisApicall(false)
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         toast.error(`Failed to add report: ${errorMessage}`);
       },
@@ -802,6 +805,7 @@ function onSubmitExceldata(data: any): void {
 }
 
   function onUpdateExceldata(data: any): void {
+    setisApicall(true)
     try {
       const payload = Object.keys(data)
         .filter((key) => key.startsWith('stdParameter_'))
@@ -843,11 +847,13 @@ function onSubmitExceldata(data: any): void {
             toast.success('Mapped Logger updated successfully!')
             setIsOpen(false)
             setFormFields(defaultValues)
+            setisApicall(false)
           },
           onError: (error: Error) => {
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to update : ${errorMessage}`)
+            setisApicall(false)
             setFormFields(defaultValues)
           },
         },
@@ -931,7 +937,11 @@ function onSubmitExceldata(data: any): void {
               label={
                 edit ? 'Update New Parameters Mapping' : 'Create New Parameters Mapping'
               }
-              buttonLabel={edit ? 'Update' : 'Submit'}
+    buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+}  
             />
           ) : (
             <CustomForm

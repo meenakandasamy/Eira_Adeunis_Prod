@@ -10,6 +10,7 @@ import { useAppForm } from '@/hooks/app.form'
 import DraggableList from './../ui/draggableList'
 import type { DraggableItem } from './../ui/draggableList'
 import { toast } from 'sonner';
+import { DocumentTable } from '../table/DocumentTable'
 interface CustomFormProps {
   initialValues: Record<string, any>
   submitFunction: (value: any) => void
@@ -30,6 +31,10 @@ interface CustomFormProps {
   ondropChange?: (newItems: DraggableItem[]) => void
   footerNote?: string
   isapicall?:boolean
+    headcelldata?:any
+  rowdata?:any
+  onDelete?:any
+  onDownload?:any
 }
 
 export function CustomForm({
@@ -50,6 +55,10 @@ export function CustomForm({
   ondropChange,
   footerNote,
   isapicall,
+    onDelete,
+  onDownload,
+    headcelldata,
+  rowdata,
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
@@ -68,8 +77,12 @@ export function CustomForm({
   'w-full h-9 px-3 py-2 rounded-md border dark:bg-[var(--background)] border-gray-300 text-gray-400 select-none pointer-events-none opacity-60',
 
   }
-  console.log(folderPath);
-  
+  function handleDelete(row:any) {
+    onDelete?.(row)
+  }
+   function handleDownload(row:any) {
+    onDownload?.(row)
+  }
   return (
     <div
       className={
@@ -325,6 +338,16 @@ export function CustomForm({
               </div>
             ))}
           </div>
+           {folderPath === 'Subscription PO' &&(  <div className='mt-2'>
+<DocumentTable  
+headcells={headcelldata}
+rows={rowdata}
+pageName='Subscription PO'
+   tabsData={[]}
+   ondelete={handleDelete}
+   onDownloaddata={handleDownload}
+/>
+        </div>)}
 
 {/* {label==="Update FTP Configuration Details"&&(
               <div className="mt-6">

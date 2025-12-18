@@ -1,6 +1,6 @@
 
 import { createFileRoute } from '@tanstack/react-router'
-import Datalogger from '../../components/Datalogger/Dalogger';
+import Datalogger from '../../components/Datalogger/Datogger';
 
 function RouteComponent() {
   return <Datalogger  />;

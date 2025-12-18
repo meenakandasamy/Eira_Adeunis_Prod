@@ -33,7 +33,7 @@ const today = new Date();
 const toDate = today.toISOString().split('T')[0]; 
 
 const twoDaysAgo = new Date();
-twoDaysAgo.setDate(twoDaysAgo.getDate() - 7);
+twoDaysAgo.setDate(twoDaysAgo.getDate() - 3);
 const fromDate = twoDaysAgo.toISOString().split('T')[0]; 
 
   const headCells: HeadCell[] = [
@@ -181,12 +181,12 @@ const statueinverter = [
           lastOccurence: lastOccurenceValue,
         };
       })
-      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+      .sort((a: any, b: any) => b._rawDate - a._rawDate);
 
     setActiveAlarms(formattedData);
   },
 
-  args: [fromDate, toDate, siteId],
+  args: [toDate, toDate, siteId],
 },
 {
 queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
@@ -204,7 +204,7 @@ queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
         return {
           ...item,
           _rawDate: new Date(item.lastOccurence),
-           ackFlag:item.ackFlag===null?"Released":item.ackFlag===false?"released":"Acknowledged",
+           ackFlag:item.ackFlag===true?"Acknowledged":"Released",
           priority:
             item.priority === 1
               ? "Low"

@@ -1659,7 +1659,7 @@ const matchedSiteNames =
   edit
     ? (apicall ? 'Updating...' : 'Update')
     : (apicall ? 'Submitting...' : 'Submit')
-}              //  footerNote=" Note:You can enter multiple email addresses and mobile numbers by separating them with commas"
+}         
             />
           </Modal>
         </div>

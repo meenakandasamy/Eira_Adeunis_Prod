@@ -127,8 +127,6 @@ export const Report = (props: Report): JSX.Element => {
   const [status, setStatus] = useState<Array<status>>([])
   const [reportId, setReportId] = useState<Number>(0)
   const [siteName, setSiteName] = useState<Array<siteName>>([])
-console.log(reportId);
-
   const [apicall, setisApicall] = useState<boolean>(false)
   const [reportdata, setReportdata] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -142,18 +140,9 @@ console.log(reportId);
   const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>(
     [],
   )
+console.log(availableParameters);
 
-  const sortByContentText = (items) => {
-    return items.slice().sort((a, b) => {
-      const textA = a?.content?.props?.children || ''
-      const textB = b?.content?.props?.children || ''
-      return textA.localeCompare(textB)
-    })
-  }
-
-  const [currentReportId, setCurrentReportId] = useState<string>('')
-  console.log(availableParameters, 'availableParameters')
-  useEffect(() => {
+ useEffect(() => {
     if (!Array.isArray(Parameter) || Parameter.length === 0) return
 if (isOpen) return; 
     // build quick lookup map: id -> name
@@ -252,14 +241,14 @@ if (isOpen) return;
       setTableValue(updatedTableValue)
     }
   }, [Parameter, tableValue.length,isOpen])
-
+  const [currentReportId, setCurrentReportId] = useState<string>('')
   const Id = sessionStorage.getItem('userId')
 useQueriesFn([
    
     {
       queryKey: ReportsQuery.GET_ALL_PARAMETER,
       api: Reportsservices.FetchAllParameter,
-     setState: (data: Array<Row>) => {
+     setState: (data: Array<any>) => {
   const updated = data.map((item) => {
     if (item.parameterName === "Sitedetails") {
       return { ...item, parameterName: "Site Details" };
@@ -267,10 +256,15 @@ useQueriesFn([
     if (item.parameterName === "SpecificYield HeatMap") {
       return { ...item, parameterName: "Specific Yield HeatMap" };
     }
+     if (item.parameterName === "Inverter SpecificYield Details") {
+      return { ...item, parameterName: "Inverter Specific Yield Details" };
+    }
+      if (item.parameterName === "Actual and Irradiation Chart") {
+      return { ...item, parameterName: "Energy Generation and Irradiation Chart" };
+    }
     return item;
   });
 
-  console.log(updated, "updated data");
   setParameter(updated);
 }
 
@@ -311,36 +305,39 @@ useQueriesFn([
      {
       queryKey: ReportsQuery.GET_ALL_REPORTS,
       api: Reportsservices.FetchAllReportss,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => {
-          let parameterName = item.parameterName || ''
-          if (
-            item.parameterIds &&
-            Array.isArray(item.parameterIds) &&
-            Parameter.length > 0
-          ) {
-            const parameterNames = item.parameterIds
-              .map((paramId) => {
-                const param = Parameter.find((p) => p.parameterId === paramId)
-                return param ? param.parameterName : ''
-              })
-              .filter((name) => name !== '')
-              .join(', ')
+setState: (data: Array<Row>) => {
+  const parameterLabelMap: Record<string, string> = {
+    Sitedetails: 'Site Details',
+    'SpecificYield HeatMap': 'Specific Yield HeatMap',
+    'Inverter SpecificYield Details': 'Inverter Specific Yield Details',
+    'Actual and Irradiation Chart':
+      'Energy Generation and Irradiation Chart',
+  }
 
-            if (parameterNames) {
-              parameterName = parameterNames
-            }
-          }
+  const modified = data.map((item) => {
+    let parameterName = item.parameterName
+    if (Array.isArray(parameterName)) {
+      parameterName = parameterName
+        .map((p) => parameterLabelMap[p] ?? p)
+        .join(', ')
+    } else {
+      parameterName = parameterLabelMap[parameterName] ?? parameterName
+    }
 
-          return {
-            ...item,
-            status: item.status === 1 ? 'Active' : 'Inactive',
-            range: item.range === 'DGR' ? 'Predefined daily report' : item.range,
-            parameterName: parameterName,
-          }
-        })
-        setTableValue(modified)
-      },
+    return {
+      ...item,
+      status: item.status === 1 ? 'Active' : 'Inactive',
+      range:
+        item.range === 'DGR'
+          ? 'Predefined daily report'
+          : item.range,
+      parameterName,
+    }
+  })
+  setTableValue(modified)
+}
+,
+
       id:Id
     },
   ]
@@ -400,7 +397,6 @@ useQueriesFn([
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
 
@@ -458,7 +454,6 @@ useQueriesFn([
       const errorMessage =
         error instanceof Error ? error.message : 'Update error'
       toast.error(`Error preparing report update: ${errorMessage}`)
-      console.error('Update error:', error)
     }
   }
 

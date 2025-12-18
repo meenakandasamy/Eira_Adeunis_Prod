@@ -14,8 +14,10 @@ interface CustomFormProps {
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
   label?: string
+    buttonLabel?: string
   checked?: boolean
   valuedata?: string
+   isapicall?:boolean
 }
 
 type PermissionType = {
@@ -34,7 +36,7 @@ export function CustomRole({
   checked,
   valuedata,
   styles,
-  label,
+  label,isapicall,  buttonLabel
 }: CustomFormProps) {
   const form = useAppForm({
     defaultValues: initialValues,
@@ -256,7 +258,8 @@ export function CustomRole({
               </form.AppForm>
               <form.AppForm>
                 <form.buttonField
-                  label="Submit"
+                  label={buttonLabel || 'Submit'}
+                    disabled={isapicall}
                   className={
                     styles?.submitButton ||
                     'w-full sm:w-auto px-6 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-700'

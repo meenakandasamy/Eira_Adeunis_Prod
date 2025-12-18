@@ -29,6 +29,7 @@ export default function RolePage(props: RoleProps): JSX.Element {
     const Id = sessionStorage.getItem("customerId")
     const Idd=sessionStorage.getItem("companyId")
     const User=sessionStorage.getItem("userId")
+    
   interface Activitydata {
     activityId: number;
     activityName: string;
@@ -96,7 +97,7 @@ const desiredOrder = [
   { activity: "errorConfiguration",activityLabel:"Error Codes" },
   { activity: "dataLoggerConfiguration",activityLabel:"Parameters Mapping" },
   { activity: "defMaster",activityLabel:"Parameters Mapping Template" },
-  { activity: "userSiteMap",activityLabel:"Users / Sites mapping" },
+  // { activity: "userSiteMap",activityLabel:"Users / Sites mapping" },
     { activity: "dashboardUrl",activityLabel:"Public Dashboad Url" }
 ];
 const orderMap = new Map();
@@ -540,6 +541,15 @@ console.log(filteredAndSorted);
             fielddata={permissionFields}
             options={options}
             styles={formStyles}
+              buttonLabel={
+                edit
+                  ? apicall
+                    ? 'Updating...'
+                    : 'Update'
+                  : apicall
+                    ? 'Submitting...'
+                    : 'Submit'
+              }
             label={edit ? 'Update Role Details' : 'Create New Role'}
           />
         </Modal>

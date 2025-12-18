@@ -97,7 +97,7 @@ Else
         <section>
           <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Definitions</div>
           <ul class="list-disc list-inside space-y-1 text-[13px]">
-            <li><b>Expected PR (Performance Ratio):</b> Forecasted system efficiency, typically derived from <i>PVsyst</i>.</li>
+            <li><b>Actual PR (Performance Ratio):</b> Measured system efficiency based on actual plant performance </li>
             <li><b>Set Point:</b> Percentage of inverter capacity available after curtailment.</li>
             <li><b>Deemed Generation:</b> Energy lost due to curtailment, used for performance analysis.</li>
           </ul>
@@ -322,6 +322,12 @@ function generateOptions({
         restore: { show: true, title: 'Reset' },
         dataZoom: { title: { zoom: 'Zoom by Time Range', back: 'Zoom Back' }, emphasis: { iconStyle: { borderColor: "blue" } }, yAxisIndex: "none" },
         dataView: {
+          icon: `path://M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z
+          M14 2v5a1 1 0 0 0 1 1h5
+          M8 13h2
+          M14 13h2
+          M8 17h2
+          M14 17h2`,
           backgroundColor: mode ? "#100c2a" : "white",
           textColor: mode ? "white" : "black",
           readOnly: true, optionToContent: (opt) => {

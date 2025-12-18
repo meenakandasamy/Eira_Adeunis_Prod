@@ -79,6 +79,10 @@ function LoginPage() {
         sessionStorage.setItem('session', JSON.stringify(userData));
         sessionStorage.setItem('jwtToken', data.accesstoken);
         sessionStorage.setItem('emailId', userData.emailId);
+    sessionStorage.setItem(
+  'userMapDetails',
+  JSON.stringify(userData.userMapDetails)
+)
         sessionStorage.setItem('customerName', userData.customerName);
         sessionStorage.setItem('userTypeId', String(userData.userTypeId));
         sessionStorage.setItem('userName', userData.userName);

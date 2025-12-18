@@ -103,7 +103,7 @@ export default function Datalogger(): JSX.Element {
     },
     {
       id: 'dataLoggerName',
-      label: 'Parameters Mapping',
+      label: 'Parameters Mapping Name',
       defaultView: true,
       view: true,
       filterable: true,
@@ -510,8 +510,9 @@ const handleSave = () => {
 
   
   function handleSubmit(data: ParameterMappingDTO): void {
+    setisApicall(true)
   try {
-    const payload = params.map((param) => {
+    const payload = params.map((param:any) => {
       const key = `stdParameter_${param.parameterName}`;
       const coeffKey = `Coefficient_${param.parameterName}`;
 
@@ -555,10 +556,12 @@ const handleSave = () => {
         onSuccess: () => {
           toast.success("Parameters Mapping added successfully!");
           handleClose();
+          setisApicall(true)
         },
         onError: (error: Error) => {
           toast.error(`Failed to add Parameters Mapping: ${error.message}`);
           setFormFields(defaultValues);
+          setisApicall(false)
         },
       }
     );
@@ -572,6 +575,7 @@ const handleSave = () => {
 }
 
  function onUpdateExceldata(data: ParameterMappingUpdateDTO): void {
+  setisApicall(true)
   try {
     const payload = Object.keys(data)
       .filter((key) => key.startsWith("stdParameter_"))
@@ -621,12 +625,14 @@ const handleSave = () => {
         onSuccess: () => {
           toast.success("Parameters Mapping updated successfully!");
           setIsOpen(false);
+            setisApicall(false)
           setFormFields(defaultValues);
           setEyeChanged(false);
         },
         onError: (error: Error) => {
           toast.error(`Failed to update: ${error.message}`);
           setEyeChanged(true);
+            setisApicall(false)
         },
       }
     );
@@ -1251,7 +1257,11 @@ console.log(stdParameter,"stdParameter");
                       ? "Update Parameters Mapping Details"
                       : "Create New Parameters Mapping"
                   }
-                  buttonLabel={edit ? "Update" : "Submit"}
+                  buttonLabel={
+  edit
+    ? (apicall ? 'Updating...' : 'Update')
+    : (apicall ? 'Submitting...' : 'Submit')
+} 
                 />
               )}
             </div>

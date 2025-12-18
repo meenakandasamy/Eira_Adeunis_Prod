@@ -122,18 +122,16 @@ export function DataViewTable({
 
   return (
     <div
-      className={`relative max-h-full overflow-y-auto bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-700 ${enableDownload || enableTitle ? 'p-4 pb-20' : ''
+      className={`absolute inset-0 max-h-[80vh] overflow-y-hidden bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-700 p-4 pb-20
         }`}
     >
       {/* Title */}
-      {enableTitle && (
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-          Data Table
-        </h2>
-      )}
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+        Data View
+      </h2>
 
       {/* Data Table */}
-      <Table height={height ?? '40dvh'}>
+      <Table height={height ?? '55dvh'}>
         <thead className="bg-gray-100 dark:bg-gray-800 sticky top-0 z-10">
           <tr>
             <th className="px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -174,14 +172,14 @@ export function DataViewTable({
       <div className="absolute bottom-4 right-4 flex gap-2">
         {enableDownload && (<Button
           onClick={handleDownload}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-1 py-1 rounded text-sm"
         >
           Download
         </Button>)}
         {closeDrawer && (
           <button
             onClick={closeDrawer}
-            className="bg-red-700 hover:bg-red-400 text-white dark:text-gray-900 px-1 py-1 rounded text-sm"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-1 py-1 rounded text-sm"
           >
             Close
           </button>

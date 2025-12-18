@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { Loader } from 'lucide-react';
+import { FileSpreadsheetIcon, Loader } from 'lucide-react';
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
 import { format } from 'date-fns'
@@ -16,6 +16,7 @@ import type { EChartsOption, SeriesOption } from 'echarts';
 import type { RaceChartData } from './RaceChartGenerator';
 import type { DateRange } from 'react-day-picker';
 import { calculateTotalSelected, groupCategories } from '@/utils/common/analyticsHelper';
+import { toast } from 'sonner';
 
 interface ChartWrapperProps {
     chartName: string | null
@@ -296,6 +297,16 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
     const toggleSeries = (seriesName: string) => {
         if (!chartInstance) return;
 
+        // Count how many series are currently visible
+        const visibleCount = Object.values(visibleSeries).filter(Boolean).length;
+
+        // If the series being toggled is currently visible and it's the last one, prevent toggling
+        if (visibleSeries[seriesName] && visibleCount === 1) {
+            toast.warning('You cannot hide the last visible series.');
+            return;
+        }
+
+        // Proceed to toggle visibility
         chartInstance.dispatchAction({
             type: 'legendToggleSelect',
             name: seriesName
@@ -306,6 +317,79 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
             [seriesName]: !prev[seriesName]
         }));
     };
+
+    /*
+     * Filters the yAxis in an ECharts option based on visibleAxis flags
+     * @param {object} option - The full ECharts option object
+     * @param {object} visibleAxis - Object with axis names as keys and boolean as values
+     * @returns {object} - New ECharts option with filtered yAxis
+     */
+    function filterEChartsYAxis(
+        option: EChartsOption,
+        visibleAxis: Record<string, boolean>
+    ): EChartsOption {
+
+        if (!visibleAxis || Object.keys(visibleAxis).length === 0) {
+            return option;
+        }
+
+        // normalize visibleAxis
+        const normalizedVisibleAxis: Record<string, boolean> = {};
+        Object.keys(visibleAxis).forEach(key => {
+            normalizedVisibleAxis[key.trim()] = visibleAxis[key];
+        });
+
+        const newOption: EChartsOption = { ...option };
+        if (!Array.isArray(newOption.yAxis)) {
+            return newOption;
+        }
+
+        newOption.yAxis = newOption.yAxis.map((axis, index) => {
+            const axisName = axis.name?.trim();
+
+            if (!axisName) {
+                return axis;
+            }
+
+            const normalizedAxisName = normalizeLabel(axisName);
+
+            const matchingKeys = Object.keys(normalizedVisibleAxis).filter(key => {
+                const normalizedKey = normalizeLabel(key);
+                const isMatch = normalizedKey.includes(normalizedAxisName) || normalizedAxisName.includes(normalizedKey);
+                return isMatch;
+            });
+
+            if (matchingKeys.length === 0) {
+                return axis;
+            }
+
+            const shouldShow = matchingKeys.some(key => normalizedVisibleAxis[key] === true);
+
+            return {
+                ...axis,
+                show: shouldShow
+            };
+        });
+
+        return newOption;
+    }
+
+    /**
+     * Normalizes a label by converting it to lowercase, removing parentheses and their contents, and replacing underscores, whitespace, and dashes with empty strings.
+     * Finally, it trims the resulting string.
+     * @param {string} label - The label to be normalized.
+     * @returns {string} The normalized label.
+     */
+    function normalizeLabel(label: string): string {
+        return label
+            .toLowerCase()
+            .replace(/\(.*?\)/g, '')
+            .replace(/[_\s\-]/g, '')
+            .trim();
+    }
+
+    renderOptions = useMemo(() => filterEChartsYAxis(renderOptions, visibleSeries) as EChartsOption, [visibleSeries]);
+
     /**
      * Handles exporting the chart data to an Excel file.
      * 
@@ -390,6 +474,14 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
     // State to track table visibility
     const [showTable, setShowTable] = useState(false);
 
+    //export label config
+    const locale = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+    const filename = `${METRIC_TYPE_LABELS[chartName as METRIC_TYPE]} (${siteName})-${locale}.xlsx`;
+
     /*
      * check if the chart type is line and the number of days is greater than 31
      * and the chart name is active power or string current
@@ -419,20 +511,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                             className="flex flex-col items-center relative group"
                             title="Data View"
                         >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="w-6 h-6 text-gray-600 group-hover:text-blue-500 scale-[1.15] transition-colors"
-                                fill="none"
-                                viewBox="0 0 24 32"
-                                stroke="currentColor"
-                                strokeWidth={1.0}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M7 2a1 1 0 00-1 1v18a1 1 0 001 1h10a1 1 0 001-1V8.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 2H7zM13 3.5L18.5 9H13V3.5zM8 13h8m-8 4h8"
-                                />
-                            </svg>
+                            <FileSpreadsheetIcon size={"18px"} className='text-blue-400  hover:text-blue-600' />
                             <span className="absolute -bottom-4 text-xs text-gray-600 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-20">
                                 Data View
                             </span>
@@ -442,7 +521,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                         <button
                             onClick={() => handleExportDownload({
                                 option: renderOptions,
-                                exportName: METRIC_TYPE_LABELS[chartName as METRIC_TYPE],
+                                exportName: filename,
                                 isTimeSeries: config.isTimeSeries,
                                 enableConvertToFullDateTimes: true
                             })}
@@ -452,7 +531,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 32 32"
-                                className="w-6 h-6 text-gray-600 group-hover:text-blue-500 transition-colors"
+                                className="w-6 h-6 text-blue-400  hover:text-blue-600 transition-colors"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth={1.5}
@@ -497,7 +576,7 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
         return (
             <DataViewTable
                 option={renderOptions}
-                height="55dvh"
+                height="45dvh"
                 enableConvertToFullDateTimes
                 exportName={chartName}
                 closeDrawer={() => setShowTable(false)}
@@ -507,14 +586,13 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
         );
     }
 
-
     // Render the chart
     return (
         <>
             <ReactECharts
                 option={renderOptions}
                 theme={theme}
-                style={{ height: '80%', width: '100%' }}
+                style={{ height: isDataViewOpen ? '100%' : '80%', width: '100%' }}
                 opts={{ renderer: 'canvas' }}
                 notMerge={false}
                 lazyUpdate={true}
@@ -536,52 +614,50 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
                                 alignContent: 'flex-start',
                             }}
                         >
-                           {seriesList.map(series => {
-    const option = chartInstance.getOption();
+                            {seriesList.map(series => {
+                                const option = chartInstance.getOption();
 
-    // ⛔ Prevent crash when option is null
-    if (!option || !option.series) {
-        return null;
-    }
+                                if (!option || !option.series) {
+                                    return null;
+                                }
 
-    const chartSeries = option.series as Array<SeriesOption>;
-    const customColor =
-        series.itemStyle?.color ||
-        series.lineStyle?.color ||
-        series.areaStyle?.color ||
-        series.color;
+                                const chartSeries = option.series as Array<SeriesOption>;
+                                const customColor =
+                                    series.itemStyle?.color ||
+                                    series.lineStyle?.color ||
+                                    series.areaStyle?.color ||
+                                    series.color;
 
-    const chartIndex = chartSeries.findIndex(s => s.name === series.name);
-    const colorPalette = (option.color || ['#000']) as Array<string>;
-    const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
-    const backgroundColor = customColor || colorPalette[wrappedIndex] || '#000';
-    const currentSeries = chartSeries.find(s => s.name === series.name);
+                                const chartIndex = chartSeries.findIndex(s => s.name === series.name);
+                                const colorPalette = (option.color || ['#000']) as Array<string>;
+                                const wrappedIndex = chartIndex >= 0 ? chartIndex % colorPalette.length : 0;
+                                const backgroundColor = customColor || colorPalette[wrappedIndex] || '#000';
+                                const currentSeries = chartSeries.find(s => s.name === series.name);
 
-    return (
-        <div
-            key={series.name}
-            onClick={() => toggleSeries(series.name)}
-            className={`flex items-center cursor-pointer px-3 py-1 rounded-md whitespace-nowrap transition-colors duration-200 text-sm ${
-                visibleSeries[series.name]
-                    ? 'bg-gray-100 dark:bg-gray-800'
-                    : 'bg-gray-50 dark:bg-gray-900 opacity-50'
-            }`}
-        >
-            {currentSeries?.type === 'line' ? (
-                <div
-                    className="w-4 h-0.5 mr-2"
-                    style={{ backgroundColor }}
-                />
-            ) : (
-                <div
-                    className="w-3 h-3 rounded-full mr-2"
-                    style={{ backgroundColor }}
-                />
-            )}
-            <span className="truncate">{series.name}</span>
-        </div>
-    );
-})}
+                                return (
+                                    <div
+                                        key={series.name}
+                                        onClick={() => toggleSeries(series.name)}
+                                        className={`flex items-center cursor-pointer px-3 py-1 rounded-md whitespace-nowrap transition-colors duration-200 text-sm ${visibleSeries[series.name]
+                                            ? 'bg-gray-100 dark:bg-gray-800'
+                                            : 'bg-gray-50 dark:bg-gray-900 opacity-50'
+                                            }`}
+                                    >
+                                        {currentSeries?.type === 'line' ? (
+                                            <div
+                                                className="w-4 h-0.5 mr-2"
+                                                style={{ backgroundColor }}
+                                            />
+                                        ) : (
+                                            <div
+                                                className="w-3 h-3 rounded-full mr-2"
+                                                style={{ backgroundColor }}
+                                            />
+                                        )}
+                                        <span className="truncate">{series.name}</span>
+                                    </div>
+                                );
+                            })}
 
                         </div>
                     )}

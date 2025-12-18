@@ -23,6 +23,7 @@ enum SubscriptionEndpoints {
   getAllSubscription = import.meta.env.VITE_SUBSCRIPTION_FIND_DETAILS_BY_SITEID,
   saveSubscriptionDetails = import.meta.env.VITE_SUBSCRIPTION_SAVE_DETAILS,
     updateSubscriptionDetails = import.meta.env.VITE_SUBSCRIPTION_UPDATE_DETAILS,
+     deleteSubscription = import.meta.env.VITE_SUBSCRIPTION_DELETE,
   
 }
 export const FetchAllSubscriptions = async (siteId: number) => {
@@ -88,10 +89,27 @@ console.log(data.subDetailsId);
     throw error;
   }
 };
+export const Deleteubscription = async (data: {
+  subDetailsId: number;
+}) => {
+  console.log(data);
+  
+  try {
+    const response = await baseUrl.delete(
+      `${SubscriptionEndpoints.deleteSubscription}/${data.subDetailsId}`,
+    );
+
+    return response.data;
+  } catch (error: any) {
+    console.error('Error updating subscription:', error);
+    throw error;
+  }
+};
 
 
 export const subscription = {
   FetchAllSubscriptions,
   SaveSubscription,
-  UpdateSubscription
+  UpdateSubscription,
+  Deleteubscription
 }
