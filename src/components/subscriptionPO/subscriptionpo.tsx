@@ -234,8 +234,6 @@ async function onUpdate(data: any): Promise<void> {
 
   let podetails
 : { fileName: string; file: string }[] | undefined;
-
-  // ✅ WAIT for base64 before building payload
   if (data?.document instanceof File) {
     const base64File: string = await fileToBase64(data.document);
 
@@ -265,8 +263,6 @@ async function onUpdate(data: any): Promise<void> {
  ? { podetails
  } : {}),
   };
-console.log(payload);
-
   putMutation.mutate(
     { subDetailsId: data.sub_detailsId, Subscription: payload },
     {
@@ -283,9 +279,22 @@ console.log(payload);
   );
 }
 
+const calculateToDate = (fromDate: string | Date, plan: string): string => {
+  if (!fromDate || !plan) return '';
 
+  const from = dayjs(fromDate);
+  if (!from.isValid()) return '';
 
-  const fields: Array<Field> = [
+  const years =
+    plan === '1 Year' ? 1 : plan === '2 Years' ? 2 : plan === '5 Years' ? 5 : 0;
+
+  if (!years) return '';
+
+  // ✅ Match From Date display format
+  return from.add(years, 'year').format('MMMM DD, YYYY');
+};
+
+const fields: Array<Field> = [
     {
       name: 'siteName',
       label: 'Site Name',

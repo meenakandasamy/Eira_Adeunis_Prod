@@ -80,7 +80,7 @@ export function QuickInsightsTable({
     { id: "specificYield", label: "Spec. Yield", defaultView: true, view: true, filterable: true },
     { id: "insolation", label: "Insolation (kWh/m²)", defaultView: true, view: true, filterable: true },
     { id: "co2", label: "CO₂ Avoid (T)", defaultView: true, view: true, filterable: true },
-    { id: "currentMonthRev", label: "Revenue Generation (€)", defaultView: true, view: true, filterable: true },
+    { id: "currentMonthRev", label: "Revenue Generation (k€)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
 const formatRevenue = (val: any) => {
