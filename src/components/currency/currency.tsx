@@ -85,94 +85,64 @@ export default function CostScreen(props: Cost): JSX.Element {
   ])
 
   useEffect(() => {
-    if (!selectedSite || siteList.length === 0) {
-      setSelectedSiteId(null)
-      return
+  if (!selectedSite || siteList.length === 0) {
+    setSelectedSiteId(null)
+    setTableValue([])
+    return
+  }
+
+  const s = siteList.find((x) => x.siteName === selectedSite)
+  if (!s) {
+    setSelectedSiteId(null)
+    setTableValue([])
+    return
+  }
+
+  const siteId = s.siteId
+  setSelectedSiteId(siteId)
+  saveSelectedSite(s.siteName, siteId)
+
+  const controller = new AbortController()
+  const signal = controller.signal
+
+  const fetchCurrency = async () => {
+    setLoading(true)
+    setTableValue([])
+
+    try {
+      const payload = await FetchCurrencyData(siteId)
+      if (signal.aborted) return // ✅ prevent setting state on stale request
+
+      const rows = Array.isArray(payload) ? payload : payload.data ?? []
+      const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
+        id: r.id ?? r.currencyId ?? idx,
+        siteName: r.siteName ?? selectedSite,
+        costOfGrid: r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '-',
+        costOfDG: r.costOfDG ?? r.dgCost ?? r.costDG ?? '-',
+        costOfPV: r.costOfPV ?? r.pvCost ?? r.costPV ?? '-',
+        gridEmissionFactor: r.gridEmissionFactor ?? '-',
+        effectiveFrom: r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
+        effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
+        currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
+        status: r.status === 1 ? "Active" : "Inactive",
+        action: getActionButtons(r),
+        __raw: r,
+      }))
+
+      setTableValue(mapped)
+    } catch (err: any) {
+      if (!signal.aborted) toast.error('Failed to load currency data')
+      console.error(err)
+    } finally {
+      if (!signal.aborted) setLoading(false)
     }
-    const s = siteList.find((x) => x.siteName === selectedSite)
-    if (s) {
-      setSelectedSiteId((prev) => (prev === s.siteId ? prev : s.siteId))
-      saveSelectedSite(s.siteName, s.siteId)
-    } else {
-      setSelectedSiteId(null)
-    }
-  }, [selectedSite, siteList])
+  }
 
-  useEffect(() => {
-    const controller = new AbortController()
+  fetchCurrency()
 
-    const fetchCurrency = async (siteId: number) => {
-      setLoading(true)
-      setTableValue([])
+  return () => controller.abort() // cancel stale requests
+}, [selectedSite, siteList])
 
-      try {
-        const payload = await FetchCurrencyData(siteId)
-        if (!payload) {
-          setTableValue([])
-          toast.error('No data returned from currency API')
-          return
-        }
-
-        const rows = Array.isArray(payload) ? payload : payload.data ?? []
-        const mapped: Array<Row> = (rows || []).map((r: any, idx: number) => ({
-            
-          id: r.id ?? r.currencyId ?? idx,
-          siteName: r.siteName ?? selectedSite,
-          costOfGrid: r.costOfGrid === 0 || r.gridCost === 0 || r.costGrid === 0 ? '-' : 
-                     (r.costOfGrid ?? r.gridCost ?? r.costGrid ?? '-'),
-          costOfDG: r.costOfDG === 0 || r.dgCost === 0 || r.costDG === 0 ? '-' : 
-                   (r.costOfDG ?? r.dgCost ?? r.costDG ?? '-'),
-          costOfPV: r.costOfPV === 0 || r.pvCost === 0 || r.costPV === 0 ? '-' : 
-                   (r.costOfPV ?? r.pvCost ?? r.costPV ?? '-'),
-gridEmissionFactor:
-  r.gridEmissionFactor === 0 || r.gridEmissionFactor == null
-    ? '-'
-    : r.gridEmissionFactor,
-          effectiveFrom:
-            r.effectiveFrom ?? r.fromDate ?? r.effective_from ?? r.effectiveFromDate ?? '',
-          effectiveTo: r.effectiveTo ?? r.toDate ?? r.effective_to ?? r.effectiveToDate ?? '',
-          currency: r.currency ?? r.currencyCode ?? r.currencyUnits ?? '',
-          status: r.status === 1 ? "Active" : "Inactive",
-    action: (
-  <div className="flex gap-2">
-    {/* Edit Icon */}
-    <button
-      onClick={() => handleOptionClick('Edit', r)}
-      className="style={{ color: '#464647' }} p-1 rounded"
-      title="Edit"
-    >
-      <Edit className="w-4 h-4" />
-    </button>
-
-    {/* Delete Icon */}
-    {/* <button
-      onClick={() => handleDelete(r.id ?? r.currencyId)}
-      className="text-red-500 hover:text-red-700 p-1 rounded"
-      title="Delete"
-    >
-      <Trash2 className="w-5 h-5" />
-    </button> */}
-  </div>
-),
-
-          __raw: r,
-        }))
-        console.log('✅ Mapped table rows:', mapped)
-
-        setTableValue(mapped)
-      } catch (err: any) {
-        console.error('Error fetching currency data:', err)
-        toast.error('Failed to load currency data')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    if (selectedSiteId) fetchCurrency(selectedSiteId)
-    else setTableValue([])
-
-    return () => controller.abort()
-  }, [selectedSiteId, selectedSite])
 
 
   const handleOpen = () => {
@@ -274,10 +244,10 @@ const getActionButtons = (r: any) => (
   <div className="flex gap-2">
     <button
       onClick={() => handleOptionClick('Edit', r)}
-      className="text-blue-500 hover:text-blue-700 p-1 rounded"
+      className="style={{ color: '#848485' }} p-1 rounded"
       title="Edit"
     >
-      <Edit className="w-5 h-5" />
+      <Edit className="w-4 h-4" />
     </button>
     {/* <button
       onClick={() => handleDelete(r.id ?? r.currencyId)}

@@ -124,6 +124,23 @@ console.log(modified);
       }));
     }
   }, [searchSiteId, searchSiteName]);
+  useEffect(() => {
+  if (
+    !isLoading &&
+    selectedSiteId &&
+    Array.isArray(tableValue) &&
+    tableValue.length === 0 &&
+    !isOpen // 🔒 prevents reopening loop
+  ) {
+    setFormFields({
+      ...defaultValues,
+      siteName: selectedSiteName,
+      siteId: selectedSiteId,
+    });
+    setEdit(false);
+    setIsOpen(true);
+  }
+}, [isLoading, tableValue, selectedSiteId]);
 
   const postMutation = useMutationFn(
     subscription.SaveSubscription,
@@ -283,18 +300,31 @@ console.log(payload);
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
- {
+{
   name: 'plan',
   label: 'Plan',
   type: 'select',
-   required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-  
+  required: true,
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+  onChange: (_name: string, value: string, form: any) => {
+    // Update plan
+    form.setFieldValue('plan', value);
+
+    // Recalculate toDate when plan changes
+    const currentFromDate = form.getFieldValue('fromDate');
+    const newToDate = calculateToDate(currentFromDate, value);
+
+    if (newToDate) {
+      form.setFieldValue('toDate', newToDate);
+    } else {
+      form.setFieldValue('toDate', '');
+    }
+  },
 }
 ,
 
@@ -316,7 +346,19 @@ console.log(payload);
       label: 'From Date',
       type: 'date',
       required: true,
-     
+      onChange: (_name: string, value: Date, form: any) => {
+        form.setFieldValue('fromDate', value);
+
+        // Recalculate toDate when fromDate changes
+        const currentPlan = form.getFieldValue('plan');
+        const newToDate = calculateToDate(value, currentPlan);
+
+        if (newToDate) {
+          form.setFieldValue('toDate', newToDate);
+        } else {
+          form.setFieldValue('toDate', '');
+        }
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -329,6 +371,7 @@ console.log(payload);
       label: 'To Date',
       type: 'date',
       required: true,
+      disabled: true, // make it read-only, auto-calculated
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

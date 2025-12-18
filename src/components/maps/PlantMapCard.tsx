@@ -1,5 +1,5 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import React, { useEffect, useRef } from 'react';
+import { useRouter } from '@tanstack/react-router';
+import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/leaflet.markercluster.js';
@@ -9,16 +9,20 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardService, SiteQuery } from '@/integrations/Services/dashboardService';
 import { Card, CardContent } from '@/components/ui/card';
 
-// ✅ Status-based colors
+// =====================
+// Status color mapping
+// =====================
 const statusColors: Record<string, string> = {
-  active: '#4CAF50',   // green
-  offline: '#9E9E9E',  // grey
-  warning: '#FFC107',  // orange
-  down: '#F44336',     // red
-  default: '#2196F3',  // blue (fallback)
+  active: '#4CAF50',
+  offline: '#9E9E9E',
+  warning: '#FFC107',
+  down: '#F44336',
+  default: '#2196F3',
 };
 
-// ✅ Location-pin SVG generator
+// =====================
+// SVG PIN (NO BG, DARK/LIGHT)
+// =====================
 const getPinSVG = (color: string) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="48" viewBox="0 0 24 24">
     <path fill="${color}" d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/>
@@ -26,17 +30,22 @@ const getPinSVG = (color: string) => `
   </svg>
 `;
 
+
 interface PlantMapCardPageProps {
   selectedStatus: string | null;
 }
 
+
+
+
 export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
+
   return (
     <div className="p-4 h-full">
-      <Card className="rounded-lg shadow h-full flex flex-col">
+      <Card className="rounded-lg shadow h-full flex flex-col ">
         <CardContent className="p-0 h-full flex flex-col">
           <div className="w-full h-full flex-1">
-            <PlantMap selectedStatus={selectedStatus} />
+            <PlantMap selectedStatus={selectedStatus}  />
           </div>
         </CardContent>
       </Card>
@@ -44,22 +53,50 @@ export function PlantMapCardPage({ selectedStatus }: PlantMapCardPageProps) {
   );
 }
 
+// =====================
+// MAP COMPONENT
+// =====================
 function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
+
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const clusterRef = useRef<any>(null);
-  const userId = sessionStorage.getItem('userId') ?? '3';
   const router = useRouter();
+  const userId = sessionStorage.getItem('userId') ?? '3';
 
+  // =====================
+  // DARK MODE WATCHER
+  // =====================
+  const [isDarkMode, setIsDarkMode] = useState(
+    document.documentElement.classList.contains('dark')
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(document.documentElement.classList.contains('dark'));
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // =====================
+  // DATA
+  // =====================
   const { data: blockSiteData } = useQuery({
     queryKey: [SiteQuery.GET_SITE_LIST_MAP, userId],
     queryFn: () => dashboardService.FetchMapSiteListByUserId(userId),
   });
 
+  // =====================
+  // INIT MAP
+  // =====================
   useEffect(() => {
     if (!mapRef.current || leafletMapRef.current) return;
 
-    // ✅ Initialize map
     leafletMapRef.current = L.map(mapRef.current, {
       worldCopyJump: false,
       maxBounds: [
@@ -71,13 +108,11 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
       zoomSnap: 0.25,
     }).setView([23.5, 78.0], 5);
 
-    // ✅ Add base layer
-    L.tileLayer(
-      `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt`,
-      {
-        attribution: '&copy; <a href="https://www.maptiler.com/">MapTiler</a>',
-        noWrap: true,
-      }
+    tileLayerRef.current = L.tileLayer(
+      isDarkMode
+        ? 'https://api.maptiler.com/maps/streets-v2-dark/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt'
+        : 'https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt',
+      { attribution: '&copy; MapTiler', noWrap: true }
     ).addTo(leafletMapRef.current);
 
     const handleResize = () => leafletMapRef.current?.invalidateSize();
@@ -90,11 +125,28 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
     };
   }, []);
 
+  // =====================
+  // TILE THEME SWITCH
+  // =====================
+  useEffect(() => {
+    if (!leafletMapRef.current || !tileLayerRef.current) return;
+    leafletMapRef.current.removeLayer(tileLayerRef.current);
+
+    tileLayerRef.current = L.tileLayer(
+      isDarkMode
+        ? 'https://api.maptiler.com/maps/streets-v2-dark/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt'
+        : 'https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=ENa7J9xQprmlxh64Flmt',
+      { attribution: '&copy; MapTiler', noWrap: true }
+    ).addTo(leafletMapRef.current);
+  }, [isDarkMode]);
+
+  // =====================
+  // MARKERS & CLUSTERS
+  // =====================
   useEffect(() => {
     if (!leafletMapRef.current || !blockSiteData) return;
     const map = leafletMapRef.current;
 
-    // ✅ Clear old cluster
     if (clusterRef.current) {
       clusterRef.current.clearLayers();
       map.removeLayer(clusterRef.current);
@@ -107,7 +159,7 @@ function PlantMap({ selectedStatus }: { selectedStatus: string | null }) {
         )
       : blockSiteData;
 
-    // ✅ Create cluster group with custom color rule
+     // ✅ Create cluster group with custom color rule
     const markers = (L as any).markerClusterGroup({
       iconCreateFunction: (cluster: any) => {
         const markers = cluster.getAllChildMarkers();
