@@ -181,7 +181,7 @@ const statueinverter = [
           lastOccurence: lastOccurenceValue,
         };
       })
-      .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
+      .sort((a: any, b: any) => b._rawDate - a._rawDate);
 
     setActiveAlarms(formattedData);
   },
