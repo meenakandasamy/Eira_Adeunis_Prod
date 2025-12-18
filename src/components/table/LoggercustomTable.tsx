@@ -181,7 +181,7 @@ console.log(downloadableRows,"downloadableRows");
   const disabledStyle = { opacity: 0.6, cursor: 'not-allowed' }
 
   return (
-    <div className="w-full dark:bg-gray-900 dark:text-gray-100">
+<div className="w-full dark:bg-[#101828] dark:text-gray-100">
       {pageName !== 'Quick Insights' && (
         <>
           <Card className="dark:bg-gray-800 dark:border-gray-500">
@@ -286,7 +286,7 @@ console.log(downloadableRows,"downloadableRows");
                     disabled={disabled || fieldItem.disabled}
                     className={
                       styles?.submitButton ||
-                      'w-full h-8 mt-6 sm:w-auto px-6 py-2 flex items-center justify-center disabled:bg-gray-300 bg-blue-700 text-white disabled:text-gray-600 rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
+                      'w-full h-8 mt-6 sm:w-auto px-6 py-2 flex items-center justify-center disabled:bg-gray-300 bg-blue-700 text-white dark:text-white disabled:text-gray-600 rounded-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500'
                     }
                     buttonType="submit"
                   />
@@ -309,7 +309,7 @@ console.log(downloadableRows,"downloadableRows");
       ) : selectedTab === 'stringdata' ? (
         <TableCard row={rows} />
       ) : (
-        <Card className="h-[70dvh] dark:bg-gray-800 dark:border-gray-500">
+<Card className="h-[70dvh] dark:bg-[#101828] dark:border-gray-700">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div
               className={

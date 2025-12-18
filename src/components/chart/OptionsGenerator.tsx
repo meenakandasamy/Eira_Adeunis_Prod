@@ -73,7 +73,7 @@ const showDeemedGenerationFormula = () => {
           <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Formula</div>
          <pre class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md p-2.5 text-[13px] font-mono text-gray-800 dark:text-gray-100 whitespace-pre-wrap text-left">
 <code>
-Potential Generation = (Insolation (kWh/m²) × DC Capacity × Expected PR)
+Potential Generation = (Insolation (kWh/m²) × DC Capacity × Actual PR)
 
 If (Set Point < 100%)
   Deemed Generation = Potential Generation − Energy Generation
