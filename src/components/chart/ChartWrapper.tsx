@@ -318,47 +318,68 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
         }));
     };
 
-
-
-    /**
- * Filters the yAxis in an ECharts option based on visibleAxis flags
- * @param {object} option - The full ECharts option object
- * @param {object} visibleAxis - Object with axis names as keys and boolean as values
- * @returns {object} - New ECharts option with filtered yAxis
- */
+    /*
+     * Filters the yAxis in an ECharts option based on visibleAxis flags
+     * @param {object} option - The full ECharts option object
+     * @param {object} visibleAxis - Object with axis names as keys and boolean as values
+     * @returns {object} - New ECharts option with filtered yAxis
+     */
     function filterEChartsYAxis(
         option: EChartsOption,
         visibleAxis: Record<string, boolean>
     ): EChartsOption {
-        if (!visibleAxis || Object.keys(visibleAxis).length === 0) return option;
 
-        // Normalize visibleAxis keys
+        if (!visibleAxis || Object.keys(visibleAxis).length === 0) {
+            return option;
+        }
+
+        // normalize visibleAxis
         const normalizedVisibleAxis: Record<string, boolean> = {};
-        for (const key in visibleAxis) {
+        Object.keys(visibleAxis).forEach(key => {
             normalizedVisibleAxis[key.trim()] = visibleAxis[key];
-        }
+        });
 
-        // Clone option to avoid mutation
         const newOption: EChartsOption = { ...option };
-
-        if (Array.isArray(newOption.yAxis)) {
-            newOption.yAxis = newOption.yAxis.map(axis => {
-                const axisName = axis.name?.trim() || '';
-
-                // If axis name exists in visibleAxis, control visibility
-                if (axisName in normalizedVisibleAxis) {
-                    return {
-                        ...axis,
-                        show: normalizedVisibleAxis[axisName] === true
-                    };
-                }
-
-                // Otherwise keep axis unchanged
-                return axis;
-            });
+        if (!Array.isArray(newOption.yAxis)) {
+            return newOption;
         }
+
+        newOption.yAxis = newOption.yAxis.map((axis, index) => {
+            const axisName = axis.name?.trim();
+
+            if (!axisName) {
+                return axis;
+            }
+
+            const normalizedAxisName = normalizeLabel(axisName);
+
+            const matchingKeys = Object.keys(normalizedVisibleAxis).filter(key => {
+                const normalizedKey = normalizeLabel(key);
+                const isMatch = normalizedKey.includes(normalizedAxisName) || normalizedAxisName.includes(normalizedKey);
+                return isMatch;
+            });
+
+            if (matchingKeys.length === 0) {
+                return axis;
+            }
+
+            const shouldShow = matchingKeys.some(key => normalizedVisibleAxis[key] === true);
+
+            return {
+                ...axis,
+                show: shouldShow
+            };
+        });
 
         return newOption;
+    }
+
+    function normalizeLabel(label: string): string {
+        return label
+            .toLowerCase()
+            .replace(/\(.*?\)/g, '')
+            .replace(/[_\s\-]/g, '')
+            .trim();
     }
 
     renderOptions = useMemo(() => filterEChartsYAxis(renderOptions, visibleSeries) as EChartsOption, [visibleSeries]);
