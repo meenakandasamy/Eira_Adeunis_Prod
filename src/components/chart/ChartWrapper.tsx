@@ -326,47 +326,40 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
  * @param {object} visibleAxis - Object with axis names as keys and boolean as values
  * @returns {object} - New ECharts option with filtered yAxis
  */
-    function filterEChartsYAxis(option: EChartsOption, visibleAxis: Record<string, boolean>): EChartsOption {
+    function filterEChartsYAxis(
+        option: EChartsOption,
+        visibleAxis: Record<string, boolean>
+    ): EChartsOption {
         if (!visibleAxis || Object.keys(visibleAxis).length === 0) return option;
 
-        console.log({
-            visibleAxis,
-            yaxis: option.yAxis
-        });
-
-        // Normalize visibleAxis keys by trimming spaces
+        // Normalize visibleAxis keys
         const normalizedVisibleAxis: Record<string, boolean> = {};
         for (const key in visibleAxis) {
             normalizedVisibleAxis[key.trim()] = visibleAxis[key];
         }
 
-        // Clone the option to avoid mutating the original
+        // Clone option to avoid mutation
         const newOption: EChartsOption = { ...option };
 
         if (Array.isArray(newOption.yAxis)) {
-            // Check if any axis matches first
-            const hasMatch = newOption.yAxis.some(axis => {
+            newOption.yAxis = newOption.yAxis.map(axis => {
                 const axisName = axis.name?.trim() || '';
-                return normalizedVisibleAxis[axisName] === true;
+
+                // If axis name exists in visibleAxis, control visibility
+                if (axisName in normalizedVisibleAxis) {
+                    return {
+                        ...axis,
+                        show: normalizedVisibleAxis[axisName] === true
+                    };
+                }
+
+                // Otherwise keep axis unchanged
+                return axis;
             });
-
-            if (hasMatch) {
-                // Do your font/filter logic here if needed
-                // For now, we just return early
-                return newOption;
-            }
-
-            // If no match, set show: true for all axes
-            newOption.yAxis = newOption.yAxis.map(axis => ({
-                ...axis,
-                show: true
-            }));
         }
 
         return newOption;
     }
-
-
 
     renderOptions = useMemo(() => filterEChartsYAxis(renderOptions, visibleSeries) as EChartsOption, [visibleSeries]);
 
