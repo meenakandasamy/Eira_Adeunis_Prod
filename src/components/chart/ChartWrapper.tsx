@@ -374,6 +374,12 @@ export const ChartWrapper: React.FC<ChartWrapperProps> = (props) => {
         return newOption;
     }
 
+    /**
+     * Normalizes a label by converting it to lowercase, removing parentheses and their contents, and replacing underscores, whitespace, and dashes with empty strings.
+     * Finally, it trims the resulting string.
+     * @param {string} label - The label to be normalized.
+     * @returns {string} The normalized label.
+     */
     function normalizeLabel(label: string): string {
         return label
             .toLowerCase()
