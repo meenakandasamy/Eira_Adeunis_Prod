@@ -43,6 +43,41 @@ export const DynamicCurrencyForm = ({
   const [dateErrors, setDateErrors] = useState<Record<string, boolean>>({})
   const [existingDates, setExistingDates] = useState<Array<{ from: string; to: string }>>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+const darkDatePickerStyles = {
+  "& .MuiOutlinedInput-root": {
+    backgroundColor: "#18181b",
+    color: "#ffffff",
+    "& fieldset": {
+      borderColor: "#374151",
+    },
+    "&:hover fieldset": {
+      borderColor: "#6b7280",
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: "#2563eb",
+    },
+  },
+
+  /* ✅ THIS FIXES THE INVISIBLE TEXT */
+  "& .MuiInputBase-input": {
+    color: "#ffffff !important",
+    WebkitTextFillColor: "#ffffff !important",
+    opacity: 1,
+  },
+
+  "& .MuiInputLabel-root": {
+    color: "#9ca3af",
+  },
+
+  "& .MuiSvgIcon-root": {
+    color: "#9ca3af",
+  },
+
+  "& .MuiFormHelperText-root": {
+    color: "#f87171",
+  },
+}
+
 
   useEffect(() => {
     if (editMode && initialData.length > 0) {
@@ -236,6 +271,7 @@ export const DynamicCurrencyForm = ({
       return
     }
 
+
     const processedFields = fields.map((f) => ({
       ...f,
       costOfGrid: f.costOfGrid.trim() === '' ? '-' : f.costOfGrid,
@@ -260,7 +296,7 @@ export const DynamicCurrencyForm = ({
         onClose={onClose}
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-white dark:bg-[#000000] p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-sm font-bold text-center text-black dark:text-white w-full">
               {editMode ? 'Update Currency Data Details' : 'Create New Currency Data'}
@@ -347,53 +383,58 @@ export const DynamicCurrencyForm = ({
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-                      Effective From <span className="text-red-500">*</span>
-                    </label>
-                    <DatePicker
-                      value={getPickerValue(field.effectiveFrom)}
-                      onChange={(newValue) =>
-                        updateField(field.id, 'effectiveFrom', formatPickerValue(newValue))
-                      }
-                      format="DD-MM-YYYY"
-                      views={['year', 'month', 'day']}
-                      slotProps={{
-                        textField: {
-                          size: 'small',
-                          fullWidth: true,
-                          error: Boolean(dateErrors[field.id]),
-                          helperText: dateErrors[field.id]
-                            ? 'Date overlaps with another entry'
-                            : undefined,
-                        },
-                      }}
-                    />
-                  </div>
+                 <div>
+  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+    Effective From <span className="text-red-500">*</span>
+  </label>
 
-                  <div>
-                    <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-                      Effective To <span className="text-red-500">*</span>
-                    </label>
-                    <DatePicker
-                      value={getPickerValue(field.effectiveTo)}
-                      onChange={(newValue) =>
-                        updateField(field.id, 'effectiveTo', formatPickerValue(newValue))
-                      }
-                      format="DD-MM-YYYY"
-                      views={['year', 'month', 'day']}
-                      slotProps={{
-                        textField: {
-                          size: 'small',
-                          fullWidth: true,
-                          error: Boolean(dateErrors[field.id]),
-                          helperText: dateErrors[field.id]
-                            ? 'Date overlaps with another entry'
-                            : undefined,
-                        },
-                      }}
-                    />
-                  </div>
+  <DatePicker
+    value={getPickerValue(field.effectiveFrom)}
+    onChange={(newValue) =>
+      updateField(field.id, "effectiveFrom", formatPickerValue(newValue))
+    }
+    format="DD-MM-YYYY"
+    views={["year", "month", "day"]}
+    slotProps={{
+      textField: {
+        size: "small",
+        fullWidth: true,
+        error: Boolean(dateErrors[field.id]),
+        helperText: dateErrors[field.id]
+          ? "Date overlaps with another entry"
+          : undefined,
+        sx: darkDatePickerStyles,
+      },
+    }}
+  />
+</div>
+
+                 <div>
+  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+    Effective To <span className="text-red-500">*</span>
+  </label>
+
+  <DatePicker
+    value={getPickerValue(field.effectiveTo)}
+    onChange={(newValue) =>
+      updateField(field.id, "effectiveTo", formatPickerValue(newValue))
+    }
+    format="DD-MM-YYYY"
+    views={["year", "month", "day"]}
+    slotProps={{
+      textField: {
+        size: "small",
+        fullWidth: true,
+        error: Boolean(dateErrors[field.id]),
+        helperText: dateErrors[field.id]
+          ? "Date overlaps with another entry"
+          : undefined,
+        sx: darkDatePickerStyles,
+      },
+    }}
+  />
+</div>
+
 
                   <div>
                     <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
