@@ -41,6 +41,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   interface Site {
     siteId: number
     siteName?: string
+      customerId: number 
   }
   interface Datalogger {
     dataLoggerId: number
@@ -112,6 +113,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [siteId, setSiteId] = useState<number>(getSelectedSiteId() || 0)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
+  const [customerId,setCustomerId]=useState(0)
   const [Sitedata, setSitedata] = useState<Array<Site>>([])
   const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
   const [equipmentsideid, setEquipmentsideid] = useState<Array<Equipment>>([])
@@ -128,12 +130,16 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   useEffect(() => {
     if (Sitedata.length > 0) {
       const savedSiteName = getSelectedSiteName()
+      console.log(savedSiteName);
+      
       const savedSite = savedSiteName
         ? Sitedata.find((site) => site.siteName === savedSiteName)
         : null
+console.log(savedSite);
 
       if (savedSite) {
         setSiteIddata(savedSite.siteId)
+        setCustomerId(savedSite.customerId)
         setSelectedRole(savedSite.siteName || '')
       } else {
         setSiteIddata(Sitedata[0].siteId)
@@ -157,9 +163,9 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const { isLoading, isError } = useQueriesFnWithId([
         {
       queryKey: session.userTypeName!=="OEM"?EquipmentConfigQuery.GET_STATUS_LIST_BY_CUSTOMERID:EquipmentConfigQuery.GET_STATUS_LIST_BY_COMPANY_ID,
-      api: session.userTypeName!=="OEM"?FetchStatusListBycustomerId:FetchStatusListByCompanyId,
+      api: FetchStatusListBycustomerId,
       setState: setStatusMasterList,
-      id:session.userTypeName!=="OEM"?session.customerId:session.companyId
+      id:customerId
     },
     {
       queryKey: EquipmentConfigQuery.GET_EQUIPMENT_BY_SITE_ID,
@@ -437,10 +443,12 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   const handlechangeSite = (value: string) => {
     setSelectedRole(value)
     const found = Sitedata.find((site) => site.siteName === value)
+    console.log(found);
+    
     if (found) {
       setSiteId(found.siteId)
       setSiteIddata(found.siteId)
-      // Save selected site to localStorage
+      setCustomerId(Number(found?.customerId))
       saveSelectedSite(value, found.siteId)
     }
   }
@@ -450,8 +458,6 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
  function handleOptionClick(option: string, row: any) {
   if (option === 'Edit') {
     setSiteIddata(row.siteId)
-
-    // Ensure we have equipment list loaded before setting form
     if (!equipmentsideid || equipmentsideid.length === 0) {
       console.warn('equipmentsideid not loaded yet')
     }
@@ -466,10 +472,6 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
         const matchedEquip = equipmentsideid.find(
           (e) => String(e.equipmentId) === String(row.equipmentId),
         )
-       
-        console.log('Matched Equipment:', matchedEquip) 
-
-      // ✅ 2️⃣ Match Data Logger by ID
       if (row.dataLoggerId && dataLoggerList.length > 0) {
         const matchedLogger = dataLoggerList.find(
           (d) => String(d.dataLoggerId) === String(row.dataLoggerId),
@@ -505,7 +507,7 @@ export const EquipmentConfig = (props: Equipment): JSX.Element => {
   ]
  return (
   <div className="m-2.5">
-    {isLoading || Tableloading ? ( // 👈 Show loader until all data loads
+    {isLoading || Tableloading ? ( 
     <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>
