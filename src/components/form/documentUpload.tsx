@@ -31,7 +31,7 @@ const DocumentUpload: React.FC<FileUploadProps> = ({
   return (
     <div style={styles} className="w-full">
       {label && (
-        <label className="block mb-1 text-sm font-medium">
+        <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
           {label}
           {required && <span className="text-red-500">*</span>}
         </label>
@@ -40,7 +40,8 @@ const DocumentUpload: React.FC<FileUploadProps> = ({
       {/* Upload Field */}
       <div
         className={`flex items-center gap-3 rounded-lg border px-3 py-2
-        ${disabled ? 'bg-gray-100' : 'bg-white'}
+        ${disabled ? 'bg-gray-100 dark:bg-gray-700' : 'bg-white dark:bg-gray-800'}
+        border-gray-300 dark:border-gray-600
         `}
       >
         {/* Hidden input */}
@@ -58,13 +59,13 @@ const DocumentUpload: React.FC<FileUploadProps> = ({
           type="button"
           disabled={disabled}
           onClick={() => fileInputRef.current?.click()}
-          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
         >
           Choose File
         </button>
 
         {/* File name display */}
-        <span className="text-sm text-gray-700 truncate">
+        <span className="text-sm text-gray-700 dark:text-gray-200 truncate">
           {fileName || 'No document selected'}
         </span>
       </div>

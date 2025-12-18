@@ -338,7 +338,7 @@ export function CustomForm({
               </div>
             ))}
           </div>
-           {folderPath === 'Subscription PO' &&(  <div >
+           {folderPath === 'Subscription PO' &&(  <div className='mt-2'>
 <DocumentTable  
 headcells={headcelldata}
 rows={rowdata}
