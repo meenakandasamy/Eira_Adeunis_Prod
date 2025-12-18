@@ -113,7 +113,8 @@ export default function HandleGenerateURL() {
   return (
     <div className="container mx-auto p-4 max-w-3xl">
       <Card className="shadow-lg">
-        <CardHeader className="bg-[rgb(5,134,142)] text-white rounded-t-lg">
+        <CardHeader className="bg-[#2d5475] dark:bg-[#1d293d]
+ text-white rounded-t-lg">
           <CardTitle className="text-2xl">
             Generate Public Dashboard URL
           </CardTitle>
@@ -134,20 +135,20 @@ export default function HandleGenerateURL() {
 
           {generatedUrl && (
             <div className="mt-4">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-900 mb-2">
                 Your Dedicated Dashboard URL:
               </label>
               <div className="flex items-center">
                 <Input
                   value={generatedUrl}
                   readOnly
-                  className="flex-1 pr-10 font-mono text-sm"
+                  className="flex-1 pr-10 font-mono text-sm text-gray-700 dark:text-gray-900"
                 />
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={copyToClipboard}
-                  className="ml-2"
+                  className="ml-2 text-gray-700 dark:text-gray-900"
                 >
                   <Copy size={18} />
                 </Button>
@@ -160,7 +161,7 @@ export default function HandleGenerateURL() {
           <Button
             onClick={handleGenerateURL}
             disabled={loading}
-            className="bg-[rgb(5,134,142)] hover:bg-[rgb(73,169,169)] w-full sm:w-auto"
+            className="bg-[#2d5475] dark:bg-[#1d293d] dark:text-white w-full sm:w-auto"
           >
             {loading ? "Generating..." : "Generate URL"}
           </Button>
@@ -169,13 +170,17 @@ export default function HandleGenerateURL() {
             variant="outline"
             onClick={copyToClipboard}
             disabled={!generatedUrl}
+                        className="bg-[#2d5475] dark:bg-[#1d293d] text-white dark:text-white w-full sm:w-auto"
+
           >
             <Copy size={16} className="mr-2" />
             Copy URL
           </Button>
 
-          <Button variant="outline" onClick={shareUrl} disabled={!generatedUrl}>
+          <Button variant="outline" onClick={shareUrl} disabled={!generatedUrl}             className="bg-[#2d5475] dark:bg-[#1d293d] text-white dark:text-white w-full sm:w-auto"
+>
             <Share2 size={16} className="mr-2" />
+            
             Share
           </Button>
         </div>

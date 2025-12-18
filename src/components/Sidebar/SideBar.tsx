@@ -112,7 +112,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                       ? 'bg-[#77bebe] text-white'
                       : 'bg-[#2d5475] dark:bg-slate-800 text-white'
                   }
-                  hover:bg-[#77bebe] dark:hover:bg-slate-700
+                  hover:bg-[#77bebe] dark:hover:bg-[#77bebe]
                 `}
               >
                 {item.icon && <item.icon size={16} />}
@@ -133,7 +133,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   ${isOpen ? 'justify-between px-3' : 'justify-center p-3'}
                   bg-[#2d5475] dark:bg-slate-800
                   text-white
-                  hover:bg-[#77bebe] dark:hover:bg-slate-700
+                  hover:bg-[#77bebe] dark:hover:bg-[#77bebe]
                   py-2 text-sm lg:text-base transition
                 `}
               >
@@ -175,7 +175,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                           ${
                             isSubActive
                               ? 'bg-[#77bebe] text-white'
-                              : 'hover:bg-[#77bebe] dark:hover:bg-slate-700 hover:text-white'
+                              : 'hover:bg-[#77bebe] dark:hover:bg-[#77bebe] hover:text-white'
                           }
                         `}
                       >

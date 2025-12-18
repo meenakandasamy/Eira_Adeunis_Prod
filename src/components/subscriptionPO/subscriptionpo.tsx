@@ -126,6 +126,23 @@ console.log(list);
       }));
     }
   }, [searchSiteId, searchSiteName]);
+  useEffect(() => {
+  if (
+    !isLoading &&
+    selectedSiteId &&
+    Array.isArray(tableValue) &&
+    tableValue.length === 0 &&
+    !isOpen // 🔒 prevents reopening loop
+  ) {
+    setFormFields({
+      ...defaultValues,
+      siteName: selectedSiteName,
+      siteId: selectedSiteId,
+    });
+    setEdit(false);
+    setIsOpen(true);
+  }
+}, [isLoading, tableValue, selectedSiteId]);
 
   const postMutation = useMutationFn(
     subscription.SaveSubscription,
@@ -137,20 +154,23 @@ console.log(list);
     SubscriptionQuery.GET_SUBSCRIPTION_LIST
   );
 
-  // Calculate toDate based on plan and fromDate
-  const calculateToDate = (fromDate: string, plan: string): string => {
-    if (!fromDate || !plan) return '';
+  // Calculate `toDate` based on selected plan and `fromDate`
+  // Returns a formatted string so it can be shown instantly in the form field
+ const calculateToDate = (fromDate: string | Date, plan: string): string => {
+  if (!fromDate || !plan) return '';
 
-    const from = new Date(fromDate);
-    if (isNaN(from.getTime())) return '';
+  const from = dayjs(fromDate);
+  if (!from.isValid()) return '';
 
-    const to = new Date(from);
-    const years =
-      plan === '1 Year' ? 1 : plan === '2 Years' ? 2 : plan === '5 Years' ? 5 : 0;
-    to.setFullYear(to.getFullYear() + years);
+  const years =
+    plan === '1 Year' ? 1 : plan === '2 Years' ? 2 : plan === '5 Years' ? 5 : 0;
 
-    return to.toISOString().split('T')[0];
-  };
+  if (!years) return '';
+
+  // ✅ Match From Date display format
+  return from.add(years, 'year').format('MMMM DD, YYYY');
+};
+
 
   
 function onSubmit(data: any): void {
@@ -261,18 +281,31 @@ function onSubmit(data: any): void {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
- {
+{
   name: 'plan',
   label: 'Plan',
   type: 'select',
-   required: true,
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
-  
+  required: true,
+  styles: {
+    wrapper: 'flex flex-col gap-1',
+    label: 'text-sm font-medium text-gray-500',
+    input:
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+  },
+  onChange: (_name: string, value: string, form: any) => {
+    // Update plan
+    form.setFieldValue('plan', value);
+
+    // Recalculate toDate when plan changes
+    const currentFromDate = form.getFieldValue('fromDate');
+    const newToDate = calculateToDate(currentFromDate, value);
+
+    if (newToDate) {
+      form.setFieldValue('toDate', newToDate);
+    } else {
+      form.setFieldValue('toDate', '');
+    }
+  },
 }
 ,
 
@@ -294,7 +327,19 @@ function onSubmit(data: any): void {
       label: 'From Date',
       type: 'date',
       required: true,
-     
+      onChange: (_name: string, value: Date, form: any) => {
+        form.setFieldValue('fromDate', value);
+
+        // Recalculate toDate when fromDate changes
+        const currentPlan = form.getFieldValue('plan');
+        const newToDate = calculateToDate(value, currentPlan);
+
+        if (newToDate) {
+          form.setFieldValue('toDate', newToDate);
+        } else {
+          form.setFieldValue('toDate', '');
+        }
+      },
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -307,6 +352,7 @@ function onSubmit(data: any): void {
       label: 'To Date',
       type: 'date',
       required: true,
+      disabled: true, // make it read-only, auto-calculated
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',

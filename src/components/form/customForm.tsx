@@ -363,7 +363,7 @@ export function CustomForm({
         </div>
 
         {/* Footer Section */}
-      <div className="bg-white pt-4 pb-2 border-t border-gray-200">
+      <div className="bg-white dark:bg-[var(--background)] pt-4 pb-2 border-t border-gray-200">
    <div className="flex flex-col sm:flex-row justify-start gap-3 px-4 items-start">
    {footerNote && (
       <p className="text-xs text-gray-500 dark:text-gray-400 text-left mt-2 sm:mb-0">
@@ -371,7 +371,7 @@ export function CustomForm({
       </p>
     )}
 </div>
-            <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
+            <div className=" flex flex-col sm:flex-row justify-end gap-3 px-4 bg-white dark:bg-[var(--background)]">
      
               <form.AppForm>
                 <form.buttonField

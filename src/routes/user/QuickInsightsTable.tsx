@@ -83,7 +83,10 @@ export function QuickInsightsTable({
     { id: "currentMonthRev", label: "Revenue Generation (€)", defaultView: true, view: true, filterable: true },
     { id: "lastUpdatedTimestamp", label: "Last Updated", defaultView: true, view: true, filterable: true },
   ];
-
+const formatRevenue = (val: any) => {
+  if (val === null || val === undefined || isNaN(val)) return "-";
+  return (Number(val) / 1000).toFixed(2); // divide by 1000 & round to 2 decimals
+};
   const rows = useMemo(() => {
     if (isLoading || isFetching) {
       return Array.from({ length: 10 }).map(() => ({
@@ -131,7 +134,7 @@ export function QuickInsightsTable({
               ? stripUnits(site.irradiation).toFixed(2)
               : "-",
           co2: stripUnits(site.co2),
-          currentMonthRev: stripUnits(site.currentMonthRev),
+currentMonthRev: formatRevenue(stripUnits(site.currentMonthRev)),
           lastUpdatedTimestamp:
             site.lastUpdatedTimestamp &&
             !isNaN(new Date(site.lastUpdatedTimestamp).getTime())
@@ -151,6 +154,7 @@ export function QuickInsightsTable({
   const handleRefresh = async () => {
     await refetch({ throwOnError: true });
   };
+
 
   const handleSiteNameClick = (row: any) => {
     console.log(row);
