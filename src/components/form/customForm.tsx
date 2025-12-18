@@ -36,6 +36,7 @@ interface CustomFormProps {
   headcelldata?:any
   rowdata?:any
   onDelete?:any
+  onDownload?:any
 
 }
 
@@ -58,6 +59,7 @@ export function CustomForm({
   onSelectedChange,
   ondropChange,
   onDelete,
+  onDownload,
 
   footerNote,
   isapicall,
@@ -83,6 +85,11 @@ export function CustomForm({
     console.log(row,"row");
  
     onDelete?.(row)
+  }
+   function handleDownload(row:any) {
+    console.log(row,"row");
+ 
+    onDownload?.(row)
   }
   return (
     <div
@@ -346,6 +353,7 @@ rows={rowdata}
 pageName='Subscription PO'
    tabsData={[]}
    ondelete={handleDelete}
+   onDownloaddata={handleDownload}
 />
         </div>)}
           {folderPath === 'Report' && (

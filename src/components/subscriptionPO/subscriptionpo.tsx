@@ -403,8 +403,10 @@ console.log(payload);
     });
   };
   const handleDelete=(row:any)=>{
+    console.log(row);
+    
       DeleteMutation.mutate(
-    { subDetailsId: row.subDetailsId },
+    { subDetailsId: row.poId },
     {
       onSuccess: () => {
         toast.success('Document Deleted successfully!');
@@ -419,6 +421,15 @@ console.log(payload);
   );
     
 
+  }
+  const handleDownload=(row:any)=>{
+    console.log(row);
+     const url = row?.fileUrl;
+
+
+    const newWindow = window.open(url);
+    console.log(newWindow);
+    
   }
 function getDocumentName(fileUrl?: string) {
   if (!fileUrl) return '';
@@ -525,6 +536,7 @@ setPovalue(poDetailsWithDocName);
              rowdata={povalue}
               options={options}
               onDelete={handleDelete}
+              onDownload={handleDownload}
               isapicall={apicall}
               styles={formStyles}
               folderPath="Subscription PO"
@@ -541,9 +553,6 @@ setPovalue(poDetailsWithDocName);
                     : 'Submit'
               }
             />
-            {/* <CustomTable
-          headcells={headCells}
-          rows={tableValue}/> */}
           </Modal>
         </div>
       )}

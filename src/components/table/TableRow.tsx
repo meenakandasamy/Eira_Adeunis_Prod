@@ -4,7 +4,7 @@ import type { HeadCell, Row, CellRenderer } from '@/types/table'
 import { formatDate } from '@/utils/common/DateUtil'
 import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Eye, Download,Delete } from 'lucide-react'
+import { Eye, Download,Trash2  } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 export const TableRowComponent = ({
   row,
@@ -171,7 +171,7 @@ export const TableRowComponent = ({
               </div>
             )  : headcell.id === 'documentaction' ? (
               <div className="flex items-center gap-2">
-                <Delete
+                <Trash2 
                   className="w-4 h-4 cursor-pointer text-gray-900 hover:text-blue-500"
                   onClick={() => onDelete(row)}
                 />

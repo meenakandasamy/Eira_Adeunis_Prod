@@ -33,7 +33,7 @@ const today = new Date();
 const toDate = today.toISOString().split('T')[0]; 
 
 const twoDaysAgo = new Date();
-twoDaysAgo.setDate(twoDaysAgo.getDate() - 7);
+twoDaysAgo.setDate(twoDaysAgo.getDate() - 3);
 const fromDate = twoDaysAgo.toISOString().split('T')[0]; 
 
   const headCells: HeadCell[] = [
@@ -186,7 +186,7 @@ const statueinverter = [
     setActiveAlarms(formattedData);
   },
 
-  args: [fromDate, toDate, siteId],
+  args: [toDate, toDate, siteId],
 },
 {
 queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,

@@ -342,7 +342,7 @@ function optionackPopup(row: Row) {
 
                       onDelete={handleDelete}
                       handlestatus={handleOnclick}
-                      Downloaddata={handleDownload}
+                      ondownloadreport={handleDownload}
                       ftpbutton={handleftpbutton}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
