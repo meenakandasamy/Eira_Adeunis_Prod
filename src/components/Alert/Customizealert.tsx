@@ -529,7 +529,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -542,7 +542,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -555,7 +555,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -651,12 +651,17 @@ setEquipmentIds(equipmentId)
           }
         }
       },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+    styles: {
+  wrapper: 'flex flex-col gap-1',
+  label: 'text-sm font-medium text-gray-500 dark:text-gray-300',
+  input:
+    'w-full h-9 px-3 py-2 rounded-md border ' +
+    'border-gray-300 dark:border-gray-600 ' +
+    'bg-white dark:bg-[#18181b] ' +
+    'text-gray-900 dark:text-white ' +
+    'focus:outline-none focus:ring-2 focus:ring-blue-300',
+},
+
     },
 
     {
@@ -680,12 +685,17 @@ setEquipmentIds(equipmentId)
         }
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
-      styles: {
-        wrapper: 'flex flex-col gap-1',
-        label: 'text-sm font-medium text-gray-500',
-        input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-      },
+    styles: {
+  wrapper: 'flex flex-col gap-1',
+  label: 'text-sm font-medium text-gray-500 dark:text-gray-300',
+  input:
+    'w-full h-9 px-3 py-2 rounded-md border ' +
+    'border-gray-300 dark:border-gray-600 ' +
+    'bg-white dark:bg-[#18181b] ' +
+    'text-gray-900 dark:text-white ' +
+    'focus:outline-none focus:ring-2 focus:ring-blue-300',
+},
+
     },
     {
       name: 'parameter',
@@ -698,7 +708,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -711,7 +721,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 py-2 dark:text-white dark:bg-gray-700 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
     {
@@ -741,7 +751,7 @@ setEquipmentIds(equipmentId)
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
-          'w-full h-9 px-3 dark:text-white dark:bg-gray-700 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+          'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
   ]

@@ -99,7 +99,7 @@ const getPortalStyle = (): React.CSSProperties => {
       <div
         ref={inputWrapperRef}
         className={cn(
-          "w-full border rounded-md h-9 px-3 py-2 flex items-center justify-between bg-white cursor-text",
+          "w-full border rounded-md h-9 px-3 py-2 flex items-center justify-between  cursor-text",
           disabled && "bg-gray-100 opacity-60 cursor-not-allowed"
         )}
         onClick={() => !disabled && setOpen(true)}
@@ -111,10 +111,13 @@ const getPortalStyle = (): React.CSSProperties => {
           onChange={(e) => setSearch(e.target.value)}
           onFocus={() => setOpen(true)}
           disabled={disabled}
-          className={cn(
-            "w-full outline-none bg-transparent placeholder-gray-400",
-            value.length > 0 && " text-gray-900  placeholder-gray-900 "
-          )}
+        className={cn(
+  "w-full outline-none bg-transparent",
+  "placeholder-gray-400 dark:placeholder-gray-300",
+  value.length > 0 &&
+    "text-gray-900 dark:text-white placeholder-gray-900 "
+)}
+
         />
 
         <ChevronDown className="ml-2 h-4 w-4 text-gray-500" />
@@ -126,7 +129,8 @@ const getPortalStyle = (): React.CSSProperties => {
           <div
             ref={dropdownRef}
             style={getPortalStyle()}
-            className="bg-white border rounded-md shadow-md max-h-48 overflow-y-auto"
+            className="bg-white dark:bg-[#18181b]
+border rounded-md shadow-md max-h-48 overflow-y-auto"
           >
             {filtered.length > 0 ? (
               filtered.map((opt) => (
@@ -135,8 +139,8 @@ const getPortalStyle = (): React.CSSProperties => {
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => toggleOption(opt)}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm",
-                    value.includes(opt) && "bg-gray-50"
+                    "flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-100  dark:hover:bg-[#18181b] text-sm",
+                    value.includes(opt) && "bg-gray-50 dark:bg-[#18181b]"
                   )}
                 >
                   <div
@@ -144,7 +148,7 @@ const getPortalStyle = (): React.CSSProperties => {
                       "h-4 w-4 border rounded-sm flex items-center justify-center",
                       value.includes(opt)
                         ? "bg-primary text-white border-primary"
-                        : "border-gray-300"
+                        : "border-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
                     )}
                   >
                     {/* {value.includes(opt) && <Check className="h-3 w-3" />} */}
