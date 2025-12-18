@@ -55,6 +55,7 @@ export type TableProps = {
 isTableLoading?:boolean;
     buttonLabel?: string;
    disabled?:boolean;
+   ondelete?:(row: Row) => void
      downloadlabel?: string;
 isTableLoading?:boolean;
    submitFunctionsdata?: (value: any) => void;

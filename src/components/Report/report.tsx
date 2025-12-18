@@ -127,8 +127,6 @@ export const Report = (props: Report): JSX.Element => {
   const [status, setStatus] = useState<Array<status>>([])
   const [reportId, setReportId] = useState<Number>(0)
   const [siteName, setSiteName] = useState<Array<siteName>>([])
-console.log(reportId);
-
   const [apicall, setisApicall] = useState<boolean>(false)
   const [reportdata, setReportdata] = useState<Array<any>>([])
   const [edit, setEdit] = useState<boolean>(false)
@@ -143,123 +141,15 @@ console.log(reportId);
     [],
   )
 
-  const sortByContentText = (items) => {
-    return items.slice().sort((a, b) => {
-      const textA = a?.content?.props?.children || ''
-      const textB = b?.content?.props?.children || ''
-      return textA.localeCompare(textB)
-    })
-  }
 
   const [currentReportId, setCurrentReportId] = useState<string>('')
-  console.log(availableParameters, 'availableParameters')
-  useEffect(() => {
-    if (!Array.isArray(Parameter) || Parameter.length === 0) return
-if (isOpen) return; 
-    // build quick lookup map: id -> name
-    const paramMap = new Map<number, string>()
-    Parameter.forEach((p) => {
-      const id = Number(p.parameterId)
-      if (!Number.isNaN(id)) paramMap.set(id, String(p.parameterName).trim())
-    })
-
-    // mapped dropdown items (unchanged)
-    const mapped = Parameter.map((param) => ({
-      id: String(param.parameterId),
-      content: <div>{param.parameterName}</div>,
-    }))
-    console.log(mapped);
-    
-    setAvailableParameters(mapped)
-    setSelectedParameters([])
-
-    if (tableValue.length > 0) {
-      const updatedTableValue = tableValue.map((item) => {
-        let parameterName = item.parameterName || ''
-
-        // helper: normalize parameterIds into number array
-        const normalizeIds = (raw: any): number[] => {
-          if (raw == null) return []
-          if (Array.isArray(raw)) {
-            return raw
-              .map((v) => (typeof v === 'string' ? v.trim() : v))
-              .map(Number)
-              .filter((n) => !Number.isNaN(n))
-          }
-          if (typeof raw === 'number') return [raw]
-          if (typeof raw === 'string') {
-            // split by anything that's not a digit (commas, pipes, spaces)
-            const parts = raw.split(/[^0-9]+/).filter(Boolean)
-            return parts.map(Number).filter((n) => !Number.isNaN(n))
-          }
-          return []
-        }
-
-        const ids = normalizeIds(item.parameterIds)
-
-        if (ids.length > 0) {
-          // map ids -> names using paramMap (preserve given order)
-          const names = ids
-            .map((id) => paramMap.get(id) ?? '')
-            .filter((n) => n !== '')
-            .join(', ')
-
-          parameterName = names
-        } else {
-          // Fallback: item.parameterIds not present or empty.
-          // Try to detect known parameter names inside the existing parameterName string
-          // and produce a comma-separated list in the original order.
-          const rawNameStr = String(item.parameterName || '').trim()
-
-          if (rawNameStr) {
-            // find occurrences of each known parameter name and keep those that appear
-            // preserve order by indexOf in the raw string
-            const found: { name: string; idx: number }[] = []
-            for (const [_, name] of paramMap) {
-              const idx = rawNameStr.indexOf(name)
-              if (idx !== -1) found.push({ name, idx })
-            }
-            if (found.length > 0) {
-              // sort by where they appear in the raw string
-              found.sort((a, b) => a.idx - b.idx)
-              const names = Array.from(new Set(found.map((f) => f.name))).join(
-                ', ',
-              )
-              parameterName = names
-            } else {
-              // Last-resort: try to split concatenated words by detecting boundaries between a
-              // lowercase char followed by an uppercase char or common separators and join with comma+space.
-              const heuristic = rawNameStr
-                .replace(/[_|\/\\]/g, ', ')
-                // insert a comma between a lowercase letter or digit followed by an uppercase letter (e.g. "SiteDetailsDaily" -> "SiteDetails, Daily")
-                .replace(/([a-z0-9])([A-Z])/g, '$1, $2')
-                .replace(/,\s*,+/g, ',')
-                .replace(/\s{2,}/g, ' ')
-                .trim()
-              parameterName = heuristic !== rawNameStr ? heuristic : rawNameStr
-            }
-          } else {
-            parameterName = ''
-          }
-        }
-
-        return {
-          ...item,
-          parameterName,
-        }
-      })
-
-      setTableValue(updatedTableValue)
-    }
-  }, [Parameter, tableValue.length,isOpen])
-
   const Id = sessionStorage.getItem('userId')
 useQueriesFn([
    
     {
       queryKey: ReportsQuery.GET_ALL_PARAMETER,
       api: Reportsservices.FetchAllParameter,
-     setState: (data: Array<Row>) => {
+     setState: (data: Array<any>) => {
   const updated = data.map((item) => {
     if (item.parameterName === "Sitedetails") {
       return { ...item, parameterName: "Site Details" };
@@ -267,10 +157,15 @@ useQueriesFn([
     if (item.parameterName === "SpecificYield HeatMap") {
       return { ...item, parameterName: "Specific Yield HeatMap" };
     }
+     if (item.parameterName === "Inverter SpecificYield Details") {
+      return { ...item, parameterName: "Inverter Specific Yield Details" };
+    }
+      if (item.parameterName === "Actual and Irradiation Chart") {
+      return { ...item, parameterName: "Energy Generation and Irradiation Chart" };
+    }
     return item;
   });
 
-  console.log(updated, "updated data");
   setParameter(updated);
 }
 
@@ -311,36 +206,39 @@ useQueriesFn([
      {
       queryKey: ReportsQuery.GET_ALL_REPORTS,
       api: Reportsservices.FetchAllReportss,
-      setState: (data: Array<Row>) => {
-        const modified = data.map((item) => {
-          let parameterName = item.parameterName || ''
-          if (
-            item.parameterIds &&
-            Array.isArray(item.parameterIds) &&
-            Parameter.length > 0
-          ) {
-            const parameterNames = item.parameterIds
-              .map((paramId) => {
-                const param = Parameter.find((p) => p.parameterId === paramId)
-                return param ? param.parameterName : ''
-              })
-              .filter((name) => name !== '')
-              .join(', ')
+setState: (data: Array<Row>) => {
+  const parameterLabelMap: Record<string, string> = {
+    Sitedetails: 'Site Details',
+    'SpecificYield HeatMap': 'Specific Yield HeatMap',
+    'Inverter SpecificYield Details': 'Inverter Specific Yield Details',
+    'Actual and Irradiation Chart':
+      'Energy Generation and Irradiation Chart',
+  }
 
-            if (parameterNames) {
-              parameterName = parameterNames
-            }
-          }
+  const modified = data.map((item) => {
+    let parameterName = item.parameterName
+    if (Array.isArray(parameterName)) {
+      parameterName = parameterName
+        .map((p) => parameterLabelMap[p] ?? p)
+        .join(', ')
+    } else {
+      parameterName = parameterLabelMap[parameterName] ?? parameterName
+    }
 
-          return {
-            ...item,
-            status: item.status === 1 ? 'Active' : 'Inactive',
-            range: item.range === 'DGR' ? 'Predefined daily report' : item.range,
-            parameterName: parameterName,
-          }
-        })
-        setTableValue(modified)
-      },
+    return {
+      ...item,
+      status: item.status === 1 ? 'Active' : 'Inactive',
+      range:
+        item.range === 'DGR'
+          ? 'Predefined daily report'
+          : item.range,
+      parameterName,
+    }
+  })
+  setTableValue(modified)
+}
+,
+
       id:Id
     },
   ]
@@ -400,7 +298,6 @@ useQueriesFn([
       const errorMessage =
         error instanceof Error ? error.message : 'Submission error'
       toast.error(`Error preparing report: ${errorMessage}`)
-      console.error('Submission error:', error)
     }
   }
 
@@ -458,7 +355,6 @@ useQueriesFn([
       const errorMessage =
         error instanceof Error ? error.message : 'Update error'
       toast.error(`Error preparing report update: ${errorMessage}`)
-      console.error('Update error:', error)
     }
   }
 
