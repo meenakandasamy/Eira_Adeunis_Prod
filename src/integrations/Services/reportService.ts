@@ -42,20 +42,24 @@ export const FetchAllReportss = async (Id:number) => {
   }
 }
 export const FetchReportDownload = async (Id: number) => {
+  // 1. Open the window IMMEDIATELY so the browser sees it as a user action
+  const newWindow = window.open("about:blank", "_blank");
+
+  if (!newWindow) {
+    console.error("Popup blocked! Please allow popups for this site.");
+    return;
+  }
+
   try {
     const url = `${ReportsEndpoints.basestart}${ReportsEndpoints.getBlockReportdownload}/${Id}`;
-console.log(url);
-
-    const newWindow = window.open(url);
-
-    if (!newWindow) {
-      console.error("Popup blocked or window failed to open");
-    } else {
-      console.log("Download started:", newWindow);
-    }
+    
+    // 2. Now that the window is already open, just change its URL
+    newWindow.location.href = url;
 
   } catch (error: any) {
     console.error("Error fetching Reports:", error.message);
+    // 3. Close the blank window if something goes wrong
+    newWindow.close();
     throw error;
   }
 };

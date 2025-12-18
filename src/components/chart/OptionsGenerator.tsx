@@ -97,7 +97,7 @@ Else
         <section>
           <div class="font-medium text-gray-800 dark:text-gray-100 mb-1">Definitions</div>
           <ul class="list-disc list-inside space-y-1 text-[13px]">
-            <li><b>Expected PR (Performance Ratio):</b> Forecasted system efficiency, typically derived from <i>PVsyst</i>.</li>
+            <li><b>Actual PR (Performance Ratio):</b> Measured system efficiency based on actual plant performance </li>
             <li><b>Set Point:</b> Percentage of inverter capacity available after curtailment.</li>
             <li><b>Deemed Generation:</b> Energy lost due to curtailment, used for performance analysis.</li>
           </ul>
