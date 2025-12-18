@@ -378,7 +378,7 @@ const fields: Array<Field> = [
     {
       name: 'toDate',
       label: 'To Date',
-      type: 'date',
+      type: 'text',
       required: true,
       disabled: true, // make it read-only, auto-calculated
       styles: {
