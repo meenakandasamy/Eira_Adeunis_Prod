@@ -166,7 +166,7 @@ export const TableRowComponent = ({
                   : (optionPopup?.(row) ?? '-')}
                 <Download
                   className="w-4 h-4 cursor-pointer text-gray-900 hover:text-blue-500"
-                  onClick={() => ondownloadreport(row)}
+                  onClick={() => onDownloaddata(row)}
                 />
               </div>
             )  : headcell.id === 'documentaction' ? (
