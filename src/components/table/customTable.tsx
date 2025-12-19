@@ -57,7 +57,10 @@ export const CustomTable = ({
   onClick,
   clickableColumn,
   isTableLoading,
+    roleId,  
+
 }: TableProps) => {
+  console.log('CustomTable received roleId:', roleId, typeof roleId)
    const form = useAppForm({
       defaultValues: initialValues,
       onSubmit: ({ value }) => {
@@ -233,6 +236,8 @@ const ackflag=customerConfig?.edit===1?true:false;
 
 
 function optionPopup(row: Row) {
+    console.log('optionPopup - pageName:', pageName, 'roleId:', roleId, 'condition:', pageName === "Site Configuration" && roleId === 303) // Add this line
+
   return (
     <div className="flex items-center gap-2">
 
@@ -248,8 +253,7 @@ function optionPopup(row: Row) {
       </Button>
 
       {/* Show Find & Replace button ONLY for Site Configuration */}
-      {pageName === "Site Configuration" && (
-        <Button
+{pageName === "Site Configuration" && roleId === 303 && (        <Button
           variant="ghost"
           disabled={!access.hasUpdateAccess}
           size="icon"
