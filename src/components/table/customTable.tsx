@@ -432,52 +432,58 @@ function optionackPopup(row: Row) {
             {isTableLoading ? ( <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>):(
-            <div
-              className={
-                filteredRows.length > 10
-                  ? 'max-h-[600px] w-full overflow-auto'
-                  : 'overflow-visible'
-              }
-            >
-              <Table key={pageName} className="dark:text-gray-100">
-                <TableHeader>
-                  <TableHeaderRow
-                    headcells={handledHeadCells}
-                    sortConfig={sortConfig}
-                    onSort={handleSort}
-                  />
-                </TableHeader>
-                <TableBody>
-                  {paginatedRows.map((row, idx) => (
-                    <TableRowComponent
-                      key={idx}
-                      row={row}
-                      optionackPopup={optionackPopup}
-                      headcells={handledHeadCells}
-                      optionPopup={optionPopup}
-                      onClick={handleOnclick}
-                      handlestatus={handleOnclick}
-                      Downloaddata={handleDownload}
-                      ftpbutton={handleftpbutton}
-                      clickableColumn={clickableColumn}
-                      selectedRowId={''}
-                      ondownloadreport={handleReport}
-                      optioneyePopup={handleEyechange}
-                      onCheckeddataChange={handleChckbox}
-                    />
-                  ))}
-                </TableBody>
-              </Table>
 
-              {/* Pagination */}
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={goToPage}
-                rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={handlePageSizeChange}
-              />
-            </div>)}
+     <div className="flex flex-col h-full">
+  <div
+    className={
+      filteredRows.length > 10
+        ? 'max-h-[600px] w-full overflow-auto flex-1'
+        : 'overflow-visible flex-1'
+    }
+    style={{ fontSize: 'inherit' }}
+  >
+    <Table key={pageName} className="dark:text-gray-100">
+      <TableHeader>
+        <TableHeaderRow
+          headcells={handledHeadCells}
+          sortConfig={sortConfig}
+          onSort={handleSort}
+        />
+      </TableHeader>
+      <TableBody>
+        {paginatedRows.map((row, idx) => (
+          <TableRowComponent
+            key={idx}
+            row={row}
+            optionackPopup={optionackPopup}
+            headcells={handledHeadCells}
+            optionPopup={optionPopup}
+            onClick={handleOnclick}
+            handlestatus={handleOnclick}
+            Downloaddata={handleDownload}
+            ftpbutton={handleftpbutton}
+            clickableColumn={clickableColumn}
+            selectedRowId={''}
+            ondownloadreport={handleReport}
+            optioneyePopup={handleEyechange}
+            onCheckeddataChange={handleChckbox}
+          />
+        ))}
+      </TableBody>
+    </Table>
+  </div> {/* Close scrollable div here */}
+
+  {/* Pagination - OUTSIDE the scrollable div */}
+  <div className="sticky bottom-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 pt-2">
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      onPageChange={goToPage}
+      rowsPerPage={rowsPerPage}
+      onRowsPerPageChange={handlePageSizeChange}
+    />
+  </div>
+</div>)}
           </CardContent>
         </Card>
      
