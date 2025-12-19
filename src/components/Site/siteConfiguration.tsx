@@ -789,6 +789,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     .map((v) => Number(v.split('--')[1]))
    
 }
+console.log(idss);
+
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
     )
@@ -805,6 +807,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     const ids = data.userName.map((v) => Number(v.split('--')[1]))
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
+      console.log(ids);
+      
     const multipleControllerValue =
       String(data.multipleController) === 'Yes' ? true : false
     const {
@@ -850,6 +854,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           { siteId: data.siteId?.toString() || '', site: payload },
         
         )
+        console.log(payload);
+        
       putMutation.mutate(
         { siteId: data.siteId?.toString() || '', site: payload },
         {

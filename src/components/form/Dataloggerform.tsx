@@ -63,9 +63,9 @@ export function Dataloggerform({
 
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
-    label: 'text-sm font-medium text-gray-500',
+    label: 'text-sm font-medium text-gray-500 dark:text-gray-400',
     input:
-      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
+      'w-full h-9 px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600  bg-gray-100 dark:bg-gray-800 focus:outline-none dark:text-gray-500 focus:ring-2 focus:ring-blue-300 text-gray-400 select-none cursor-not-allowed',
   };
 
   return (
@@ -84,7 +84,7 @@ export function Dataloggerform({
         <div className="flex justify-center mb-4">
           <label
             htmlFor={label}
-            className={styles?.label || 'text-2xl font-bold text-gray-800'}
+            className={styles?.label || 'text-2xl font-bold text-gray-800 '}
           >
             {label}
           </label>
@@ -121,7 +121,7 @@ export function Dataloggerform({
           className="grid grid-cols-4 gap-2 md:gap-2 items-center"
         >
           {/* S.No */}
-          <div className="text-center  text-gray-700 font-medium ">
+          <div className="text-center  text-gray-700 dark:text-white font-medium ">
             {rowIndex + 1}
           </div>
 
@@ -133,7 +133,7 @@ export function Dataloggerform({
                 validators={validationSchema(rowFields[0])}
               >
                 {(fieldProps) => (
-                  <fieldProps.onlylabel label={rowFields[0].label} />
+                  <fieldProps.onlylabel label={rowFields[0].label}  />
                 )}
               </form.AppField>
             )}
@@ -203,7 +203,8 @@ export function Dataloggerform({
 
 
           {/* Footer Buttons */}
-          <div className="bg-white pt-4 pb-2 border-t border-gray-200">
+          <div className="'bg-white dark:bg-gray-900'
+ pt-4 pb-2 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row justify-end gap-3 px-4">
               <form.AppForm>
                 <form.buttonField
