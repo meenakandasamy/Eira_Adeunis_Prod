@@ -43,6 +43,7 @@ export const CustomTable = ({
   submitFunctionsdata,
   tabsData,
     options,
+    istooltip,
   functions = {},
   onTabChange = () => {},
   onAcknowledgeChange,
@@ -453,8 +454,9 @@ function optionackPopup(row: Row) {
                       optionPopup={optionPopup}
                       onClick={handleOnclick}
                       handlestatus={handleOnclick}
-                      Downloaddata={handleDownload}
+                      onDownloaddata={handleDownload}
                       ftpbutton={handleftpbutton}
+                      istooltip={istooltip}
                       clickableColumn={clickableColumn}
                       selectedRowId={''}
                       ondownloadreport={handleReport}

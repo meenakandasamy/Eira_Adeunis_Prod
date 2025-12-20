@@ -6,6 +6,12 @@ import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Eye, Download,Trash2  } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 export const TableRowComponent = ({
   row,
   headcells,
@@ -23,6 +29,7 @@ export const TableRowComponent = ({
   cellRenderers,
   selectedRowId,
   onDownloaddata,
+  istooltip,
 }: {
   row: Row
   selectedRowId: string
@@ -36,6 +43,7 @@ export const TableRowComponent = ({
   ftpbutton?: (data: Row) => void
   onClick?: (row: Row) => void
   onDelete?:(row: Row) => void
+  istooltip?:boolean
   clickableColumn?: string
   onAcknowledgeChange?: (row: Row) => void
   downloadExcel?: (row: Row) => void
@@ -46,7 +54,10 @@ export const TableRowComponent = ({
 
   cellRenderers?: Record<string, CellRenderer>
 }) => (
-  <TableRow>
+  <TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger asChild>
+  <TableRow >
     {headcells.map(
       (headcell) =>
         headcell.view &&
@@ -184,7 +195,24 @@ export const TableRowComponent = ({
               '-'
             ) : headcell.id.includes('Date') && row[headcell.id] ? (
               formatDate(row[headcell.id], 'yyyy-mm-dd')
-            ) : headcell.id === 'performanceRatio' ? (
+            ) 
+//             : istooltip ? (
+        
+              
+//   <TooltipProvider>
+//     <Tooltip>
+//       <TooltipTrigger asChild>
+//         <span className="cursor-pointer">
+//           {row[headcell.id]}
+//         </span>
+//       </TooltipTrigger>
+//       <TooltipContent>
+//         <p>{row.tooltipvalue}</p>
+//       </TooltipContent>
+//     </Tooltip>
+//   </TooltipProvider>
+// )
+: headcell.id === 'performanceRatio' ? (
               <span
                 className={
                   row[headcell.id] == 0
@@ -201,4 +229,14 @@ export const TableRowComponent = ({
         ),
     )}
   </TableRow>
+      </TooltipTrigger>
+
+    {istooltip && (
+      <TooltipContent>
+        <p>{row.tooltipvalue}</p>
+      </TooltipContent>
+    )}
+  </Tooltip>
+</TooltipProvider>
+
 )

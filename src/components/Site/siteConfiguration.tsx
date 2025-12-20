@@ -262,10 +262,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [isSubscriptionSaving, setIsSubscriptionSaving] = useState(false)
   const [isSubscriptionEdit, setIsSubscriptionEdit] = useState(false)
   const [editingSubscriptionId, setEditingSubscriptionId] = useState<number | null>(null)
- 
-
-  console.log(formFields);
-  
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -525,7 +521,6 @@ const replaceFormOptions = {
 
       setSubscriptionRows(mappedRows)
     } catch (error) {
-      console.error('Failed to load subscriptions', error)
       toast.error('Failed to load subscriptions for this site')
       setSubscriptionRows([])
     } finally {
@@ -571,7 +566,6 @@ const replaceFormOptions = {
       resetSubscriptionForm()
     } catch (error) {
       toast.error('Failed to save subscription')
-      console.error('Subscription save error', error)
     } finally {
       setIsSubscriptionSaving(false)
     }
@@ -594,9 +588,6 @@ const replaceFormOptions = {
 
   function onSubmit(data: SiteDTO): void {
         setisApicall(true)
-
-    console.log(data);
-    
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
     }
@@ -610,8 +601,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     const customerName = customer.find(
       (v) => v.customerName === data.customerName,
     )?.customerId||session.customerId
-    console.log(customerName);
-    
+
     let sites: number[] = [];
     if (data.siteNames && data.siteNames.length > 0) {
   sites = data.siteNames
@@ -749,10 +739,12 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setImagechange(false)
                   setCountryId(null)
+                   setisApicall(false)
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
               setIsOpen(true)
+               setisApicall(false)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -773,6 +765,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
+    console.log(data);
+    
         setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const onlyTimezoneUpdate = String(data.timezoneName || '')
@@ -785,6 +779,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     .map((v) => Number(v.split('--')[1]))
    
 }
+console.log(idss);
+
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
     )
@@ -799,6 +795,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
 }
     const siteNameId = siteName?.siteId === undefined ? true : false
     const ids = data.userName.map((v) => Number(v.split('--')[1]))
+    console.log(ids);
+    
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
     const multipleControllerValue =
@@ -846,6 +844,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           { siteId: data.siteId?.toString() || '', site: payload },
         
         )
+        
       putMutation.mutate(
         { siteId: data.siteId?.toString() || '', site: payload },
         {
@@ -854,6 +853,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setImagechange(false)
                setStateDropdown([])
+                setisApicall(false)
             setFormFields(defaultValues)
                       setisApicall(false)
           },
@@ -921,10 +921,11 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setFormFields(defaultValues)
             setImagechange(false)
+             setisApicall(false)
                    setStateDropdown([])
           },
           onError: (error: any) => {
-            // setFormFields(defaultValues)
+          setisApicall(false)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')

@@ -8,10 +8,12 @@ export enum SiteoverviewQuery {
   GET_ALL_STRING = 'getAllString',
   GET_ALL_INVERTER = 'getAllInverter',
   GET_ALL_EQUIPMENT = 'getEquipment',
-  GET_ALL_SENSORS='getAllsensors'
+  GET_ALL_SENSORS='getAllsensors',
+  GET_INVERTER_STATUS='getIverterstatus'
 }
 enum SiteoverviewEndpoints {
   getAllSitedetails = import.meta.env.VITE_SITE_DETAILS,
+  getIverterstatus=import.meta.env.VITE_INVERTER_STATUS,
   getAllInverter = import.meta.env.VITE_SITE_BASE_INVERTER,
   getAllString = import.meta.env.VITE_SITE_BASE_STRING,
    getAllsensors = import.meta.env.VITE_SITE_BASE_SENSORS,
@@ -32,6 +34,33 @@ export const FetchAllInverter = async (SiteId: string | number,irradiation:strin
     throw error
   }
 }
+// export const postAllInverterstatus = async (EquipmentId: any ) => {
+//   try {
+//     const response = await baseUrl.post(
+//       `${SiteoverviewEndpoints.getIverterstatus}/${EquipmentId}`,
+//     )
+//     return response.data
+//   } catch (error: any) {
+//     throw error
+//   }
+// }
+
+export const postAllInverterstatus = async (data: { status: any}) => {
+
+  
+  try {
+   
+    
+    const response = await Datacollect.post(
+      `${SiteoverviewEndpoints.getIverterstatus}`,
+      data.status,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('Error adding Site:', error.message);
+    throw error;
+  }
+};
 export const FetchAllMeter = async (SiteId: string | number) => {
   try {
     const response = await baseUrl.get(
@@ -95,4 +124,6 @@ export const SiteOverviewService = {
   FetchAllEquipement,
   FetchAllInverter,
   FetchAllSensors,
+  postAllInverterstatus,
+
 }

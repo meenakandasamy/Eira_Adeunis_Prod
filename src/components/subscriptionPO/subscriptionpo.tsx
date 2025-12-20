@@ -443,6 +443,7 @@ const fields: Array<Field> = [
     });
     setEdit(false);
     setIsOpen(true);
+    setPovalue([])
   };
 
   const handleClose = () => {
