@@ -81,15 +81,22 @@ console.log(list);
  const modified = list.map((item: any, index: number) => {
   console.log(`🟡 ITEM ${index}:`, item);
 
+  // Format dates from YYYY-MM-DD to DD-MM-YYYY
+  const formatDate = (dateString: string | null | undefined): string => {
+    if (!dateString) return '-';
+    const date = dayjs(dateString);
+    return date.isValid() ? date.format('DD-MM-YYYY') : '-';
+  };
+
   return {
     ...item,
     siteName: item.siteName,
     poNumber: item.poNumber,
     plan: item.subscriptionPlan,
 
-    // ✅ USE DIRECTLY — ALREADY FORMATTED BY BACKEND
-    fromDate: item.formattedPoFromDate ?? '-',
-    toDate: item.formattedPoToDate ?? '-',
+    // Format dates to DD-MM-YYYY format
+    fromDate: formatDate(item.formattedPoFromDate),
+    toDate: formatDate(item.formattedPoToDate),
 
     status: item.status === 1 ? 'Active' : 'Inactive',
 
@@ -544,13 +551,21 @@ setPovalue(poDetailsWithDocName);
     console.log(row?.poDetails);
     
     if (option === 'Edit') {
+      // Convert DD-MM-YYYY format back to Date object for date picker
+      const parseDate = (dateString: string | null | undefined): Date | string => {
+        if (!dateString || dateString === '-') return '';
+        // Try parsing DD-MM-YYYY format first, then fallback to YYYY-MM-DD
+        const date = dayjs(dateString, ['DD-MM-YYYY', 'YYYY-MM-DD'], true);
+        return date.isValid() ? date.toDate() : '';
+      };
+
       const filteredValues: any = {
         siteName: row.siteName || selectedSiteName,
         siteId: selectedSiteId,
         plan: row.plan || '',
         poNumber: row.poNumber || '',
-        fromDate: row.fromDate || '',
-        toDate: row.toDate || '',
+        fromDate: parseDate(row.fromDate) || parseDate(row.formattedPoFromDate) || '',
+        toDate: parseDate(row.toDate) || parseDate(row.formattedPoToDate) || '',
         status: row.status || 'Active',
         emailId: row.emailId || '',
       sub_detailsId: row.sub_detailsId,  

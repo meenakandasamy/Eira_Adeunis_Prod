@@ -194,7 +194,10 @@ export const TableRowComponent = ({
             ): !row[headcell.id] && row[headcell.id] !== 0 ? (
               '-'
             ) : headcell.id.includes('Date') && row[headcell.id] ? (
-              formatDate(row[headcell.id], 'yyyy-mm-dd')
+              // Check if already in DD-MM-YYYY format (doesn't contain time)
+              typeof row[headcell.id] === 'string' && /^\d{2}-\d{2}-\d{4}$/.test(row[headcell.id])
+                ? row[headcell.id]
+                : formatDate(row[headcell.id], 'dd-mm-yyyy')
             ) 
 //             : istooltip ? (
         
