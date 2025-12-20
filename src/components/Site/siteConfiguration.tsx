@@ -850,10 +850,6 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           { siteId: data.siteId?.toString() || '', site: payload },
         
         )
-<<<<<<< HEAD
-        console.log(payload);
-=======
->>>>>>> eaa5cc40334942afd5ee2800cd36b9395713d450
         
       putMutation.mutate(
         { siteId: data.siteId?.toString() || '', site: payload },
