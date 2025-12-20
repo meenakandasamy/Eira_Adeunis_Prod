@@ -218,7 +218,29 @@ async function onSubmit(data: any): Promise<void> {
       onError: (error: any) => {
         console.error('SAVE ERROR 👉', error);
         setisApicall(false);
-        toast.error('Validation failed');
+        
+        // Extract specific error message from backend
+        const errorMessage = 
+          typeof error?.response?.data === 'string'
+            ? error.response.data
+            : error?.response?.data?.message ||
+              error?.response?.data?.statusDescription ||
+              error?.response?.data?.error ||
+              error?.message ||
+              'Validation failed';
+        
+        // Show specific error messages
+        if (errorMessage.toLowerCase().includes('po number') || 
+            errorMessage.toLowerCase().includes('po number exist') ||
+            errorMessage.toLowerCase().includes('po already')) {
+          toast.error('PO number already exists');
+        } else if (errorMessage.toLowerCase().includes('date') && 
+                   (errorMessage.toLowerCase().includes('overlap') || 
+                    errorMessage.toLowerCase().includes('overlapping'))) {
+          toast.error('Date range overlaps with existing subscription');
+        } else {
+          toast.error(errorMessage);
+        }
       },
     }
   );
@@ -271,9 +293,32 @@ async function onUpdate(data: any): Promise<void> {
         setIsOpen(false);
         setisApicall(false);
       },
-      onError: () => {
+      onError: (error: any) => {
+        console.error('UPDATE ERROR 👉', error);
         setisApicall(false);
-        toast.error('Validation failed');
+        
+        // Extract specific error message from backend
+        const errorMessage = 
+          typeof error?.response?.data === 'string'
+            ? error.response.data
+            : error?.response?.data?.message ||
+              error?.response?.data?.statusDescription ||
+              error?.response?.data?.error ||
+              error?.message ||
+              'Validation failed';
+        
+        // Show specific error messages
+        if (errorMessage.toLowerCase().includes('po number') || 
+            errorMessage.toLowerCase().includes('po number exist') ||
+            errorMessage.toLowerCase().includes('po already')) {
+          toast.error('PO number already exists');
+        } else if (errorMessage.toLowerCase().includes('date') && 
+                   (errorMessage.toLowerCase().includes('overlap') || 
+                    errorMessage.toLowerCase().includes('overlapping'))) {
+          toast.error('Date range overlaps with existing subscription');
+        } else {
+          toast.error(errorMessage);
+        }
       },
     }
   );
@@ -353,7 +398,7 @@ const fields: Array<Field> = [
     {
       name: 'fromDate',
       label: 'From Date',
-      type: 'date',
+      type: 'mui-date',
       required: true,
       onChange: (_name: string, value: Date, form: any) => {
         form.setFieldValue('fromDate', value);
@@ -378,7 +423,7 @@ const fields: Array<Field> = [
     {
       name: 'toDate',
       label: 'To Date',
-      type: 'text',
+      type: 'mui-date',
       required: true,
       disabled: true, // make it read-only, auto-calculated
       styles: {
@@ -584,6 +629,7 @@ setPovalue(poDetailsWithDocName);
               submitFunction={(data) => (edit ? onUpdate(data) : onSubmit(data))}
               onClose={handleClose}
               fields={fields}
+              fielddata={[]}
              headcelldata={headCell}
              rowdata={povalue}
               options={options}

@@ -5,6 +5,7 @@ import { PasswordField } from '@/components/form/PasswordTextfield'
 import { SelectField } from '@/components/form/selectField'
 import { TextArea } from '@/components/form/TextArea'
 import { DatePicker } from '@/components/form/DatePicker'
+import { MuiDatePicker } from '@/components/form/MuiDatePicker'
 import { buttonField } from '@/components/form/ButtonField'
 import { TimePickers } from '@/components/form/Time'
 import { Toaster } from '@/components/form/Toast'
@@ -24,6 +25,7 @@ export const { useAppForm } = createFormHook({
     TextArea,
     onlylabel,
     DatePicker,
+    MuiDatePicker,
     Bottomselect,
     MultiSelect,
     TimePickers,

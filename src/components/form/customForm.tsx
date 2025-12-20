@@ -195,6 +195,18 @@ export function CustomForm({
                         // required={fieldItem.required}
                         disabled={fieldItem.disabled}
                       />
+                    ) : fieldItem.type === 'mui-date' ? (
+                      <fieldProps.MuiDatePicker
+                        label={fieldItem.label}
+                        styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
+                        }
+                        onChange={(_name: string, date: Date) => {
+                          fieldItem.onChange?.(fieldItem.name, date, form)
+                          form.setFieldValue(fieldItem.name, date)
+                        }}
+                        disabled={fieldItem.disabled}
+                      />
                     ) : fieldItem.type === 'time' ? (
                       <fieldProps.TimePickers
                         label={fieldItem.label}
