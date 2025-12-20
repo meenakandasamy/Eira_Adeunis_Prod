@@ -58,6 +58,7 @@ isTableLoading?:boolean;
    ondelete?:(row: Row) => void
      downloadlabel?: string;
 isTableLoading?:boolean;
+istooltip?:boolean;
    submitFunctionsdata?: (value: any) => void;
     initialValues?: Record<string, any>;
   rows: Array<Row>;

@@ -5,11 +5,12 @@ import type { HeadCell, Row, Tab } from '@/types/table'
 
 // import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime'
-import {
+import {useMutationFn,
   useQueriesFn,
   useQueriesFnWithId,
   useQueriesFnWithIdd,
 } from '@/utils/common/queryUtils'
+
 import { CustomTable } from '@/components/table/customTable'
 
 import Loader from '@/utils/common/components/loader'
@@ -33,9 +34,11 @@ export default function SitOverview(): JSX.Element {
   const { siteName, siteId } = useSearch({ from: '/user/siteoverview' })
   const [siteDetails, setSiteDetails] = useState<Array<Row>>([])
   const [Sensorsdata, setSensorsdata] = useState<Array<Row>>([])
+  const [Inverterstatus,setInverterstatus] = useState<Array<any>>([])
   const storedSiteId = localStorage.getItem('selectedSiteId');
   const storedSiteName = localStorage.getItem('selectedSiteName');
   const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
+console.log(Inverterstatus);
 
    const [siteIddata, setSiteIddata] = useState<number | null>(
      getSelectedSiteId(),
@@ -63,7 +66,10 @@ export default function SitOverview(): JSX.Element {
   SiteoverviewQuery.GET_ALL_STRING,
   SiteoverviewQuery.GET_ALL_INVERTER,
 ];
-
+  const postMutation = useMutationFn(
+    SiteOverviewService.postAllInverterstatus,
+    SiteoverviewQuery.GET_INVERTER_STATUS,
+  )
 useEffect(() => {
   const interval = setInterval(() => {
     keys.forEach(key =>
@@ -79,6 +85,37 @@ useEffect(() => {
         setSelectedRole(Sitedata[0].siteName)
       }
     }, [Sitedata, siteIddata])
+const latestEndTimeByEquipment = Object.values(
+  Inverterstatus.reduce((acc, item) => {
+    const existing = acc[item.equipmentId];
+
+    if (
+      !existing ||
+      new Date(item.endTime) > new Date(existing.endTime)
+    ) {
+      acc[item.equipmentId] = item;
+    }
+
+    return acc;
+  }, {})
+);
+
+// Result: equipmentId + latest formattedEndTime
+const result = latestEndTimeByEquipment.map(item => ({
+  ...item,
+}));
+console.log(result);
+console.log(inverter);
+const statusMap = new Map(
+  result.map(item => [item.equipmentId, item.statusName])
+);
+
+const updatedInverter = inverter.map(inv => ({
+  ...inv,
+  tooltipvalue: statusMap.get(inv.equipmentId) ?? inv.statusName
+}));
+console.log(updatedInverter);
+
 
   const inverterHeadCells: HeadCell[] = [
     {
@@ -268,7 +305,7 @@ useEffect(() => {
 
   const tabledata =
     tabvalue === 'inverter'
-      ? inverter
+      ? updatedInverter
       : tabvalue === 'stringdata'
         ? allString
         : tabvalue === 'sensors'
@@ -360,6 +397,21 @@ useEffect(() => {
           .map((equip: any) => equip.equipmentId)
 
         setEquipmentIds(ids)
+        const today = new Date().toISOString().split('T')[0];
+
+  const payload = {
+    equipmentIds: ids, // "71,72"
+    fromDate: today,
+    toDate: today,
+  };
+
+  postMutation.mutate({
+    status: payload,
+  } ,   {
+          onSuccess: (response) => {
+            setInverterstatus(response);
+          },
+        },);
       },
       id: siteIddata,
     },
@@ -452,6 +504,7 @@ useEffect(() => {
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
+            istooltip={true}
             tabsData={tabs}
             onTabChange={handletabchange}
             customSelectOptions={{

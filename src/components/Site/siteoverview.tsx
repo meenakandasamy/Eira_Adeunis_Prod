@@ -239,30 +239,6 @@ console.log(filteredData);
     fetchChart()
   }, [dateRange, rangeType, allequipment, selectedSite, sitess, chartType])
 
-  // Excluded and static keys
-  const excludedKeys = [
-    'ambientTemperature',
-    'displayName',
-    'equipmentId',
-    'irradiance',
-    'lastUpdated',
-    'serialNo',
-  ]
-  const staticKeys = [
-    'installationCapacity',
-    'sumOfTodayEnergy',
-    'cuf',
-    'irradiation',
-    'specificYield',
-    'moduleTemperature',
-    'invertersCapacity',
-    'sumOfActivePower',
-    'co2',
-    'performanceRatio',
-    'ambientTemperature',
-    'irradiance',
-  ]
-
   return (
     <div>
       {isLoading ? (

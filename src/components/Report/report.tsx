@@ -687,7 +687,7 @@ const handleDownload = (row: any) => {
             Delete: true,
             downloadTemplate: true,
           }}
-          ondownloadreport={handleDownload}
+          onDownloaddata={handleDownload}
           onTabChange={handletabchange}
         />
       )}

@@ -38,9 +38,9 @@ const fromDate = twoDaysAgo.toISOString().split('T')[0];
 
   const headCells: HeadCell[] = [
    { id: 'siteName', label: 'Site Name', view: true, filterable: true },
-    { id: 'displayName', label: 'Equipment Name', view: true, filterable: true },
+    { id: 'equipmentName', label: 'Equipment Name', view: true, filterable: true },
     { id: 'errorMessage', label: 'Error Message', view: true, filterable: true },
-    { id: 'lastOccurence', label: 'Event Time', view: true, filterable: true },
+    { id: 'eventTime', label: 'Event Time', view: true, filterable: true },
     { id: 'priority', label: 'Priority', view: true, filterable: true },
       //  { id: 'eventOccurence', label: 'Occurence', view: true, filterable: true },
      { id: 'alertFlag', label: 'Alert Flag', view: true, filterable: true },
@@ -69,18 +69,16 @@ useEffect(() => {
   const rows = tabValue === 'activedata' ? activeData : tableValue;
   const tableHead =  tabValue==="history"?history:headCells;
 console.log(activeData,"activeData");
-function convertToUTC(timestamp: number | string) {
-  const date = new Date(Number(timestamp));
+// utils/dateFormatter.ts
+const formatDateTime = (value: string | null) => {
+  if (!value) return null;
 
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
+  // "19:12:2025 14:00"
+  const [datePart, timePart] = value.split(' ');
+  const [dd, mm, yyyy] = datePart.split(':');
 
-  const hours = String(date.getUTCHours()).padStart(2, "0"); // 24-hour format
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-
-  return `${year}-${month}-${day} ${hours}:${minutes}`;
-}
+  return `${yyyy}-${mm}-${dd} ${timePart}`;
+};
 
 
 
@@ -164,21 +162,19 @@ const statueinverter = [
 
     const formattedData = data
       .map((item: any) => {
-        const lastOccurenceValue =
-          item.alertFlag === "ERROR_ALERT"
-            ? formatDateTimeDDMMYYYY(item.lastOccurence)
-            : convertToUTC(item.lastOccurence);
+
 
         return {
           ...item,
           _rawDate: new Date(item.lastOccurence),
+            endTime:formatDateTime(item.endTime),
           priority:
             item.priority === 1
               ? "Low"
               : item.priority === 2
               ? "Medium"
               : "High",
-          lastOccurence: lastOccurenceValue,
+   
         };
       })
       .sort((a: any, b: any) => b._rawDate - a._rawDate);
@@ -196,22 +192,21 @@ queryKey: AlarmQuery.GET_ALL_SITE_ERROR_LIST,
 
     const formattedData = data
       .map((item: any) => {
-        const lastOccurenceValue =
-          item.alertFlag === "ERROR_ALERT"
-            ? formatDateTimeDDMMYYYY(item.lastOccurence)
-            : convertToUTC(item.lastOccurence);
+      
 
         return {
           ...item,
           _rawDate: new Date(item.lastOccurence),
-           ackFlag:item.ackFlag===true?"Acknowledged":"Released",
+        eventTime:formatDateTime(item.eventTime),
+        endTime:item.ackFlag ===true?item.ackDate:formatDateTime(item.endTime),
+           ackFlag:item.endTime ===null?"Active":item.ackFlag ===true?"Acknowledged":"Released",
           priority:
             item.priority === 1
               ? "Low"
               : item.priority === 2
               ? "Medium"
               : "High",
-          lastOccurence: lastOccurenceValue,
+        
         };
       })
       .sort((a: any, b: any) => b._rawDate - a._rawDate); // latest first
