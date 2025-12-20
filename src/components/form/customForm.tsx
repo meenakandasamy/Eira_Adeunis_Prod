@@ -69,7 +69,15 @@ export function CustomForm({
  
   
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
-  
+  const validDocuments = Array.isArray(rowdata)
+  ? rowdata.filter(
+      (doc: any) =>
+        doc?.documentName &&
+        doc.documentName !== '-' &&
+        doc?.fileUrl
+    )
+  : [];
+
 
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
@@ -351,12 +359,12 @@ export function CustomForm({
               </div>
             ))}
           </div>
-        {folderPath === 'Subscription PO' && (
+    {folderPath === 'Subscription PO' && (
   <div className="mt-2">
-    {Array.isArray(rowdata) && rowdata.length > 0 ? (
-      <DocumentTable  
+    {validDocuments.length > 0 ? (
+      <DocumentTable
         headcells={headcelldata}
-        rows={rowdata}
+        rows={validDocuments}
         pageName="Subscription PO"
         tabsData={[]}
         ondelete={handleDelete}
@@ -371,6 +379,7 @@ export function CustomForm({
     )}
   </div>
 )}
+
 
 
 {/* {label==="Update FTP Configuration Details"&&(
