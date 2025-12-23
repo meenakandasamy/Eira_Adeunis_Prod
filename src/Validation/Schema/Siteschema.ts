@@ -30,7 +30,7 @@ const SitePayloadSchema = z.object({
    siteId: z.number().optional(),
     sectorType: z.string().optional(),
   timezoneName:z. string(),
-  siteType:z. string().optional(),
+  siteType:z.string().optional(),
     alertsEmailId: z.string(),
   subsEmailId: z.string(),
   mobileNumber: z.string(),

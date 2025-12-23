@@ -7,9 +7,9 @@ import { SubscriptionTable } from '../table/SubscriptionTable'
 import { useQueryClient } from '@tanstack/react-query'
 import type { JSX } from 'react/jsx-runtime'
 import {
-useMutationFn,
-useQueriesFn,
-useQueriesFnWithId,
+  useMutationFn,
+  useQueriesFn,
+  useQueriesFnWithId,
 } from '@/utils/common/queryUtils'
 import { subscription } from '@/integrations/Services/subscription'
 import { CustomTable } from '@/components/table/customTable'
@@ -250,8 +250,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     subsEmailIdToggle: false,
     mobileNumberToggle: false,
     status: 'Active',
-    userName: [], // Add userName as empty array for multiselect
-    combinedSites: '', // Add combinedSites as empty array for multiselect
+    userName: [],
+    combinedSites: '',
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -261,7 +261,9 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [isSubscriptionLoading, setIsSubscriptionLoading] = useState(false)
   const [isSubscriptionSaving, setIsSubscriptionSaving] = useState(false)
   const [isSubscriptionEdit, setIsSubscriptionEdit] = useState(false)
-  const [editingSubscriptionId, setEditingSubscriptionId] = useState<number | null>(null)
+  const [editingSubscriptionId, setEditingSubscriptionId] = useState<
+    number | null
+  >(null)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [timezone, setTimezone] = useState<Array<any>>([])
@@ -270,14 +272,16 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const [sitetype, setSitetype] = useState<Array<any>>([])
   const [stateDropdown, setStateDropdown] = useState<State[]>([])
   const [CountryId, setCountryId] = useState<number>(0)
-  const [customerId, setCustomerId] = useState<number>(session.userTypeName==='OEM'?0:Number(session.customerId))
+  const [customerId, setCustomerId] = useState<number>(
+    session.userTypeName === 'OEM' ? 0 : Number(session.customerId),
+  )
   const [unitdata, setUnits] = useState<Array<units>>([])
   const [status, setStatus] = useState<Array<status>>([])
   const [customer, setCustomer] = useState<Array<customer>>([])
   const [sitelist, setSitelist] = useState<Array<site>>([])
   const [Userlist, setUserlist] = useState<Array<any>>([])
   const [maplist, setMaplist] = useState<any[]>([])
-    const [apicall, setisApicall] = useState<boolean>(false)
+  const [apicall, setisApicall] = useState<boolean>(false)
 
   const [imagechange, setImagechange] = useState<boolean>(false)
   const queryClient = useQueryClient()
@@ -350,7 +354,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     },
     {
       queryKey: SiteQuery.GET_ALL_SITE,
-      api:session.userTypeName==='OEM'?FetchSitebycompanyId:FetchAllSites,
+      api:
+        session.userTypeName === 'OEM' ? FetchSitebycompanyId : FetchAllSites,
       setState: (data: Array<Row>) => {
         setIstableloading(true)
         const modified = data.map((item) => ({
@@ -360,7 +365,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
         setTableValue(modified)
         setIstableloading(false)
       },
-      id:session.userTypeName==='OEM'? session.companyId:session.customerId,
+      id:
+        session.userTypeName === 'OEM' ? session.companyId : session.customerId,
     },
   ])
 
@@ -380,103 +386,61 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     SiteQuery.GET_ALL_SITEMAP,
   )
 
-  // Fields for the subscription replace form
-  const subscriptionFields = [
+  //   const subscriptionRows = [
+  //   {
+  //     plan: "Gold",
+  //     poNumber: "PO12345",
+  //     fromDate: "2025-01-01",
+  //     toDate: "2025-12-31",
+  //     status: "Active",
+  //   },
+  //   // ...more rows
+  // ];
+  const replaceTableHeadCells: HeadCell[] = [
     {
-      name: 'siteName',
-      label: 'Site Name',
-      type: 'text',
-      placeholder: 'Site Name',
-      required: true,
-      disabled: true,
-    },
-    {
-      name: 'plan',
+      id: 'plan',
       label: 'Plan',
-      type: 'select',
-      required: true,
+      defaultView: true,
+      view: true,
+      filterable: true,
     },
     {
-      name: 'poNumber',
+      id: 'poNumber',
       label: 'PO Number',
-      type: 'text',
-      placeholder: 'Enter PO Number',
-      required: true,
+      defaultView: true,
+      view: true,
+      filterable: true,
     },
     {
-      name: 'fromDate',
+      id: 'fromDate',
       label: 'From Date',
-      type: 'date',
-      required: true,
+      defaultView: true,
+      view: true,
+      filterable: true,
     },
     {
-      name: 'toDate',
+      id: 'toDate',
       label: 'To Date',
-      type: 'date',
-      required: true,
+      defaultView: true,
+      view: true,
+      filterable: true,
     },
     {
-      name: 'status',
+      id: 'status',
       label: 'Status',
-      type: 'select',
-      required: true,
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'action',
+      label: 'Action',
+      defaultView: true,
+      view: true,
+      filterable: false,
     },
   ]
-//   const subscriptionRows = [
-//   {
-//     plan: "Gold",
-//     poNumber: "PO12345",
-//     fromDate: "2025-01-01",
-//     toDate: "2025-12-31",
-//     status: "Active",
-//   },
-//   // ...more rows
-// ];
-const replaceTableHeadCells: HeadCell[] = [
-  {
-    id: "plan",
-    label: "Plan",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "poNumber",
-    label: "PO Number",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "fromDate",
-    label: "From Date",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "toDate",
-    label: "To Date",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "status",
-    label: "Status",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "action",
-    label: "Action",
-    defaultView: true,
-    view: true,
-    filterable: false,
-  },
-];
-const replaceTableData: any[] = [];
+  const replaceTableData: any[] = []
 
   const replaceDefaultValues = {
     siteName: '',
@@ -486,12 +450,12 @@ const replaceTableData: any[] = [];
     toDate: '',
     status: 'Active',
   }
- const [replaceFormValues, setReplaceFormValues] =
+  const [replaceFormValues, setReplaceFormValues] =
     useState<Record<string, any>>(replaceDefaultValues)
-const replaceFormOptions = {
-  plan: [1, 2, 5],
-  status: ["Active", "Inactive"],
-};
+  const replaceFormOptions = {
+    plan: [1, 2, 5],
+    status: ['Active', 'Inactive'],
+  }
 
   const resetSubscriptionForm = () => {
     setReplaceFormValues(replaceDefaultValues)
@@ -528,54 +492,6 @@ const replaceFormOptions = {
     }
   }
 
-  const handleSubscriptionSubmit = async (formData: any) => {
-    const siteId = replaceRowData?.siteId
-    if (!siteId) {
-      toast.error('Site Id not found for this site')
-      return
-    }
-
-    const payload = {
-      Subscription: {
-        siteId: Number(siteId),
-        emailId: replaceRowData?.subsEmailId || '',
-        subscriptionId: isSubscriptionEdit && editingSubscriptionId ? editingSubscriptionId : 0,
-        poNumber: formData.poNumber,
-        PoFromDate: formData.fromDate,
-        PoToDate: formData.toDate,
-        subscriptionPlan: String(formData.plan),
-        createdBy: String(User),
-        status: formData.status === 'Active' ? 1 : 0,
-      },
-    }
-
-    setIsSubscriptionSaving(true)
-    try {
-      if (isSubscriptionEdit && editingSubscriptionId) {
-        await subscription.UpdateSubscription({
-          subscriptionId: editingSubscriptionId,
-          Subscription: payload.Subscription,
-        })
-        toast.success('Subscription updated successfully')
-      } else {
-        await subscription.SaveSubscription(payload)
-        toast.success('Subscription added successfully')
-      }
-
-      await fetchSubscriptionsForSite(siteId)
-      resetSubscriptionForm()
-    } catch (error) {
-      toast.error('Failed to save subscription')
-    } finally {
-      setIsSubscriptionSaving(false)
-    }
-  }
-
-
-
-
-
-
   // const handleFindReplace = (row: any) => {
   //   setReplaceRowData(row)
   //   setReplaceFormValues({
@@ -587,29 +503,30 @@ const replaceFormOptions = {
   // }
 
   function onSubmit(data: SiteDTO): void {
-        setisApicall(true)
+    console.log(data)
+
+    setisApicall(true)
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
     }
-  
-    let siteName = undefined;
-if (data.combinedSites && data.combinedSites.length > 0) {
-  siteName = sitelist.find(
-    (v) => v.siteName === data.combinedSites
-  );
-}
-    const customerName = customer.find(
-      (v) => v.customerName === data.customerName,
-    )?.customerId||session.customerId
 
-    let sites: number[] = [];
+    let siteName = undefined
+    if (data.combinedSites && data.combinedSites.length > 0) {
+      siteName = sitelist.find((v) => v.siteName === data.combinedSites)
+    }
+    const customerName =
+      customer.find((v) => v.customerName === data.customerName)?.customerId ||
+      session.customerId
+    console.log(customerName)
+
+    let sites: number[] = []
     if (data.siteNames && data.siteNames.length > 0) {
-  sites = data.siteNames
-    .map((v) => Number(v.split('--')[1]))
-   
-}
+      sites = data.siteNames.map((v) => Number(v.split('--')[1]))
+    }
+    console.log(sites)
+
     const siteNameId = siteName?.siteId === undefined ? true : false
-  
+
     const onlyTimezone = data.timezoneName.split(')')[1]?.trim()
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezone,
@@ -632,7 +549,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     } = data
 
     const file = data.siteImage
-    if (!imagechange||data.siteImage === null) {
+    if (!imagechange || data.siteImage === null) {
       const payload: SiteDTO = {
         ...filteredData,
         installationCapacity: String(data.installationCapacity),
@@ -671,14 +588,13 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setImagechange(false)
             setFormFields(defaultValues)
-                  setStateDropdown([])
-                              setisApicall(false)
-
+            setStateDropdown([])
+            setisApicall(false)
           },
           onError: (error: any) => {
-                        setisApicall(false)
+            setisApicall(false)
 
-              setIsOpen(true)
+            setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -714,7 +630,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
         timezoneId: Number(selectedTimezone?.timezoneId),
         energyCounter: '0',
 
-        customerId:Number(customerName),
+        customerId: Number(customerName),
         isAlertEmailActive: Boolean(data.alertsEmailIdToggle),
         isSubscriptionEmailActive: Boolean(data.subsEmailIdToggle),
         isMobileAlertActive: Boolean(data.mobileNumberToggle),
@@ -738,13 +654,13 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             toast.success('Site added successfully!')
             setIsOpen(false)
             setImagechange(false)
-                  setCountryId(null)
-                   setisApicall(false)
+            setCountryId(null)
+            setisApicall(false)
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
-              setIsOpen(true)
-               setisApicall(false)
+            setIsOpen(true)
+            setisApicall(false)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -765,9 +681,6 @@ if (data.combinedSites && data.combinedSites.length > 0) {
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
-    console.log(data);
-    
-        setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const onlyTimezoneUpdate = String(data.timezoneName || '')
       .split(')')[1]
@@ -779,8 +692,6 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     .map((v) => Number(v.split('--')[1]))
    
 }
-console.log(idss);
-
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
     )
@@ -795,8 +706,6 @@ if (data.combinedSites && data.combinedSites.length > 0) {
 }
     const siteNameId = siteName?.siteId === undefined ? true : false
     const ids = data.userName.map((v) => Number(v.split('--')[1]))
-    console.log(ids);
-    
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
     const multipleControllerValue =
@@ -844,7 +753,6 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           { siteId: data.siteId?.toString() || '', site: payload },
         
         )
-        
       putMutation.mutate(
         { siteId: data.siteId?.toString() || '', site: payload },
         {
@@ -853,12 +761,9 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setImagechange(false)
                setStateDropdown([])
-                setisApicall(false)
             setFormFields(defaultValues)
-                      setisApicall(false)
           },
           onError: (error: any) => {
-                        setisApicall(false)
             setIsOpen(true)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
@@ -921,11 +826,10 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             setIsOpen(false)
             setFormFields(defaultValues)
             setImagechange(false)
-             setisApicall(false)
                    setStateDropdown([])
           },
           onError: (error: any) => {
-          setisApicall(false)
+            // setFormFields(defaultValues)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -948,11 +852,14 @@ if (data.combinedSites && data.combinedSites.length > 0) {
   // Helper function to get India timezone label
   const getIndiaTimezoneLabel = () => {
     if (!timezone || timezone.length === 0) return ''
-    const indiaTimezone = timezone.find((tz) => 
-      tz.timezoneName?.toLowerCase().includes('india') || 
-      tz.timezoneName?.toLowerCase() === 'india'
+    const indiaTimezone = timezone.find(
+      (tz) =>
+        tz.timezoneName?.toLowerCase().includes('india') ||
+        tz.timezoneName?.toLowerCase() === 'india',
     )
-    return indiaTimezone ? `(${indiaTimezone.utcoffset}) ${indiaTimezone.timezoneName}` : ''
+    return indiaTimezone
+      ? `(${indiaTimezone.utcoffset}) ${indiaTimezone.timezoneName}`
+      : ''
   }
 
   const fields: Array<Field> = [
@@ -969,37 +876,37 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-   ...(session.userTypeName === "OEM"
-    ? [
-        {
-          name: 'customerName',
-          label: 'Customer Name',
-          type: 'select',
-          placeholder: 'Customer Name',
-          required: true,
-          disabled: edit,
-          onChange: (name: string, value: any) => {
-            const customerId = customer.find(
-              (country) => country.customerName === value,
-            )?.customerId;
-            if (!customerId) return;
+    ...(session.userTypeName === 'OEM'
+      ? [
+          {
+            name: 'customerName',
+            label: 'Customer Name',
+            type: 'select',
+            placeholder: 'Customer Name',
+            required: true,
+            disabled: edit,
+            onChange: (name: string, value: any) => {
+              const customerId = customer.find(
+                (country) => country.customerName === value,
+              )?.customerId
+              if (!customerId) return
 
-            setCustomerId(customerId);
-            setFormFields((prev: any) => ({
-              ...prev,
-              combinedSites: '',
-              [name]: value,
-            }));
+              setCustomerId(customerId)
+              setFormFields((prev: any) => ({
+                ...prev,
+                combinedSites: '',
+                [name]: value,
+              }))
+            },
+            styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
           },
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
-        },
-      ]
-    : []),
+        ]
+      : []),
     {
       name: 'alertsEmailId',
       label: ' Alarms Email Id',
@@ -1074,7 +981,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       label: 'Latitude',
       type: 'text',
       required: true,
-      isPlaceholder:true,
+      isPlaceholder: true,
       placeholder: '45.16239',
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -1087,7 +994,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       name: 'longitude',
       label: 'Longitude',
       type: 'text',
-         isPlaceholder:true,
+      isPlaceholder: true,
       placeholder: ' 5.52251',
       required: true,
       styles: {
@@ -1225,7 +1132,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
       },
     },
-        ...(formFields?.combinedDataLogger === 'Yes'
+    ...(formFields?.combinedDataLogger === 'Yes'
       ? [
           {
             name: 'siteNames',
@@ -1255,7 +1162,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       type: 'select',
       placeholder: 'Select sites',
       required: false,
-      disabled: session.userTypeName==='OEM'?!formFields?.customerName:false,
+      disabled:
+        session.userTypeName === 'OEM' ? !formFields?.customerName : false,
       onChange: (_: any, value: string) => {
         setFormFields({ ...formFields, combinedSites: value })
       },
@@ -1289,7 +1197,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       label: 'Status',
       type: 'select',
       placeholder: 'Active',
-          disabled:!edit,
+      disabled: !edit,
       required: true,
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -1298,37 +1206,38 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
       },
     },
-       ...(session.userTypeName === "OEM"&&formFields?.combinedDataLogger === 'Yes'
-    ? [
-        {
-          name: 'status',
-          label: 'status',
-          type: 'elect',
-          placeholder: 'Customer Name',
-          required: true,
-          disabled: edit,
-          onChange: (name: string, value: any) => {
-            const customerId = customer.find(
-              (country) => country.customerName === value,
-            )?.customerId;
-            if (!customerId) return;
+    ...(session.userTypeName === 'OEM' &&
+    formFields?.combinedDataLogger === 'Yes'
+      ? [
+          {
+            name: 'status',
+            label: 'status',
+            type: 'elect',
+            placeholder: 'Customer Name',
+            required: true,
+            disabled: edit,
+            onChange: (name: string, value: any) => {
+              const customerId = customer.find(
+                (country) => country.customerName === value,
+              )?.customerId
+              if (!customerId) return
 
-            setCustomerId(customerId);
-            setFormFields((prev: any) => ({
-              ...prev,
-              combinedSites: '',
-              [name]: value,
-            }));
+              setCustomerId(customerId)
+              setFormFields((prev: any) => ({
+                ...prev,
+                combinedSites: '',
+                [name]: value,
+              }))
+            },
+            styles: {
+              wrapper: 'flex flex-col gap-1',
+              label: 'text-sm font-medium text-gray-500',
+              input:
+                'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
+            },
           },
-          styles: {
-            wrapper: 'flex flex-col gap-1',
-            label: 'text-sm font-medium text-gray-500',
-            input:
-              'w-full h-9 px-3 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300',
-          },
-        },
-      ]
-    : []),
+        ]
+      : []),
 
     {
       name: 'siteImage',
@@ -1340,7 +1249,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       onChange: async (name: string, value: any) => {
         setFormFields((prev: any) => ({
           ...prev,
-          [name]: value ,
+          [name]: value,
         }))
         setImagechange(true)
       },
@@ -1352,51 +1261,50 @@ if (data.combinedSites && data.combinedSites.length > 0) {
       },
     },
   ]
-const subscriptionHeadCells: Array<HeadCell> = [
- 
-  {
-    id: "poNumber",
-    label: "PO Number",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "startDate",
-    label: "Start Date",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "endDate",
-    label: "End Date",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "amount",
-    label: "Amount",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "frequency",
-    label: "Billing Frequency",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-  {
-    id: "status",
-    label: "Status",
-    defaultView: true,
-    view: true,
-    filterable: true,
-  },
-];
+  const subscriptionHeadCells: Array<HeadCell> = [
+    {
+      id: 'poNumber',
+      label: 'PO Number',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'startDate',
+      label: 'Start Date',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'endDate',
+      label: 'End Date',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'amount',
+      label: 'Amount',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'frequency',
+      label: 'Billing Frequency',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      defaultView: true,
+      view: true,
+      filterable: true,
+    },
+  ]
 
   const options: Record<string, (string | number)[]> = {
     // ✅ Customer sorted
@@ -1434,46 +1342,45 @@ const subscriptionHeadCells: Array<HeadCell> = [
     userName: Userlist.map((u) => u.userName + '--' + u.userId)
       .filter((name): name is string => Boolean(name))
       .sort((a, b) => a.localeCompare(b)),
-  timezoneName: timezone
-  .map((tz) => {
-    const label = `(${tz.utcoffset}) ${tz.timezoneName}`;
+    timezoneName: timezone
+      .map((tz) => {
+        const label = `(${tz.utcoffset}) ${tz.timezoneName}`
 
-    // Extract UTC offset in minutes → used for numeric sorting
-    const match = tz.utcoffset?.match(/UTC([+-]\d{2}):(\d{2})/);
-    let offsetMinutes = 0;
+        // Extract UTC offset in minutes → used for numeric sorting
+        const match = tz.utcoffset?.match(/UTC([+-]\d{2}):(\d{2})/)
+        let offsetMinutes = 0
 
-    if (match) {
-      const hours = parseInt(match[1]);
-      const minutes = parseInt(match[2]);
-      offsetMinutes = hours * 60 + minutes;
-    }
+        if (match) {
+          const hours = parseInt(match[1])
+          const minutes = parseInt(match[2])
+          offsetMinutes = hours * 60 + minutes
+        }
 
-    return {
-      label,
-      sortKey: tz.timezoneName ?? '',
-      offset: offsetMinutes,
-      // Only true if offset is +330 mins AND name is exactly "India"
-      isIndia:
-        offsetMinutes === 330 &&
-        tz.timezoneName?.trim().toLowerCase() === 'india',
-    };
-  })
-  .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
-  .sort((a, b) => {
-    // 1️⃣ Only push (UTC+05:30) India to the top
-    if (a.isIndia && !b.isIndia) return -1;
-    if (!a.isIndia && b.isIndia) return 1;
+        return {
+          label,
+          sortKey: tz.timezoneName ?? '',
+          offset: offsetMinutes,
+          // Only true if offset is +330 mins AND name is exactly "India"
+          isIndia:
+            offsetMinutes === 330 &&
+            tz.timezoneName?.trim().toLowerCase() === 'india',
+        }
+      })
+      .filter((tz) => Boolean(tz.label?.trim()) && Boolean(tz.sortKey?.trim()))
+      .sort((a, b) => {
+        // 1️⃣ Only push (UTC+05:30) India to the top
+        if (a.isIndia && !b.isIndia) return -1
+        if (!a.isIndia && b.isIndia) return 1
 
-    // 2️⃣ Sort by UTC offset
-    if (a.offset !== b.offset) {
-      return a.offset - b.offset;
-    }
+        // 2️⃣ Sort by UTC offset
+        if (a.offset !== b.offset) {
+          return a.offset - b.offset
+        }
 
-    // 3️⃣ Same offset → alphabetical
-    return a.sortKey.localeCompare(b.sortKey);
-  })
-  .map((tz) => tz.label),
-
+        // 3️⃣ Same offset → alphabetical
+        return a.sortKey.localeCompare(b.sortKey)
+      })
+      .map((tz) => tz.label),
 
     country: countrytype
       .map((country) => country.countryName)
@@ -1511,7 +1418,7 @@ const subscriptionHeadCells: Array<HeadCell> = [
     setIsOpen(false)
     setEdit(false)
     setFormFields(defaultValues)
-          setCountryId(null)
+    setCountryId(null)
   }
 
   function handleOptionClick(option: string, row: any) {
@@ -1520,29 +1427,30 @@ const subscriptionHeadCells: Array<HeadCell> = [
       .filter((user: any) =>
         user.sitemap?.some((site: any) => site.siteId === row.siteId),
       )
-      .map((user: any) => user.userName+'--'+user.userId)
+      .map((user: any) => user.userName + '--' + user.userId)
 
-const matchedSiteNames =
-  (sitelist || [])
-    .filter((site) =>
-      Array.isArray(row?.listCombinedDataloggerSites) &&
-      row.listCombinedDataloggerSites.includes(site.siteId)
-    )
-    .map((site) => `${site.siteName}--${site.siteId}`) || [];
-  if (option === 'FindReplace') {
-  const siteName = sitelist.find((site) => site.siteId === row.siteId)?.siteName || row.siteName || ''
-  navigate({ 
-    to: '/user/subscriptionpo',
-    search: {
-      siteId: row.siteId,
-      siteName: siteName
+    const matchedSiteNames =
+      (sitelist || [])
+        .filter(
+          (site) =>
+            Array.isArray(row?.listCombinedDataloggerSites) &&
+            row.listCombinedDataloggerSites.includes(site.siteId),
+        )
+        .map((site) => `${site.siteName}--${site.siteId}`) || []
+    if (option === 'FindReplace') {
+      const siteName =
+        sitelist.find((site) => site.siteId === row.siteId)?.siteName ||
+        row.siteName ||
+        ''
+      navigate({
+        to: '/user/subscriptionpo',
+        search: {
+          siteId: row.siteId,
+          siteName: siteName,
+        },
+      })
+      return
     }
-  })
-  return
-}
-
-
-
     if (option === 'Edit') {
       const defaultKeys = Object.keys(defaultValues)
 
@@ -1609,7 +1517,7 @@ const matchedSiteNames =
   return (
     <div className="m-2.5">
       {Istableloading ? (
-         <div className="flex justify-center items-center h-[80vh]">
+        <div className="flex justify-center items-center h-[80vh]">
           <Loader />
         </div>
       ) : isError ? (
@@ -1654,20 +1562,21 @@ const matchedSiteNames =
               fields={fields}
               options={options}
               styles={formStyles}
-                             isapicall={apicall}
+              isapicall={apicall}
               label={edit ? 'Update Site Details' : 'Create New Site'}
-  buttonLabel={
-  edit
-    ? (apicall ? 'Updating...' : 'Update')
-    : (apicall ? 'Submitting...' : 'Submit')
-}         
+              buttonLabel={
+                edit
+                  ? apicall
+                    ? 'Updating...'
+                    : 'Update'
+                  : apicall
+                    ? 'Submitting...'
+                    : 'Submit'
+              }
             />
           </Modal>
         </div>
       )}
- 
-
-
     </div>
   )
 }

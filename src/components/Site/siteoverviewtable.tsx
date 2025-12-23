@@ -38,8 +38,6 @@ export default function SitOverview(): JSX.Element {
   const storedSiteId = localStorage.getItem('selectedSiteId');
   const storedSiteName = localStorage.getItem('selectedSiteName');
   const setSelectedSite = useAnalyticsStore(state => state.setSelectedSite);
-console.log(Inverterstatus);
-
    const [siteIddata, setSiteIddata] = useState<number | null>(
      getSelectedSiteId(),
    )
@@ -104,16 +102,32 @@ const latestEndTimeByEquipment = Object.values(
 const result = latestEndTimeByEquipment.map(item => ({
   ...item,
 }));
-console.log(result);
-console.log(inverter);
 const statusMap = new Map(
-  result.map(item => [item.equipmentId, item.statusName])
+  result.map(item => [
+    item.equipmentId,
+    {
+      statusName: item.statusName,
+      formattedEndTime: item.formattedEndTime,
+       siteStatus:"warning",
+    },
+  ])
 );
+const updatedInverter = inverter.map(inv => {
+  const statusInfo = statusMap.get(inv.equipmentId);
+  console.log(inv);
 
-const updatedInverter = inverter.map(inv => ({
-  ...inv,
-  tooltipvalue: statusMap.get(inv.equipmentId) ?? inv.statusName
-}));
+  return {
+    ...inv,
+    tooltipvalue:
+      inv.siteStatus === "Active" ||
+      inv.siteStatus === "Offline" ||
+      !statusInfo
+        ? ''
+        : `${statusInfo.statusName} ${statusInfo.formattedEndTime}`,
+  };
+});
+
+
 console.log(updatedInverter);
 
 
@@ -504,7 +518,7 @@ console.log(updatedInverter);
               hasCreateAccess: true,
               hasUpdateAccess: true,
             }}
-            istooltip={true}
+            istooltip={tabvalue==='inverter'?true:false}
             tabsData={tabs}
             onTabChange={handletabchange}
             customSelectOptions={{

@@ -171,15 +171,24 @@ export const TableRowComponent = ({
                 />
               </div>
             ) : headcell.id === 'actiondownload' ? (
-              <div className="flex items-center gap-2">
-                {React.isValidElement(row.action)
-                  ? row.action
-                  : (optionPopup?.(row) ?? '-')}
-                <Download
-                  className="w-4 h-4 cursor-pointer text-gray-900 hover:text-blue-500"
-                  onClick={() => onDownloaddata(row)}
-                />
-              </div>
+  <div className="flex items-center gap-2">
+    {React.isValidElement(row.action)
+      ? row.action
+      : (optionPopup?.(row) ?? '-')}
+
+    <Download
+      className={`w-4 h-4 ${
+        row.status === "Inactive"
+          ? "cursor-not-allowed text-gray-400"
+          : "cursor-pointer text-gray-900 hover:text-blue-500"
+      }`}
+      onClick={() => {
+        if (row.status !== "Inactive") {
+          onDownloaddata(row);
+        }
+      }}
+    />
+  </div>
             )  : headcell.id === 'documentaction' ? (
               <div className="flex items-center gap-2">
                 <Trash2 
@@ -231,7 +240,7 @@ export const TableRowComponent = ({
   </TableRow>
       </TooltipTrigger>
 
-    {istooltip && (
+    {istooltip && row.tooltipvalue.length>0&&(
       <TooltipContent>
         <p>{row.tooltipvalue}</p>
       </TooltipContent>

@@ -150,6 +150,8 @@ export const UpdateSiteById = async (data: {
     )
     return response.data
   } catch (error: any) {
+    console.log(error);
+    
     console.error('Error updating Site:', error.message)
     throw error
   }
