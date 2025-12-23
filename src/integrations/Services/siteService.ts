@@ -146,7 +146,7 @@ export const UpdateSiteById = async (data: {
     }
     const response = await baseUrl.put(
       `${SiteEndpoints.updateSite}/${data.siteId}`,
-      parsedData.data,
+     parsedData.data,
     )
     return response.data
   } catch (error: any) {

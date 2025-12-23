@@ -17,7 +17,8 @@ const SitePayloadSchema = z.object({
   timezoneId: z.number(),
   energyCounter: z.string(),
   status: z.number(),
-  customerId: z.number().optional(),
+customerId: z.number().nullable().optional(),
+
   countryCode:z.string().optional(),
   createdBy: z.string().optional(),
   lastUpdatedBy: z.string().optional(),
@@ -43,7 +44,7 @@ const SitePayloadSchema = z.object({
   // siteNames:z.array(z.string()).optional(),
   // userName:z.array(z.string()).optional(),
   userIds:z.array(z.number()),
-  siteImage:string().optional().nullable(),
+  siteImage:z.string().optional().nullable(),
     listCombinedDataloggerSites: z.array(z.number()).optional(),
 
 });

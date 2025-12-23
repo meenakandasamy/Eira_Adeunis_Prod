@@ -252,6 +252,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     status: 'Active',
     userName: [],
     combinedSites: '',
+    customerId:0
   }
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
@@ -503,8 +504,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   // }
 
   function onSubmit(data: SiteDTO): void {
-    console.log(data)
-
     setisApicall(true)
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
@@ -517,13 +516,11 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
     const customerName =
       customer.find((v) => v.customerName === data.customerName)?.customerId ||
       session.customerId
-    console.log(customerName)
-
     let sites: number[] = []
     if (data.siteNames && data.siteNames.length > 0) {
       sites = data.siteNames.map((v) => Number(v.split('--')[1]))
     }
-    console.log(sites)
+
 
     const siteNameId = siteName?.siteId === undefined ? true : false
 
@@ -681,6 +678,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
+    setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const onlyTimezoneUpdate = String(data.timezoneName || '')
       .split(')')[1]
@@ -733,7 +731,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
         isSubscriptionEmailActive: data.subsEmailIdToggle,
         isMobileAlertActive: data.mobileNumberToggle,
         status: Number(statusdata?.value),
-        customerId: Number(customerName?.customerId),
+        customerId: Number(formFields?.customerId),
         createdBy: String(User),
         lastUpdatedBy: String(User),
         sectorTypeId: 1,
@@ -759,12 +757,14 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           onSuccess: () => {
             toast.success('Site updated successfully!')
             setIsOpen(false)
+            setisApicall(false)
             setImagechange(false)
                setStateDropdown([])
             setFormFields(defaultValues)
           },
           onError: (error: any) => {
             setIsOpen(true)
+                  setisApicall(false)
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
@@ -802,7 +802,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
         isSubscriptionEmailActive: data.subsEmailIdToggle,
         isMobileAlertActive: data.mobileNumberToggle,
         status: Number(statusdata?.value),
-        customerId: Number(CutomerId),
+  customerId: Number(formFields?.customerId),
         createdBy: String(User),
         lastUpdatedBy: String(User),
         listCombinedDataloggerSites: combinedDataLoggerValue ? idss : [],
@@ -824,6 +824,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
           onSuccess: () => {
             toast.success('Site updated successfully!')
             setIsOpen(false)
+                  setisApicall(false)
             setFormFields(defaultValues)
             setImagechange(false)
                    setStateDropdown([])
@@ -833,7 +834,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             const message = error?.response?.data?.statusDescription
             if (message?.includes('unique_customer_site')) {
               toast.error('Site Name already exists for this customer')
-               setIsOpen(true)
+              //  setIsOpen(true)
+                     setisApicall(false)
             } else {
               toast.error(message)
             }
