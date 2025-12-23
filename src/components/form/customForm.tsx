@@ -69,6 +69,15 @@ export function CustomForm({
  
   
   const [formData, setFormData] = useState<Record<string, any>>(initialValues)
+  const validDocuments = Array.isArray(rowdata)
+  ? rowdata.filter(
+      (doc: any) =>
+        doc?.documentName &&
+        doc.documentName !== '-' &&
+        doc?.fileUrl
+    )
+  : [];
+
 
   const disabledStyle = {
     wrapper: 'flex flex-col gap-1',
@@ -193,6 +202,18 @@ export function CustomForm({
                           form.setFieldValue(fieldItem.name, date)
                         }}
                         // required={fieldItem.required}
+                        disabled={fieldItem.disabled}
+                      />
+                    ) : fieldItem.type === 'mui-date' ? (
+                      <fieldProps.MuiDatePicker
+                        label={fieldItem.label}
+                        styles={
+                          fieldItem.disabled ? disabledStyle : fieldItem.styles
+                        }
+                        onChange={(_name: string, date: Date) => {
+                          fieldItem.onChange?.(fieldItem.name, date, form)
+                          form.setFieldValue(fieldItem.name, date)
+                        }}
                         disabled={fieldItem.disabled}
                       />
                     ) : fieldItem.type === 'time' ? (
@@ -338,16 +359,28 @@ export function CustomForm({
               </div>
             ))}
           </div>
-           {folderPath === 'Subscription PO' &&(  <div className='mt-2'>
-<DocumentTable  
-headcells={headcelldata}
-rows={rowdata}
-pageName='Subscription PO'
-   tabsData={[]}
-   ondelete={handleDelete}
-   onDownloaddata={handleDownload}
-/>
-        </div>)}
+    {folderPath === 'Subscription PO' && (
+  <div className="mt-2">
+    {validDocuments.length > 0 ? (
+      <DocumentTable
+        headcells={headcelldata}
+        rows={validDocuments}
+        pageName="Subscription PO"
+        tabsData={[]}
+        ondelete={handleDelete}
+        onDownloaddata={handleDownload}
+      />
+    ) : (
+      <div className="flex flex-col items-center justify-center h-40 border border-dashed rounded-md text-gray-500">
+        <p className="text-sm font-medium">
+          There is no document uploaded
+        </p>
+      </div>
+    )}
+  </div>
+)}
+
+
 
 {/* {label==="Update FTP Configuration Details"&&(
               <div className="mt-6">

@@ -38,6 +38,10 @@ interface siteConfiguration extends BaseProps {}
 export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   const { hasCreateAccess, hasUpdateAccess, session } = props
   const companyId = sessionStorage.getItem('companyId')
+    const roleId = Number(sessionStorage.getItem('roleId'))
+    console.log('SiteConfiguration roleId:', roleId, typeof roleId) // Add this line
+
+
   interface State {
     stateId: number
     stateName?: string
@@ -706,6 +710,8 @@ if (data.combinedSites && data.combinedSites.length > 0) {
     const ids = data.userName.map((v) => Number(v.split('--')[1]))
     const combinedDataLoggerValue =
       String(data.combinedDataLogger) === 'Yes' ? true : false
+      console.log(ids);
+      
     const multipleControllerValue =
       String(data.multipleController) === 'Yes' ? true : false
     const {
@@ -1424,6 +1430,10 @@ if (data.combinedSites && data.combinedSites.length > 0) {
   }
 
   function handleOptionClick(option: string, row: any) {
+  //    if (option === 'FindReplace' && roleId !== 303) {
+  //   toast.error('You do not have permission to access this feature')
+  //   return
+  // }
     setCustomerId(row.customerId)
     const matchedUsers = maplist
       .filter((user: any) =>
@@ -1535,6 +1545,7 @@ if (data.combinedSites && data.combinedSites.length > 0) {
             hasUpdateAccess: hasUpdateAccess,
           }}
           tabsData={tabs}
+            roleId={roleId}  
           tablabel="Site"
           hide={{
             add: !hasCreateAccess,
