@@ -20,6 +20,7 @@ export const TableRowComponent = ({
   optionackPopup,
   ondownloadreport,
   onClick,
+  downloaddata,
   onDelete,
   clickableColumn,
   handlestatus,
@@ -184,7 +185,7 @@ export const TableRowComponent = ({
       }`}
       onClick={() => {
         if (row.status !== "Inactive") {
-          onDownloaddata(row);
+          downloaddata(row);
         }
       }}
     />
