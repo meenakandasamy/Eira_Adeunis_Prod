@@ -32,7 +32,7 @@ export function onlylabel({
     <div >
       <label
         htmlFor={field.name}
-        className={ 'block  font-medium text-gray-700'}
+        className={ 'block  font-medium text-gray-700 dark:text-white '}
       >
         {label}
       </label>

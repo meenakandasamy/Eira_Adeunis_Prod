@@ -77,6 +77,7 @@ istooltip?:boolean;
   tabsData:Array<Tab>;
   isdropdown?:boolean;
   isapicall?:boolean;
+  roleId?: number;
   tablabel?:String
   functions?: allFns;
   access: { hasCreateAccess: boolean; hasUpdateAccess: boolean ;hasUploadAccess?: boolean,hasDownloadAccess?:boolean};

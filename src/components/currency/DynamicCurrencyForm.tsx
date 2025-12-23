@@ -44,39 +44,84 @@ export const DynamicCurrencyForm = ({
   const [existingDates, setExistingDates] = useState<Array<{ from: string; to: string }>>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 const darkDatePickerStyles = {
-  "& .MuiOutlinedInput-root": {
-    backgroundColor: "#18181b",
-    color: "#ffffff",
-    "& fieldset": {
-      borderColor: "#374151",
+  backgroundColor: '#18181b',
+
+  '& .MuiOutlinedInput-root': {
+    backgroundColor: '#18181b',
+    color: '#ffffff',
+
+    '& fieldset': {
+      borderColor: '#374151',
     },
-    "&:hover fieldset": {
-      borderColor: "#6b7280",
+
+    '&:hover fieldset': {
+      borderColor: '#6b7280',
     },
-    "&.Mui-focused fieldset": {
-      borderColor: "#2563eb",
+
+    '&.Mui-focused fieldset': {
+      borderColor: '#2563eb',
     },
   },
 
-  /* ✅ THIS FIXES THE INVISIBLE TEXT */
-  "& .MuiInputBase-input": {
-    color: "#ffffff !important",
-    WebkitTextFillColor: "#ffffff !important",
+  '& input': {
+    color: '#ffffff',
+    WebkitTextFillColor: '#ffffff',
+    caretColor: '#ffffff',
     opacity: 1,
   },
 
-  "& .MuiInputLabel-root": {
-    color: "#9ca3af",
+  '& .MuiInputBase-input': {
+    color: '#ffffff',
+    WebkitTextFillColor: '#ffffff',
+    caretColor: '#ffffff',
   },
 
-  "& .MuiSvgIcon-root": {
-    color: "#9ca3af",
+  '& .MuiOutlinedInput-input': {
+    color: '#ffffff',
+    WebkitTextFillColor: '#ffffff',
+    caretColor: '#ffffff',
   },
 
-  "& .MuiFormHelperText-root": {
-    color: "#f87171",
+  '& .MuiInputLabel-root': {
+    color: '#9ca3af',
+  },
+
+  '& .MuiSvgIcon-root': {
+    color: '#ffffff',
+  },
+
+  '& .MuiFormHelperText-root': {
+    color: '#f87171',
+  },
+
+  // ✅ Calendar popup overrides
+  '& .MuiPickersDay-root': {
+    color: '#ffffff', // default day numbers
+  },
+  '& .MuiPickersDay-root.Mui-selected': {
+    backgroundColor: '#2563eb', // selected day
+    color: '#ffffff', // selected day text
+  },
+  '& .MuiPickersDay-root.Mui-disabled': {
+    color: '#6b7280', // disabled days
+  },
+  '& .MuiPickersDay-root:hover': {
+    backgroundColor: '#374151',
+  },
+  '& .MuiPickersCalendarHeader-label': {
+    color: '#ffffff', // month/year label
+  },
+  '& .MuiPickersCalendarHeader-switchViewButton': {
+    color: '#ffffff', // switch view button
+  },
+  '& .MuiPickersArrowSwitcher-button svg': {
+    color: '#ffffff', // prev/next month arrows
+  },
+  '& .MuiPickersCalendar-weekDayLabel': {
+    color: '#ffffff', // weekdays S M T W ...
   },
 }
+
 
 
   useEffect(() => {
@@ -388,25 +433,34 @@ const darkDatePickerStyles = {
     Effective From <span className="text-red-500">*</span>
   </label>
 
-  <DatePicker
-    value={getPickerValue(field.effectiveFrom)}
-    onChange={(newValue) =>
-      updateField(field.id, "effectiveFrom", formatPickerValue(newValue))
-    }
-    format="DD-MM-YYYY"
-    views={["year", "month", "day"]}
-    slotProps={{
-      textField: {
-        size: "small",
-        fullWidth: true,
-        error: Boolean(dateErrors[field.id]),
-        helperText: dateErrors[field.id]
-          ? "Date overlaps with another entry"
-          : undefined,
-        sx: darkDatePickerStyles,
+ <DatePicker
+  value={getPickerValue(field.effectiveFrom)}
+  onChange={(newValue) =>
+    updateField(field.id, 'effectiveFrom', formatPickerValue(newValue))
+  }
+  format="DD-MM-YYYY"
+  views={['year', 'month', 'day']}
+  slotProps={{
+    textField: {
+      size: 'small',
+      fullWidth: true,
+      error: Boolean(dateErrors[field.id]),
+      helperText: dateErrors[field.id]
+        ? 'Date overlaps with another entry'
+        : undefined,
+      sx: darkDatePickerStyles,
+    },
+    popper: {
+      sx: {
+        '& .MuiPaper-root': {
+          backgroundColor: '#18181b',
+          color: '#ffffff',
+        },
       },
-    }}
-  />
+    },
+  }}
+/>
+
 </div>
 
                  <div>
@@ -429,10 +483,18 @@ const darkDatePickerStyles = {
         helperText: dateErrors[field.id]
           ? "Date overlaps with another entry"
           : undefined,
-        sx: darkDatePickerStyles,
+          sx: darkDatePickerStyles,
+    },
+    popper: {
+      sx: {
+        '& .MuiPaper-root': {
+          backgroundColor: '#18181b',
+          color: '#ffffff',
+        },
       },
-    }}
-  />
+    },
+  }}
+/>
 </div>
 
 

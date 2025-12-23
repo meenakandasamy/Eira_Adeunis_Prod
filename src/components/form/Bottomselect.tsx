@@ -86,7 +86,10 @@ useEffect(() => {
     >
       <label
         htmlFor={label}
-        className={styles?.label ?? "text-sm font-medium text-gray-700 mb-1"}
+className={
+  styles?.label ??
+  "text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+}
       >
         {label}
       </label>
@@ -128,12 +131,18 @@ useEffect(() => {
         </button>
 
       {isOpen && (
-  <ul className="absolute z-10 bg-white border border-gray-200 w-full max-h-40 overflow-y-auto shadow-md rounded-md mt-1">
+  <ul className="
+    absolute top-full z-50 mt-1
+    bg-white dark:bg-[#18181b]
+    border border-gray-300 dark:border-gray-700
+    rounded-md shadow-lg
+    max-h-60 overflow-y-auto
+  ">
     {filteredValues.length > 0 ? (
       filteredValues.map((val, index) => (
         <li
           key={`${val}-${index}`}
-          className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
+          className="px-3 py-2 hover:bg-blue-100 dark:hover:bg-gray-700 cursor-pointer"
           onClick={() => handleSelect(val)}
         >
           {val}
