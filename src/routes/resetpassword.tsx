@@ -1,4 +1,3 @@
-// src/routes/forgot-password.tsx
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { PassEncrypt } from '@/utils/security/PassEncrypt';
@@ -73,59 +72,64 @@ function changePasswordPage() {
     AlarmQuery.GET_CHNAGE_PASSWORD
   );
 
-  function onSubmit(data: any): void {
-    setTobackend(true);
+function onSubmit(data: any): void {
+  setTobackend(true);
 
-    // 1️⃣ New Password matches Confirm
-    if (data.newPassword !== data.confirmPassword) {
-      toast.error('New Password and Confirm Password do not match!');
-      setTobackend(false);
-      return;
-    }
-
-    // 2️⃣ Old and New passwords cannot be the same
-    if (data.oldPassword === data.newPassword) {
-      toast.error('Old Password and New Password cannot be the same!');
-      setTobackend(false);
-      return;
-    }
-
-    // 3️⃣ Encrypt both old and new passwords
-    const encryptedOld = PassEncrypt(data.oldPassword);
-    const encryptedNew = PassEncrypt(data.newPassword);
-
-    // 4️⃣ Prepare backend payload
-    const payload = {
-      oldPassword: encryptedOld,
-      newPassword: encryptedNew,
-    };
-
-    postMutation.mutate(
-      {
-        changepassword: payload,
-        changepasswordId: sessionStorage.getItem('userId'),
-      },
-      {
-        onSuccess: () => {
-          toast.success('Password Changed successfully!');
-          setFormFields(defaultValues);
-          navigate({ to: '/login' });
-          setTobackend(false);
-        },
-     onError: (error: any) => {
-  const msg =
-    error?.response?.data ||   // plain text from backend
-    error?.message ||
-    "Failed to update password";
-
-  toast.error(msg);
-  setTobackend(false);
-},
-
-
-      }
-    );
+  // 1️⃣ Required field validation FIRST
+  if (!data.oldPassword || !data.newPassword || !data.confirmPassword) {
+    toast.error('All fields are required!');
+    setTobackend(false);
+    return;
   }
+
+  // 2️⃣ New Password matches Confirm Password
+  if (data.newPassword !== data.confirmPassword) {
+    toast.error('New Password and Confirm Password do not match!');
+    setTobackend(false);
+    return;
+  }
+
+  // 3️⃣ Old and New passwords cannot be the same
+  if (data.oldPassword === data.newPassword) {
+    toast.error('Old Password and New Password cannot be the same!');
+    setTobackend(false);
+    return;
+  }
+
+  // 4️⃣ Encrypt passwords
+  const encryptedOld = PassEncrypt(data.oldPassword);
+  const encryptedNew = PassEncrypt(data.newPassword);
+
+  const payload = {
+    oldPassword: encryptedOld,
+    newPassword: encryptedNew,
+  };
+
+  postMutation.mutate(
+    {
+      changepassword: payload,
+      changepasswordId: sessionStorage.getItem('userId'),
+    },
+    {
+      onSuccess: () => {
+        toast.success('Password Changed successfully!');
+        setFormFields(defaultValues);
+        navigate({ to: '/login' });
+        setTobackend(false);
+      },
+      onError: (error: any) => {
+        const msg =
+          error?.response?.data ||
+          error?.message ||
+          'Failed to update password';
+
+        toast.error(msg);
+        setTobackend(false);
+      },
+    }
+  );
+}
+
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">

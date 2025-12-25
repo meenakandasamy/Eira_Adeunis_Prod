@@ -508,6 +508,8 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   // }
 
   function onSubmit(data: SiteDTO): void {
+    console.log(data);
+    
     setisApicall(true)
     if (data.mobileNumber && data.countryCode) {
       data.mobileNumber = `${data.countryCode}${data.mobileNumber}`
@@ -682,6 +684,7 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
   }
 
   function onUpdate(data: SiteUpdateDTO): void {
+        console.log(data);
     setisApicall(true)
     const statusdata = status.find((v) => v.label === String(data.status))
     const onlyTimezoneUpdate = String(data.timezoneName || '')
@@ -696,9 +699,6 @@ export const SiteConfiguration = (props: siteConfiguration): JSX.Element => {
 }
     const selectedTimezone = timezone.find(
       (v) => v.timezoneName === onlyTimezoneUpdate,
-    )
-    const customerName = customer.find(
-      (v) => v.customerName === data.customerName,
     )
   let siteName = undefined;
 if (data.combinedSites && data.combinedSites.length > 0) {

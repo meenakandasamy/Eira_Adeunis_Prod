@@ -47,7 +47,7 @@ const DraggableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
       style={style}
       {...attributes}
       {...listeners}
-      className="p-3 mb-2 border rounded-lg 
+      className="p-3 border rounded-lg 
                  bg-white dark:bg-gray-700 
                  hover:bg-gray-100 dark:hover:bg-gray-600 
                  text-gray-900 dark:text-gray-100 
@@ -108,8 +108,7 @@ const DraggableList: React.FC<DraggableListProps> = ({
   );
 
   return (
-    <div className="flex justify-center items-center min-h-screen p-4 
-                    dark:bg-[var(--background)] text-gray-900 dark:text-gray-100">
+    <div className="flex justify-center items-center p-8">
       <div className="flex flex-col md:flex-row gap-8 w-full max-w-4xl">
         <DndContext
           sensors={sensors}

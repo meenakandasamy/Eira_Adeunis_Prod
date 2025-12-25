@@ -6,7 +6,7 @@ export enum AlarmQuery {
 
 }
 const SiteDetailsEndpoints = {
-     getchangePassword:import.meta.env.VITE_CHANGE_PASSWORD,
+     getchangePassword:import.meta.env.VITE_UPDATE_PASSWORD,
       getall:import.meta.env.VITE_CHANGE_PASSWORD,
 
 };

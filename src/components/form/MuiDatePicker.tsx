@@ -6,6 +6,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useFieldContext } from '../../hooks/app.form-context';
 import { ErrorMessages } from './errorMessage';
+import { useDarkMode } from '../../hooks/useDarkMode';
 
 export function MuiDatePicker({
   label,
@@ -20,6 +21,7 @@ export function MuiDatePicker({
 }) {
   const field = useFieldContext<string>();
   const errors = useStore(field.store, (state) => state.meta.errors);
+  const { darkMode } = useDarkMode();
   
   // Convert field value to Dayjs object
   const getPickerValue = (value: string | Date | undefined): Dayjs | null => {
@@ -67,10 +69,11 @@ export function MuiDatePicker({
     field.handleBlur();
   };
 
-  const darkDatePickerStyles = {
+  const datePickerStyles = darkMode ? {
     backgroundColor: 'transparent',
     '& .MuiOutlinedInput-root': {
       backgroundColor: 'transparent',
+      color: '#f3f4f6',
       '& fieldset': {
         borderColor: 'rgba(255, 255, 255, 0.23)',
       },
@@ -82,15 +85,18 @@ export function MuiDatePicker({
       },
     },
     '& .MuiInputBase-input': {
-      color: 'inherit',
+      color: '#f3f4f6',
     },
-  };
+    '& .MuiInputBase-input::placeholder': {
+      color: 'rgba(255, 255, 255, 0.5)',
+    },
+  } : {};
 
   return (
     <div className={styles?.wrapper ?? 'flex flex-col gap-1'}>
       <label
         htmlFor={label}
-        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-gray-100'}
+        className={styles?.label ?? 'text-sm font-medium text-gray-700 dark:text-white'}
       >
         {label}
       </label>
@@ -106,15 +112,48 @@ export function MuiDatePicker({
               size: 'small',
               fullWidth: true,
               className: styles?.input ?? 'w-full h-9',
-              sx: darkDatePickerStyles,
+              sx: datePickerStyles,
             },
             popper: {
-              sx: {
+              sx: darkMode ? {
                 '& .MuiPaper-root': {
-                  backgroundColor: 'var(--background)',
-                  color: 'var(--foreground)',
+                  backgroundColor: '#1f2937',
+                  color: '#f3f4f6',
+                  '& .MuiPickersDay-root': {
+                    color: '#f3f4f6',
+                    '&.Mui-selected': {
+                      backgroundColor: '#3b82f6',
+                      color: '#ffffff',
+                    },
+                    '&:hover': {
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    },
+                  },
+                  '& .MuiPickersCalendarHeader-root': {
+                    color: '#f3f4f6',
+                  },
+                  '& .MuiPickersArrowSwitcher-button': {
+                    color: '#f3f4f6',
+                  },
+                  '& .MuiDayCalendar-weekContainer': {
+                    color: '#f3f4f6',
+                  },
+                  '& .MuiPickersYear-yearButton': {
+                    color: '#f3f4f6',
+                    '&.Mui-selected': {
+                      backgroundColor: '#3b82f6',
+                      color: '#ffffff',
+                    },
+                  },
+                  '& .MuiPickersMonth-monthButton': {
+                    color: '#f3f4f6',
+                    '&.Mui-selected': {
+                      backgroundColor: '#3b82f6',
+                      color: '#ffffff',
+                    },
+                  },
                 },
-              },
+              } : {},
             },
           }}
         />
@@ -123,4 +162,5 @@ export function MuiDatePicker({
     </div>
   );
 }
+
 

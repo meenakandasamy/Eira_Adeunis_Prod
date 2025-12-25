@@ -7,6 +7,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs, { type Dayjs } from 'dayjs'
+import { useDarkMode } from '@/hooks/useDarkMode'
 
 interface CurrencyField {
   id: string
@@ -43,86 +44,7 @@ export const DynamicCurrencyForm = ({
   const [dateErrors, setDateErrors] = useState<Record<string, boolean>>({})
   const [existingDates, setExistingDates] = useState<Array<{ from: string; to: string }>>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
-const darkDatePickerStyles = {
-  backgroundColor: '#18181b',
-
-  '& .MuiOutlinedInput-root': {
-    backgroundColor: '#18181b',
-    color: '#ffffff',
-
-    '& fieldset': {
-      borderColor: '#374151',
-    },
-
-    '&:hover fieldset': {
-      borderColor: '#6b7280',
-    },
-
-    '&.Mui-focused fieldset': {
-      borderColor: '#2563eb',
-    },
-  },
-
-  '& input': {
-    color: '#ffffff',
-    WebkitTextFillColor: '#ffffff',
-    caretColor: '#ffffff',
-    opacity: 1,
-  },
-
-  '& .MuiInputBase-input': {
-    color: '#ffffff',
-    WebkitTextFillColor: '#ffffff',
-    caretColor: '#ffffff',
-  },
-
-  '& .MuiOutlinedInput-input': {
-    color: '#ffffff',
-    WebkitTextFillColor: '#ffffff',
-    caretColor: '#ffffff',
-  },
-
-  '& .MuiInputLabel-root': {
-    color: '#9ca3af',
-  },
-
-  '& .MuiSvgIcon-root': {
-    color: '#ffffff',
-  },
-
-  '& .MuiFormHelperText-root': {
-    color: '#f87171',
-  },
-
-  // ✅ Calendar popup overrides
-  '& .MuiPickersDay-root': {
-    color: '#ffffff', // default day numbers
-  },
-  '& .MuiPickersDay-root.Mui-selected': {
-    backgroundColor: '#2563eb', // selected day
-    color: '#ffffff', // selected day text
-  },
-  '& .MuiPickersDay-root.Mui-disabled': {
-    color: '#6b7280', // disabled days
-  },
-  '& .MuiPickersDay-root:hover': {
-    backgroundColor: '#374151',
-  },
-  '& .MuiPickersCalendarHeader-label': {
-    color: '#ffffff', // month/year label
-  },
-  '& .MuiPickersCalendarHeader-switchViewButton': {
-    color: '#ffffff', // switch view button
-  },
-  '& .MuiPickersArrowSwitcher-button svg': {
-    color: '#ffffff', // prev/next month arrows
-  },
-  '& .MuiPickersCalendar-weekDayLabel': {
-    color: '#ffffff', // weekdays S M T W ...
-  },
-}
-
-
+  const { darkMode } = useDarkMode()
 
   useEffect(() => {
     if (editMode && initialData.length > 0) {
@@ -316,7 +238,6 @@ const darkDatePickerStyles = {
       return
     }
 
-
     const processedFields = fields.map((f) => ({
       ...f,
       costOfGrid: f.costOfGrid.trim() === '' ? '-' : f.costOfGrid,
@@ -341,7 +262,7 @@ const darkDatePickerStyles = {
         onClose={onClose}
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        <div className="bg-white dark:bg-[#000000] p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-sm font-bold text-center text-black dark:text-white w-full">
               {editMode ? 'Update Currency Data Details' : 'Create New Currency Data'}
@@ -428,75 +349,179 @@ const darkDatePickerStyles = {
                     />
                   </div>
 
-                 <div>
-  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-    Effective From <span className="text-red-500">*</span>
-  </label>
+                  <div>
+                    <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+                      Effective From <span className="text-red-500">*</span>
+                    </label>
+                    <DatePicker
+                      value={getPickerValue(field.effectiveFrom)}
+                      onChange={(newValue) =>
+                        updateField(field.id, 'effectiveFrom', formatPickerValue(newValue))
+                      }
+                      format="DD-MM-YYYY"
+                      views={['year', 'month', 'day']}
+                      slotProps={{
+                        textField: {
+                          size: 'small',
+                          fullWidth: true,
+                          error: Boolean(dateErrors[field.id]),
+                          helperText: dateErrors[field.id]
+                            ? 'Date overlaps with another entry'
+                            : undefined,
+                          sx: darkMode ? {
+                            backgroundColor: 'transparent',
+                            '& .MuiOutlinedInput-root': {
+                              backgroundColor: 'transparent',
+                              color: '#f3f4f6',
+                              '& fieldset': {
+                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                              },
+                              '&:hover fieldset': {
+                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: 'rgba(255, 255, 255, 0.7)',
+                              },
+                            },
+                            '& .MuiInputBase-input': {
+                              color: '#f3f4f6',
+                            },
+                            '& .MuiFormHelperText-root': {
+                              color: 'rgba(255, 255, 255, 0.7)',
+                            },
+                          } : {},
+                        },
+                        popper: {
+                          sx: darkMode ? {
+                            '& .MuiPaper-root': {
+                              backgroundColor: '#1f2937',
+                              color: '#f3f4f6',
+                              '& .MuiPickersDay-root': {
+                                color: '#f3f4f6',
+                                '&.Mui-selected': {
+                                  backgroundColor: '#3b82f6',
+                                  color: '#ffffff',
+                                },
+                                '&:hover': {
+                                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                },
+                              },
+                              '& .MuiPickersCalendarHeader-root': {
+                                color: '#f3f4f6',
+                              },
+                              '& .MuiPickersArrowSwitcher-button': {
+                                color: '#f3f4f6',
+                              },
+                              '& .MuiDayCalendar-weekContainer': {
+                                color: '#f3f4f6',
+                              },
+                              '& .MuiPickersYear-yearButton': {
+                                color: '#f3f4f6',
+                                '&.Mui-selected': {
+                                  backgroundColor: '#3b82f6',
+                                  color: '#ffffff',
+                                },
+                              },
+                              '& .MuiPickersMonth-monthButton': {
+                                color: '#f3f4f6',
+                                '&.Mui-selected': {
+                                  backgroundColor: '#3b82f6',
+                                  color: '#ffffff',
+                                },
+                              },
+                            },
+                          } : {},
+                        },
+                      }}
+                    />
+                  </div>
 
- <DatePicker
-  value={getPickerValue(field.effectiveFrom)}
-  onChange={(newValue) =>
-    updateField(field.id, 'effectiveFrom', formatPickerValue(newValue))
-  }
-  format="DD-MM-YYYY"
-  views={['year', 'month', 'day']}
-  slotProps={{
-    textField: {
-      size: 'small',
-      fullWidth: true,
-      error: Boolean(dateErrors[field.id]),
-      helperText: dateErrors[field.id]
-        ? 'Date overlaps with another entry'
-        : undefined,
-      sx: darkDatePickerStyles,
-    },
-    popper: {
-      sx: {
-        '& .MuiPaper-root': {
-          backgroundColor: '#18181b',
-          color: '#ffffff',
-        },
-      },
-    },
-  }}
-/>
-
-</div>
-
-                 <div>
-  <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
-    Effective To <span className="text-red-500">*</span>
-  </label>
-
-  <DatePicker
-    value={getPickerValue(field.effectiveTo)}
-    onChange={(newValue) =>
-      updateField(field.id, "effectiveTo", formatPickerValue(newValue))
-    }
-    format="DD-MM-YYYY"
-    views={["year", "month", "day"]}
-    slotProps={{
-      textField: {
-        size: "small",
-        fullWidth: true,
-        error: Boolean(dateErrors[field.id]),
-        helperText: dateErrors[field.id]
-          ? "Date overlaps with another entry"
-          : undefined,
-          sx: darkDatePickerStyles,
-    },
-    popper: {
-      sx: {
-        '& .MuiPaper-root': {
-          backgroundColor: '#18181b',
-          color: '#ffffff',
-        },
-      },
-    },
-  }}
-/>
-</div>
-
+                  <div>
+                    <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">
+                      Effective To <span className="text-red-500">*</span>
+                    </label>
+                    <DatePicker
+                      value={getPickerValue(field.effectiveTo)}
+                      onChange={(newValue) =>
+                        updateField(field.id, 'effectiveTo', formatPickerValue(newValue))
+                      }
+                      format="DD-MM-YYYY"
+                      views={['year', 'month', 'day']}
+                      slotProps={{
+                        textField: {
+                          size: 'small',
+                          fullWidth: true,
+                          error: Boolean(dateErrors[field.id]),
+                          helperText: dateErrors[field.id]
+                            ? 'Date overlaps with another entry'
+                            : undefined,
+                          sx: darkMode ? {
+                            backgroundColor: 'transparent',
+                            '& .MuiOutlinedInput-root': {
+                              backgroundColor: 'transparent',
+                              color: '#f3f4f6',
+                              '& fieldset': {
+                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                              },
+                              '&:hover fieldset': {
+                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: 'rgba(255, 255, 255, 0.7)',
+                              },
+                            },
+                            '& .MuiInputBase-input': {
+                              color: '#f3f4f6',
+                            },
+                            '& .MuiFormHelperText-root': {
+                              color: 'rgba(255, 255, 255, 0.7)',
+                            },
+                          } : {},
+                        },
+                        popper: {
+                          sx: darkMode ? {
+                            '& .MuiPaper-root': {
+                              backgroundColor: '#1f2937',
+                              color: '#f3f4f6',
+                              '& .MuiPickersDay-root': {
+                                color: '#f3f4f6',
+                                '&.Mui-selected': {
+                                  backgroundColor: '#3b82f6',
+                                  color: '#ffffff',
+                                },
+                                '&:hover': {
+                                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                },
+                              },
+                              '& .MuiPickersCalendarHeader-root': {
+                                color: '#f3f4f6',
+                              },
+                              '& .MuiPickersArrowSwitcher-button': {
+                                color: '#f3f4f6',
+                              },
+                              '& .MuiDayCalendar-weekContainer': {
+                                color: '#f3f4f6',
+                              },
+                              '& .MuiPickersYear-yearButton': {
+                                color: '#f3f4f6',
+                                '&.Mui-selected': {
+                                  backgroundColor: '#3b82f6',
+                                  color: '#ffffff',
+                                },
+                              },
+                              '& .MuiPickersMonth-monthButton': {
+                                color: '#f3f4f6',
+                                '&.Mui-selected': {
+                                  backgroundColor: '#3b82f6',
+                                  color: '#ffffff',
+                                },
+                              },
+                            },
+                          } : {},
+                        },
+                      }}
+                    />
+                  </div>
 
                   <div>
                     <label className="block text-sm font-medium text-[#79808f] dark:text-gray-300 mb-1">

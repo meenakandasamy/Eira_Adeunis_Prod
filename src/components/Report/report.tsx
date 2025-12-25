@@ -120,7 +120,7 @@ export const Report = (props: Report): JSX.Element => {
     range: '',
     emailIdCC: '',
     parameterId: '',
-    exportType: '',
+    exportType: 'PDF',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
@@ -565,7 +565,7 @@ setState: (data: Array<Row>) => {
   const options = {
     status: status.map((state) => state.label),
     siteName: siteName.map((v) => v.siteName),
-    exportType: ['PDF', 'CSV'],
+    exportType: ['PDF'],
     range: ['Predefined daily report', 'Daily', 'Weekly', 'Monthly', 'Yearly'],
   }
 
