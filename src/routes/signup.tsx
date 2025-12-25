@@ -255,12 +255,13 @@ userTypeId: Number(form.userTypeId),
             </button>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full mt-2 bg-blue-900 hover:bg-blue-800 text-white"
-          >
-            Sign Up
-          </Button>
+        <Button
+  type="submit"
+  className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center"
+>
+  Sign Up
+</Button>
+
         </form>
 
         <p className="text-center text-sm mt-4 text-gray-500">

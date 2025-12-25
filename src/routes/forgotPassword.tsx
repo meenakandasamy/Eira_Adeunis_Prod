@@ -39,7 +39,7 @@ function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded shadow max-w-md w-full">
         <div className="flex justify-center mb-6">
-          <img src={`${import.meta.env.BASE_URL}green_logo.jpeg`} alt="Logo" className="h-12" />
+          <img src={`${import.meta.env.BASE_URL}Webdyn.png`} alt="Logo" className="h-12" />
         </div>
         <h2 className="text-2xl font-bold text-center mb-2">
           Forgot Password <span role="img" aria-label="lock">🔒</span>
@@ -57,13 +57,14 @@ function ForgotPasswordPage() {
             required
             className="mb-4"
           />
-          <Button
-            type="submit"
-            className="w-full bg-blue-900 hover:bg-blue-800 text-white"
-            disabled={loading}
-          >
-            {loading ? 'Sending...' : 'Reset Password'}
-          </Button>
+       <Button
+  type="submit"
+  className="w-full bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center"
+  disabled={loading}
+>
+  {loading ? 'Sending...' : 'Reset Password'}
+</Button>
+
         </form>
 
         {/* Success or Error Message */}

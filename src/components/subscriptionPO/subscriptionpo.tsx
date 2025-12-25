@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Modal from '@mui/material/Modal';
 import { toast } from 'sonner';
 import type { HeadCell, Row } from '@/types/table';
-import { useRouter, useSearch } from '@tanstack/react-router';
+import { useRouter, useSearch, Link } from '@tanstack/react-router';
 import type { BaseProps } from '@/types/common';
 import type { JSX } from 'react/jsx-runtime';
 import { useMutationFn, useQueriesFnWithId } from '@/utils/common/queryUtils';
@@ -12,6 +12,14 @@ import Loader from '@/utils/common/components/loader';
 import type { Field } from '@/types/form';
 import { subscription, SubscriptionQuery } from '@/integrations/Services/subscription';
 import dayjs from 'dayjs';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 
 
 interface status extends BaseProps {}
@@ -24,6 +32,7 @@ export const Subcriptionpo = (props: status): JSX.Element => {
   });
 
   const userId = Number(sessionStorage.getItem('userId'));
+  const hasCheckedEmptyData = useRef(false);
 
   const headCells: Array<HeadCell> = [
     // { id: 'siteName', label: 'Site Name', defaultView: true, view: true, filterable: true },
@@ -131,23 +140,37 @@ console.log(modified);
       }));
     }
   }, [searchSiteId, searchSiteName]);
+  
+  // Fix: Only show form when table has no data, and only check once after data is loaded
   useEffect(() => {
-  if (
-    !isLoading &&
-    selectedSiteId &&
-    Array.isArray(tableValue) &&
-    tableValue.length === 0 &&
-    !isOpen // 🔒 prevents reopening loop
-  ) {
-    setFormFields({
-      ...defaultValues,
-      siteName: selectedSiteName,
-      siteId: selectedSiteId,
-    });
-    setEdit(false);
-    setIsOpen(true);
-  }
-}, [isLoading, tableValue, selectedSiteId]);
+    // Reset the check flag when siteId changes
+    if (selectedSiteId) {
+      hasCheckedEmptyData.current = false;
+    }
+  }, [selectedSiteId]);
+
+  useEffect(() => {
+    // Only check once after loading is complete and we have a siteId
+    if (
+      !isLoading &&
+      selectedSiteId &&
+      !hasCheckedEmptyData.current &&
+      !isOpen // Don't open if form is already open
+    ) {
+      hasCheckedEmptyData.current = true; // Mark that we've checked
+      
+      // Only open form if table is truly empty
+      if (Array.isArray(tableValue) && tableValue.length === 0) {
+        setFormFields({
+          ...defaultValues,
+          siteName: selectedSiteName,
+          siteId: selectedSiteId,
+        });
+        setEdit(false);
+        setIsOpen(true);
+      }
+    }
+  }, [isLoading, tableValue, selectedSiteId, selectedSiteName, isOpen]);
 
   const postMutation = useMutationFn(
     subscription.SaveSubscription,
@@ -221,6 +244,8 @@ async function onSubmit(data: any): Promise<void> {
           siteId: selectedSiteId,
         });
         setisApicall(false);
+        // Reset the check flag so form can open again if needed
+        hasCheckedEmptyData.current = false;
       },
       onError: (error: any) => {
         console.error('SAVE ERROR 👉', error);
@@ -299,6 +324,8 @@ async function onUpdate(data: any): Promise<void> {
         toast.success('Subscription PO updated successfully!');
         setIsOpen(false);
         setisApicall(false);
+        // Reset the check flag so form can open again if needed
+        hasCheckedEmptyData.current = false;
       },
       onError: (error: any) => {
         console.error('UPDATE ERROR 👉', error);
@@ -496,6 +523,8 @@ const fields: Array<Field> = [
     setPovalue([])
     setEdit(false);
     setIsOpen(true);
+    // Mark that we've manually opened the form
+    hasCheckedEmptyData.current = true;
   };
 
   const handleClose = () => {
@@ -599,6 +628,42 @@ setPovalue(poDetailsWithDocName);
 
   return (
     <div className="m-2.5">
+      {/* Breadcrumbs */}
+      <div className="mb-4">
+        <Breadcrumb>
+          <BreadcrumbList>
+            {/* <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link
+                  to="/"
+                  className="text-black hover:text-muted-foreground transition-colors"
+                >
+                  Home
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem> */}
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link
+                  to="/user/siteConfiguration"
+                  className="text-black hover:text-muted-foreground transition-colors"
+                >
+                  Site Configuration
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage className="text-blue-600 font-medium">
+                Subscription PO
+                {selectedSiteName && ` - ${selectedSiteName}`}
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+
       {isLoading ? (
         <div className="flex justify-center items-center h-[80vh]">
           <Loader />

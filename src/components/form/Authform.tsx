@@ -77,7 +77,7 @@ export function Authform({
       >
   <div className="flex flex-col items-center mb-2 sticky top-0 bg-white z-10 px-5 pt-5  dark:bg-[var(--background)]">
   <img
-    src={`${import.meta.env.BASE_URL}green_logo.jpeg`}
+    src={`${import.meta.env.BASE_URL}Webdyn.png`}
     alt="Logo"
     className="h-12 mb-2"
   />
@@ -279,7 +279,7 @@ export function Authform({
                   label={buttonLabel || 'Submit'}
                   className={
                  
-                    'w-full  p-2 h-full bg-blue-900 hover:bg-blue-800 text-white'
+                    'w-full  p-2 h-full bg-teal-600 hover:bg-teal-700 text-white'
                   }
                   buttonType="submit"
                 />

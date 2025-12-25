@@ -245,7 +245,8 @@ function LoginPage() {
             <Button
               id="loginBtn"
               type="submit"
-              className="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white justify-center"
+              className="w-full mt-2 bg-teal-600 hover:bg-teal-700
+ text-white justify-center"
               disabled={loading}
             >
               {loading ? 'Logging in...' : 'LOGIN'}
