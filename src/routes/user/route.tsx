@@ -97,7 +97,7 @@ function RouteComponent() {
           {customerLogo && customerLogo !== 'null' && (
             <img
               src={customerLogo}
-              className="h-8 w-auto rounded bg-white p-1"
+              className="h-8 w-auto rounded p-1"
             />
           )}
 
