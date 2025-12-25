@@ -17,7 +17,7 @@ interface CustomFormProps {
   onClose: () => void
   onChange?: (name: string, value: any, form?: any) => void
   fields?: Array<Field>,
-  fielddata:Array<Field>,
+  fielddata?:Array<Field>,
   options: Record<string, Array<string | number>>
   styles?: Record<string, string>
   label?: string
@@ -133,7 +133,7 @@ export function CustomForm({
   `grid grid-cols-1 ${buttonLabel === "Report" ? "sm:grid-cols-3" : "grid-cols-2"} gap-4 md:gap-6 w-full`
 }
           >
-            {fields.map((fieldItem: Field) => (
+            {fields?.map((fieldItem: Field) => (
               <div key={fieldItem.name}>
                 <form.AppField
                   name={fieldItem.name}

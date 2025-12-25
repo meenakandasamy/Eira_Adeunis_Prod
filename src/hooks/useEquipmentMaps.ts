@@ -12,6 +12,8 @@ export function useEquipmentMaps(
   }) => Promise<Array<Param> | null>,
 ) {
   const maps = useAnalyticsStore((state) => state.equipMaps)
+  console.log(maps);
+  
   const setMaps = useAnalyticsStore((state) => state.setEquipMaps)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -27,6 +29,7 @@ export function useEquipmentMaps(
         const catgoryAndEquipmap: Record<string, Array<string>> = {}
         const dataloggerIdToParamsMap: Record<number, Array<string>> = {}
         const categoryToParamsSet: Record<string, Set<string>> = {}
+console.log(categoryToParamsSet);
 
         const loggerIdToCategory: Record<number, string> = {}
 
@@ -53,6 +56,7 @@ export function useEquipmentMaps(
 
           const params = await fetchParams({ dataloggerId: [id] })
           if (!params) continue
+console.log(params);
 
           const paramNames = params.map(
             (p) => `${p.stdParameterName} (${p.stdUom})`,
@@ -66,12 +70,14 @@ export function useEquipmentMaps(
             categoryToParamsSet[category].add(pname)
           }
         }
+console.log(categoryToParamsSet);
 
         // Convert Sets to Arrays
         const categoryToParamsMap: Record<string, Array<string>> = {}
         for (const [cat, paramSet] of Object.entries(categoryToParamsSet)) {
           categoryToParamsMap[cat] = [...paramSet]
         }
+console.log(categoryToParamsMap);
 
         setMaps({
           dataloggerIdToequipMap,

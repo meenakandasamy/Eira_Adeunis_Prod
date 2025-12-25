@@ -2,22 +2,23 @@ import React, { useState, useEffect, useRef } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface CommonSelectProps {
-    label:string,
+    label?:string,
   value: string | number;
   options: Array<string | number>;
   onChange: (value: string) => void;
   className?: string;
   placeholder?: string;
   disabled?:boolean
+  labeldata?:string
 }
 
 export const CommonSelect: React.FC<CommonSelectProps> = ({
   value,
   options,
   onChange,
-  labeldata,
   className = "",
   disabled=false,
+  labeldata,
   placeholder = `Enter ${labeldata}`,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");

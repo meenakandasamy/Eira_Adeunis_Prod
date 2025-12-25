@@ -179,7 +179,7 @@ export default function Datalogger(): JSX.Element {
       filterable: true,
     },
     {
-      id: 'actiondownload',
+      id: 'dataloggerdownload',
       label: 'Action',
       defaultView: true,
       view: true,
@@ -237,7 +237,6 @@ export default function Datalogger(): JSX.Element {
   console.log(formFields)
 
   useEffect(() => {
-    // setSiteIddata(siteName[0].siteId);
     setFormFields({
       status: 'Active',
       siteName: selectedRole,

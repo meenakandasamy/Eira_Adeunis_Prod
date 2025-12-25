@@ -260,7 +260,7 @@ useQueriesFn([
       return { ...item, parameterName: "Inverter Specific Yield Details" };
     }
       if (item.parameterName === "Actual and Irradiation Chart") {
-      return { ...item, parameterName: "Energy Generation and Irradiation Chart" };
+      return { ...item, parameterName: "Energy Generation and Insolation Chart" };
     }
     return item;
   });
@@ -311,7 +311,7 @@ setState: (data: Array<Row>) => {
     'SpecificYield HeatMap': 'Specific Yield HeatMap',
     'Inverter SpecificYield Details': 'Inverter Specific Yield Details',
     'Actual and Irradiation Chart':
-      'Energy Generation and Irradiation Chart',
+      'Energy Generation and Insolation Chart',
   }
 
   const modified = data.map((item) => {

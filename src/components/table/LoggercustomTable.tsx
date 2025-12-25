@@ -16,6 +16,12 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Edit } from 'lucide-react';
 import { toast } from 'sonner'
 import ExcelJS from 'exceljs'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import Loader from '@/utils/common/components/loader'
 export const LoggerTable = ({
   headcells,
@@ -163,15 +169,25 @@ console.log(downloadableRows,"downloadableRows");
 
   function optionPopup(row: Row) {
     return (
-      <Button
-        variant="ghost"
-        disabled={!access.hasUpdateAccess}
-        size="icon"
-        className="cursor-pointer"
-        onClick={() => optionHandler("Edit", row)} // 👈 trigger same function
-      >
-        <Edit className="w-4 h-4" />
-      </Button>
+    <div>      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              disabled={!access.hasUpdateAccess}
+              size="icon"
+              className="cursor-pointer"
+              onClick={() => optionHandler('Edit', row)}
+            >
+              <Edit className="w-4 h-4" />
+            </Button>
+          </TooltipTrigger>
+
+          <TooltipContent>
+            <span>Edit</span>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider></div>
     );
   }
   function handleDownloada(row: Row) {
