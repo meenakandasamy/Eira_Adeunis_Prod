@@ -11,7 +11,7 @@ interface CustomFieldProps {
   styles?: {
     submitButton?: string
   }
-  options?: Record<string, { label: string; value: string }[]>
+   options?: Record<string, (string | number)[]>;
   submitFunctionsdata?: (values: any) => void
 }
 

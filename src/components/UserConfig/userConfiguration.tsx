@@ -642,7 +642,11 @@ export const UserConfiguration = (props: User): JSX.Element => {
               setCustomerId(customerId)
             },
             value: formFields.customerName,
-            required: true,
+            required:     formFields?.userTypeName === 'OEM'
+                ? false
+                : formFields?.userTypeName === ''
+                  ? false
+                  : true,
             styles: {
               wrapper: 'flex flex-col gap-1',
               label: 'text-sm font-medium text-gray-500',
