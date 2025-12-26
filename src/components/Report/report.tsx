@@ -24,7 +24,7 @@ import {
 } from '@/integrations/Services/commonService'
 import {
   UpdateReportsById,
-  AddNewReports,FetchReportDownload
+  AddNewReports,FetchReportDownload,FetchcsvReportDownload
 } from '@/integrations/Services/reportService'
 import {
   ReportsQuery,
@@ -120,10 +120,12 @@ export const Report = (props: Report): JSX.Element => {
     range: '',
     emailIdCC: '',
     parameterId: '',
-    exportType: 'PDF',
+    exportType:'',
   }
   const [formFields, setFormFields] = useState<any>(defaultValues)
   const [isOpen, setIsOpen] = useState(false)
+  
+  const [exporttype,setExporttype]= useState<String>('')
   const [status, setStatus] = useState<Array<status>>([])
   const [reportId, setReportId] = useState<Number>(0)
   const [siteName, setSiteName] = useState<Array<siteName>>([])
@@ -140,25 +142,32 @@ export const Report = (props: Report): JSX.Element => {
   const [selectedParameters, setSelectedParameters] = useState<DraggableItem[]>(
     [],
   )
-console.log(availableParameters);
-
+  console.log(exporttype);
+  
  useEffect(() => {
-    if (!Array.isArray(Parameter) || Parameter.length === 0) return
+      if (!Array.isArray(Parameter) || Parameter.length === 0) return
 if (isOpen) return; 
-    // build quick lookup map: id -> name
+  const exportType = formFields?.exportType
+  console.log('Filtering for:', exportType)
+
+  const filteredParameters = Parameter.filter((p: any) => {
+    if (!exportType) return true
+    if (exportType === 'CSV') return p.reportType?.toLowerCase() === 'csv'
+    if (exportType === 'PDF') return p.reportType?.toLowerCase() === 'pdf'
+    return false
+  })
+
     const paramMap = new Map<number, string>()
-    Parameter.forEach((p) => {
+    filteredParameters.forEach((p) => {
       const id = Number(p.parameterId)
       if (!Number.isNaN(id)) paramMap.set(id, String(p.parameterName).trim())
     })
 
     // mapped dropdown items (unchanged)
-    const mapped = Parameter.map((param) => ({
+    const mapped = filteredParameters.map((param) => ({
       id: String(param.parameterId),
       content: <div>{param.parameterName}</div>,
     }))
-    console.log(mapped);
-    
     setAvailableParameters(mapped)
     setSelectedParameters([])
 
@@ -240,7 +249,7 @@ if (isOpen) return;
 
       setTableValue(updatedTableValue)
     }
-  }, [Parameter, tableValue.length,isOpen])
+  }, [Parameter, exporttype, isOpen,formFields?.exportType,])
   const [currentReportId, setCurrentReportId] = useState<string>('')
   const Id = sessionStorage.getItem('userId')
 useQueriesFn([
@@ -282,6 +291,10 @@ useQueriesFn([
   )
   const downloadReportMutation = useMutationFn(
       FetchReportDownload,
+    ReportsQuery.GET_ALL_REPORTS,
+)
+  const downloadcsvReportMutation = useMutationFn(
+      FetchcsvReportDownload,
     ReportsQuery.GET_ALL_REPORTS,
 )
 
@@ -519,7 +532,8 @@ setState: (data: Array<Row>) => {
       placeholder: '',
       disabled: edit,
       onChange: (name: string, value: any) => {
-        setFormFields((prev: any) => ({ ...prev, [name]: value }))
+        setExporttype(value)
+        setFormFields((prev: any) => ({ ...prev, exportType: value, }))
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -565,7 +579,7 @@ setState: (data: Array<Row>) => {
   const options = {
     status: status.map((state) => state.label),
     siteName: siteName.map((v) => v.siteName),
-    exportType: ['PDF'],
+    exportType: ['PDF','CSV'],
     range: ['Predefined daily report', 'Daily', 'Weekly', 'Monthly', 'Yearly'],
   }
 
@@ -594,45 +608,65 @@ setState: (data: Array<Row>) => {
     // setSelectedParameters([])
   }
 
-  function handleOptionClick(option: string, row: any) {
-    if (option === 'Edit') {
-      const filteredValues: any = {}
-      Object.keys(defaultValues).forEach((key) => {
-        filteredValues[key] = row[key] ?? defaultValues[key]
-      })
-      const siteId = siteName.find(
-        (site) => site.siteId === row.siteId,
-      )?.siteName
+function handleOptionClick(option: string, row: any) {
+  if (option !== 'Edit') return
 
-      const datas = {
-        ...filteredValues,
-        siteName: siteId,
-        status: row.status,
-        emailId_CC: filteredValues.emailIdCC,
-      }
-      setFormFields(datas)
-      setCurrentReportId(row.reportId || row.id || '')
-      const formatted = row.parameterId.map((id: any) => {
-        const match = Parameter.find((p: any) => p.parameterId === id)
-        return {
-          id: String(id),
-          content: <div>{match?.parameterName || ''}</div>,
-        }
-      })
-      setSelectedParameters(formatted)
-      const selectedIds = row.parameterId.map((id: any) => String(id))
-      const unmatchedParams = Parameter.filter(
-        (p: any) => !selectedIds.includes(String(p.parameterId)),
-      )
-      const availableFormatted = unmatchedParams.map((p: any) => ({
-        id: String(p.parameterId),
-        content: <div>{p.parameterName}</div>,
-      }))
-      setAvailableParameters(availableFormatted)
-      setIsOpen(true)
-      setEdit(true)
+  // 1️⃣ Set form fields
+  const filteredValues: any = {}
+  Object.keys(defaultValues).forEach((key) => {
+    filteredValues[key] = row[key] ?? defaultValues[key]
+  })
+
+  const siteId = siteName.find(
+    (site) => site.siteId === row.siteId,
+  )?.siteName
+
+  setFormFields({
+    ...filteredValues,
+    siteName: siteId,
+    status: row.status,
+    emailId_CC: filteredValues.emailIdCC,
+    exportType: row.exportType, // IMPORTANT
+  })
+
+  setCurrentReportId(row.reportId || row.id || '')
+  setEdit(true)
+  setIsOpen(true)
+
+  // 2️⃣ Filter parameters by exportType
+  const filteredParameters = Parameter.filter((p: any) => {
+    if (row.exportType === 'CSV') {
+      return p.reportType?.toLowerCase() === 'csv'
     }
-  }
+    if (row.exportType === 'PDF') {
+      return p.reportType?.toLowerCase() === 'pdf'
+    }
+    return false
+  })
+
+  // 3️⃣ Normalize row.parameterId → string[]
+  const selectedIds = (row.parameterId || []).map(String)
+
+  // 4️⃣ Build selectedParameters
+  const selectedFormatted = filteredParameters
+    .filter((p: any) => selectedIds.includes(String(p.parameterId)))
+    .map((p: any) => ({
+      id: String(p.parameterId),
+      content: <div>{p.parameterName}</div>,
+    }))
+
+  // 5️⃣ Build availableParameters (REMOVE selected)
+  const availableFormatted = filteredParameters
+    .filter((p: any) => !selectedIds.includes(String(p.parameterId)))
+    .map((p: any) => ({
+      id: String(p.parameterId),
+      content: <div>{p.parameterName}</div>,
+    }))
+
+  // 6️⃣ Set states
+  setSelectedParameters(selectedFormatted)
+  setAvailableParameters(availableFormatted)
+}
 
   const allFunctions = {
     addFn: handleOpen,
@@ -648,7 +682,12 @@ setState: (data: Array<Row>) => {
   }
 
 const handleDownload = (row: any) => {
-  downloadReportMutation.mutate(row.reportId)
+console.log(row);
+if(row.exportType==='PDF'){
+  downloadReportMutation.mutate(row.reportId)}else{
+
+ 
+  downloadcsvReportMutation.mutate(row.reportId)}
 }
   const Availabledata =
     formFields?.range !== 'Predefined daily report'

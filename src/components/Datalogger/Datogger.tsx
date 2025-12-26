@@ -223,6 +223,7 @@ export default function Datalogger(): JSX.Element {
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   const [Checkboxdata, setCheckboxdata] = useState<Array<Row>>([])
   const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
+  const [isupload, setIsupload]= useState<boolean>(false)
   const [isTableLoading, setisTableLoading] = useState(false)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
@@ -231,10 +232,10 @@ export default function Datalogger(): JSX.Element {
     dataLoggerName: '',
     dataLoggerId: '',
   }
-  console.log(defmapping, 'defmapping')
+  console.log(isupload, 'defmapping')
 
   const [formFields, setFormFields] = useState<any>(defaultValues)
-  console.log(formFields)
+
 
   useEffect(() => {
     setFormFields({
@@ -244,8 +245,6 @@ export default function Datalogger(): JSX.Element {
       dataLoggerId: '',
     })
   }, [selectedRole])
-  console.log(selectedRole)
-
   useEffect(() => {
     if (siteName.length > 0) {
       // If there's a saved site in localStorage that exists in Sitedata, use it
@@ -257,13 +256,16 @@ export default function Datalogger(): JSX.Element {
       if (savedSite) {
         setSiteIddata(savedSite.siteId)
         setSelectedRole(savedSite.siteName || '')
+            setDirectoryName(siteName[0].ftpFolder)
       } else {
         // Otherwise use the first site as default
         setSiteIddata(siteName[0].siteId)
         setSelectedRole(siteName[0].siteName || '')
+           setDirectoryName(siteName[0].ftpFolder)
         // Save the default site to localStorage
         if (siteName[0].siteName) {
           saveSelectedSite(siteName[0].siteName, siteName[0].siteId)
+
         }
       }
     }
@@ -543,16 +545,14 @@ export default function Datalogger(): JSX.Element {
           status: 1,
         }
       })
-
-      console.log(payload, 'payload')
-
       postParameterMutation.mutate(
         { datalogger: payload },
         {
           onSuccess: () => {
             toast.success('Parameters Mapping added successfully!')
             handleClose()
-            setisApicall(true)
+            setisApicall(false)
+            setIsupload(true)
           },
           onError: (error: Error) => {
             toast.error(`Failed to add Parameters Mapping: ${error.message}`)
@@ -612,9 +612,6 @@ export default function Datalogger(): JSX.Element {
             status: 1,
           }
         })
-
-      console.log(payload, 'payload')
-
       putParameterMutation.mutate(
         { dataLogger: payload },
         {
@@ -650,8 +647,6 @@ export default function Datalogger(): JSX.Element {
         sequence: index + 1,
       }))
     }
-    console.log(content, 'content')
-
     setParams(formatParameters(content))
     setIsdatalogger(true)
     const formattedFormFields = content.reduce((acc: any, param: string) => {
@@ -885,8 +880,6 @@ export default function Datalogger(): JSX.Element {
       ? filepath.map((v) => v.filePath)
       : filepathbydirectory.map((v) => v),
   }
-  console.log(stdParameter, 'stdParameter')
-
   const formStyles = {
     label: 'text-sm font-bold dark:text-white text-black mb-1',
     container:
@@ -964,9 +957,8 @@ export default function Datalogger(): JSX.Element {
           }
         })
         setParams(parameterList)
-        console.log(newFormFields)
-
         setFormFields(newFormFields)
+        setIsupload(true)
       }
 
       reader.readAsArrayBuffer(file)
@@ -1031,7 +1023,6 @@ export default function Datalogger(): JSX.Element {
     setTabvalue(String(value))
   }
   const handleDownload = (row: any) => {
-    console.log(row?.filePath, 'row')
     const data = Array.isArray(row?.parameters) ? row.parameters : []
 
     // Extract only the required fields
@@ -1193,7 +1184,7 @@ export default function Datalogger(): JSX.Element {
             hasCreateAccess: true,
             hasUpdateAccess: true,
             hasUploadAccess:
-              formFields?.dataLoggerName && grouped.length === 0 ? true : false,
+             !isupload&& formFields?.dataLoggerName && grouped.length === 0 ? true : false,
             hasDownloadAccess:
               formFields?.dataLoggerName && grouped.length === 0 ? true : false,
           }}

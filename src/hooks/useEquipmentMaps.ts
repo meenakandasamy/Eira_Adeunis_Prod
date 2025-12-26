@@ -29,7 +29,6 @@ export function useEquipmentMaps(
         const catgoryAndEquipmap: Record<string, Array<string>> = {}
         const dataloggerIdToParamsMap: Record<number, Array<string>> = {}
         const categoryToParamsSet: Record<string, Set<string>> = {}
-console.log(categoryToParamsSet);
 
         const loggerIdToCategory: Record<number, string> = {}
 
@@ -56,7 +55,6 @@ console.log(categoryToParamsSet);
 
           const params = await fetchParams({ dataloggerId: [id] })
           if (!params) continue
-console.log(params);
 
           const paramNames = params.map(
             (p) => `${p.stdParameterName} (${p.stdUom})`,
@@ -70,14 +68,13 @@ console.log(params);
             categoryToParamsSet[category].add(pname)
           }
         }
-console.log(categoryToParamsSet);
+
 
         // Convert Sets to Arrays
         const categoryToParamsMap: Record<string, Array<string>> = {}
         for (const [cat, paramSet] of Object.entries(categoryToParamsSet)) {
           categoryToParamsMap[cat] = [...paramSet]
         }
-console.log(categoryToParamsMap);
 
         setMaps({
           dataloggerIdToequipMap,
