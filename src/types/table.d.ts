@@ -112,4 +112,10 @@ istooltip?:boolean;
     disabled?:boolean
    
   };
+  secondarySelectOptions?: {
+    options: Array<{ label: string; value: string }>
+    selectedValue: string
+    onChange: (value: string) => void
+    label?: string
+  }
 };
