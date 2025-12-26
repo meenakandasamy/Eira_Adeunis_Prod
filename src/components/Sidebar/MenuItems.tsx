@@ -15,7 +15,7 @@ import {
   AlarmClock,
   FileText,
   Eye,
-  ToggleLeft, Users, Wrench, Upload, File,FolderKanban ,Building2, BarChart3, Database,Network,Cable,Layers,Cog,ListChecks
+  ToggleLeft,TrendingUp , Users, Wrench, Upload, File,FolderKanban ,Building2, BarChart3, Database,Network,Cable,Layers,Cog,ListChecks
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 export type SidebarItem = {
@@ -77,7 +77,8 @@ export const sidebarItems: Array<SidebarItem> = [
       { to: '/user/equipmentConfiguration', label: 'Equipment Configuration', id: 'equipmentConfiguration', icon: Cable },
         { to: '/user/equipmentCategory', label: 'Equipment Category', id: 'equipmentCategory',icon: Layers  },
       { to: '/user/equipmentType', label: 'Equipment Model', id: 'equipmentTypeConfiguration', icon: Cog},
-       { to: '/user/standardParameter', label: 'Platform Parameter', id: 'standardParameter',icon: ListChecks },
+      { to: '/user/expectedData', label: 'Expected Data', id: 'expectedData', icon: TrendingUp  },
+      { to: '/user/standardParameter', label: 'Platform Parameter', id: 'standardParameter',icon: ListChecks },
       { to: '/user/manufacture', label: 'Manufacturer', id: 'industryConfiguration', icon: Factory },
       { to: '/user/statusConfiguration', label: 'Status', id: 'statusConfiguration', icon: ToggleLeft },
        { to: '/user/currency', label: 'Currency', id: 'currencyConfiguration', icon: FileText },

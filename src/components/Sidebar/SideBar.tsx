@@ -21,7 +21,13 @@ function filterSidebarItems(
 
       if (item.type === 'section') {
         const filteredChildren = (item.items || [])
-          .map(subItem => (accessMap[subItem.id] ? subItem : null))
+          .map(subItem => {
+            // Always show Expected Data menu item inside sections
+            if (subItem.id === 'expectedData') {
+              return subItem;
+            }
+            return accessMap[subItem.id] ? subItem : null;
+          })
           .filter(Boolean);
 
         return filteredChildren.length > 0
