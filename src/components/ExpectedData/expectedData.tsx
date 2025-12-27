@@ -39,6 +39,8 @@ const headCells: Array<HeadCell> = [
 /* ------------------------------ Form Config ------------------------------ */
 
 const defaultValues = {
+    siteName: '',
+  year: '',
   month: '',
   globalHorizontal: '',
   horizontalDiffuse: '',
@@ -50,14 +52,79 @@ const defaultValues = {
 }
 
 const fields: Array<Field> = [
-  { name: 'month', label: 'Month', type: 'text', required: true },
-  { name: 'globalHorizontal', label: 'Global Horizontal', type: 'text', required: true },
-  { name: 'horizontalDiffuse', label: 'Horizontal Diffuse', type: 'text', required: true },
-  { name: 'ambientTemperature', label: 'Ambient Temperature', type: 'text', required: true },
-  { name: 'globalIncident', label: 'Global Incident', type: 'text', required: true },
-  { name: 'effectiveGlobal', label: 'Effective Global', type: 'text', required: true },
-  { name: 'energyGrid', label: 'Energy Grid', type: 'text', required: true },
-  { name: 'performanceRatio', label: 'Performance Ratio', type: 'text', required: true },
+   {
+    name: 'siteName',
+    label: 'Site',
+    type: 'text',
+    disabled: true,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+  },
+  {
+    name: 'year',
+    label: 'Year',
+    type: 'select',
+    required: false,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    
+  },
+  { name: 'month', label: 'Month', type: 'text', required: true,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'globalHorizontal', label: 'Global Horizontal', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },},
+  { name: 'horizontalDiffuse', label: 'Horizontal Diffuse', type: 'text', required: false, styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'ambientTemperature', label: 'Ambient Temperature', type: 'text', required: false, styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'globalIncident', label: 'Global Incident', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'effectiveGlobal', label: 'Effective Global', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'energyGrid', label: 'Energy Grid', type: 'text', required: true,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },},
+  { name: 'performanceRatio', label: 'Performance Ratio', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
 ]
 
 const formStyles = {
@@ -146,6 +213,8 @@ export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
         if (!isMounted) return
 
      const rows: Row[] = (data || []).map((item: any) => ({
+      siteName: selectedSite, // Use currently selected site
+      year: year || String(new Date().getFullYear()),
   id: item.id,
   month: item.month,
 
@@ -180,11 +249,17 @@ export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
 
   /* ----------------------------- CRUD ----------------------------- */
 
-  const handleOpen = () => {
-    setFormFields(defaultValues)
-    setEdit(false)
-    setIsOpen(true)
-  }
+ const handleOpen = () => {
+  setFormFields({
+    ...defaultValues,
+    siteName: selectedSite, // ✅ REQUIRED
+    year: year || '',       // optional but recommended
+  })
+  setEdit(false)
+  setIsOpen(true)
+}
+
+
 
   const handleClose = () => {
     setIsOpen(false)
@@ -192,13 +267,27 @@ export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
     setFormFields(defaultValues)
   }
 
-  const handleOptionClick = (option: string, row: any) => {
-    if (option === 'Edit') {
-      setFormFields(row)
-      setEdit(true)
-      setIsOpen(true)
-    }
+ const handleOptionClick = (option: string, row: any) => {
+  if (option === 'Edit') {
+    setFormFields({
+      ...row,
+      siteName: row.siteName ?? selectedSite,
+      year: row.year ?? year,
+    })
+    setEdit(true)
+    setIsOpen(true)
   }
+}
+const options = {
+
+  year: Array.from(
+    { length: 2031 - 2009 + 1 },
+    (_, i) => String(2009 + i),
+  ), // ✅ 2009 → 2031
+
+  
+}
+
 
   const onSubmit = (data: any) => {
     if (edit) {
@@ -274,6 +363,7 @@ export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
             submitFunction={onSubmit}
             onClose={handleClose}
             fields={fields}
+             options={options}
             styles={formStyles}
             label={edit ? 'Update Expected Data' : 'Create Expected Data'}
             buttonLabel={edit ? 'Update' : 'Submit'}
