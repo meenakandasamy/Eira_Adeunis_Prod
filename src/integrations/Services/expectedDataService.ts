@@ -1,30 +1,31 @@
 import { analyticsBaseUrl } from './baseUrl'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 
-// import {
-//   ExpectedDataSaveSchema,
-//   ExpectedDataUpdateSchema,
-// } from '@/Validation/Schema/ExpectedDataSchema'
+import {
+  ExpectedDataSaveSchema,
+  ExpectedDataUpdateSchema,
+} from '@/Validation/Schema/ExpectedDataSchema'
 
-// import type {
-//   ExpectedDataDTOType,
-//   ExpectedDataUpdateDTOType,
-// } from '@/Validation/Schema/ExpectedDataSchema'
+import type {
+  ExpectedDataSaveDTOType,
+  ExpectedDataUpdateDTOType,
+} from '@/Validation/Schema/ExpectedDataSchema'
 
 // ✅ Enum for Queries
 export enum expectedDataQuery {
   FETCH_EXPECTED_DATA = 'fetchExpectedData',
   ADD_EXPECTED_DATA = 'addExpectedData',
   UPDATE_EXPECTED_DATA = 'updateExpectedData',
-  DELETE_EXPECTED_DATA = 'deleteExpectedData',
+  
 }
 
 // ✅ API Endpoints
 enum expectedDataEndpoints {
   fetchExpectedData = import.meta.env.VITE_GET_EXPECTED_DATA_BY_SITE_ID,
+  findMonthList = import.meta.env.VITE_FIND_MONTH_LIST,
   addExpectedData = import.meta.env.VITE_ADD_EXPECTED_DATA,
   updateExpectedData = import.meta.env.VITE_UPDATE_EXPECTED_DATA,
-  deleteExpectedData = import.meta.env.VITE_DELETE_EXPECTED_DATA,
+  
 }
 
 // ✅ Fetch Expected Data (site + year)
@@ -51,71 +52,74 @@ export const FetchExpectedData = async (
   }
 }
 
-
-// ✅ Add Expected Data
-export const AddExpectedData = async (data: ExpectedDataDTOType) => {
+export const FindMonthList = async () => {
   try {
-    const parsedData = Validator.parse(ExpectedDataSaveSchema, data)
-    if (!parsedData.success) {
-      console.error('Expected data add validation issues:', parsedData.issues)
-      throw new Error(parsedData.error)
-    }
-
-    const response = await datacollectionBaseUrl.post(
-      expectedDataEndpoints.addExpectedData,
-      parsedData.data,
+    const response = await analyticsBaseUrl.get(
+      expectedDataEndpoints.findMonthList,
     )
     return response.data
   } catch (error: any) {
-    console.error('Error adding expected data:', error.message)
+    console.error('Error fetching month list:', error?.message)
     throw error
   }
 }
 
-// ✅ Update Expected Data
-export const UpdateExpectedData = async (
-  data: ExpectedDataUpdateDTOType,
+/* =========================================================
+   ✅ ADD EXPECTED DATA
+   POST /api/addExpectedData
+========================================================= */
+export const AddExpectedData = async (
+  payload: ExpectedDataSaveDTOType[],
 ) => {
   try {
-    const parsedData = Validator.parse(ExpectedDataUpdateSchema, data)
-    if (!parsedData.success) {
-      console.error(
-        'Expected data update validation issues:',
-        parsedData.issues,
-      )
-      throw new Error(parsedData.error)
-    }
+    // 🔐 Validate payload using Zod
+    Validator(ExpectedDataSaveSchema.array(), payload)
 
-    const response = await datacollectionBaseUrl.put(
-      `${expectedDataEndpoints.updateExpectedData}/${parsedData.data.id}`,
-      parsedData.data,
+    const response = await analyticsBaseUrl.post(
+      expectedDataEndpoints.addExpectedData,
+      payload,
     )
+
     return response.data
   } catch (error: any) {
-    console.error('Error updating expected data:', error.message)
+    console.error('Error adding expected data:', error?.message)
     throw error
   }
 }
 
-// ✅ Delete Expected Data
-export const DeleteExpectedData = async (id: string | number) => {
+/* =========================================================
+   ✅ UPDATE EXPECTED DATA
+   PUT /api/updateExpectedData/{id}
+========================================================= */
+export const UpdateExpectedData = async ({
+  id,
+  data,
+}: {
+  id: string | number
+  data: ExpectedDataUpdateDTOType
+}) => {
   try {
-    if (!id) throw new Error('Invalid expected data ID')
+    // 🔐 Validate payload using Zod
+    Validator(ExpectedDataUpdateSchema, data)
 
-    const response = await datacollectionBaseUrl.delete(
-      `${expectedDataEndpoints.deleteExpectedData}/${id}`,
+    const response = await analyticsBaseUrl.put(
+      `${expectedDataEndpoints.updateExpectedData}/${id}`,
+      data,
     )
+
     return response.data
   } catch (error: any) {
-    console.error('Error deleting expected data:', error.message)
+    console.error('Error updating expected data:', error?.message)
     throw error
   }
 }
+
+
 
 // ✅ Service Export
 export const expectedDataServices = {
   FetchExpectedData,
+  FindMonthList,
   AddExpectedData,
   UpdateExpectedData,
-  DeleteExpectedData,
 }
