@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row, Tab } from '@/types/table'
+import type { HeadCell, Row } from '@/types/table'
 import type { BaseProps } from '@/types/common'
 import type { JSX } from 'react/jsx-runtime'
 import { CustomTable } from '@/components/table/customTable'
 import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-import { Button } from '@/components/ui/button'
+import { FetchExpectedData } from '@/integrations/Services/expectedDataService'
 import type { Field } from '@/types/form'
 
 import { FetchSiteList, commonQuery } from '@/integrations/Services/commonService'
@@ -76,24 +76,23 @@ export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
 
   const [siteList, setSiteList] = useState<Array<{ siteId: number; siteName: string }>>([])
   const [selectedSite, setSelectedSite] = useState<string>(getSelectedSiteName())
-  const [selectedSiteId, setSelectedSiteId] = useState<number | null>(
-    getSelectedSiteId(),
-  )
+  const [selectedSiteId, setSelectedSiteId] = useState<number | null>(getSelectedSiteId())
   const [isSiteLoading, setIsSiteLoading] = useState(true)
-const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
-  String(2009 + i),
-)
 
-  /* ----------------------------- Other Filters ----------------------------- */
+  const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
+    String(2009 + i),
+  )
+
+  /* ----------------------------- Filters ----------------------------- */
 
   const [year, setYear] = useState<string>('')
 
-  /* ----------------------------- Table State ----------------------------- */
+  /* ----------------------------- Table ----------------------------- */
 
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [loading, setLoading] = useState(false)
 
-  /* ----------------------------- Modal State ----------------------------- */
+  /* ----------------------------- Modal ----------------------------- */
 
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState(false)
@@ -128,37 +127,58 @@ const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
     },
   ])
 
-  /* ------------------------------ Apply Filter ------------------------------ */
+  /* -------------------- AUTO FETCH EXPECTED DATA -------------------- */
 
-  const handleApply = () => {
-    if (!selectedSite || !year) {
-      toast.error('Please select Site and Year')
-      return
-    }
+  useEffect(() => {
+    if (!selectedSiteId || !year) return
 
-    setLoading(true)
+    let isMounted = true
 
-    setTimeout(() => {
-      setTableValue([
-        {
-          id: 1,
-          month: 'January',
-          globalHorizontal: '4.5',
-          horizontalDiffuse: '2.1',
-          ambientTemperature: '25.3',
-          globalIncident: '6.8',
-          effectiveGlobal: '5.2',
-          energyGrid: '1250',
-          performanceRatio: '0.85',
-          action: 'Edit',
-        },
-      ])
-      setLoading(false)
-      toast.success('Expected data loaded')
+    const timer = setTimeout(async () => {
+      try {
+        setLoading(true)
+
+        const data = await FetchExpectedData(
+          selectedSiteId,
+          Number(year),
+        )
+
+        if (!isMounted) return
+
+     const rows: Row[] = (data || []).map((item: any) => ({
+  id: item.id,
+  month: item.month,
+
+  globalHorizontal: item.globHor,
+  horizontalDiffuse: item.diffHor,
+  ambientTemperature: item.tAmb,
+  globalIncident: item.globInc,
+  effectiveGlobal: item.globEff,
+  energyGrid: item.eGrid,
+  performanceRatio: item.pr,
+
+  action: hasUpdateAccess ? 'Edit' : '',
+}))
+
+
+        setTableValue(rows)
+
+        if (!rows.length) toast.info('No expected data found')
+      } catch (err) {
+        console.error(err)
+        toast.error('Failed to fetch expected data')
+      } finally {
+        if (isMounted) setLoading(false)
+      }
     }, 500)
-  }
 
-  /* ----------------------------- CRUD Handlers ----------------------------- */
+    return () => {
+      isMounted = false
+      clearTimeout(timer)
+    }
+  }, [selectedSiteId, year, hasUpdateAccess])
+
+  /* ----------------------------- CRUD ----------------------------- */
 
   const handleOpen = () => {
     setFormFields(defaultValues)
@@ -201,23 +221,16 @@ const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
     optionHandler: handleOptionClick,
   }
 
-  /* ------------------------------ Loaders ------------------------------ */
-
-  if (isSiteLoading || loading) {
-    return (
-      <div className="flex justify-center items-center h-[80vh]">
-        <Loader />
-      </div>
-    )
-  }
-
   /* -------------------------------- Render -------------------------------- */
 
   return (
     <div className="m-3">
-      
+      {(isSiteLoading || loading) && (
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
+        </div>
+      )}
 
-      {/* Table with SAME Site Dropdown */}
       <CustomTable
         headcells={headCells}
         rows={tableValue}
@@ -237,12 +250,12 @@ const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
             saveSelectedSite(site.siteName, site.siteId)
           },
         }}
-         secondarySelectOptions={{
-    label: 'Year:',
-    options: yearOptions,
-    selectedValue: year,
-    onChange: setYear,
-  }}
+        secondarySelectOptions={{
+          label: 'Year:',
+          options: yearOptions,
+          selectedValue: year,
+          onChange: setYear,
+        }}
         isdropdown
         labeldata="Site:"
         labeldatayear="Year:"
@@ -254,7 +267,6 @@ const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
         }}
       />
 
-      {/* Modal */}
       {isOpen && (
         <Modal open={isOpen} onClose={handleClose}>
           <CustomForm

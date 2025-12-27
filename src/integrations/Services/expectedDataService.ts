@@ -1,15 +1,15 @@
-import { baseUrl } from './baseUrl'
+import { analyticsBaseUrl } from './baseUrl'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 
-import {
-  ExpectedDataSaveSchema,
-  ExpectedDataUpdateSchema,
-} from '@/Validation/Schema/ExpectedDataSchema'
+// import {
+//   ExpectedDataSaveSchema,
+//   ExpectedDataUpdateSchema,
+// } from '@/Validation/Schema/ExpectedDataSchema'
 
-import type {
-  ExpectedDataDTOType,
-  ExpectedDataUpdateDTOType,
-} from '@/Validation/Schema/ExpectedDataSchema'
+// import type {
+//   ExpectedDataDTOType,
+//   ExpectedDataUpdateDTOType,
+// } from '@/Validation/Schema/ExpectedDataSchema'
 
 // ✅ Enum for Queries
 export enum expectedDataQuery {
@@ -28,20 +28,29 @@ enum expectedDataEndpoints {
 }
 
 // ✅ Fetch Expected Data (site + year)
+// ✅ Fetch Expected Data (siteId & year as query params)
 export const FetchExpectedData = async (
   siteId: number,
   currentYear: number,
 ) => {
   try {
-    const response = await datacollectionBaseUrl.get(
-      `${expectedDataEndpoints.fetchExpectedData}?siteId=${siteId}&currentYear=${currentYear}`,
+    const response = await analyticsBaseUrl.get(
+      expectedDataEndpoints.fetchExpectedData,
+      {
+        params: {
+          siteId,
+          currentYear,
+        },
+      },
     )
+
     return response.data
   } catch (error: any) {
     console.error('Error fetching expected data:', error.message)
     throw error
   }
 }
+
 
 // ✅ Add Expected Data
 export const AddExpectedData = async (data: ExpectedDataDTOType) => {
