@@ -1,4 +1,4 @@
-import { analyticsBaseUrl } from './baseUrl'
+import { analyticsBaseUrl,enerparc} from './baseUrl'
 import { Validator } from '@/Validation/Schema/ValidatorData'
 
 import {
@@ -54,7 +54,7 @@ export const FetchExpectedData = async (
 
 export const FindMonthList = async () => {
   try {
-    const response = await analyticsBaseUrl.get(
+    const response = await enerparc.get(
       expectedDataEndpoints.findMonthList,
     )
     return response.data
@@ -68,12 +68,12 @@ export const FindMonthList = async () => {
    ✅ ADD EXPECTED DATA
    POST /api/addExpectedData
 ========================================================= */
+// ADD EXPECTED DATA
 export const AddExpectedData = async (
   payload: ExpectedDataSaveDTOType[],
 ) => {
   try {
-    // 🔐 Validate payload using Zod
-    Validator(ExpectedDataSaveSchema.array(), payload)
+    new Validator(ExpectedDataSaveSchema.array(), payload)
 
     const response = await analyticsBaseUrl.post(
       expectedDataEndpoints.addExpectedData,
@@ -87,6 +87,7 @@ export const AddExpectedData = async (
   }
 }
 
+
 /* =========================================================
    ✅ UPDATE EXPECTED DATA
    PUT /api/updateExpectedData/{id}
@@ -99,8 +100,8 @@ export const UpdateExpectedData = async ({
   data: ExpectedDataUpdateDTOType
 }) => {
   try {
-    // 🔐 Validate payload using Zod
-    Validator(ExpectedDataUpdateSchema, data)
+    // 🔐 Validate payload using Zod (FIX: use `new`)
+    new Validator(ExpectedDataUpdateSchema, data)
 
     const response = await analyticsBaseUrl.put(
       `${expectedDataEndpoints.updateExpectedData}/${id}`,
