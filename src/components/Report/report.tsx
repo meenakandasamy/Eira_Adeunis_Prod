@@ -532,6 +532,17 @@ setState: (data: Array<Row>) => {
       placeholder: '',
       disabled: edit,
       onChange: (name: string, value: any) => {
+          const filtered = Parameter.filter((p: any) => {
+    if (value === 'CSV') return p.reportType?.toLowerCase() === 'csv'
+    if (value === 'PDF') return p.reportType?.toLowerCase() === 'pdf'
+    return false
+  }).map((p: any) => ({
+    id: String(p.parameterId),
+    content: <div>{p.parameterName}</div>,
+  }))
+
+  setAvailableParameters(filtered)
+  setSelectedParameters([])
         setExporttype(value)
         setFormFields((prev: any) => ({ ...prev, exportType: value, }))
       },
