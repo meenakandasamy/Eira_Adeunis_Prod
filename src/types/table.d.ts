@@ -53,6 +53,7 @@ export type TableProps = {
   options?: Record<string, Array<string | number>>
   details?:Array<Row>
 isTableLoading?:boolean;
+isreset?:boolean;
     buttonLabel?: string;
    disabled?:boolean;
    ondelete?:(row: Row) => void

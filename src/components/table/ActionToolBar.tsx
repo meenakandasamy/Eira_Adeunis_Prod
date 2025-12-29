@@ -95,39 +95,51 @@ export const ToolbarActions = ({
         }
       />
     )}
-      {!hide?.downloadTemplate && (
-      <CustomTooltip
-        content="Download Template"
-        children={
-          <Download 
-            className={`h-4 w-4 ${
-              access.hasDownloadAccess
-                ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
-                : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
-            }`}
-             style={{ cursor: 'pointer' }}
-    onClick={() => exportToExcel(downloadexceltemplate, pageName)}
-          />
-        }
-      />
-    )}
-     {!hide?.uploadDownload && (
-      <CustomTooltip
-        content="Upload"
-        children={
-          <Upload 
-            className={`h-4 w-4 ${
-              access.hasUploadAccess
-                ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
-                : 'text-gray-400 dark:text-gray-500 cursor-not-allowed'
-            }`}
-              style={{ cursor: access.hasCreateAccess ? 'pointer' : 'not-allowed' }}
-     onClick={() =>  ExcelUpload()}
-          />
-        }
-      />
-    )}
-     
+{!hide?.downloadTemplate && (
+  <CustomTooltip
+    content={
+      access.hasDownloadAccess
+        ? 'Download Template'
+        : 'You do not have download access'
+    }
+  >
+    <Download
+      className={`h-4 w-4 ${
+        access.hasDownloadAccess
+          ? 'text-blue-600 cursor-pointer hover:text-blue-700'
+          : 'text-gray-400 cursor-not-allowed pointer-events-none'
+      }`}
+      onClick={() => {
+        if (!access.hasDownloadAccess) return
+        exportToExcel(downloadexceltemplate, pageName)
+      }}
+    />
+  </CustomTooltip>
+)}
+
+
+ {!hide?.uploadDownload && (
+  <CustomTooltip
+    content={
+      access.hasUploadAccess
+        ? 'Upload'
+        : 'You do not have upload access'
+    }
+  >
+    <Upload
+      className={`h-4 w-4 ${
+        access.hasUploadAccess
+          ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer'
+          : 'text-gray-400 dark:text-gray-500 cursor-not-allowed pointer-events-none'
+      }`}
+      onClick={() => {
+        if (!access.hasUploadAccess) return
+        ExcelUpload()
+      }}
+    />
+  </CustomTooltip>
+)}
+
   
   {/* {!hide?.uploadDownload && (
         <DropdownMenu>

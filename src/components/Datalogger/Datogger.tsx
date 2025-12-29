@@ -213,6 +213,7 @@ export default function Datalogger(): JSX.Element {
   )
   const [directoryPath, setDirectoryPath] = useState<string | null>('')
   const [fileContent, setFileContent] = useState<any>()
+  const [IsFilepath,setisFilepath]= useState<boolean>(false)
   const [edit, setEdit] = useState<boolean>(false)
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [siteIddata, setSiteIddata] = useState<number | null>(null)
@@ -223,8 +224,9 @@ export default function Datalogger(): JSX.Element {
   const [equipmentId, setEquipmentmakeId] = useState<number | null>(null)
   const [Checkboxdata, setCheckboxdata] = useState<Array<Row>>([])
   const [selectedRole, setSelectedRole] = useState(getSelectedSiteName() || '')
-  const [isupload, setIsupload]= useState<boolean>(false)
+  const [isupload, setIsupload] = useState<boolean>(false)
   const [isTableLoading, setisTableLoading] = useState(false)
+    const [isreset, setisreset] = useState(false)
   const [selectedRows, setSelectedRows] = useState<Row[]>([])
   const defaultValues = {
     status: 'Active',
@@ -232,10 +234,7 @@ export default function Datalogger(): JSX.Element {
     dataLoggerName: '',
     dataLoggerId: '',
   }
-  console.log(isupload, 'defmapping')
-
   const [formFields, setFormFields] = useState<any>(defaultValues)
-
 
   useEffect(() => {
     setFormFields({
@@ -256,16 +255,15 @@ export default function Datalogger(): JSX.Element {
       if (savedSite) {
         setSiteIddata(savedSite.siteId)
         setSelectedRole(savedSite.siteName || '')
-            setDirectoryName(siteName[0].ftpFolder)
+        setDirectoryName(savedSite.ftpFolder)
       } else {
         // Otherwise use the first site as default
         setSiteIddata(siteName[0].siteId)
         setSelectedRole(siteName[0].siteName || '')
-           setDirectoryName(siteName[0].ftpFolder)
+        setDirectoryName(siteName[0].ftpFolder)
         // Save the default site to localStorage
         if (siteName[0].siteName) {
           saveSelectedSite(siteName[0].siteName, siteName[0].siteId)
-
         }
       }
     }
@@ -426,7 +424,6 @@ export default function Datalogger(): JSX.Element {
   useQueriesFnWithIdd(statueinverter)
   function onSubmit(data: DataloggerDTO): void {
     setisApicall(true)
-
     try {
       const site = siteName.find((v) => v.siteName === String(data.siteName))
       const statusData = status.find((v) => v.label === String(data.status))
@@ -434,6 +431,7 @@ export default function Datalogger(): JSX.Element {
         dataLoggerName: String(data.dataLoggerName),
         siteId: Number(site?.siteId),
         status: Number(statusData?.value),
+        siteName:String(site?.siteName),
         createdBy: Number(userId),
       }
       postMutation.mutate(
@@ -444,10 +442,12 @@ export default function Datalogger(): JSX.Element {
             setIsOpen(false)
             setFormFields(defaultValues)
             setisApicall(false)
+        setSiteIddata(payload?.siteId)
+        setSelectedRole(String(payload.siteName))
+
           },
           onError: (error: Error) => {
             setisApicall(false)
-
             const errorMessage =
               error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to add Parameters Mapping: ${errorMessage}`)
@@ -510,34 +510,47 @@ export default function Datalogger(): JSX.Element {
   function handleSubmit(data: ParameterMappingDTO): void {
     setisApicall(true)
     try {
-      const payload = params.map((param: any) => {
-        const key = `stdParameter_${param.parameterName}`
-        const coeffKey = `Coefficient_${param.parameterName}`
+        const payload = params.map((param: any) => {
+      const key = `stdParameter_${param.parameterName}`
+      const coeffKey = `Coefficient_${param.parameterName}`
 
-        const rawValue = String(data[key] ?? '')
-        const [stdParameterRaw, uomRaw] = rawValue
+      const rawValue = String(data[key] ?? '').trim()
+
+      let stdParameterRaw = ''
+      let uomRaw = ''
+
+      if (rawValue.includes(',')) {
+        ;[stdParameterRaw, uomRaw] = rawValue
           .split(',')
-          .map((v) => v.trim())
+          .map(v => v.trim())
+      }
 
-        const coEfficient = Number(data[coeffKey]) || 1
+      const stdparameter = stdParameter.find(
+        v =>
+          v.stdParameterName?.trim().toLowerCase() ===
+          stdParameterRaw.toLowerCase(),
+      )
 
-        const stdparameter = stdParameter.find(
-          (v) => v.stdParameterName === stdParameterRaw,
-        )
+      if (!stdparameter && stdParameterRaw) {
+        console.warn(`Std parameter not found for: ${stdParameterRaw}`)
+      }
 
-        const safeUom =
-          uomRaw && typeof uomRaw === 'string'
-            ? uomRaw.replace(/[()]/g, '')
-            : 'N/A'
+      const coEfficient = Number(data[coeffKey]) || 1
+
+      const safeUom =
+        uomRaw?.replace(/[()]/g, '').trim() || 'N/A'
+
+console.log(excelFileName);
+console.log(directoryPath);
+console.log(IsFilepath);
+
 
         return {
           parameterName: param.parameterName,
-          stdParamsId: stdparameter?.stdId ?? 181,
-          uom: safeUom,
+          stdParamsId: stdparameter?.stdId?? 181,
+          uom: safeUom??'N/A' ,
           coEfficient,
-          filePath: !isDatalogger
-            ? String(formFields?.filePath ?? '')
-            : String(excelFileName ?? ''),
+          filePath: IsFilepath?directoryPath:excelFileName,
           createdBy: Number(userId),
           sequence: param.sequence,
           siteId: Number(siteIddata),
@@ -545,14 +558,19 @@ export default function Datalogger(): JSX.Element {
           status: 1,
         }
       })
+      console.log(payload);
+        setisApicall(false)
       postParameterMutation.mutate(
         { datalogger: payload },
         {
           onSuccess: () => {
+            
             toast.success('Parameters Mapping added successfully!')
             handleClose()
             setisApicall(false)
-            setIsupload(true)
+            setIsupload(false)
+         setisreset(true)
+         setisFilepath(false)
           },
           onError: (error: Error) => {
             toast.error(`Failed to add Parameters Mapping: ${error.message}`)
@@ -582,17 +600,24 @@ export default function Datalogger(): JSX.Element {
           const [stdParameterRaw, uomRaw] = rawValue
             .split(',')
             .map((v) => v.trim())
-
           const coeffKey = key.replace('stdParameter', 'Coefficient')
           const coEfficient = Number(data[coeffKey]) || 1
 
           const mappingKey = key.replace('stdParameter', 'mapingId')
           const mapingId = Number(data[mappingKey]) || null
-
+          const normalizedStdParam = stdParameterRaw
+            ?.toLowerCase()
+            .replace(/\s+/g, ' ')
+            .trim()
           const stdparameter = stdParameter.find(
-            (v) => v.stdParameterName === stdParameterRaw,
+            (v) =>
+              v.stdParameterName?.toLowerCase().replace(/\s+/g, ' ').trim() ===
+              normalizedStdParam,
           )
 
+          if (!stdparameter) {
+            console.warn('Std parameter not found:', stdParameterRaw)
+          }
           const safeUom =
             uomRaw && typeof uomRaw === 'string'
               ? uomRaw.replace(/[()]/g, '')
@@ -845,6 +870,7 @@ export default function Datalogger(): JSX.Element {
       disabled: !formFields?.dataLoggerName && !ismakepop,
       onChange: (name: string, value: any) => {
         setDirectoryPath(value)
+         setisFilepath(true)
       },
       styles: {
         wrapper: 'flex flex-col gap-1',
@@ -860,7 +886,8 @@ export default function Datalogger(): JSX.Element {
       label: 'GET FILE',
       type: 'button',
       placeholder: 'datalogger Name',
-      disabled: !directoryPath || dataLogger?.loggerFlag === 1,
+      
+      disabled: !directoryPath || dataLogger?.loggerFlag === 1||isreset,
       styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
@@ -912,7 +939,6 @@ export default function Datalogger(): JSX.Element {
       const file = event.target.files[0]
       if (!file) return
       setExcelFileName(file.name)
-
       const reader = new FileReader()
       reader.onload = (e: any) => {
         const data = new Uint8Array(e.target.result)
@@ -920,11 +946,12 @@ export default function Datalogger(): JSX.Element {
         const sheetName = workbook.SheetNames[0]
         const worksheet = workbook.Sheets[sheetName]
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
-        setIsOpen(true)
+
         if (jsonData.length === 1) {
-          toast.error('Uploaded Excel file is empty.')
+          toast.error("Excel couldn't be empty")
           return
         }
+        setIsOpen(true)
         const newFormFields: Record<string, any> = {}
         const existingStdParameter = stdParameter
         const parameterList: { parameterName: string; sequence: number }[] = []
@@ -932,12 +959,15 @@ export default function Datalogger(): JSX.Element {
         jsonData.forEach((item: any, index: number) => {
           const parameterName = item['Parameter Name']
           let stdParameterValue = item['Standard Parameter']
-          let coefficient = item['Coefficient']
+          let coefficient = item['CoEfficient']
 
           const matchedParam = existingStdParameter.find(
             (param: any) => param.stdParameterName === stdParameterValue,
           )
-
+          if (jsonData.length === 1) {
+            toast.error('Uploaded Excel file is empty.')
+            return
+          }
           if (matchedParam) {
             stdParameterValue = `${matchedParam.stdParameterName},(${matchedParam.stdUom})`
           }
@@ -1033,6 +1063,7 @@ export default function Datalogger(): JSX.Element {
     }))
     exportToExcel(filteredData, row?.filePath)
   }
+
   const parameterNames = Object.keys(formFields)
     .filter((key) => key.startsWith('parameterSelect_'))
     .map((key) => key.replace('parameterSelect_', ''))
@@ -1105,7 +1136,7 @@ export default function Datalogger(): JSX.Element {
       // Step 1 : create display string
       const list = stdParameter.map((v) => {
         const uom = v.stdUom && v.stdUom !== 'NULL' ? ` (${v.stdUom})` : ''
-        return `${v.stdParameterName}${uom}`
+        return `${v.stdParameterName},${uom}`
       })
 
       // Step 2 : Custom sort
@@ -1150,7 +1181,7 @@ export default function Datalogger(): JSX.Element {
     {
       'Parameter Name': '',
       'Standard Parameter': '',
-      Coefficient: '',
+      CoEfficient: '',
     },
   ]
   return (
@@ -1169,6 +1200,7 @@ export default function Datalogger(): JSX.Element {
           initialValues={formFields}
           isdropdown={false}
           options={options}
+          // isreset={isreset}
           exceldata={exeltemplate}
           pageName="Parameters Mapping"
           functions={allFunctions}
@@ -1184,7 +1216,9 @@ export default function Datalogger(): JSX.Element {
             hasCreateAccess: true,
             hasUpdateAccess: true,
             hasUploadAccess:
-             !isupload&& formFields?.dataLoggerName && grouped.length === 0 ? true : false,
+              formFields?.dataLoggerName && grouped.length === 0
+                ? true
+                : isupload,
             hasDownloadAccess:
               formFields?.dataLoggerName && grouped.length === 0 ? true : false,
           }}
@@ -1226,7 +1260,6 @@ export default function Datalogger(): JSX.Element {
                     submitFunctionvalue={(data) =>
                       edit ? onUpdateExceldata(data) : handleSubmit(data)
                     }
-                    
                     onClose={handleClose}
                     fields={combinedFields}
                     options={{ ...options, ...dynamicOptions }}

@@ -36,6 +36,7 @@ export const LoggerTable = ({
   fieldsdata: _fieldsdata,
   initialValues,
   options,
+  isreset,
   hide,
   isTableLoading,
   selectedTab,
@@ -60,8 +61,13 @@ export const LoggerTable = ({
     },
   })
 
-  console.log(fields,"dfghjk");
-  
+ useEffect(() => {
+  if (isreset) {
+    form.reset(initialValues)
+    setCurrentPage(1)
+    setFilteredRowsByFilter([])
+  }
+}, [isreset])
 
   const {
     addFn = () => { },
@@ -320,11 +326,7 @@ console.log(downloadableRows,"downloadableRows");
         </>
       )}
 
-      {selectedTab === 'overview' ? (
-        <Siteoverview details={details ?? []} />
-      ) : selectedTab === 'stringdata' ? (
-        <TableCard row={rows} />
-      ) : (
+   
 <Card className="h-[70dvh] dark:bg-[#101828] dark:border-gray-700">
           <CardContent className="flex flex-col justify-between py-2 w-full">
             <div
@@ -384,7 +386,7 @@ console.log(downloadableRows,"downloadableRows");
             </div>
           </CardContent>
         </Card>
-      )}
+  
     </div>
   )
 }
