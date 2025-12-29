@@ -118,7 +118,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                       ? 'bg-[#77bebe] text-white'
                       : 'bg-[#2d5475] dark:bg-slate-800 text-white'
                   }
-                  hover:bg-[#77bebe] dark:hover:bg-[#77bebe]
+                  hover:bg-[#77bebe] dark:hover:bg-[#77bebe] hover:text-white
                 `}
               >
                 {item.icon && <item.icon size={16} />}

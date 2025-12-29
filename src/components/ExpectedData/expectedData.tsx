@@ -77,7 +77,7 @@ const fields: Array<Field> = [
       },
     
   },
-  { name: 'month', label: 'Month', type: 'select', required: true,  styles: {
+  { name: 'month', label: 'Month', type: 'text', required: true,  styles: {
         wrapper: 'flex flex-col gap-1',
         label: 'text-sm font-medium text-gray-500',
         input:
@@ -127,16 +127,11 @@ const fields: Array<Field> = [
       }, },
 ]
 
- const formStyles = {
-    label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
-    container:
-      'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
-    form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] ',
-    submitButton:
-      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
-    cancelButton:
-      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
-  }
+const formStyles = {
+  label: 'text-sm font-bold mb-1',
+  container: 'flex items-center justify-center min-h-screen p-4',
+  form: 'w-[90%] md:w-[70%] border rounded-xl p-5 shadow-xl bg-white',
+}
 
 /* =============================== COMPONENT =============================== */
 
@@ -150,7 +145,6 @@ export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
   const [selectedSite, setSelectedSite] = useState<string>(getSelectedSiteName())
   const [selectedSiteId, setSelectedSiteId] = useState<number | null>(getSelectedSiteId())
   const [isSiteLoading, setIsSiteLoading] = useState(true)
-const currentYear = String(new Date().getFullYear())
 
   const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
     String(2009 + i),
@@ -158,7 +152,7 @@ const currentYear = String(new Date().getFullYear())
 
   /* ----------------------------- Filters ----------------------------- */
 
-const [year, setYear] = useState<string>(currentYear)
+  const [year, setYear] = useState<string>('')
 
   /* ----------------------------- Table ----------------------------- */
 
@@ -170,11 +164,6 @@ const [year, setYear] = useState<string>(currentYear)
   const [isOpen, setIsOpen] = useState(false)
   const [edit, setEdit] = useState(false)
   const [formFields, setFormFields] = useState<any>(defaultValues)
-
-  /* ----------------------------- Month List ----------------------------- */
-
-  const [monthList, setMonthList] = useState<Array<string>>([])
-  const [isMonthLoading, setIsMonthLoading] = useState(false)
 
   /* -------------------------- Fetch Site List -------------------------- */
 
@@ -204,32 +193,6 @@ const [year, setYear] = useState<string>(currentYear)
       },
     },
   ])
-
-  /* -------------------------- Fetch Month List -------------------------- */
-
- useEffect(() => {
-  const fetchMonthList = async () => {
-    try {
-      setIsMonthLoading(true)
-      const data = await FindMonthList()
-
-      const months = Array.isArray(data)
-        ? data.map((item: any) =>
-            String(item.month || item.monthName || item).toUpperCase(), // ✅ HERE
-          )
-        : []
-
-      setMonthList(months)
-    } catch (error) {
-      console.error('Error fetching month list:', error)
-      toast.error('Failed to fetch month list')
-    } finally {
-      setIsMonthLoading(false)
-    }
-  }
-
-  fetchMonthList()
-}, [])
 
   /* -------------------- AUTO FETCH EXPECTED DATA -------------------- */
 
@@ -290,7 +253,7 @@ const [year, setYear] = useState<string>(currentYear)
   setFormFields({
     ...defaultValues,
     siteName: selectedSite, // ✅ REQUIRED
-   year: year || String(new Date().getFullYear()),      // optional but recommended
+    year: year || '',       // optional but recommended
   })
   setEdit(false)
   setIsOpen(true)
@@ -315,105 +278,31 @@ const [year, setYear] = useState<string>(currentYear)
     setIsOpen(true)
   }
 }
-  const options = {
-    year: Array.from(
-      { length: 2031 - 2009 + 1 },
-      (_, i) => String(2009 + i),
-    ), // ✅ 2009 → 2031
-    month: monthList, // ✅ Month list from API
-  }
+const options = {
+
+  year: Array.from(
+    { length: 2031 - 2009 + 1 },
+    (_, i) => String(2009 + i),
+  ), // ✅ 2009 → 2031
+
+  
+}
 
 
-  const onSubmit = async (data: any) => {
-    if (!selectedSiteId) {
-      toast.error('Please select a site')
-      return
+  const onSubmit = (data: any) => {
+    if (edit) {
+      setTableValue((prev) =>
+        prev.map((r) => (r.id === data.id ? { ...r, ...data } : r)),
+      )
+      toast.success('Updated successfully')
+    } else {
+      setTableValue((prev) => [
+        ...prev,
+        { id: prev.length + 1, ...data, action: 'Edit' },
+      ])
+      toast.success('Added successfully')
     }
-
-    try {
-      // Transform form data to API format
-      const apiPayload = {
-        siteId: selectedSiteId,
-        month: data.month,
-        currentYear: Number(data.year) || Number(year),
-        globHor: data.globalHorizontal || '',
-        diffHor: data.horizontalDiffuse || '',
-        tAmb: data.ambientTemperature || '',
-        globInc: data.globalIncident || '',
-        globEff: data.effectiveGlobal || '',
-        eGrid: data.energyGrid || '',
-        pr: data.performanceRatio || '',
-      }
-
-      if (edit) {
-        // Update existing data
-        if (!data.id) {
-          toast.error('Record ID is missing')
-          return
-        }
-
-        await UpdateExpectedData({
-          id: data.id,
-          data: apiPayload,
-        })
-
-        // Refresh table data
-        const updatedData = await FetchExpectedData(
-          selectedSiteId,
-          Number(year),
-        )
-
-        const rows: Row[] = (updatedData || []).map((item: any) => ({
-          siteName: selectedSite,
-          year: year || String(new Date().getFullYear()),
-          id: item.id,
-          month: item.month,
-          globalHorizontal: item.globHor,
-          horizontalDiffuse: item.diffHor,
-          ambientTemperature: item.tAmb,
-          globalIncident: item.globInc,
-          effectiveGlobal: item.globEff,
-          energyGrid: item.eGrid,
-          performanceRatio: item.pr,
-          action: hasUpdateAccess ? 'Edit' : '',
-        }))
-
-        setTableValue(rows)
-        toast.success('Updated successfully')
-      } else {
-        // Add new data
-        await AddExpectedData([apiPayload])
-
-        // Refresh table data
-        const updatedData = await FetchExpectedData(
-          selectedSiteId,
-          Number(year),
-        )
-
-        const rows: Row[] = (updatedData || []).map((item: any) => ({
-          siteName: selectedSite,
-          year: year || String(new Date().getFullYear()),
-          id: item.id,
-          month: item.month,
-          globalHorizontal: item.globHor,
-          horizontalDiffuse: item.diffHor,
-          ambientTemperature: item.tAmb,
-          globalIncident: item.globInc,
-          effectiveGlobal: item.globEff,
-          energyGrid: item.eGrid,
-          performanceRatio: item.pr,
-          action: hasUpdateAccess ? 'Edit' : '',
-        }))
-
-        setTableValue(rows)
-        toast.success('Added successfully')
-      }
-
-      handleClose()
-    } catch (error: any) {
-      console.error('Error submitting form:', error)
-      toast.error(error?.message || 'Failed to save data')
-    }
+    handleClose()
   }
 
   const allFunctions = {
@@ -451,7 +340,7 @@ const [year, setYear] = useState<string>(currentYear)
           },
         }}
         secondarySelectOptions={{
-          label: 'Year',
+          label: 'Year:',
           options: yearOptions,
           selectedValue: year,
           onChange: setYear,
