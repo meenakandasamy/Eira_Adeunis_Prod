@@ -1,346 +1,489 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Modal from '@mui/material/Modal'
 import { toast } from 'sonner'
-import type { HeadCell, Row, Tab } from '@/types/table'
+import type { HeadCell, Row } from '@/types/table'
 import type { BaseProps } from '@/types/common'
 import type { JSX } from 'react/jsx-runtime'
 import { CustomTable } from '@/components/table/customTable'
+import { CustomForm } from '@/components/form/customForm'
 import Loader from '@/utils/common/components/loader'
-import { Button } from '@/components/ui/button'
-import { ISelect } from '@/components/common/ISelect'
+import { FetchExpectedData, FindMonthList, AddExpectedData,UpdateExpectedData, } from '@/integrations/Services/expectedDataService'
+import type { Field } from '@/types/form'
 
-interface ExpectedData extends BaseProps {}
+import { FetchSiteList, commonQuery } from '@/integrations/Services/commonService'
+import { useQueriesFnWithId } from '@/utils/common/queryUtils'
+import {
+  saveSelectedSite,
+  getSelectedSiteName,
+  getSelectedSiteId,
+} from '@/utils/siteStorage'
 
-export default function ExpectedData(props: ExpectedData): JSX.Element {
+/* ---------------------------------- Types --------------------------------- */
+
+interface ExpectedDataProps extends BaseProps {}
+
+/* -------------------------------- HeadCells -------------------------------- */
+
+const headCells: Array<HeadCell> = [
+  { id: 'month', label: 'Month', defaultView: true, view: true, filterable: true },
+  { id: 'globalHorizontal', label: 'Global Horizontal (kWh/m2)', defaultView: true, view: true },
+  { id: 'horizontalDiffuse', label: 'Horizontal Diffuse (kWh/m2)', defaultView: true, view: true },
+  { id: 'ambientTemperature', label: 'Ambient Temperature', defaultView: true, view: true },
+  { id: 'globalIncident', label: 'Global Incident (kWh/m2)', defaultView: true, view: true },
+  { id: 'effectiveGlobal', label: 'Effective Global (kWh/m2)', defaultView: true, view: true },
+  { id: 'energyGrid', label: 'Energy Grid (kWh)', defaultView: true, view: true },
+  { id: 'performanceRatio', label: 'Performance Ratio', defaultView: true, view: true },
+  { id: 'action', label: 'Action', defaultView: true, view: true },
+]
+
+/* ------------------------------ Form Config ------------------------------ */
+
+const defaultValues = {
+    siteName: '',
+  year: '',
+  month: '',
+  globalHorizontal: '',
+  horizontalDiffuse: '',
+  ambientTemperature: '',
+  globalIncident: '',
+  effectiveGlobal: '',
+  energyGrid: '',
+  performanceRatio: '',
+}
+
+const fields: Array<Field> = [
+   {
+    name: 'siteName',
+    label: 'Site',
+    type: 'text',
+    disabled: true,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+  },
+  {
+    name: 'year',
+    label: 'Year',
+    type: 'select',
+    required: false,
+     styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },
+    
+  },
+  { name: 'month', label: 'Month', type: 'select', required: true,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'globalHorizontal', label: 'Global Horizontal', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },},
+  { name: 'horizontalDiffuse', label: 'Horizontal Diffuse', type: 'text', required: false, styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'ambientTemperature', label: 'Ambient Temperature', type: 'text', required: false, styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'globalIncident', label: 'Global Incident', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'effectiveGlobal', label: 'Effective Global', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+  { name: 'energyGrid', label: 'Energy Grid', type: 'text', required: true,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      },},
+  { name: 'performanceRatio', label: 'Performance Ratio', type: 'text', required: false,  styles: {
+        wrapper: 'flex flex-col gap-1',
+        label: 'text-sm font-medium text-gray-500',
+        input:
+          'w-full h-9 px-2 font-small py-1 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm whitespace-nowrap placeholder:text-gray-400',
+      }, },
+]
+
+ const formStyles = {
+    label: 'text-mm font-bold text-black dark:text-[var(--foreground)]',
+    container:
+      'flex items-center justify-center min-h-screen p-4 overflow-auto max-w-screen-xl mx-auto bg-transparent dark:bg-transparent ',
+    form: 'w-[60%] max-h-[100vh] border rounded-xl backdrop-blur-md p-5 shadow-xl flex flex-col bg-white dark:bg-[var(--background)] ',
+    submitButton:
+      'border bg-blue-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-blue-600 hover:text-white dark:bg-[var(--primary)] dark:hover:bg-[var(--primary)] dark:text-[var(--primary-foreground)]',
+    cancelButton:
+      'border bg-red-500 text-white py-1 px-2 rounded cursor-pointer hover:bg-red-600 hover:text-white dark:bg-[var(--destructive)] dark:hover:bg-red-500 dark:text-[var(--destructive-foreground)]',
+  }
+
+/* =============================== COMPONENT =============================== */
+
+export default function ExpectedData(props: ExpectedDataProps): JSX.Element {
   const { hasCreateAccess, hasUpdateAccess } = props
+  const userId = sessionStorage.getItem('userId') || ''
 
-  // Filter states
-  const [siteList, setSiteList] = useState<string>('')
-  const [year, setYear] = useState<string>('')
+  /* ----------------------------- Site Dropdown ----------------------------- */
 
-  // Table states
+  const [siteList, setSiteList] = useState<Array<{ siteId: number; siteName: string }>>([])
+  const [selectedSite, setSelectedSite] = useState<string>(getSelectedSiteName())
+  const [selectedSiteId, setSelectedSiteId] = useState<number | null>(getSelectedSiteId())
+  const [isSiteLoading, setIsSiteLoading] = useState(true)
+const currentYear = String(new Date().getFullYear())
+
+  const yearOptions = Array.from({ length: 2031 - 2009 + 1 }, (_, i) =>
+    String(2009 + i),
+  )
+
+  /* ----------------------------- Filters ----------------------------- */
+
+const [year, setYear] = useState<string>(currentYear)
+
+  /* ----------------------------- Table ----------------------------- */
+
   const [tableValue, setTableValue] = useState<Array<Row>>([])
   const [loading, setLoading] = useState(false)
 
-  // Mock data for dropdowns
-  const siteOptions = [
-    { label: 'Site A', value: 'Site A' },
-    { label: 'Site B', value: 'Site B' },
-    { label: 'Site C', value: 'Site C' },
-  ]
+  /* ----------------------------- Modal ----------------------------- */
 
-  const yearOptions = [
-    { label: '2024', value: '2024' },
-    { label: '2023', value: '2023' },
-    { label: '2022', value: '2022' },
-  ]
+  const [isOpen, setIsOpen] = useState(false)
+  const [edit, setEdit] = useState(false)
+  const [formFields, setFormFields] = useState<any>(defaultValues)
 
-  const headCells: Array<HeadCell> = [
-    { id: 'month', label: 'Month', defaultView: true, view: true, filterable: true },
-    { id: 'globalHorizontal', label: 'Global Horizontal', defaultView: true, view: true, filterable: true },
-    { id: 'horizontalDiffuse', label: 'Horizontal Diffuse', defaultView: true, view: true, filterable: true },
-    { id: 'ambientTemperature', label: 'Ambient Temperature', defaultView: true, view: true, filterable: true },
-    { id: 'globalIncident', label: 'Global Incident', defaultView: true, view: true, filterable: true },
-    { id: 'effectiveGlobal', label: 'Effective Global', defaultView: true, view: true, filterable: true },
-    { id: 'energyGrid', label: 'Energy Grid', defaultView: true, view: true, filterable: true },
-    { id: 'performanceRatio', label: 'Performance Ratio', defaultView: true, view: true, filterable: true },
-    { id: 'action', label: 'Action', defaultView: true, view: true, filterable: true },
-  ]
+  /* ----------------------------- Month List ----------------------------- */
 
-  // Mock table data
-  const mockData: Array<Row> = [
-    {
-      id: 1,
-      month: 'January',
-      globalHorizontal: '4.5',
-      horizontalDiffuse: '2.1',
-      ambientTemperature: '25.3',
-      globalIncident: '6.8',
-      effectiveGlobal: '5.2',
-      energyGrid: '1250',
-      performanceRatio: '0.85',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 2,
-      month: 'February',
-      globalHorizontal: '5.2',
-      horizontalDiffuse: '2.3',
-      ambientTemperature: '26.1',
-      globalIncident: '7.1',
-      effectiveGlobal: '5.8',
-      energyGrid: '1380',
-      performanceRatio: '0.87',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 3,
-      month: 'March',
-      globalHorizontal: '6.1',
-      horizontalDiffuse: '2.8',
-      ambientTemperature: '28.5',
-      globalIncident: '8.2',
-      effectiveGlobal: '6.5',
-      energyGrid: '1520',
-      performanceRatio: '0.89',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 4,
-      month: 'April',
-      globalHorizontal: '6.8',
-      horizontalDiffuse: '3.1',
-      ambientTemperature: '30.2',
-      globalIncident: '9.1',
-      effectiveGlobal: '7.2',
-      energyGrid: '1680',
-      performanceRatio: '0.91',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 5,
-      month: 'May',
-      globalHorizontal: '7.2',
-      horizontalDiffuse: '3.4',
-      ambientTemperature: '32.1',
-      globalIncident: '9.8',
-      effectiveGlobal: '7.8',
-      energyGrid: '1820',
-      performanceRatio: '0.93',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 6,
-      month: 'June',
-      globalHorizontal: '7.5',
-      horizontalDiffuse: '3.6',
-      ambientTemperature: '33.8',
-      globalIncident: '10.2',
-      effectiveGlobal: '8.1',
-      energyGrid: '1950',
-      performanceRatio: '0.94',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 7,
-      month: 'July',
-      globalHorizontal: '7.3',
-      horizontalDiffuse: '3.5',
-      ambientTemperature: '33.2',
-      globalIncident: '10.0',
-      effectiveGlobal: '7.9',
-      energyGrid: '1880',
-      performanceRatio: '0.92',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 8,
-      month: 'August',
-      globalHorizontal: '6.9',
-      horizontalDiffuse: '3.2',
-      ambientTemperature: '31.5',
-      globalIncident: '9.5',
-      effectiveGlobal: '7.5',
-      energyGrid: '1750',
-      performanceRatio: '0.90',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 9,
-      month: 'September',
-      globalHorizontal: '6.2',
-      horizontalDiffuse: '2.9',
-      ambientTemperature: '29.8',
-      globalIncident: '8.7',
-      effectiveGlobal: '6.8',
-      energyGrid: '1620',
-      performanceRatio: '0.88',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 10,
-      month: 'October',
-      globalHorizontal: '5.5',
-      horizontalDiffuse: '2.5',
-      ambientTemperature: '27.9',
-      globalIncident: '7.8',
-      effectiveGlobal: '6.1',
-      energyGrid: '1480',
-      performanceRatio: '0.86',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 11,
-      month: 'November',
-      globalHorizontal: '4.8',
-      horizontalDiffuse: '2.2',
-      ambientTemperature: '26.4',
-      globalIncident: '6.9',
-      effectiveGlobal: '5.4',
-      energyGrid: '1320',
-      performanceRatio: '0.84',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-    {
-      id: 12,
-      month: 'December',
-      globalHorizontal: '4.1',
-      horizontalDiffuse: '1.9',
-      ambientTemperature: '24.7',
-      globalIncident: '6.2',
-      effectiveGlobal: '4.9',
-      energyGrid: '1180',
-      performanceRatio: '0.82',
-      action: (
-        <Button size="sm" variant="outline">
-          View Details
-        </Button>
-      ),
-    },
-  ]
+  const [monthList, setMonthList] = useState<Array<string>>([])
+  const [isMonthLoading, setIsMonthLoading] = useState(false)
 
-  const handleApply = () => {
-    if (!siteList || !year) {
-      toast.error('Please select both Site and Year')
+  /* -------------------------- Fetch Site List -------------------------- */
+
+  useQueriesFnWithId([
+    {
+      queryKey: commonQuery.GET_USER_BASE_SITE,
+      api: FetchSiteList,
+      id: userId,
+      setState: (data: Array<{ siteId: number; siteName: string }>) => {
+        const list = Array.isArray(data) ? data : []
+        setSiteList(list)
+        setIsSiteLoading(false)
+
+        if (!list.length) return
+
+        const storedId = getSelectedSiteId()
+        const stored = list.find((s) => s.siteId === storedId)
+
+        if (stored) {
+          setSelectedSite(stored.siteName)
+          setSelectedSiteId(stored.siteId)
+        } else {
+          setSelectedSite(list[0].siteName)
+          setSelectedSiteId(list[0].siteId)
+          saveSelectedSite(list[0].siteName, list[0].siteId)
+        }
+      },
+    },
+  ])
+
+  /* -------------------------- Fetch Month List -------------------------- */
+
+ useEffect(() => {
+  const fetchMonthList = async () => {
+    try {
+      setIsMonthLoading(true)
+      const data = await FindMonthList()
+
+      const months = Array.isArray(data)
+        ? data.map((item: any) =>
+            String(item.month || item.monthName || item).toUpperCase(), // ✅ HERE
+          )
+        : []
+
+      setMonthList(months)
+    } catch (error) {
+      console.error('Error fetching month list:', error)
+      toast.error('Failed to fetch month list')
+    } finally {
+      setIsMonthLoading(false)
+    }
+  }
+
+  fetchMonthList()
+}, [])
+
+  /* -------------------- AUTO FETCH EXPECTED DATA -------------------- */
+
+  useEffect(() => {
+    if (!selectedSiteId || !year) return
+
+    let isMounted = true
+
+    const timer = setTimeout(async () => {
+      try {
+        setLoading(true)
+
+        const data = await FetchExpectedData(
+          selectedSiteId,
+          Number(year),
+        )
+
+        if (!isMounted) return
+
+     const rows: Row[] = (data || []).map((item: any) => ({
+      siteName: selectedSite, // Use currently selected site
+      year: year || String(new Date().getFullYear()),
+  id: item.id,
+  month: item.month,
+
+  globalHorizontal: item.globHor,
+  horizontalDiffuse: item.diffHor,
+  ambientTemperature: item.tAmb,
+  globalIncident: item.globInc,
+  effectiveGlobal: item.globEff,
+  energyGrid: item.eGrid,
+  performanceRatio: item.pr,
+
+  action: hasUpdateAccess ? 'Edit' : '',
+}))
+
+
+        setTableValue(rows)
+
+        if (!rows.length) toast.error('No expected data found')
+      } catch (err) {
+        console.error(err)
+        toast.error('Failed to fetch expected data')
+      } finally {
+        if (isMounted) setLoading(false)
+      }
+    }, 500)
+
+    return () => {
+      isMounted = false
+      clearTimeout(timer)
+    }
+  }, [selectedSiteId, year, hasUpdateAccess])
+
+  /* ----------------------------- CRUD ----------------------------- */
+
+ const handleOpen = () => {
+  setFormFields({
+    ...defaultValues,
+    siteName: selectedSite, // ✅ REQUIRED
+   year: year || String(new Date().getFullYear()),      // optional but recommended
+  })
+  setEdit(false)
+  setIsOpen(true)
+}
+
+
+
+  const handleClose = () => {
+    setIsOpen(false)
+    setEdit(false)
+    setFormFields(defaultValues)
+  }
+
+ const handleOptionClick = (option: string, row: any) => {
+  if (option === 'Edit') {
+    setFormFields({
+      ...row,
+      siteName: row.siteName ?? selectedSite,
+      year: row.year ?? year,
+    })
+    setEdit(true)
+    setIsOpen(true)
+  }
+}
+  const options = {
+    year: Array.from(
+      { length: 2031 - 2009 + 1 },
+      (_, i) => String(2009 + i),
+    ), // ✅ 2009 → 2031
+    month: monthList, // ✅ Month list from API
+  }
+
+
+  const onSubmit = async (data: any) => {
+    if (!selectedSiteId) {
+      toast.error('Please select a site')
       return
     }
 
-    setLoading(true)
-    
-    // Simulate API call
-    setTimeout(() => {
-      // Filter mock data based on criteria
-      const filteredData = mockData.filter(item => {
-        // Add your filtering logic here based on site and year
-        return true // For now, return all data
-      })
-      
-      setTableValue(filteredData)
-      setLoading(false)
-      toast.success(`Data loaded for ${siteList} - ${year}`)
-    }, 1000)
-  }
+    try {
+      // Transform form data to API format
+      const apiPayload = {
+        siteId: selectedSiteId,
+        month: data.month,
+        currentYear: Number(data.year) || Number(year),
+        globHor: data.globalHorizontal || '',
+        diffHor: data.horizontalDiffuse || '',
+        tAmb: data.ambientTemperature || '',
+        globInc: data.globalIncident || '',
+        globEff: data.effectiveGlobal || '',
+        eGrid: data.energyGrid || '',
+        pr: data.performanceRatio || '',
+      }
 
-  const handleReset = () => {
-    setSiteList('')
-    setYear('')
-    setTableValue([])
+      if (edit) {
+        // Update existing data
+        if (!data.id) {
+          toast.error('Record ID is missing')
+          return
+        }
+
+        await UpdateExpectedData({
+          id: data.id,
+          data: apiPayload,
+        })
+
+        // Refresh table data
+        const updatedData = await FetchExpectedData(
+          selectedSiteId,
+          Number(year),
+        )
+
+        const rows: Row[] = (updatedData || []).map((item: any) => ({
+          siteName: selectedSite,
+          year: year || String(new Date().getFullYear()),
+          id: item.id,
+          month: item.month,
+          globalHorizontal: item.globHor,
+          horizontalDiffuse: item.diffHor,
+          ambientTemperature: item.tAmb,
+          globalIncident: item.globInc,
+          effectiveGlobal: item.globEff,
+          energyGrid: item.eGrid,
+          performanceRatio: item.pr,
+          action: hasUpdateAccess ? 'Edit' : '',
+        }))
+
+        setTableValue(rows)
+        toast.success('Updated successfully')
+      } else {
+        // Add new data
+        await AddExpectedData([apiPayload])
+
+        // Refresh table data
+        const updatedData = await FetchExpectedData(
+          selectedSiteId,
+          Number(year),
+        )
+
+        const rows: Row[] = (updatedData || []).map((item: any) => ({
+          siteName: selectedSite,
+          year: year || String(new Date().getFullYear()),
+          id: item.id,
+          month: item.month,
+          globalHorizontal: item.globHor,
+          horizontalDiffuse: item.diffHor,
+          ambientTemperature: item.tAmb,
+          globalIncident: item.globInc,
+          effectiveGlobal: item.globEff,
+          energyGrid: item.eGrid,
+          performanceRatio: item.pr,
+          action: hasUpdateAccess ? 'Edit' : '',
+        }))
+
+        setTableValue(rows)
+        toast.success('Added successfully')
+      }
+
+      handleClose()
+    } catch (error: any) {
+      console.error('Error submitting form:', error)
+      toast.error(error?.message || 'Failed to save data')
+    }
   }
 
   const allFunctions = {
-    addFn: () => toast.info('Add functionality will be implemented'),
-    optionHandler: (option: string, row: any) => {
-      if (option === 'View Details') {
-        toast.info(`Viewing details for ${row.month}`)
-      }
-    },
+    addFn: hasCreateAccess ? handleOpen : undefined,
+    optionHandler: handleOptionClick,
   }
 
-  const tabs: Array<Tab> = [{ label: 'Expected Data', value: 'expected' }]
-
-  if (loading) return <Loader />
+  /* -------------------------------- Render -------------------------------- */
 
   return (
-    <div className="m-2.5">
-      {/* Filter Section */}
-      <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm mb-4">
-        <h3 className="text-lg font-semibold mb-4">Filter Options</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Site List
-            </label>
-            <ISelect
-              options={siteOptions}
-              value={siteList}
-              onChange={setSiteList}
-              placeholder="Select Site"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Year
-            </label>
-            <ISelect
-              options={yearOptions}
-              value={year}
-              onChange={setYear}
-              placeholder="Select Year"
-            />
-          </div>
-
-          <div className="flex items-end gap-2">
-            <Button onClick={handleApply} className="flex-1">
-              Apply
-            </Button>
-            <Button variant="outline" onClick={handleReset}>
-              Reset
-            </Button>
-          </div>
+    <div className="m-3">
+      {(isSiteLoading || loading) && (
+        <div className="flex justify-center items-center h-[80vh]">
+          <Loader />
         </div>
-      </div>
+      )}
 
-      {/* Table Section */}
       <CustomTable
         headcells={headCells}
         rows={tableValue}
         pageName="Expected Data"
         functions={allFunctions}
-        tabsData={tabs}
+        tabsData={[]}
         tablabel="Expected Data"
         access={{ hasCreateAccess, hasUpdateAccess }}
-        hide={{
-          add: true,
-          filter: true,
-          download: true,
-          uploadDownload: true,
-          Delete: true,
+        customSelectOptions={{
+          options: siteList.map((s) => s.siteName),
+          selectedValue: selectedSite,
+          onChange: (value) => {
+            const site = siteList.find((s) => s.siteName === value)
+            if (!site) return
+            setSelectedSite(site.siteName)
+            setSelectedSiteId(site.siteId)
+            saveSelectedSite(site.siteName, site.siteId)
+          },
         }}
+        secondarySelectOptions={{
+          label: 'Year',
+          options: yearOptions,
+          selectedValue: year,
+          onChange: setYear,
+        }}
+        isdropdown
+        labeldata="Site:"
+        labeldatayear="Year:"
+         hide={{
+            add: !hasCreateAccess,
+            filter: false,
+            hidden: false,
+            download: true,
+            Delete: true,
+            downloadTemplate: true,
+            uploadDownload: true,
+          }}
       />
+
+      {isOpen && (
+        <Modal open={isOpen} onClose={handleClose}>
+          <CustomForm
+            initialValues={formFields}
+            submitFunction={onSubmit}
+            onClose={handleClose}
+            fields={fields}
+             options={options}
+            styles={formStyles}
+            label={edit ? 'Update Expected Data' : 'Create Expected Data'}
+            buttonLabel={edit ? 'Update' : 'Submit'}
+          />
+        </Modal>
+      )}
     </div>
   )
 }

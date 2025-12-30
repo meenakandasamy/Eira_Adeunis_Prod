@@ -11,22 +11,24 @@ export const Route = createFileRoute('/user/expectedData')({
     const {
       context: { session },
     } = ctx;
-    if (!session) {
-      throw redirect({
-        to: '/login',
-        search: {
-          redirect: ctx.location.href,
-        },
-      });
+    const {
+      view: isView,
+      create: isCreate,
+      edit: isEdit,
+    } = getAccessPermissions(session, 'viewAnalytics');
+    if (!isView) {
+      throw redirect({ to: '/login' });
     }
+    return { hasCreateAccess: isCreate, hasUpdateAccess: isEdit };
   },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { session } = useRouteContext({ from: '/user/expectedData' });
-  const { hasCreateAccess, hasUpdateAccess } = getAccessPermissions(session);
+  const { hasCreateAccess, hasUpdateAccess, session } = useRouteContext({
 
+    from: '/user/expectedData',
+  });
   return (
     <ExpectedData
       hasCreateAccess={hasCreateAccess}

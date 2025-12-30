@@ -48,6 +48,7 @@ export const CustomTable = ({
   buttonLabel,
   initialValues,
   submitFunctionsdata,
+  secondarySelectOptions,
   tabsData,
   options,
   istooltip,
@@ -387,6 +388,21 @@ function optionPopup(row: Row) {
                     //  disabled={customSelectOptions.disabled}
                   />
                 )}
+                {pageName === 'Expected Data' &&
+    secondarySelectOptions &&
+    Array.isArray(secondarySelectOptions.options) && (
+      <>
+        <Typography className="text-sm whitespace-nowrap">
+          {secondarySelectOptions.label ?? 'Year:'}
+        </Typography>
+
+        <CommonSelect
+          value={secondarySelectOptions.selectedValue}
+          options={secondarySelectOptions.options}
+          onChange={secondarySelectOptions.onChange}
+        />
+      </>
+    )}
                 {/* SiteMap  customerName */}
                 {/* 
                 <Typography className="text-sm whitespace-nowrap">
