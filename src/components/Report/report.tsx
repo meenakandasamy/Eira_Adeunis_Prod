@@ -268,8 +268,17 @@ useQueriesFn([
      if (item.parameterName === "Inverter SpecificYield Details") {
       return { ...item, parameterName: "Inverter Specific Yield Details" };
     }
-      if (item.parameterName === "Actual and Irradiation Chart") {
-      return { ...item, parameterName: "Energy Generation and Insolation Chart" };
+    //   if (item.parameterName === "Actual and Irradiation Chart") {
+    //   return { ...item, parameterName: "Energy Generation and Insolation Chart" };
+    // }
+        if (item.parameterName?.includes("Irradiation")) {
+      return {
+        ...item,
+        parameterName: item.parameterName.replace(
+          "Irradiation",
+          "Insolation"
+        )
+      }
     }
     return item;
   });
@@ -764,7 +773,7 @@ if(row.exportType==='PDF'){
               onSelectedChange={(newSelectedItems) => {
                 setSelectedParameters(newSelectedItems)
               }}
-              folderPath={formFields?.range==='Predefined daily report'?"":formFields?.range===''?"":"Report"}
+              folderPath={formFields?.range==='Predefined daily report'?"":formFields?.range===''?"":formFields?.range.length>0&&formFields?.exportType.length>0?"Report":""}
               ondropChange={(newAvailableItems) => {
                 setAvailableParameters(newAvailableItems)
               }}

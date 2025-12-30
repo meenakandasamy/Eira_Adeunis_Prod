@@ -222,6 +222,7 @@ export function CustomForm({
                         styles={
                           fieldItem.disabled ? disabledStyle : fieldItem.styles
                         }
+                        valuedata={fieldItem.value}
                         required={fieldItem.required}
                         onChange={(name, value) => {
                           fieldItem.onChange?.(name, value, form)

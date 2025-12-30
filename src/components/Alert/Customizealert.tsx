@@ -7,7 +7,7 @@ import type {
   CustomizeAlertDTO,
 } from '@/modal/alertDto'
 import type { BaseProps } from '@/types/common'
-// import type { Field } from '@/types/form';
+import type { Field } from '@/types/form';
 import type { JSX } from 'react/jsx-runtime'
 import {
   useMutationFn,
@@ -168,11 +168,10 @@ export const Customizealert = (props: Equipment): JSX.Element => {
   const [equipmentIds,setEquipmentIds] = useState<string>("")
   const[allequipmentlist,setAllequipmentlist]= useState<Array<any>>([])
   const [status, setStatus] = useState<Array<status>>([])
-  console.log(formFields);
    const [siteIddata, setSiteIddata] = useState<number | null>(
     getSelectedSiteId(),
   )
-console.log(siteIddata);
+
 
   const [selectedRole, setSelectedRole] = useState(
     getSelectedSiteName() ||
@@ -326,11 +325,12 @@ setEquipmentIds(equipmentId)
 
   const putMutation = useMutationFn(
     UpdateCustomizeAlertById,
-  null
+    null
+  // CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,
   )
   const postMutation = useMutationFn(
     AddNewCustomizeAlert,
-    null
+ null
   )
   const postdataloggerMutation = useMutationFn(
     getParams,
@@ -339,7 +339,17 @@ setEquipmentIds(equipmentId)
 
  function onSubmit(data: CustomizeAlertDTO): void {
       setisApicall(true)
-  console.log(data,"data");
+  const [fromH, fromM] = data.fromTime.split(':').map(Number)
+  const [toH, toM] = data.toTime.split(':').map(Number)
+
+  const fromMinutes = fromH * 60 + fromM
+  const toMinutes = toH * 60 + toM
+
+  if (toMinutes <= fromMinutes) {
+    toast.error('To Time must be greater than From Time.')
+    setisApicall(false)
+    return
+  }
   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
   const statusdata = status.find((v) => v.label === String(data.status));
   const matchedSites = equipmentdata
@@ -349,11 +359,11 @@ setEquipmentIds(equipmentId)
 
   for (let i = 0; i < 4; i++) {
     const suffix = i === 0 ? '' : i;
-    const param = {
-      parameter: data[`parameter${suffix}`],
-      logic: data[`logic${suffix}`],
-      value: Number(data[`value${suffix}`]),
-    };
+  const param = {
+  parameter: (data as any)[`parameter${suffix}`],
+  logic: (data as any)[`logic${suffix}`],
+  value: Number((data as any)[`value${suffix}`]),
+}
     if (param.parameter && param.logic && !isNaN(param.value)) {
       parameters.push(param);
     }
@@ -368,7 +378,7 @@ setEquipmentIds(equipmentId)
   let conditions = parameters[0]?.parameter || '';
   for (let i = 0; i < parameters.length - 1; i++) {
     const conditionKey = i === 0 ? 'condition' : `condition${i}`;
-    const operator = extractOperator(data[conditionKey]);
+const operator = extractOperator((data as any)[conditionKey]);
     if (operator) {
       conditions += ` ${operator} ${parameters[i + 1].parameter}`;
     }
@@ -404,9 +414,9 @@ setEquipmentIds(equipmentId)
           setSelectedRole(siteName)
         setFormFields(defaultValues);
                     setisApicall(false)
-          //              queryClient.invalidateQueries({
-          //   queryKey: [  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,],
-          // })
+                       queryClient.invalidateQueries({
+            queryKey: [  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,],
+          })
       },
       onError: (error: any) => {
                     setisApicall(false)
@@ -419,6 +429,17 @@ setEquipmentIds(equipmentId)
 
   function onUpdate(data: CustomizeAlertUpdateDTO): void {
       setisApicall(true)
+        const [fromH, fromM] = data.fromTime.split(':').map(Number)
+  const [toH, toM] = data.toTime.split(':').map(Number)
+
+  const fromMinutes = fromH * 60 + fromM
+  const toMinutes = toH * 60 + toM
+
+  if (toMinutes <= fromMinutes) {
+    toast.error('To Time must be greater than From Time.')
+    setisApicall(false)
+    return
+  }
   const siteId = Sitedata.find((v) => v.siteName === data.siteName);
   const statusdata = status.find((v) => v.label === String(data.status));
     const equipmentId = equipmentdata.find((v) => v.displayName === String(data.displayName));
@@ -433,11 +454,11 @@ setEquipmentIds(equipmentId)
 
   for (let i = 0; i < 4; i++) {
     const suffix = i === 0 ? '' : i; // first field has no suffix
-    const param = {
-      parameter: data[`parameter${suffix}`],
-      logic: data[`logic${suffix}`],
-      value: Number(data[`value${suffix}`]),
-    };
+   const param = {
+  parameter: (data as any)[`parameter${suffix}`],
+  logic: (data as any)[`logic${suffix}`],
+  value: Number((data as any)[`value${suffix}`]),
+}
 
     // Only push valid ones (skip empty)
     if (param.parameter && param.logic && !isNaN(param.value)) {
@@ -454,7 +475,7 @@ setEquipmentIds(equipmentId)
   let conditions = parameters[0]?.parameter || '';
   for (let i = 0; i < parameters.length - 1; i++) {
     const conditionKey = i === 0 ? 'condition' : `condition${i}`;
-    const operator = extractOperator(data[conditionKey]);
+  const operator = extractOperator((data as any)[conditionKey]);
     if (operator) {
       conditions += ` ${operator} ${parameters[i + 1].parameter}`;
     }
@@ -495,9 +516,9 @@ setEquipmentIds(equipmentId)
           setSiteIddata(Number(siteId?.siteId ))
           setFormFields(defaultValues) // Reset form fields
                     setisApicall(false)
-                                  queryClient.invalidateQueries({
-            queryKey: [  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,],
-          })
+           queryClient.invalidateQueries({
+                      queryKey: [  CustomizeAlertQuery.GET_ALL_CUSTOMIZE_ALERT,],
+                    })
         },
         onError: (error: any) => {
                     setisApicall(false)
@@ -517,11 +538,10 @@ setEquipmentIds(equipmentId)
       required: true,
       onChange: (name: string, value: any) => {
         const siteId = Sitedata.find((site) => site.siteName === value)?.siteId
-        console.log(siteId)
-
         if (!siteId) return
         setSiteId(siteId)
-
+   saveSelectedSite(value, siteId)
+   setSiteIddata(siteId)
         setFormFields((prev: any) => ({ ...prev,displayName:"",[name]: value }))
       },
 
@@ -670,6 +690,8 @@ setEquipmentIds(equipmentId)
       type: 'time',
       required: true,
       placeholder: 'toTime',
+  value: formFields?.fromTime,
+
       onChange: (name: string, value: any) => {
         const fromTime = formFields.fromTime || '00:00'
         if (value && fromTime) {
@@ -742,7 +764,7 @@ setEquipmentIds(equipmentId)
       label: 'Condition',
       type: 'select',
       required: true,
-      disable: { edit },
+      disabled:edit ,
       onChange: (name: string, value: any) => {
         setFormFields((prev: any) => ({ ...prev, [name]: value }))
       },
@@ -885,6 +907,7 @@ const options = {
     setFormFields(defaultValues)
     setEdit(false)
     setIsOpen(true)
+    setisApicall(false)
   }
   const handleClose = () => {
     setIsOpen(false)
@@ -911,7 +934,7 @@ function handleOptionClick(option: string, row: any) {
     });
 
  const operators = (row.conditions || '').match(/(&&|\|\|)/g) || [];
-const mappedOperators = operators.map((op) =>
+const mappedOperators = operators.map((op:any) =>
   op === '&&' ? 'AND (&&)' : 'OR (||)'
 );
 

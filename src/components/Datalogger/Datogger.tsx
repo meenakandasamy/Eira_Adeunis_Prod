@@ -539,12 +539,6 @@ export default function Datalogger(): JSX.Element {
 
       const safeUom =
         uomRaw?.replace(/[()]/g, '').trim() || 'N/A'
-
-console.log(excelFileName);
-console.log(directoryPath);
-console.log(IsFilepath);
-
-
         return {
           parameterName: param.parameterName,
           stdParamsId: stdparameter?.stdId?? 181,

@@ -12,6 +12,7 @@ interface TimeFieldProps {
     input?: string
   }
   value?: string // expected format: "HH:mm"
+  valuedata?:string
   disabled?: boolean
   required?: boolean
   onChange?: (name: string, value: string | null) => void
@@ -21,10 +22,13 @@ export function TimePickers({
   label,
   styles = {},
   value,
+  valuedata,
   disabled = false,
   onChange,
   required,
 }: TimeFieldProps) {
+  console.log(valuedata);
+  
   const field = useFieldContext<string>()
   const errors = useStore(field.store, (state) => state.meta.errors)
 
@@ -89,6 +93,16 @@ export function TimePickers({
   const minutesOptions = Array.from({ length: 60 }, (_, i) =>
     String(i).padStart(2, '0'),
   )
+const minHour =
+  label === 'To Time' && valuedata
+    ? Number(valuedata.split(':')[0])
+    : null
+    const isInvalidToTime =
+  label === 'To Time' &&
+  valuedata &&
+  hour &&
+  minute &&
+  `${hour}:${minute}` < valuedata
 
   return (
     <div className={styles.wrapper || 'mb-4'}>
@@ -103,30 +117,40 @@ export function TimePickers({
           value={hour}
           disabled={disabled}
           onChange={(e) => handleHourChange(e.target.value)}
-          className={
-            styles.input
-              ? `${styles.input} flex-1`
-              : 'border rounded px-2 py-2 flex-1 bg-white dark:bg-gray-800'
-          }
+      className={
+  styles.input
+    ? `${styles.input} flex-1 ${isInvalidToTime ? 'border-red-300' : ''}`
+    : `border rounded px-2 py-2 flex-1 bg-white dark:bg-gray-800 ${
+        isInvalidToTime ? 'border-red-300' : ''
+      }`
+}
+
         >
           <option value="" disabled hidden>
             HH
           </option>
-          {hoursOptions.map((hr) => (
-            <option key={hr} value={hr}>
-              {hr}
-            </option>
-          ))}
+       {hoursOptions.map((hr) => {
+  const hrNumber = Number(hr)
+  const isDisabled = minHour !== null && hrNumber < minHour
+
+  return (
+    <option key={hr} value={hr} disabled={isDisabled}>
+      {hr}
+    </option>
+  )
+})}
         </select>
         <select
           value={minute}
           disabled={disabled}
           onChange={(e) => handleMinuteChange(e.target.value)}
-          className={
-            styles.input
-              ? `${styles.input} flex-1`
-              : 'border rounded px-2 py-2 flex-1 bg-white dark:bg-gray-800'
-          }
+               className={
+  styles.input
+    ? `${styles.input} flex-1 ${isInvalidToTime ? 'border-red-300' : ''}`
+    : `border rounded px-2 py-2 flex-1 bg-white dark:bg-gray-800 ${
+        isInvalidToTime ? 'border-red-300' : ''
+      }`
+}
         >
           <option value="" disabled hidden>
             MM

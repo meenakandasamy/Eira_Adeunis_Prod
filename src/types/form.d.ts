@@ -8,6 +8,7 @@ export type Field = {
   value?: string | Array<string | number>;
   disabled?: boolean;
   viewer?: any;
+  valuedata?:any
   hidden?:boolean
   defaultValue?: string;
   onChange?: (name: string, value: any, form?: any) => void;
