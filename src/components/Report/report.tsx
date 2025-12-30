@@ -204,14 +204,9 @@ if (isOpen) return;
 
           parameterName = names
         } else {
-          // Fallback: item.parameterIds not present or empty.
-          // Try to detect known parameter names inside the existing parameterName string
-          // and produce a comma-separated list in the original order.
           const rawNameStr = String(item.parameterName || '').trim()
 
           if (rawNameStr) {
-            // find occurrences of each known parameter name and keep those that appear
-            // preserve order by indexOf in the raw string
             const found: { name: string; idx: number }[] = []
             for (const [_, name] of paramMap) {
               const idx = rawNameStr.indexOf(name)
@@ -334,6 +329,8 @@ setState: (data: Array<Row>) => {
     'Inverter SpecificYield Details': 'Inverter Specific Yield Details',
     'Actual and Irradiation Chart':
       'Energy Generation and Insolation Chart',
+  'Expected Irradiation':'Expected Insolation',
+    'Actual Irradiation':'Actual Insolation'
   }
 
   const modified = data.map((item) => {
